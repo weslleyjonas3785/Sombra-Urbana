@@ -11,7 +11,7 @@ D = '/Game/Roubo/Anim/'
 ARMAS = {'pistola': ('/Game/Weapons/Pistol/Meshes/SM_Pistol', 0, (0, 0, 0), .85, 'MF_Pistol_Idle_ADS_RB'),
          'escopeta': ('/Game/Modelos/escopeta2/SM_escopeta2', 90, (-17, 0, 15), .95, 'MF_Rifle_Idle_ADS_RB'),
          'submetralhadora': ('/Game/Modelos/mp5/SM_mp5', -90, (4, 0, 9), .95, 'MF_Rifle_Idle_ADS_RB'),
-         'fuzil': ('/Game/Modelos/ak47/SM_ak47', 90, (-13, 0, 8), 1.0, 'MF_Rifle_Idle_ADS_RB')}
+         'fuzil': ('/Game/Modelos/ak47/SM_ak47', 90, (-17, 0, 12.5), 1.0, 'MF_Rifle_Idle_ADS_RB')}
 SM = unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem); corpo = E.load_asset('/Game/Pessoas/Modelos/SKM_Male_Adult_18')
 
 

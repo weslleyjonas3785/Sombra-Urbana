@@ -218,13 +218,47 @@ if os.environ.get('POSES') == 'bandido':
             for f in range(f0, f1): k = (f - f0) / (f1 - f0); q.append(mistura(A, B, k * k * (3 - 2 * k)))
         grava(nome, b, q + [P[-1][1]], 'm')
     POSES = {}
+if os.environ.get('POSES') == 'guarda':
+    # andar e esperar com o guarda-chuva na mao direita; guarda.json = encaixe no osso da mao (lido por roubo/2_blueprints.py)
+    import json; GUARDA = {'R-UpperArm': (.12, .4, -.9), 'R-Forearm': (-.3, .5, .8), 'R-Hand': (-.15, .45, .88)}; enc = {}
+    def mao(a, f):
+        T, b = None, 'Bip01-R-Hand'
+        while b and b != 'None': x = AL.get_bone_pose_for_frame(a, b, f, False); T = x if T is None else ML.compose_transforms(T, x); b = str(SM.get_bone_parent(corpo[g], b))
+        return T
+    for g in 'mf':
+        w, b = E.load_asset(AN + g + '_walk_neutral'), E.load_asset(AN + g + '_idle_neutral_01')
+        grava('guarda_anda', w, [posar(w, f, GUARDA) for f in range(AL.get_num_frames(w) + 1)], g); grava('guarda_para', b, [posar(b, f, GUARDA) for f in range(0, min(91, AL.get_num_frames(b)))], g)
+        h = mao(E.load_asset(AN + g + '_guarda_para'), 0); lx = -1 if h.translation.x < 0 else 1; p = h.translation + unreal.Vector(-lx * 2, 4, 7)
+        rel = ML.make_relative_transform(unreal.Transform(p, unreal.Rotator(0, 0, 0) if lx < 0 else unreal.Rotator(0, 0, 0), unreal.Vector(1, 1, 1)), h); ro = ML.quat_rotator(rel.rotation) if isinstance(rel.rotation, unreal.Quat) else rel.rotation
+        enc[g] = dict(pos=[round(v, 2) for v in rel.translation.to_tuple()], giro=[round(ro.roll, 2), round(ro.pitch, 2), round(ro.yaw, 2)]); log('guarda', g, [round(v) for v in h.translation.to_tuple()], enc[g])
+    json.dump(enc, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guarda.json'), 'w'), indent=1); POSES = {}
+if os.environ.get('POSES') == 'volante':
+    # maos no volante girando com a direcao: quadro 0 = tudo para a esquerda, meio = reto, ultimo = tudo para a direita (viatura.bp escolhe o quadro)
+    GRAUS, RAIO, ABRE = 80, 17.0, 18
+    for g in 'mf':
+        s = E.load_asset(AN + g + '_sit_chair_idle_neutral_01'); PERNA = {'Thigh': (.12, 1, .12), 'Calf': (0, .72, -.7), 'Foot': (0, .8, -.3)}; BR = dict(PERNA, UpperArm=(.12, .55, -.8), Forearm=(-.12, .95, .28), Hand=(-.2, .9, .2)); L = posar(s, 0, BR, tronco=-6)
+
+        def c(b):
+            T = L[b]; p = PAI[b]
+            while p in L: T = ML.compose_transforms(T, L[p]); p = PAI[p]
+            return T.translation
+        ma, mb = c('Bip01-L-Hand'), c('Bip01-R-Hand'); C = (ma + mb) * .5 + V(0, 0, 1); q = []; cima = ML.normal(V(0, .42, .9), 1e-6)
+        for k in range(31):
+            x = k / 15 - 1; m = dict(PERNA)
+            for l in 'LR':
+                an = math.radians(ABRE + (GRAUS * x if FORA[l] == FORA['L'] else -GRAUS * x)); alvo = C + V(FORA[l] * RAIO * math.cos(an), 0, 0) + cima * (RAIO * math.sin(an)); o, e, h = [c('Bip01-%s-%s' % (l, z)) for z in ('UpperArm', 'Forearm', 'Hand')]
+                A, B = ML.vector_distance(o, e), ML.vector_distance(e, h); d = alvo - o; D = min(ML.vector_distance(o, alvo), A + B - .5); z = ML.normal(d, 1e-6); j = (A * A - B * B + D * D) / (2 * D); al = math.sqrt(max(0, A * A - j * j)); po = V(FORA[l] * .45, 0, -1); po = ML.normal(po - z * ML.dot_vector_vector(po, z), 1e-6)
+                co = o + z * j + po * al; a1 = ML.normal(co - o, 1e-6); a2 = ML.normal(o + z * D - co, 1e-6); m[l + '-UpperArm'] = (a1.x * FORA[l], a1.y, a1.z); m[l + '-Forearm'] = (a2.x * FORA[l], a2.y, a2.z); m[l + '-Hand'] = (-.25 - .5 * math.sin(an), .85, .25 + .1 * math.cos(an))
+            q.append(posar(s, 0, m, tronco=-6))
+        grava('volante', s, q, g)
+    POSES = {}
 if os.environ.get('POSES') == 'agacha':
     for g in 'mf':
         w = E.load_asset(AN + g + '_walk_neutral'); grava('agacha_anda', w, [agachado(w, f, 30) for f in range(AL.get_num_frames(w) + 1)], g)
         b = E.load_asset(AN + g + '_idle_neutral_01'); grava('agacha', b, [agachado(b, f, 36, 6) for f in range(0, min(121, AL.get_num_frames(b)))], g)
     POSES = {}
 for g in 'mf':
-    if os.environ.get('POSES') in ('agacha', 'bandido'): break
+    if os.environ.get('POSES') in ('agacha', 'bandido', 'guarda', 'volante'): break
     b = E.load_asset(AN + g + '_idle_neutral_01')
     for nome, ks in POSES.items():
         if os.environ.get('SOPOSE') and nome not in os.environ['SOPOSE'].split(','): continue

@@ -21,4 +21,15 @@ var CarroMeu int
 var ApMeu int
 var Encomenda int[]
 var Tempos float[]
+var Fome float = 100
+var Sede float = 100
+var ColTipo int
+;; carro que estava com o jogador (dirigindo ou o ultimo usado): modelo, 1 roubado ou 2 comprado, lugar, giro, conserto e cor
+var CarroMod string
+var CarroOrig int
+var CarroPos Vector
+var CarroGiro Rotator
+var CarroVida float
+var CarroLig bool
+var CarroCor MaterialInterface
 ---

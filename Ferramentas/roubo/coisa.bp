@@ -1,6 +1,7 @@
 ;; COISAS que o E usa. Tipo: 0 objeto para roubar  1 alarme  2 porta  3 cofre  4 lixeira  5 balcao de loja  9 enfeite (arma largada)
 ;;       6 cofre gigante  7 notebook  8 caixa da encomenda  11 bancada  12 cama  14 porta de aco da loja (fecha a noite)  15 moita para se esconder
 ;;       16 armario (Trancada = precisa de gazua e guarda coisa boa; Valor = porcentagem)  17 camera de seguranca (Estado 0 vigiando  2 deu alarme  3 quebrada)
+;;       20 computador do banco (um deles desliga o alarme)
 ;;       18 caixa eletronico  19 caixa registradora (Estado 1 = ja aberto, com o dinheiro dentro)
 ;; Casa: numero da casa que se compra (-1 = nao e de casa). Local: numero em layout.json, para o valor no mapa. VoltaEm: hora em que o roubo volta (20 min)
 ;; Reforco da porta: 0 gazua  1 furadeira  2 alicate corta-aco       Loja: 1 ferragens  2 armas  3 receptador
@@ -52,6 +53,9 @@ fn Quebra ()
 fn CaixaAlarme (aberta:bool)
 fn Gira (dt:float)
 fn Dentro (p:Vector) -> sim:bool
+var FagT float
+comp Fagulha StaticMeshComponent
+comp FagLuz PointLightComponent
 ---
 (event EventBeginPlay
   (S.EraTrancada G.Trancada) (S.ValorBase G.Valor) (S.T0 ($rf 0.0 12.0))
@@ -68,13 +72,19 @@ fn Dentro (p:Vector) -> sim:bool
     (Transformation|SetRelativeLocationAndRotation G.Malha ($vec (- 149.4 (- (* 149.4 co) (* 88.8 se))) (- 88.8 (+ (* 149.4 se) (* 88.8 co))) 0.0) ($rot 0.0 0.0 G.Giro)) (else (Transformation|SetRelativeRotation G.Malha ($rot 0.0 0.0 G.Giro))))
   (if (> G.FuraT 0.0)
     (S.FuraT (- G.FuraT DeltaSeconds))
-    (Transformation|SetRelativeRotation G.Extra ($rot 90.0 (* G.FuraT 700.0) 0.0))
+    (S.FagT (- G.FagT DeltaSeconds))
+    (if (< G.FagT 0.0)
+      (S.FagT ($rf 0.03 0.09))
+      ($vis G.Fagulha (> ($rf 0.0 1.0) 0.15)) ($vis G.FagLuz (> ($rf 0.0 1.0) 0.35))
+      (Transformation|SetRelativeRotation G.Fagulha ($rot ($rf -12.0 12.0) ($rf 0.0 360.0) ($rf -12.0 12.0)))
+      (bind ef ($rf 0.7 1.35)) (Transformation|SetRelativeScale3D G.Fagulha ($vec ef ef ef)))
+    (Transformation|SetRelativeRotation G.Extra ($rot -90.0 (* G.FuraT 700.0) 0.0))
     (if (<= G.FuraT 0.0)
-      ($parasom G.Som) ($vis G.Extra false)
+      ($parasom G.Som) ($vis G.Extra false) ($vis G.Fagulha false) ($vis G.FagLuz false)
       (S.Ativo false) (S.Aberta true)
       ($snd {som:cofre_abre} G.Centro)
       (bind j (Utilities|Casting|CastToBP_Ladrao (Game|GetPlayerPawn 0))
-        (:then (@BP_Ladrao=Furando false j) (@BP_Ladrao!Avisa j "O cofre abriu! A broca quebrou."))))
+        (:then (@BP_Ladrao=Furando false j) (@BP_Ladrao!CofreAberto j))))
     (elif (== G.Giro (select G.Aberta G.Abre 0.0)) ($tick self false))))
 
 (fn Rotulo ()
@@ -82,13 +92,14 @@ fn Dentro (p:Vector) -> sim:bool
     (:0 (return (Utilities|String|Append "Roubar " G.Nome)))
     (:1 (return "Desligar o alarme"))
     (:2 (if G.Trancada
-        (return (select (== G.Reforco 0) "Arrombar a porta (gazua)" (select (== G.Reforco 1) "Furar a porta reforçada (furadeira)" "Cortar o cadeado (alicate)")))
+        (return (select (== G.Reforco 0) "Arrombar a porta (gazua)" (select (== G.Reforco 1) "Furar a porta reforçada (furadeira)" (select (== G.Reforco 2) "Cortar o cadeado (alicate)" "Abrir a porta trancada (chave do corredor)"))))
         (else (return (select G.Aberta "Fechar a porta" "Abrir a porta")))))
     (:3 (return (select (== G.Estado 1) "Ver o cofre" "Abrir o cofre")))
     (:18 (return (select (== G.Estado 1) "Pegar o dinheiro" "Arrombar o caixa eletrônico")))
     (:19 (return "Pegar o dinheiro da registradora"))
     (:16 (return (select (== G.Estado 1) "Ver o armário" (select G.Trancada "Abrir o armário trancado (gazua)" "Abrir o armário"))))
     (:4 (return "Esconder na lixeira"))
+    (:20 (return "Procurar o alarme no computador"))
     (:6 (return "Furar o cofre gigante (broca)"))
     (:7 (return "Usar o notebook"))
     (:14 (return "Levantar a porta de aço"))
@@ -198,6 +209,8 @@ fn Dentro (p:Vector) -> sim:bool
 (fn Fura ()
   (!Demora)
   (S.FuraT 40.0) (S.Ativo false)
+  ;; ponta da broca (z 0 do modelo) encostada na porta, corpo para a sala
+  (Transformation|SetRelativeLocation G.Extra ($vec 0.0 -58.0 140.0)) (Transformation|SetRelativeLocation G.Fagulha ($vec 0.0 -66.0 140.0)) (Transformation|SetRelativeLocation G.FagLuz ($vec 0.0 -95.0 150.0))
   ($vis G.Extra true)
   ($poesom G.Som {som:furadeira_loop}) ($ligasom G.Som)
   ($tick self true)

@@ -5,7 +5,7 @@ Quem liga e move: BP_Mundo (roubo/mundo.bp, Clima e Telhado). Ajustes: BRILHO, F
 import os, traceback, unreal
 A = os.path.dirname(os.path.abspath(__file__)); E = unreal.EditorAssetLibrary; ML = unreal.MaterialEditingLibrary; AT = unreal.AssetToolsHelpers.get_asset_tools(); MP = unreal.MaterialProperty; FX = '/Game/Roubo/Fx'
 log = lambda *a: unreal.log('MAPA ' + ' '.join(map(str, a))); unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(['/Game'], True)
-BRILHO, FORCA, VENTO = .85, .42, (260.0, 120.0)
+BRILHO, FORCA, VENTO = .75, .28, (260.0, 120.0)
 MPC = E.load_asset('/Game/Mapa/Materiais/MPC_Mundo'); l = list(MPC.get_editor_property('scalar_parameters')); tem = {str(q.get_editor_property('parameter_name')) for q in l}
 for n, v in (('TetoX', 0.0), ('TetoY', 0.0), ('TetoZ', -1e7)):
     if n not in tem: q = unreal.CollectionScalarParameter(); q.set_editor_property('parameter_name', n); q.set_editor_property('default_value', v); l.append(q)
@@ -23,8 +23,8 @@ F = '''struct LR {
 '''
 GOTA = F + '''float2 rnd=float2(U2.y,f.H12(seed.xy*61.7+seed.z*13.1)); const float3 Box=float3(4400,4400,2600); float v=lerp(1700,2100,rnd.x);
 float3 vel=float3(%.1f*(v/1900.0),%.1f*(v/1900.0),-v); float tt=fmod(T+rnd.y*37.0,Box.z/v); float3 p=seed*Box+vel*tt; float3 world=cam+(frac((p-cam)/Box)-0.5)*Box;
-float vis=step(rnd.y,R)*step(f.Teto(world.xy,Tx,TxSampler,occ),world.z); float3 ax=normalize(vel); float3 lado=normalize(cross(ax,normalize(cam-world))+1e-5);
-float len=length(vel)*0.034*lerp(0.8,1.2,rnd.x)*vis; float2 c=U0-0.5; return world+lado*c.x*1.7*vis-ax*c.y*len-W;''' % VENTO
+float vis=step(rnd.y,R*0.6)*step(f.Teto(world.xy,Tx,TxSampler,occ),world.z); float3 ax=normalize(vel); float3 lado=normalize(cross(ax,normalize(cam-world))+1e-5);
+float len=length(vel)*0.022*lerp(0.8,1.2,rnd.x)*vis; float2 c=U0-0.5; return world+lado*c.x*0.8*vis-ax*c.y*len-W;''' % VENTO
 VIDA = 'float per=lerp(0.3,0.55,r2.x); float ph=T/per+r2.y*7.0; float ciclo=floor(ph); float vida=frac(ph);'
 RESP = F + 'float2 r2=float2(U2.y,f.H12(seed.xy*61.7+seed.z*13.1)); ' + VIDA + '''
 float2 h=float2(f.H12(seed.xy*97.0+ciclo*1.37),f.H12(seed.yz*53.0+ciclo*2.11)); float2 xy=cam.xy+(h-0.5)*2600.0; float z=f.Teto(xy,Tx,TxSampler,occ);
@@ -56,9 +56,9 @@ def material(nome, wpo, cor, opac):
 
 try:
     a = material('M_ChuvaGota', GOTA, 'float x=abs(U.x-0.5)*2; return float3(0.72,0.78,0.86)*%.2f*(0.85+0.35*smoothstep(0.5,0,x))*(0.8+0.4*S.y)*lerp(1,0.2,N);' % BRILHO,
-                 'float x=abs(U.x-0.5)*2; float l=smoothstep(0,0.3,U.y)*smoothstep(1,0.6,U.y); return saturate(%.2f*(1-x)*l*(0.6+0.4*U2.y)*(1-smoothstep(1400,2100,D))*smoothstep(40,120,D));' % FORCA)
+                 'float x=abs(U.x-0.5)*2; float l=smoothstep(0,0.3,U.y)*smoothstep(1,0.6,U.y); return saturate(%.2f*(1-x)*l*(0.6+0.4*U2.y)*(1-smoothstep(1400,2100,D))*smoothstep(150,480,D));' % FORCA)
     b = material('M_ChuvaRespingo', RESP, 'return float3(0.75,0.8,0.86)*%.2f*lerp(1,0.2,N);' % BRILHO,
-                 F.replace('float3 cam=C; float3 occ=float3(OX,OY,OZ);', '') + 'float2 r2=float2(U2.y,f.H12(seed.xy*61.7+seed.z*13.1)); ' + VIDA + ' float d=length(U-0.5)*2; float anel=smoothstep(0.16,0,abs(d-lerp(0.25,0.85,vida))); return 0.45*anel*(1-vida)*(1-smoothstep(900,1400,D));')
+                 F.replace('float3 cam=C; float3 occ=float3(OX,OY,OZ);', '') + 'float2 r2=float2(U2.y,f.H12(seed.xy*61.7+seed.z*13.1)); ' + VIDA + ' float d=length(U-0.5)*2; float anel=smoothstep(0.16,0,abs(d-lerp(0.25,0.85,vida))); return 0.3*anel*(1-vida)*(1-smoothstep(900,1400,D));')
     p = FX + '/SM_LR_RainField'; m = E.load_asset(p); bb = m.get_bounding_box(); log('malha', m.get_num_triangles(0), 'uvs', m.get_num_tex_coords(0) if hasattr(m, 'get_num_tex_coords') else '?', bb.min, bb.max); m.set_material(0, a); E.save_loaded_asset(m, False)
     for x in (a, b): s = ML.get_statistics(x); log(x.get_name(), 'instrucoes', s.num_vertex_shader_instructions, s.num_pixel_shader_instructions)
     log('chuva ok')

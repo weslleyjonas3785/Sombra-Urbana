@@ -67,6 +67,16 @@ Microsoft Rocketbox, licença MIT (modelos e animações de andar, conversar, te
 - MoCap Online Free Animation Pack, de MoCap Online (sem arma). Licença padrão da Fab.
 - Pistol and Rifle Locomotion, de Kingboars (com arma). Licença padrão da Fab.
 
+## Comida das lanchonetes
+Modular Burger Builder Kit, da InvertedButtonStudios (peças do hamburguer, batata, lata e bandeja). Licença padrão da Fab.
+
+## Barras da tela
+Sue Health Bar (material das barras de vida, estamina, sede e fome). Licença padrão da Fab.
+
+## Referências (nenhum arquivo delas vai no jogo)
+- Advanced Crosshair System, da CT Game: ideia da mira que abre ao andar e atirar.
+- Core Systems, de Kingboars: comparado com a vida e a estamina do jogo.
+
 ## Chuva
 Rain, da LumioLab (malha e contas da gota). Licença padrão da Fab.
 
@@ -77,6 +87,9 @@ Rain, da LumioLab (malha e contas da gota). Licença padrão da Fab.
 
 ## Sons
 Joseph SARDIN - BigSoundBank.com. Os demais efeitos foram feitos pelos scripts em `Ferramentas/sons`.
+
+## Música
+Lights at Night, de Tsorthan Grove (OpenGameArt), CC0. Toca na tela inicial.
 
 ## Outros
 - Animações, armas e efeitos dos modelos de projeto da Unreal Engine (Epic Games).

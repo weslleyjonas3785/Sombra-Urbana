@@ -1,0 +1,149 @@
+;; ASSALTO AO BANCO: um ator destes por banco (posto por roubo/3d_banco.py). Conta reféns, alarme, broca, os 2 minutos e a fuga.
+;; Fase: 0 normal  1 rendendo, alarme ainda ligado  2 alarme desligado  3 broca furando  4 cofre aberto (2 min)  5 alarme tocou (1 min para sumir)  6 policia procurando  7 banco fechado, volta depois
+classe BP_Assalto : Actor
+var Jog BP_Ladrao
+var TemJog bool
+var Fase int
+var T float
+var Controle float = 100
+var Mortos int
+var Preso bool
+var Gente BP_Pedestre[]
+var Lugar Vector[]
+var Giros Rotator[]
+var PCs BP_Coisa[]
+var Certo int
+var Chave int
+var Pronto bool
+var Rel float
+var Bip int
+var TmpI int
+var TmpN int
+var Raio float = 2600
+comp Som AudioComponent
+fn Monta ()
+fn Prepara ()
+fn Rende (forca:float)
+fn Segura () -> sim:bool
+fn Morreu ()
+fn Computador (c:BP_Coisa)
+fn Toca (seg:float)
+fn Broca ()
+fn CofreAbriu ()
+fn Acaba ()
+fn Pula ()
+fn Conta (dt:float)
+---
+(event EventTick (DeltaSeconds)
+  (if (not G.Pronto)
+    (S.Rel (+ G.Rel DeltaSeconds))
+    (if (> G.Rel 1.0) (!Monta))
+    (else (if (> G.Fase 0) (!Conta DeltaSeconds)))))
+
+;; guarda quem e do banco e onde cada um fica
+(fn Monta ()
+  (bind j (Utilities|Casting|CastToBP_Ladrao (Game|GetPlayerPawn 0))
+    (:then
+      (S.Jog j) (S.TemJog true) (S.Pronto true) (S.Rel 0.0)
+      (for p (@BP_Ladrao.Pessoas j)
+        (if (and (> (@BP_Pedestre.Banco p) 0) (< ($dist p self) 4500.0))
+          ($add G.Gente p) ($add G.Lugar ($loc p)) ($add G.Giros (Transformation|GetActorRotation p))
+          (@BP_Pedestre=Assalto self p)))
+      (for c (@BP_Ladrao.Coisas j)
+        (if (and (== (@BP_Coisa.Tipo c) 20) (< ($dist c self) 4500.0)) ($add G.PCs c)))
+      (!Prepara))))
+
+;; sorteia o computador do alarme e quem esta com a chave
+(fn Prepara ()
+  (S.Fase 0) (S.Mortos 0) (S.Preso false) (S.Controle 100.0) (S.TmpN 0)
+  (S.Certo (Math|Random|RandomIntegerInRange 0 ($max 0 (- ($len G.PCs) 1))))
+  (for c G.PCs (@BP_Coisa=Estado 0 c) (@BP_Coisa=Ativo true c))
+  (for p G.Gente (if (== (@BP_Pedestre.Banco p) 2) (S.TmpN (+ G.TmpN 1))))
+  (S.Chave (Math|Random|RandomIntegerInRange 1 ($max 1 G.TmpN)))
+  (S.TmpN 0)
+  (for p G.Gente
+    (if (== (@BP_Pedestre.Banco p) 2)
+      (S.TmpN (+ G.TmpN 1))
+      (if (== G.TmpN G.Chave) (@BP_Pedestre!Ganha p "Chave do corredor" 0)))
+    (if (== (@BP_Pedestre.Banco p) 3) (@BP_Pedestre!Ganha p "Pistola do segurança" 900))))
+
+(fn Segura () (return (and (> G.Fase 0) (and (< G.Fase 5) (> G.Controle 0.0)))))
+
+;; alguem do banco foi rendido ou esta na mira
+(fn Rende (forca)
+  (if (== G.Fase 0)
+    (S.Fase 1) (S.T 90.0) (S.Controle 100.0)
+    (@BP_Ladrao!Avisa G.Jog "ASSALTO! Quebre as câmeras e desligue o alarme em um dos computadores"))
+  (S.Controle ($min 100.0 (+ G.Controle forca))))
+
+(fn Morreu ()
+  (S.Mortos (+ G.Mortos 1))
+  (S.Controle ($max 5.0 (- G.Controle 35.0)))
+  (if (and (< G.Fase 5) (< ($rf 0.0 1.0) (+ 0.1 (* 0.25 ($f G.Mortos)))))
+    (!Toca 15.0)
+    (@BP_Ladrao!Avisa G.Jog "Você matou alguém: acionaram o alarme e vem muita polícia!")))
+
+(fn Computador (c)
+  (S.TmpN 0) (S.TmpI -1)
+  (for k G.PCs (if (== k c) (S.TmpI G.TmpN)) (S.TmpN (+ G.TmpN 1)))
+  (@BP_Coisa=Ativo false c) (@BP_Coisa=Estado 1 c)
+  (if (== G.TmpI G.Certo)
+    (if (<= G.Fase 1) (S.Fase 2))
+    ($snd {som:alarme_desligado} (@BP_Coisa.Centro c))
+    (@BP_Ladrao!Avisa G.Jog "Alarme desligado! Reviste os funcionários: um deles tem a chave do corredor")
+    (else ($snd2 {som:bip_erro})
+      (@BP_Ladrao!Avisa G.Jog "O alarme não é neste computador. Tente outro"))))
+
+;; dispara o alarme; a policia chega ao fim de seg segundos
+(fn Toca (seg)
+  (if (< G.Fase 5)
+    (S.Fase 5) (S.T seg)
+    ($poesom G.Som {som:alarme_loop}) ($ligasom G.Som)))
+
+(fn Broca ()
+  (if (<= G.Fase 1)
+    (!Toca 15.0)
+    (@BP_Ladrao!Avisa G.Jog "O alarme estava ligado! A polícia foi chamada")
+    (elif (== G.Fase 2) (S.Fase 3)
+      (@BP_Ladrao!Avisa G.Jog "Broca furando. Volte e mantenha a arma apontada para os reféns!"))))
+
+(fn CofreAbriu ()
+  (@BP_Ladrao!Avisa G.Jog "A porta do cofre foi aberta, seja rápido")
+  (if (< G.Fase 5) (S.Fase 4) (S.T 120.0)))
+
+;; ninguem na mira tempo demais: um refem pega o celular
+(fn Pula ()
+  (S.TmpN 0)
+  (for p G.Gente
+    (if (and (== G.TmpN 0) (and (!= (@BP_Pedestre.Estado p) 14) (or (== (@BP_Pedestre.Estado p) 2) (== (@BP_Pedestre.Estado p) 5))))
+      (S.TmpN 1) (@BP_Pedestre!Ouve p)))
+  (S.Controle 45.0)
+  (if (== G.TmpN 1) (@BP_Ladrao!Avisa G.Jog "Um refém está ligando para a polícia! Aponte a arma para ele")))
+
+(fn Conta (dt)
+  (if (and (>= G.Fase 1) (<= G.Fase 4))
+    (if (< ($dist self G.Jog) 1700.0) (@BP_Ladrao=NoBanco (+ ($agora) 0.5) G.Jog))
+    (S.Controle (- G.Controle (* dt (select G.Preso 1.7 2.9))))
+    (if (<= G.Controle 0.0) (!Pula))
+    (if (> (@BP_Ladrao.Procurado G.Jog) 0) (S.Fase 6) (S.T 300.0) (@BP_Ladrao!Cerco G.Jog ($loc) 300.0))
+    (if (> (@BP_Ladrao.FasePrisao G.Jog) 0) (!Acaba)))
+  (if (or (== G.Fase 1) (or (== G.Fase 4) (or (== G.Fase 5) (== G.Fase 6)))) (S.T (- G.T dt)))
+  (if (and (== G.Fase 4) (and (< G.T 10.0) (!= G.Bip ($i G.T)))) (S.Bip ($i G.T)) ($snd2 {som:bip}))
+  (if (and (== G.Fase 1) (<= G.T 0.0))
+    (!Toca 15.0) (@BP_Ladrao!Avisa G.Jog "Um funcionário apertou o alarme! Fuja"))
+  (if (and (== G.Fase 4) (<= G.T 0.0))
+    (!Toca 60.0) (@BP_Ladrao!Avisa G.Jog "O alarme disparou! Você tem 1 minuto para fugir e se esconder"))
+  ;; as viaturas saem antes, para chegar quando o minuto acaba
+  (if (and (== G.Fase 5) (<= G.T 12.0))
+    (S.Fase 6) (S.T 312.0) (@BP_Ladrao!Cerco G.Jog ($loc) 312.0))
+  (if (== G.Fase 6)
+    (if (< G.T 250.0) ($parasom G.Som))
+    (if (or (and (< G.T 295.0) (== (@BP_Ladrao.Procurado G.Jog) 0)) (> (@BP_Ladrao.FasePrisao G.Jog) 0)) (!Acaba)))
+  (if (== G.Fase 7)
+    (S.T (- G.T dt))
+    (if (and (< G.T 0.0) (> ($dist self G.Jog) 9000.0))
+      (S.TmpI 0)
+      (for p G.Gente (@BP_Pedestre!Refaz p ($get G.Lugar G.TmpI) ($get G.Giros G.TmpI)) (S.TmpI (+ G.TmpI 1)))
+      (!Prepara))))
+
+(fn Acaba () ($parasom G.Som) (S.Fase 7) (S.T 1200.0))

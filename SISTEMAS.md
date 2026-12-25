@@ -79,6 +79,30 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Banco: porta dos funcionários, antessala, cofre gigante, mesa de dinheiro | `roubo/3_becos.py`: `anexo_banco`, `cofre_banco`; porta que gira em `coisa.bp` (Tipo 6) | nível, `BP_Coisa` | `banco` |
 | Objetos encostados na mesa ou prateleira (rode sempre depois de mudar objetos) | `roubo/3c_assenta.py -Editor` | nível | `loja` |
 | Alarme fechado ou aberto; aviso "só no modo roubo" | `coisa.bp`: `CaixaAlarme`; `jogador.bp`: `SoNoRoubo`, `Procura`, `AchaCarro` | `BP_Coisa`, `BP_Ladrao` | `loja` |
+| Assalto ao banco: alarme, 2 minutos, reféns, busca da polícia | `roubo/assalto.bp`: `Conta` (tempos), `Rende`, `Morreu`, `Pula`; ações do jogador em `jogador.bp`: `Aborda`, `PortaBanco`, `Cerco` | `BP_Assalto`, `BP_Ladrao` | `assalto` |
+| Segurança, funcionários, computadores e corredor do banco | `roubo/3d_banco.py -Editor` (depois de `3_povoar.py` e `3_becos.py`) | nível, pasta `Assalto` | `assalto` |
+| Fome e sede (quanto gastam), comidas e bebidas da lanchonete | `jogador.bp`: `Vitais`, `Come`, `Extras`, `PNome`, `PPreco` | `BP_Ladrao` | `tela` |
+| Colete leve, médio e pesado (1, 2, 3 barras) | `jogador.bp`: `Ganha`, `Ferir`, `PoeColete`; barras em `hud.bp`: `Corpo` | `BP_Ladrao`, `BP_MapaHUD` | `tela` |
+| Lanches nas mesas e na mão, cores das barras da tela | `roubo/3e_lanches.py -Editor` (`CORES`, `junta`); mão em `roubo/pega.json` + `pega.py` | `Roubo/Modelos`, `Roubo/Fx/MI_barra_*`, nível pasta `Lanches` | `tela` |
+| Mira que abre ao andar e atirar | `jogador.bp`: `MiraArma`, `Atira` (`Espalha`); tela em `hud.bp`: `Jogo` | `BP_Ladrao`, `BP_MapaHUD` | `tiro` |
+| Minimapa e barras de vida, estamina, sede e fome | `hud.bp`: `Mini`, `Ponto`, `Corpo`, `Barra4`; ícones em `roubo/icones.py` | `BP_MapaHUD` | `tela` |
+| Mão esquerda na arma (onde segura, dobra dos dedos) | `personagens/ue_14_maos_arma.py -Editor` (`PEGA`); depois `testes\jogar.ps1 mao` mede e `$env:MEDIDA=1` compensa | `Roubo/Anim/A_mira_*`, `ABP_TP_*` | `mao` |
+| Tronco firme com arma; andar de lado e de costas sem virar a arma | `personagens/ue_12_mira.py -Editor`; `jogador.bp`: `Jogando` (`Firme`, `VelQ`, `Inclina`) | `BP_Ladrao` | `firme`, `pes` |
+| Policial aponta a arma para o jogador | `policial.bp`: `MiraPol` | `BP_Policial` | `punho` |
+| Algemar (até 1,5 m, com E, gasta uma algema) | `jogador.bp`: `Procura`, `Aborda`, `Conclui` (15); `pessoa.bp`: `Algema`; modelo: `personagens/ue_13_algemas.py -Editor` | `BP_Ladrao`, `BP_Pedestre` | `algemar` |
+| Não sair do modo roubo com a polícia atrás | `jogador.bp`: `Jogando` ("com a policia atras") | `BP_Ladrao` | `trava` |
+| Celular na mão de quem liga para a polícia | `roubo/3g_fone.py` (Python comum: posição) e `2_blueprints.py`; `pessoa.bp`: `PoeFone`, `LargaTelefone` | `BP_Pedestre` | `fone`, `ligacao` |
+| Onde a partida nova começa (Bairro Europa, 3 lugares para roubar) | `roubo/3f_inicio.py -Editor` (`PERTO`, `OLHA`); `jogador.bp`: `Clica` | nível, `BP_Ladrao` | `inicio` |
+| Voltar no mesmo lugar, com o carro que estava usando | `jogador.bp`: `CarroComigo`, `VoltaCarro`, `SalvaJogo`, `CarregaJogo`; `progresso.bp` | `BP_Ladrao`, `BP_Progresso` | `volta` |
+| Jogador sentado dirigindo, mãos girando o volante | pose: `$env:POSES='volante'` em `personagens/ue_4_acoes.py`; `viatura.bp`: `Pega`, `Dirige` | `BP_Carro` | `volante`, `cabecas` |
+| Música da tela inicial | `sons/2c_musica.py`, depois `3_importar.py` (`$env:SO='musica'`) e `4_volumes.py` (volume); quem toca: `jogador.bp`: `MudaTela` | `Sons/musica_menu_loop` | `horas` |
+| Carros na tela inicial (tirados a pedido) | fotos e trajeto em `menu/3a_fotos.py` e `menu/3_carros.py`, fora de uso | | |
+| Cano da arma no alvo ao mirar | `jogador.bp`: `MiraArma`; giro e punho de cada arma: `YAW` em `roubo/2_blueprints.py` | `BP_Ladrao` | `pernas` |
+| Mochilas (3 tamanhos), colete e guarda-chuvas: modelos | `personagens/ue_11_objetos.py -Editor` | `Roubo/Modelos` | `tela`, `chuvas` |
+| Quem abre guarda-chuva | `pessoa.bp`: `MexeGC`, `AbreGC`; pose: `$env:POSES='guarda'` em `personagens/ue_4_acoes.py` | `BP_Pedestre` | `chuvas` |
+| Céu: nuvens e estrelas | `mapa/ue_8_ceu.py -Editor` (`COBRE`) | `Roubo/Fx/M_Nuvens` | `chuvas` |
+| Altura de quem está sentado nos carros | `cidade/5_tetos.py` (Python comum) e `cidade/5_bancos.py -Editor` (`FOLGA`) | nível | `carro` |
+| Tom e nitidez das vozes (mulher mais aguda, homem mais grave) | `sons/2_nitidez.py`, entre `1_vozes.py` e `3_importar.py` | `Sons` | `ligacao` |
 | Becos, portas dos fundos, casas, cofre do banco, moitas, desmanche | `roubo/3_becos.py -Editor` | nível | `loja`, `banco`, `casa` |
 
 ## Sons, vozes, árvores, pés
@@ -110,7 +134,7 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 
 | # | Sistema | Ficha (`Docs/gdd/`) | Situação | O que existe / o que falta |
 |---|---|---|---|---|
-| 1 | Mundo e mapa | `01_mundo_e_mapa.md` | ✅ | Mapa com nomes, valores e marcação; lojas, banco, museu e casas com interior. Falta minimapa |
+| 1 | Mundo e mapa | `01_mundo_e_mapa.md` | ✅ | Mapa com nomes, valores e marcação; lojas, banco, museu e casas com interior. |
 | 2 | Dia, noite e chuva | `02_dia_noite_clima.md` | ✅ | Relógio, chuva, vento, lojas que fecham |
 | 3 | Modo Roubo, alarme, portas | `03_roubo.md` | ✅ | |
 | 4 | Loot e inventário | `04_loot_inventario.md` | ✅ | Mochila em quadrados (Tab), porta-malas e venda |
@@ -118,7 +142,7 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | 6 | Polícia | `06_policia.md` | 🟡 | Vai ao último lugar em que você foi visto. Não persegue de carro |
 | 7 | Receptador e dinheiro | `07_receptador_dinheiro.md` | ✅ | |
 | 8 | Prisão, morte, dívidas | `08_prisao_morte_dividas.md` | 🟡 | Prisão, multa, delegacia e reboque. Sem dívida |
-| 9 | Fome, sede, energia | `09_sobrevivencia.md` | 🟡 | Comida e água recuperam. Não há fome obrigatória |
+| 9 | Fome, sede, energia | `09_sobrevivencia.md` | ✅ | Fome e sede gastam devagar e mais ao correr |
 | 10 | Empregos | `10_empregos.md` | ⬜ | |
 | 11 | Livros de habilidade | `11_livros_habilidade.md` | 🟡 | Só elétrica veicular |
 | 12 | Lojas e equipamentos | `12_lojas_equipamentos.md` | ✅ | |

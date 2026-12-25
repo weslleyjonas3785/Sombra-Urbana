@@ -9,7 +9,7 @@ MW, MH = json.load(open(os.path.join(A, '..', 'mapa', 'layout.json'), encoding='
 TR = dict(OX='%.1f' % (MW * 50), OY='%.1f' % (MH * 50), LX='%.1f' % (MW * 100), LY='%.1f' % (MH * 100), NX=str(MW // 12), NY=str(MH // 12 + 1))
 _L = json.load(open(os.path.join(A, '..', 'mapa', 'layout.json'), encoding='utf-8'))['bairros']; _h = unreal.get_default_object(E.load_blueprint_class('/Game/Mapa/Jogo/BP_MapaHUD'))
 VERM = {b['nome'].upper() for b in _L if b['cor'] == 'vermelho'}; TR['VERM'] = '|'.join('true' if str(n).upper() in VERM else 'false' for n in _h.get_editor_property('Nomes')); log('areas vermelhas', TR['VERM'].count('true'), 'de', len(VERM))
-ORDEM = ['ajustes', 'progresso', 'impacto', 'fogo', 'coisa', 'mundo', 'jogador', 'policial', 'pessoa', 'viatura', 'hud']
+ORDEM = ['ajustes', 'progresso', 'impacto', 'fogo', 'coisa', 'mundo', 'jogador', 'policial', 'pessoa', 'viatura', 'assalto', 'hud']
 SO = [x for x in os.environ.get('SO', '').split(',') if x] or ORDEM
 bps = {n: kit.BP(os.path.join(A, n + '.bp'), TR) for n in ORDEM}
 for b in bps.values(): b.cria()
@@ -17,6 +17,8 @@ for b in bps.values(): b.declara()
 enc = json.load(open(os.path.join(A, 'encaixes.json')))
 poe = lambda o, **k: [o.set_editor_property(a, b) for a, b in k.items()]
 giro = lambda e: R(*e['giro'])
+
+NUV = 300.0          # tamanho da cupula de nuvens
 
 
 def luz(o, cor, forca, raio, vis=False): poe(o, intensity_units=unreal.LightUnits.CANDELAS, intensity=forca, attenuation_radius=raio, light_color=unreal.Color(r=cor[0], g=cor[1], b=cor[2], a=255), cast_shadows=False, visible=vis)
@@ -31,26 +33,29 @@ def malha(o, m, e=None, vis=True):
 def touca(o):
     # cabeca de balaclava: o corpo do SKM_Ladrao com tudo invisivel menos a cabeca
     sm = E.load_asset('/Game/Pessoas/Modelos/SKM_Ladrao'); su = E.load_asset('/Game/Roubo/Modelos/M_invisivel'); o.set_skeletal_mesh_asset(sm)
-    poe(o, override_materials=[x.material_interface if 'head' in str(x.material_slot_name).lower() else su for x in sm.materials], visible=False); o.set_collision_profile_name('NoCollision')
+    poe(o, override_materials=[x.material_interface if 'head' in str(x.material_slot_name).lower() else su for x in sm.materials], visible=False, bounds_scale=3.0); o.set_collision_profile_name('NoCollision')
 
 
 def modelos():
     m = bps['jogador'].modelo; touca(m['Touca'])
-    lad = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'ladrao.json'))); malha(m['Costas'], lad['costas']['malha'], lad['costas']); malha(m['Alicate'], lad['alicate']['malha'], lad['alicate'], False); malha(m['MalhaArma'], enc['pistola']['malha'], enc['pistola'], False)
+    lad = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'ladrao.json'))); malha(m['Costas'], '/Game/Roubo/Modelos/SM_mochila_p', lad['costas']); malha(m['ColeteM'], '/Game/Roubo/Modelos/SM_colete_corpo', lad['costas'], False); malha(m['Alicate'], lad['alicate']['malha'], lad['alicate'], False); malha(m['MalhaArma'], enc['pistola']['malha'], enc['pistola'], False)
     luz(m['Clarao'], (255, 190, 90), 40.0, 900.0); poe(m['Clarao'], relative_location=V(30, 0, 8)); poe(m['SomAcao'], auto_activate=False); poe(m['SomCidade'], auto_activate=False, volume_multiplier=1.0); malha(m['NaMao'], '/Game/Modelos/caixa/SM_caixa', None, False)
+    malha(m['Algemas'], '/Game/Roubo/Modelos/SM_algemas_m', None, False)
     m = bps['policial'].modelo
     malha(m['Pistola'], enc['pistola']['malha'], enc['pistola']); luz(m['Clarao'], (255, 190, 90), 40.0, 900.0); poe(m['Voz'], auto_activate=False)
-    m = bps['pessoa'].modelo; poe(m['Voz'], auto_activate=False, relative_location=V(0, 0, 160))
+    m = bps['pessoa'].modelo; poe(m['Voz'], auto_activate=False, relative_location=V(0, 0, 160)); malha(m['Guarda'], None, None, False); malha(m['Algemas'], None, None, False); malha(m['Fone'], '/Game/Modelos/celular/SM_celular', None, False); poe(m['Guarda'], ld_max_draw_distance=9000.0)
+    poe(bps['assalto'].modelo['Som'], auto_activate=False)
     m = bps['viatura'].modelo; touca(m['Touca'])
     for n in ('Motorista', 'Carona'):
         poe(m[n], relative_rotation=R(0, 0, -90), animation_mode=unreal.AnimationMode.ANIMATION_SINGLE_NODE, ld_max_draw_distance=4500.0, visibility_based_anim_tick_option=unreal.VisibilityBasedAnimTickOption.ONLY_TICK_POSE_WHEN_RENDERED, enable_update_rate_optimizations=True, cast_shadow=False); m[n].set_collision_profile_name('NoCollision')
     poe(m['Motor'], auto_activate=False, volume_multiplier=1.0); m['Motor'].set_sound(E.load_asset('/Game/Roubo/Sons/motor_loop')); poe(m['Sirene'], auto_activate=False); m['Sirene'].set_sound(E.load_asset('/Game/Roubo/Sons/sirene_loop'))
     luz(m['LuzA'], (255, 20, 20), 120.0, 1400.0); luz(m['LuzB'], (20, 60, 255), 120.0, 1400.0); poe(m['LuzA'], relative_location=V(-20, -40, 175)); poe(m['LuzB'], relative_location=V(-20, 40, 175))
-    m = bps['coisa'].modelo; m['Malha'].set_collision_profile_name('BlockAll'); poe(m['Malha'], mobility=unreal.ComponentMobility.MOVABLE); poe(m['Som'], auto_activate=False); malha(m['Extra'], None, None, False)
+    m = bps['coisa'].modelo; m['Malha'].set_collision_profile_name('BlockAll'); poe(m['Malha'], mobility=unreal.ComponentMobility.MOVABLE); poe(m['Som'], auto_activate=False); malha(m['Extra'], None, None, False); malha(m['Fagulha'], '/Game/Roubo/Modelos/SM_fagulha', None, False); poe(m['Fagulha'], relative_location=V(0, -150, 140), cast_shadow=False); luz(m['FagLuz'], (255, 180, 80), 30.0, 500.0); poe(m['FagLuz'], relative_location=V(0, -170, 140))
     m = bps['mundo'].modelo; F = '/Game/Roubo/Fx/M_'; SM = '/Game/Roubo/Modelos/SM_'
     for n, x in (('Riscos', 'Gota'), ('Respingo', 'Respingo')):      # chuva: mapa/ue_7_chuva.py
         malha(m[n], '/Game/Roubo/Fx/SM_LR_RainField', None, False); m[n].set_material(0, E.load_asset('/Game/Roubo/Fx/M_Chuva' + x)); poe(m[n], cast_shadow=False, bounds_scale=60.0, translucency_sort_priority=5)
     poe(m['Teto'], projection_type=unreal.CameraProjectionMode.ORTHOGRAPHIC, ortho_width=6000.0, capture_source=unreal.SceneCaptureSource.SCS_SCENE_DEPTH, capture_every_frame=False, capture_on_movement=False, texture_target=E.load_asset('/Game/Roubo/Fx/RT_Teto'))
+    malha(m['Nuvens'], '/Engine/EngineSky/SM_SkySphere'); m['Nuvens'].set_material(0, E.load_asset('/Game/Roubo/Fx/M_Nuvens')); poe(m['Nuvens'], relative_scale3d=V(NUV, NUV, NUV), cast_shadow=False, bounds_scale=4.0, translucency_sort_priority=-10, affect_distance_field_lighting=False)
     for n, x in (('SomChuva', 'amb_chuva_loop'), ('SomVento', 'amb_vento_loop')): poe(m[n], auto_activate=False); m[n].set_sound(E.load_asset('/Game/Roubo/Sons/' + x))
     for i in range(14): luz(m['L%d' % i], (255, 196, 120), 700.0, 2200.0)
     m = bps['fogo'].modelo
@@ -68,7 +73,8 @@ def modelos():
 def corpo(b, quem, anim):
     c = unreal.get_default_object(b.generated_class()); m = c.mesh
     m.set_skeletal_mesh_asset(E.load_asset('/Game/Pessoas/Modelos/SKM_' + quem))
-    poe(m, override_materials=[], animation_mode=unreal.AnimationMode.ANIMATION_BLUEPRINT, anim_class=E.load_blueprint_class('/Game/Roubo/Anim/' + anim), relative_location=V(0, 0, -95), relative_rotation=R(0, 0, -90)); return c
+    poe(m, override_materials=[], animation_mode=unreal.AnimationMode.ANIMATION_BLUEPRINT, anim_class=E.load_blueprint_class('/Game/Roubo/Anim/' + anim), relative_location=V(0, 0, -95), relative_rotation=R(0, 0, -90),
+        bounds_scale=3.0, visibility_based_anim_tick_option=unreal.VisibilityBasedAnimTickOption.ALWAYS_TICK_POSE_AND_REFRESH_BONES); return c      # sem isto o corpo some e as pernas param quando a camera chega perto (mira)
 
 
 def fase2():
@@ -77,18 +83,20 @@ def fase2():
     for n in SO: bps[n].escreve()
     kit.B.compile_blueprint(bps['jogador'].b); o = corpo(bps['jogador'].b, 'Male_Adult_08', 'ABP_Unarmed_RB')      # corpo do jogador (viatura.bp, Jogad, usa o mesmo)
     ca = [(i, x) for i, x in enumerate(o.mesh.get_skeletal_mesh_asset().materials) if 'body' not in str(x.material_slot_name).lower()]; poe(o, Cab=[i for i, _ in ca], CabMat=[x.material_interface for _, x in ca]); log('cabeca', [(i, str(x.material_slot_name)) for i, x in ca])
-    poe(o.character_movement, braking_deceleration_flying=500.0, max_fly_speed=210.0, max_acceleration=1100.0, braking_deceleration_walking=1000.0, ground_friction=6.0, rotation_rate=R(0, 0, 460))      # arranca, freia e vira sem tranco
-    ar = [enc[k] for k in ('pistola', 'pistola', 'escopeta', 'submetralhadora', 'fuzil')]; so = lambda *n: [E.load_asset('/Game/Roubo/Sons/' + x) for x in n]
+    poe(o.character_movement, braking_deceleration_flying=500.0, max_fly_speed=210.0, max_acceleration=950.0, braking_deceleration_walking=850.0, ground_friction=5.0, rotation_rate=R(0, 0, 400))      # arranca, freia e vira sem tranco
+    ARS = ('pistola', 'pistola', 'escopeta', 'submetralhadora', 'fuzil'); YAW = dict(pistola=(-90.0, (0, 0, 0)), escopeta=(0.0, (-17, 0, 15)), submetralhadora=(180.0, (4, 0, 9)), fuzil=(0.0, (-13, 0, 8)))      # igual a ARMAS de 1_encaixes.py
+    ar = [enc[k] for k in ARS]; so = lambda *n: [E.load_asset('/Game/Roubo/Sons/' + x) for x in n]
     lad = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'ladrao.json'))); poe(o, PosMoc=[V(*lad[k]['pos']) for k in ('costas', 'mao')], GiroMoc=[giro(lad[k]) for k in ('costas', 'mao')])
-    poe(o, MalhasArma=[E.load_asset(a['malha']) for a in ar], PosArma=[V(*a['pos']) for a in ar], GiroArma=[giro(a) for a in ar], EscArma=[a['esc'] for a in ar], SonsTiro=so('tiro_pistola', 'tiro_pistola', 'tiro_escopeta', 'tiro_smg', 'tiro_fuzil'), SonsRecarga=so('recarga_pistola', 'recarga_pistola', 'recarga_escopeta', 'recarga_fuzil', 'recarga_fuzil'))
+    poe(o, MalhasArma=[E.load_asset(a['malha']) for a in ar], PosArma=[V(*a['pos']) for a in ar], GiroArma=[giro(a) for a in ar], EscArma=[a['esc'] for a in ar], YawCano=[YAW[k][0] for k in ARS], Punho=[V(*YAW[k][1]) for k in ARS], SonsTiro=so('tiro_pistola', 'tiro_pistola', 'tiro_escopeta', 'tiro_smg', 'tiro_fuzil'), SonsRecarga=so('recarga_pistola', 'recarga_pistola', 'recarga_escopeta', 'recarga_fuzil', 'recarga_fuzil'))
     reg = lambda i: {os.path.basename(x).split('.')[0]: x for x in E.list_assets('/Game/Roubo/Sons' + i, False) if '/voz_' in x}
     pt, en, es = reg(''), reg('/en'), reg('/es'); ks = [k for k in sorted(pt) if k in en and k in es]; ps = lambda d: [E.load_asset(d[k]) for k in ks]
     poe(o, VozPt=ps(pt), VozEn=ps(en), VozEs=ps(es)); log('vozes com 3 idiomas', len(ks), 'de', len(pt))
     import idiomas, importlib; a, b, c = importlib.reload(idiomas).listas(); kit.B.compile_blueprint(bps['hud'].b); poe(unreal.get_default_object(bps['hud'].b.generated_class()), FrPt=a, FrEn=b, FrEs=c); log('frases', len(a))
-    o = corpo(bps['policial'].b, 'Police_Male_06', 'ABP_TP_Pistol_RB')
+    fo = json.load(open(os.path.join(A, 'fone.json'))); gd = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'guarda.json'))); kit.B.compile_blueprint(bps['pessoa'].b); poe(unreal.get_default_object(bps['pessoa'].b.generated_class()), PosGC=[V(*gd[k]['pos']) for k in 'mf'], GiroGC=[giro(gd[k]) for k in 'mf'], PosFone=[V(*q['pos']) for q in fo], GiroFone=[unreal.Rotator(*q['giro']) for q in fo])
+    o = corpo(bps['policial'].b, 'Police_Male_06', 'ABP_TP_Pistol_RB'); poe(o, GiroP=giro(enc['pistola']))
     poe(o, auto_possess_ai=unreal.AutoPossessAI.PLACED_IN_WORLD_OR_SPAWNED, use_controller_rotation_yaw=False); o.capsule_component.set_capsule_size(34, 96); o.capsule_component.set_collision_response_to_channel(unreal.CollisionChannel.ECC_VISIBILITY, unreal.CollisionResponseType.ECR_BLOCK); o.capsule_component.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE); o.mesh.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE)
     poe(o.character_movement, orient_rotation_to_movement=True, rotation_rate=R(0, 0, 420), max_walk_speed=400.0)
-    for n in ('jogador', 'policial', 'coisa', 'mundo', 'fogo', 'viatura', 'pessoa', 'impacto', 'hud'): kit.B.compile_blueprint(bps[n].b); E.save_loaded_asset(bps[n].b, False)
+    for n in ('jogador', 'policial', 'coisa', 'mundo', 'fogo', 'viatura', 'pessoa', 'impacto', 'assalto', 'hud'): kit.B.compile_blueprint(bps[n].b); E.save_loaded_asset(bps[n].b, False)
     gm = E.load_asset('/Game/ThirdPerson/Blueprints/BP_ThirdPersonGameMode'); poe(unreal.get_default_object(gm.generated_class()), default_pawn_class=bps['jogador'].b.generated_class(), hud_class=bps['hud'].b.generated_class())
     kit.B.compile_blueprint(gm); E.save_loaded_asset(gm, False)
     o = unreal.get_default_object(bps['jogador'].b.generated_class()); log('conferindo jogador', len(o.get_editor_property('MalhasArma')), o.mesh.get_skeletal_mesh_asset().get_name(), [str(x) for x in o.get_editor_property('NomeArma')])

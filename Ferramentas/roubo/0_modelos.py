@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """ROUBO 0 (rodar.ps1 roubo/0_modelos.py -Editor): modelos feitos por codigo (casa que se compra, chuva, quadro de efeito, portas) e o icone do desmanche."""
-import os, sys, unreal
+import math, os, sys, unreal
 A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(A, '..', 'mapa')); import malha
 E = unreal.EditorAssetLibrary; unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(['/Game'], True)
 D = {'fx': '/Game/Roubo/Fx/M_Fumaca', 'chuva': '/Game/Roubo/Fx/M_Chuva', 'vidro_loja': '/Game/Mapa/Materiais/M_VidroLoja'}
@@ -69,6 +69,14 @@ def tijolo():                # bloco de macos de dinheiro com cinta
     return M
 
 
+def fagulha():                # leque de faiscas da furadeira, saindo para -Y
+    import random; q = random.Random(5); M = malha.Malha()
+    for i in range(46):
+        g, h, c = q.uniform(0, 6.28), q.uniform(.15, .95), q.uniform(.18, .75); d = malha.norm((math.cos(g) * h, -1, math.sin(g) * h + .15)); a = q.uniform(.02, .25); w = .004; l = malha.norm(malha.X(d, (0, 0, 1)))
+        p = [tuple(d[k] * r + l[k] * s for k in range(3)) for r, s in ((a, -w), (a, w), (a + c * .5, w), (a + c * .5, -w))]; M.face(p, 'luz_farol', (0, 0, 1)); M.face(p, 'luz_farol', (0, 0, -1))
+    return M
+
+
 def expositor():             # apoio do colar: base e encosto
     M = malha.Malha(); M.caixa(0, 0, 0, .2, .1, .012, 'escuro', fundo=True); M.caixa(0, .018, .012, .17, .012, .22, 'escuro', fundo=True); return M
 
@@ -77,7 +85,7 @@ def camera():                # camera de seguranca; a lente olha para +X
     M = malha.Malha(); M.caixa(0, 0, -.07, .34, .13, .14, 'branco', fundo=True); M.caixa(.04, 0, .075, .42, .17, .02, 'branco', fundo=True); M.caixa(.18, 0, -.05, .03, .1, .1, 'escuro', fundo=True); M.caixa(.2, 0, -.022, .02, .045, .045, 'cobre', fundo=True); M.caixa(.197, .042, .03, .012, .018, .018, 'vermelho', fundo=True); M.caixa(-.1, 0, .09, .05, .05, .22, 'escuro', fundo=True); return M
 
 
-for n, m, nan in (('barras', barras(), False), ('tijolo', tijolo(), False), ('expositor', expositor(), False), ('alarme_fechado', alarme(), False), ('alarme_aberto', alarme(True), False), ('papelao', papelao(), False), ('armario', armario(), False), ('armario_aberto', armario(True), False), ('camera', camera(), False), ('casa', malha.casa_nossa(), True), ('quadro', malha.quadro(), False), ('chuva', malha.cortina(), False), ('porta_casa', folha(1.0, 2.1, 'madeira'), False), ('porta_garagem', folha(3.6, 2.5, 'chapa'), False), ('porta_enrolar', enrolar(2.7, 3.0), False)):
+for n, m, nan in (('barras', barras(), False), ('tijolo', tijolo(), False), ('expositor', expositor(), False), ('fagulha', fagulha(), False), ('alarme_fechado', alarme(), False), ('alarme_aberto', alarme(True), False), ('papelao', papelao(), False), ('armario', armario(), False), ('armario_aberto', armario(True), False), ('camera', camera(), False), ('casa', malha.casa_nossa(), True), ('quadro', malha.quadro(), False), ('chuva', malha.cortina(), False), ('porta_casa', folha(1.0, 2.1, 'madeira'), False), ('porta_garagem', folha(3.6, 2.5, 'chapa'), False), ('porta_enrolar', enrolar(2.7, 3.0), False)):
     malha.salvar(m, '/Game/Roubo/Modelos/SM_' + n, mat, nanite=nan, colisao=n not in ('quadro', 'chuva'))
 for arq, n in (('icone_desmanche', 'T_IconeDesmanche'), ('icone_orelha', 'T_Orelha'), ('icone_condominio', 'T_IconeCondominio'), ('icone_itens', 'T_Itens')):
     t = unreal.AssetImportTask(); t.filename, t.destination_path, t.destination_name = os.path.join(A, arq + '.png'), '/Game/Roubo/Fx', n; t.automated = t.replace_existing = True; t.save = False

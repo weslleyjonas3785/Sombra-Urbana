@@ -43,6 +43,11 @@ fn Xingado ()
 fn VaiEmbora ()
 fn RevistaBau ()
 fn Levar (dt:float) -> onde:Vector
+var Procura bool
+var Busca Vector
+var ProxBusca float
+var GiroP Rotator
+fn MiraPol ()
 ---
 (event EventBeginPlay
   (S.Tom (Math|Random|RandomIntegerInRange 0 1))
@@ -62,7 +67,16 @@ fn Levar (dt:float) -> onde:Vector
     (if (> G.Agora G.FlashAte) (Rendering|SetVisibility G.Clarao false))
     (if (and G.Anda G.Livre) (Pawn|Input|AddMovementInput self G.Dir))
     (if (> G.Relogio 0.25) (S.Relogio 0.0) (!Pensa))
-    (if (or G.Ve (not G.Anda)) (!Encara DeltaSeconds))))
+    (if (or G.Ve (not G.Anda)) (!Encara DeltaSeconds))
+    (!MiraPol)))
+
+;; o cano da pistola aponta para o peito do jogador
+(fn MiraPol ()
+  (bind mao (Transformation|GetWorldLocation G.Pistola))
+  (bind dir (- (+ ($loc G.Jog) ($vec 0.0 0.0 (select (@BP_Ladrao.Agachado G.Jog) -20.0 25.0))) mao))
+  (if (and (and G.Ve (< G.Estado 3)) (and (< (@BP_Ladrao.FasePrisao G.Jog) 2) (> ($dot ($fwd) ($norm dir)) 0.55)))
+    (Transformation|SetWorldRotation G.Pistola (Math|Rotator|CombineRotators ($rot 0.0 0.0 -90.0) (Math|Rotator|MakeRotFromX dir)))
+    (else (Transformation|SetRelativeRotation G.Pistola G.GiroP))))
 
 (fn Encara (dt)
   (bind r (Math|Rotator|FindLookatRotation (Transformation|GetActorLocation) (Transformation|GetActorLocation G.Jog)))
@@ -85,7 +99,15 @@ fn Levar (dt:float) -> onde:Vector
   (S.D (Math|Vector|Distance(Vector) eu ele))
   (bind (h tapado) (Collision|LineTraceByChannel (+ eu (Math|Vector|MakeVector 0.0 0.0 65.0)) (+ ele (Math|Vector|MakeVector 0.0 0.0 (select (@BP_Ladrao.Agachado G.Jog) -15.0 45.0))) :ActorsToIgnore (Utilities|Array|MakeArray G.Jog)))
   (S.Ve (and (not tapado) (and (< G.D (select (@BP_Ladrao.Vermelha G.Jog) 7500.0 5500.0)) (and (not (@BP_Ladrao.Escondido G.Jog)) (or (not (@BP_Ladrao.Oculto G.Jog)) (< G.D 220.0))))))
-  (S.Alvo (select G.Ve ele (@BP_Ladrao.UltimoVisto G.Jog)))
+  ;; procurando (cerco ao banco): so enxerga para a frente e ate 32 m, para dar para se esconder
+  (if (and G.Ve (and (> (@BP_Ladrao.BuscaAte G.Jog) G.Agora) (> (- G.Agora (@BP_Ladrao.VistoEm G.Jog)) 4.0)))
+    (S.Ve (or (< G.D 500.0) (and (< G.D 3200.0) (> ($dot (Transformation|GetActorForwardVector) ($norm (- ele eu))) 0.25)))))
+  ;; cerco ao banco: primeiro entram la; depois cada um patrulha um pedaco em volta ate o tempo acabar
+  (S.Procura (and (not G.Ve) (and (> (@BP_Ladrao.BuscaAte G.Jog) G.Agora) (< (@BP_Ladrao.InvadeAte G.Jog) G.Agora))))
+  (if (and G.Procura (> G.Agora G.ProxBusca))
+    (S.ProxBusca (+ G.Agora ($rf 9.0 17.0)))
+    (S.Busca (+ (@BP_Ladrao.UltimoVisto G.Jog) ($vec ($rf -4300.0 4300.0) ($rf -4300.0 4300.0) 0.0))))
+  (S.Alvo (select G.Ve ele (select G.Procura G.Busca (@BP_Ladrao.UltimoVisto G.Jog))))
   (if (< G.Estado 3)
     (if (> (@BP_Ladrao.FasePrisao G.Jog) 1) (S.Estado 0) (if (!= (@BP_Ladrao.Policial G.Jog) self) (!RevistaBau))
       (elif (@BP_Ladrao.Rendido G.Jog)
@@ -94,7 +116,7 @@ fn Levar (dt:float) -> onde:Vector
           (else (!VaiAte ele 90.0 260.0)))
         (elif (>= (@BP_Ladrao.Forca G.Jog) 2)
           (S.Estado 1)
-          (if (and G.Ve (< G.D 1700.0)) (!Para) (else (!VaiAte G.Alvo 250.0 520.0)))
+          (if (and G.Ve (< G.D 1700.0)) (!Para) (else (!VaiAte G.Alvo 250.0 (select G.Procura 330.0 520.0))))
           (if (and G.Ve (and (< G.D 3500.0) (> G.Agora G.ProxTiro))) (!Atira))
           (else
             (S.Estado 0)

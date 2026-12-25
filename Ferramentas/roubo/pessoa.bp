@@ -49,6 +49,7 @@ var AnMedo AnimSequence
 var MedoAte float
 var AnCorre AnimSequence
 var AnLiga AnimSequence
+var TmpF int
 var AnMorre AnimSequence
 var SomSocorro SoundWave
 var SomMedo SoundWave
@@ -120,6 +121,34 @@ fn Esbarra ()
 fn Susto ()
 fn Estranha ()
 fn Ouve ()
+;; banco: 1 cliente  2 funcionario  3 seguranca. Estado 14: algemado de joelhos
+var Banco int
+var Assalto BP_Assalto
+var Solto bool = true
+fn Refem () -> sim:bool
+fn AvisaBanco (forca:float)
+fn AvisaMorte ()
+fn Ganha (n:string v:int)
+fn Algema ()
+fn Refaz (onde:Vector giro:Rotator)
+;; guarda-chuva: 3 em cada 4 pessoas abrem o seu quando chove; o resto corre para se abrigar. PosGC/GiroGC (homem, mulher) vem de personagens/guarda.json
+var GC bool
+var SortC bool
+var GCMalhas StaticMesh[] = /Game/Roubo/Modelos/SM_guarda_0|/Game/Roubo/Modelos/SM_guarda_1|/Game/Roubo/Modelos/SM_guarda_2|/Game/Roubo/Modelos/SM_guarda_3
+var PosGC Vector[]
+var GiroGC Rotator[]
+var AndaG AnimSequence
+var ParaG AnimSequence
+var VelG float
+comp Guarda StaticMeshComponent
+comp Algemas StaticMeshComponent
+comp Fone StaticMeshComponent
+var PosFone Vector[]
+var GiroFone Rotator[]
+fn PoeFone (k:int)
+fn AbreGC ()
+fn FechaGC ()
+fn MexeGC ()
 ---
 (event EventBeginPlay
   (S.Rotas (Actor|GetAllActorsWithTag :Tag "RotaPedestre"))
@@ -148,13 +177,14 @@ fn Ouve ()
   (!Age DeltaSeconds)
   (if (> G.Relogio 0.3)
     (S.Relogio 0.0)
-    (if (or (== G.Estado 0) (or (== G.Estado 1) (or (== G.Estado 11) (== G.Estado 10)))) (!Vigia) (if (or (< G.Estado 2) (> G.Estado 9)) (!Susto)) (if (or (< G.Estado 2) (> G.Estado 9)) (!Esbarra) (!Papo)))
+    (if (or (== G.Estado 0) (or (== G.Estado 1) (or (== G.Estado 11) (== G.Estado 10)))) (!Vigia) (if (or (< G.Estado 2) (and (> G.Estado 9) (!= G.Estado 14))) (!Susto)) (if (or (< G.Estado 2) (and (> G.Estado 9) (!= G.Estado 14))) (!Esbarra) (!Papo)))
     (if (== G.Estado 12) (!Acorda))
     (if (and (!= G.Estado 12) (and (not G.Fixo) (not G.Interno)))
       (if (and (and (not G.Coruja) (> (@BP_Ladrao.Noite G.Jog) 0.5)) (> ($dist self G.Jog) 5000.0)) (!Sumir))
       (if (> (Transformation|GetDistanceTo self G.Jog) 13500.0) (!Recicla)))))
 
 (fn Age (dt)
+  (if (or (== G.Estado 2) (== G.Estado 5)) (S.Solto (not (!Refem))) (if (not G.Solto) (S.T ($max G.T 3.0))))
   (switch int G.Estado
     (:0 (!Anda dt))
     (:1 (S.Tempo (- G.Tempo dt))
@@ -169,7 +199,7 @@ fn Ouve ()
     (:2 (S.T (- G.T dt))
       (!ViraPara (Transformation|GetActorLocation G.Jog) dt)
       (if (and (> (@BP_Ladrao.Barulho G.Jog) ($agora)) (< ($dist self G.Jog) 5000.0)) (S.MedoAte (+ ($agora) 8.0)) (S.T 99.0) (!Poe 7 G.AnMedo true ($rf 9.0 16.0)) (if (Math|Random|RandomBool) (!Fala G.SomMedo)))
-      (if (and (== G.Estado 2) (or (< G.T 0.0) (and G.Roubado (> (Transformation|GetDistanceTo self G.Jog) 420.0))))
+      (if (and (== G.Estado 2) (or (< G.T 0.0) (and (and G.Solto G.Roubado) (> (Transformation|GetDistanceTo self G.Jog) 420.0))))
         ;; vendedor ou cliente que ficou sem ninguem apontando para ele: pega o celular e liga
         (if (and (or G.Fixo G.Interno) (and (not (@BP_Ladrao.Ligando G.Jog)) (== (@BP_Ladrao.Procurado G.Jog) 0))) (!Ouve) (else (!Foge true)))))
     (:3 (!Corre dt))
@@ -178,7 +208,7 @@ fn Ouve ()
       (!ViraPara (Transformation|GetActorLocation G.Jog) dt)
       (if (and (> G.LigEt 0) (< G.T 0.3)) (S.LigEt 0)
         (if G.Mulher ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_f_cell_phone_textmessage} true) (else ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_m_cell_phone_textmessage} true))))
-      (if (and (== G.LigEt 0) (> G.T 2.3)) (S.LigEt 1) ($play G.Corpo G.AnLiga true) (!Fala {som:chamando}))
+      (if (and (== G.LigEt 0) (> G.T 2.3)) (S.LigEt 1) (!PoeFone 1) ($play G.Corpo G.AnLiga true) (!Fala {som:chamando}))
       (if (and (== G.LigEt 1) (> G.T 4.75)) (S.LigEt 2) ($snd {som:atende} ($loc)) (!Fala {som:voz_atendente}))
       (if (and (== G.LigEt 2) (> G.T 7.5)) (S.LigEt 3) (S.Ligou true) (!Fala G.SomLiga))
       (if (> G.T 13.7)
@@ -197,8 +227,11 @@ fn Ouve ()
     (:13 (S.T (- G.T dt))
       (!ViraPara ($loc G.Jog) dt)
       (if (< G.T 0.0) (!Foge false) (S.T 4.5) (S.LigaDepois true)))
+    (:14 (S.T (+ G.T dt)) (if (> G.T 0.55) ($vis G.Algemas true))
+      ;; na rua: bem longe do jogador e depois de um tempo, consegue se soltar
+      (if (and (and (== G.Banco 0) (> G.T 90.0)) (> (Transformation|GetDistanceTo self G.Jog) 6000.0)) (!Foge false)))
     (:7 (S.T (- G.T dt))
-      (if (< G.T 0.0) (!Foge true)))
+      (if (< G.T 0.0) (if (!Refem) (!Poe 5 G.AnDeita false 30.0) (else (!Foge true)))))
     (:Default)))
 
 (fn PegaCurva (r)
@@ -217,6 +250,11 @@ fn Ouve ()
   (if (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.3) (Utilities|Array|Add G.ItNomes "Fone de ouvido") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 60 300))))
 
 (fn Poe (e an volta tempo)
+  (if (and G.GC (> e 1)) (!FechaGC))
+  (if (!= e 14) ($vis G.Algemas false))
+  ;; ligando para a policia: o celular aparece na mao (posicao em roubo/fone.json, feita por 3g_fone.py)
+  ($vis G.Fone (== e 4))
+  (if (== e 4) (!PoeFone 0))
   (S.Estado e)
   (S.T tempo)
   (Actor|Tick|SetActorTickInterval self 0.0)
@@ -274,7 +312,7 @@ fn Ouve ()
   (bind agora (Utilities|Time|GetGameTimeinSeconds))
   ;; loja fechada de noite; chuva; sirene passando perto
   (if (and G.Fecha (and (> (@BP_Ladrao.Noite G.Jog) 0.5) (> ($dist self G.Jog) 1600.0))) (!Sumir))
-  (if (and (not (or G.Fixo G.Interno)) (and (< G.Estado 2) (> (@BP_Ladrao.Chuva G.Jog) 0.35))) (!Abriga))
+  (if (and (not (or G.Fixo G.Interno)) (< G.Estado 2)) (!MexeGC))
   (if (and (< G.Estado 2) (and (@BP_Ladrao.TemSirene G.Jog) (not (or G.Fixo G.Interno))))
     (if (and (< ($dist self (@BP_Ladrao.Escolhida G.Jog)) 2600.0) (< ($rf 0.0 1.0) 0.5))
       (S.Perigo ($loc (@BP_Ladrao.Escolhida G.Jog)))
@@ -284,11 +322,11 @@ fn Ouve ()
     (if (< G.TmpD 4500.0)
       (bind olho (+ (Transformation|GetActorLocation) (Math|Vector|MakeVector 0.0 0.0 160.0)))
       (bind (h tapado) (Collision|LineTraceByChannel olho (+ (Transformation|GetActorLocation G.Jog) (Math|Vector|MakeVector 0.0 0.0 (select (@BP_Ladrao.Agachado G.Jog) -15.0 55.0))) :ActorsToIgnore (Utilities|Array|MakeArray G.Jog)))
-      (if (or (> (@BP_Ladrao.Barulho G.Jog) agora) (and (and (not tapado) (not (@BP_Ladrao.Oculto G.Jog))) (and (< G.TmpD (select (@BP_Ladrao.Agachado G.Jog) 1500.0 2600.0)) (> ($dot (Transformation|GetActorForwardVector) (Math|Vector|Normalize (- ($loc G.Jog) ($loc)))) (select (@BP_Ladrao.Agachado G.Jog) 0.3 -0.15)))))
+      (if (or (> (@BP_Ladrao.Barulho G.Jog) agora) (and (and (not tapado) (and (not (@BP_Ladrao.Oculto G.Jog)) (or (> G.Banco 0) (< (@BP_Ladrao.NoBanco G.Jog) agora)))) (and (< G.TmpD (select (@BP_Ladrao.Agachado G.Jog) 1500.0 2600.0)) (> ($dot (Transformation|GetActorForwardVector) (Math|Vector|Normalize (- ($loc G.Jog) ($loc)))) (select (@BP_Ladrao.Agachado G.Jog) 0.3 -0.15)))))
         (S.Viu true)
         (S.Perigo ($loc G.Jog))
         (if G.Pm (!ViraPolicial)
-          (elif (and (> G.TmpD 550.0) (and (not (or (@BP_Ladrao.Ligando G.Jog) (and (> (@BP_Ladrao.Barulho G.Jog) agora) (< G.TmpD 1800.0)))) (== (@BP_Ladrao.Procurado G.Jog) 0)))
+          (elif (and (and (> G.TmpD 550.0) (not (!Refem))) (and (not (or (@BP_Ladrao.Ligando G.Jog) (and (> (@BP_Ladrao.Barulho G.Jog) agora) (< G.TmpD 1800.0)))) (== (@BP_Ladrao.Procurado G.Jog) 0)))
             (@BP_Ladrao=Ligando true G.Jog)
             (S.Ligou false)
             (!Poe 4 G.AnLiga true 0.0)
@@ -349,9 +387,14 @@ fn Ouve ()
             ($play G.Corpo G.AnimAnda true)
             (Components|Animation|SetPlayRate G.Corpo (/ G.VelBase G.VelNatural))))))))
 
+(fn PoeFone (k)
+  (S.TmpF (+ k (select G.Mulher 2 0)))
+  (if (< G.TmpF ($len G.PosFone)) (Transformation|AttachComponentToComponent G.Fone G.Corpo "Bip01-R-Hand") (Transformation|SetRelativeLocationAndRotation G.Fone ($get G.PosFone G.TmpF) ($get G.GiroFone G.TmpF))))
+
 (fn LargaTelefone ()
   (if (== G.Estado 4)
     (@BP_Ladrao=Ligando false G.Jog)
+    ($vis G.Fone false)
     (Audio|Components|Audio|Stop G.Voz)
     (bind solta (Utilities|Casting|CastToBP_Coisa (Game|SpawnActorfromClass {cls:/Game/Roubo/BP_Coisa} (Math|Transform|MakeTransform (+ (+ ($loc) ($vec 0.0 0.0 2.0)) (* (Transformation|GetActorForwardVector) 45.0)) ($rot 0.0 0.0 40.0)) "AlwaysSpawn"))
       (:then (@BP_Coisa!Vira solta {obj:/Game/Modelos/celular/SM_celular})))))
@@ -372,17 +415,19 @@ fn Ouve ()
       ($snd {som:digitando} ($loc)))))
 
 (fn Ameaca ()
+  (!AvisaBanco 5.0)
   (if G.Pm (!ViraPolicial)
     (elif (== G.Estado 2) (S.T 7.0)
-      (elif (and (and (!= G.Estado 5) (!= G.Estado 6)) (not (and (== G.Estado 7) (< ($agora) G.MedoAte))))
+      (elif (and (and (!= G.Estado 14) (and (!= G.Estado 5) (!= G.Estado 6))) (not (and (== G.Estado 7) (< ($agora) G.MedoAte))))
         (!LargaTelefone)
         (S.Viu true)
         (!Poe 2 G.AnMaos true 7.0)
         (if (Math|Random|RandomBool) (!Fala G.SomMedo))))))
 
 (fn Deita ()
+  (!AvisaBanco 12.0)
   (if G.Pm (!ViraPolicial)
-    (elif (and (!= G.Estado 5) (!= G.Estado 6))
+    (elif (and (!= G.Estado 14) (and (!= G.Estado 5) (!= G.Estado 6)))
       (!LargaTelefone)
       (S.Viu true)
       (!Poe 5 G.AnDeita false (Math|Random|RandomFloatInRange 25.0 40.0))
@@ -404,6 +449,7 @@ fn Ouve ()
       (elif (<= G.Vida 0.0)
         (!LargaTelefone)
         (!Poe 6 G.AnMorre false 0.0)
+        (!AvisaMorte)
         (Audio|Components|Audio|Stop G.Voz)
         (Collision|SetActorEnableCollision self false)
         (else (!Foge true))))))
@@ -581,3 +627,66 @@ fn Ouve ()
   (bind (b1 b2 b3 b4 onde) ($hit h))
   (S.ChaoZ (select b (select (< (.z onde) (+ (.z eu) 55.0)) (.z onde) (.z eu)) (.z eu)))
   (S.DZalvo ($clamp (+ G.DZ (- G.ChaoZ (.z eu))) -80.0 80.0)))
+
+;; ------------------------------------------------------------ assalto ao banco (assalto.bp)
+(fn Refem ()
+  (if (> G.Banco 0)
+    (Utilities|IsValid G.Assalto
+      (:"Is Valid" (return (and (> (@BP_Assalto.Fase G.Assalto) 0) (and (< (@BP_Assalto.Fase G.Assalto) 5) (> (@BP_Assalto.Controle G.Assalto) 0.0)))))
+      (:"Is Not Valid" (return false)))
+    (else (return false))))
+
+(fn AvisaBanco (forca)
+  (if (> G.Banco 0) (Utilities|IsValid G.Assalto (:"Is Valid" (@BP_Assalto!Rende G.Assalto forca)))))
+
+(fn AvisaMorte ()
+  (if (>= G.Banco 2) (Utilities|IsValid G.Assalto (:"Is Valid" (@BP_Assalto!Morreu G.Assalto)))))
+
+(fn Ganha (n v) ($add G.ItNomes n) ($add G.ItValores v))
+
+(fn Algema ()
+  (!LargaTelefone)
+  (S.Viu true)
+  (if (== G.Banco 3) (S.Roubado true) ($clear G.ItNomes) ($clear G.ItValores))
+  ;; maos para tras com a algema nos pulsos (malhas de personagens/ue_13_algemas.py)
+  (Transformation|AttachComponentToComponent G.Algemas G.Corpo "Bip01-R-Hand")
+  (if G.Mulher (Components|StaticMesh|SetStaticMesh G.Algemas {obj:/Game/Roubo/Modelos/SM_algemas_f}) (!Poe 14 {obj:/Game/Pessoas/Animacoes/A_f_algemado} false 0.0)
+    (else (Components|StaticMesh|SetStaticMesh G.Algemas {obj:/Game/Roubo/Modelos/SM_algemas_m}) (!Poe 14 {obj:/Game/Pessoas/Animacoes/A_m_algemado} false 0.0)))
+  (Utilities|IsValid G.Assalto (:"Is Valid" (@BP_Assalto=Preso true G.Assalto))))
+
+;; o banco reabre: todos voltam ao lugar
+(fn Refaz (onde giro)
+  (!LargaTelefone) (!Renova) ($vis G.Algemas false)
+  ($some self false) ($col self true)
+  ($go self onde) (Transformation|SetActorRotation :NewRotation giro)
+  (Components|Animation|SetPlayRate G.Corpo 1.0)
+  (!Comeca))
+
+;; ------------------------------------------------------------ guarda-chuva
+(fn MexeGC ()
+  (bind ch (@BP_Ladrao.Chuva G.Jog))
+  (if (and G.GC (< ch 0.12))
+    (!FechaGC) ($play G.Corpo (select (== G.Estado 1) G.AnimPara G.AnimAnda) true) (Components|Animation|SetPlayRate G.Corpo (select (== G.Estado 1) 1.0 (/ G.VelBase G.VelNatural))))
+  (if (< ch 0.05) (S.SortC false))
+  (if (and (> ch 0.18) (not G.SortC))
+    (S.SortC true)
+    (if (< ($rf 0.0 1.0) 0.76) (!AbreGC))
+    (elif (and (> ch 0.35) (not G.GC)) (!Abriga))))
+
+(fn AbreGC ()
+  (S.GC true) (S.AndaG G.AnimAnda) (S.ParaG G.AnimPara) (S.VelG G.VelNatural)
+  (if G.Mulher
+    (S.AnimAnda {obj:/Game/Pessoas/Animacoes/A_f_guarda_anda}) (S.AnimPara {obj:/Game/Pessoas/Animacoes/A_f_guarda_para}) (S.VelNatural 124.0)
+    (else (S.AnimAnda {obj:/Game/Pessoas/Animacoes/A_m_guarda_anda}) (S.AnimPara {obj:/Game/Pessoas/Animacoes/A_m_guarda_para}) (S.VelNatural 137.0)))
+  (Components|StaticMesh|SetStaticMesh G.Guarda ($get G.GCMalhas ($ri 0 3)))
+  (Transformation|AttachComponentToComponent G.Guarda G.Corpo "Bip01-R-Hand")
+  (bind k (select G.Mulher 1 0))
+  (Transformation|SetRelativeLocationAndRotation G.Guarda ($get G.PosGC k) ($get G.GiroGC k))
+  ($vis G.Guarda true)
+  ($play G.Corpo (select (== G.Estado 1) G.AnimPara G.AnimAnda) true)
+  (Components|Animation|SetPlayRate G.Corpo (select (== G.Estado 1) 1.0 (/ G.VelBase G.VelNatural))))
+
+(fn FechaGC ()
+  (if G.GC
+    (S.GC false) ($vis G.Guarda false)
+    (S.AnimAnda G.AndaG) (S.AnimPara G.ParaG) (S.VelNatural G.VelG)))

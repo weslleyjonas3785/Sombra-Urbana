@@ -3,6 +3,57 @@
 Frase nova no jogo: acrescente aqui e rode 2_blueprints.py com $env:SO='hud'. Espacos nas pontas contam (use _ no lugar deles).
 As falas gravadas ficam em sons/1_vozes.py."""
 T = '''
+Algemas (prender quem se rendeu)|Handcuffs (restrain someone who surrendered)|Esposas (inmovilizar a quien se rindió)
+Algemas|Handcuffs|Esposas
+Hambúrguer|Burger|Hamburguesa
+X-bacon|Bacon burger|Hamburguesa con tocino
+Batata frita|French fries|Papas fritas
+Refrigerante|Soda|Refresco
+Suco natural|Fresh juice|Jugo natural
+Suco|Juice|Jugo
+Café|Coffee|Café
+Colete leve (1 barra)|Light vest (1 bar)|Chaleco ligero (1 barra)
+Colete médio (2 barras)|Medium vest (2 bars)|Chaleco medio (2 barras)
+Colete pesado (3 barras)|Heavy vest (3 bars)|Chaleco pesado (3 barras)
+Colete médio|Medium vest|Chaleco medio
+Colete pesado|Heavy vest|Chaleco pesado
+O QUE VAI QUERER?|WHAT WILL YOU HAVE?|¿QUÉ VA A PEDIR?
+Algemar|Handcuff|Esposar
+Algemando|Handcuffing|Esposando
+A polícia está atrás de você. Despiste antes de tirar a máscara|The police are after you. Lose them before taking off the mask|La policía te persigue. Despístala antes de quitarte la máscara
+Chegue mais perto para algemar|Get closer to handcuff|Acércate más para esposar
+Pessoa algemada. Aperte E para revistar|Person handcuffed. Press E to search|Persona esposada. Pulsa E para registrar
+A pessoa escapou. A algema continua com você|They got away. You still have the handcuffs|Se escapó. Las esposas siguen contigo
+Revistar o funcionário|Search the employee|Registrar al empleado
+Procurar o alarme no computador|Look for the alarm on the computer|Buscar la alarma en el ordenador
+Procurando o alarme no computador|Looking for the alarm on the computer|Buscando la alarma en el ordenador
+Abrir a porta trancada (chave do corredor)|Open the locked door (corridor key)|Abrir la puerta cerrada (llave del pasillo)
+Porta trancada. Reviste os funcionários: um deles tem a chave|Locked. Search the employees: one of them has the key|Puerta cerrada. Registra a los empleados: uno tiene la llave
+Furando a fechadura (com a chave é na hora)|Drilling the lock (the key is instant)|Taladrando la cerradura (con la llave es al instante)
++ Chave do corredor: abre a porta que leva ao cofre|+ Corridor key: opens the door to the vault|+ Llave del pasillo: abre la puerta que lleva a la bóveda
++ Pistola do segurança e 24 balas|+ Guard's pistol and 24 rounds|+ Pistola del guardia y 24 balas
+Segurança algemado: você pegou o celular e a pistola dele|Guard handcuffed: you took his phone and pistol|Guardia esposado: tomaste su teléfono y su pistola
+A porta do cofre foi aberta, seja rápido|The vault door is open, be quick|La puerta de la bóveda está abierta, date prisa
+ASSALTO! Quebre as câmeras e desligue o alarme em um dos computadores|HEIST! Break the cameras and turn off the alarm on one of the computers|¡ASALTO! Rompe las cámaras y apaga la alarma en uno de los ordenadores
+Você matou alguém: acionaram o alarme e vem muita polícia!|You killed someone: the alarm went off and lots of police are coming!|Mataste a alguien: activaron la alarma y viene mucha policía
+Alarme desligado! Reviste os funcionários: um deles tem a chave do corredor|Alarm off! Search the employees: one has the corridor key|¡Alarma apagada! Registra a los empleados: uno tiene la llave del pasillo
+O alarme não é neste computador. Tente outro|The alarm is not on this computer. Try another|La alarma no está en este ordenador. Prueba otro
+O alarme estava ligado! A polícia foi chamada|The alarm was on! The police were called|¡La alarma estaba encendida! Llamaron a la policía
+Broca furando. Volte e mantenha a arma apontada para os reféns!|Drill running. Go back and keep your gun on the hostages!|Taladro en marcha. ¡Vuelve y apunta a los rehenes!
+Um refém está ligando para a polícia! Aponte a arma para ele|A hostage is calling the police! Aim at them|¡Un rehén llama a la policía! Apúntale
+Um funcionário apertou o alarme! Fuja|An employee hit the alarm! Run|¡Un empleado activó la alarma! Huye
+O alarme disparou! Você tem 1 minuto para fugir e se esconder|The alarm went off! You have 1 minute to escape and hide|¡Sonó la alarma! Tienes 1 minuto para huir y esconderte
+Reféns sob controle: mantenha a arma apontada|Hostages under control: keep aiming|Rehenes bajo control: sigue apuntando
+O alarme toca em_|Alarm goes off in_|La alarma suena en_
+FUJA E SE ESCONDA|RUN AND HIDE|HUYE Y ESCÓNDETE
+A polícia chega em_|Police arrive in_|La policía llega en_
+Polícia procurando_|Police searching_|Policía buscando_
+Você está com sede. Compre uma bebida numa lanchonete|You are thirsty. Buy a drink at a diner|Tienes sed. Compra una bebida en una cafetería
+Você está com fome. Compre um lanche numa lanchonete|You are hungry. Buy food at a diner|Tienes hambre. Compra comida en una cafetería
+Sem munição para esta arma. A loja de armas vende.|No ammo for this weapon. The gun shop sells it.|Sin munición para esta arma. La armería la vende.
+O colete foi destruído!|Your vest was destroyed!|¡El chaleco quedó destruido!
+Chave do corredor|Corridor key|Llave del pasillo
+Pistola do segurança|Guard's pistol|Pistola del guardia
 SOMBRA URBANA|URBAN SHADOW|SOMBRA URBANA
 Você precisa estar no modo roubo: segure G|You need to be in robbery mode: hold G|Necesitas estar en modo robo: mantén G
 só no modo roubo: segure G|robbery mode only: hold G|solo en modo robo: mantén G
@@ -68,7 +119,7 @@ Furadeira___10 peças|Drill___10 parts|Taladro___10 piezas
 Broca gigante___40 peças|Giant drill___40 parts|Broca gigante___40 piezas
 ___comprado|___owned|___comprado
 ___tem_|___you have_|___tienes_
-Você começa sem nada. Entre em casa e use o notebook. M abre o mapa, G liga o modo roubo.|You start with nothing. Go home and use the laptop. M opens the map, hold G for robbery mode.|Empiezas sin nada. Entra en casa y usa el portátil. M abre el mapa, G activa el modo robo.
+Você começa sem nada. Há 3 lugares para roubar aqui perto. M abre o mapa, com a sua casa marcada; G liga o modo roubo.|You start with nothing. There are 3 places to rob nearby. M opens the map, with your home marked; hold G for robbery mode.|Empiezas sin nada. Hay 3 lugares para robar cerca. M abre el mapa, con tu casa marcada; G activa el modo robo.
 Clique ou 1 a 5: pega um______E: pega tudo______botão direito: sai|Click or 1 to 5: take one______E: take all______right button: close|Clic o 1 a 5: toma uno______E: toma todo______botón derecho: salir
 Seu dinheiro: R$_|Your money: R$_|Tu dinero: R$_
 Clique para escolher______E ou botão direito: volta|Click to choose______E or right button: back|Clic para elegir______E o botón derecho: volver

@@ -59,6 +59,7 @@ fn Confere ()
 fn Dorme ()
 fn PoeHora (h:float)
 fn PoeChuva (c:float)
+comp Nuvens StaticMeshComponent
 ---
 (event EventBeginPlay
   (!PegaJogador)
@@ -87,6 +88,7 @@ fn PoeChuva (c:float)
     (S.Hora (+ G.Hora (* DeltaSeconds (select (and (> G.Hora 6.0) (< G.Hora 19.0)) 0.0054 0.0092))))
     (if (>= G.Hora 24.0) (S.Hora (- G.Hora 24.0)))
     (!Clima DeltaSeconds))
+  (Transformation|SetWorldLocation G.Nuvens (* (Camera|GetCameraLocation (Game|GetPlayerCameraManager 0)) ($vec 1.0 1.0 0.0)))
   (S.TC (+ G.TC DeltaSeconds)) (S.TL (+ G.TL DeltaSeconds)) (S.T5 (+ G.T5 DeltaSeconds))
   (if (> G.TC 3.0) (S.TC 0.0) (!Ceu))
   (if (> G.TL 0.4) (S.TL 0.0) (!Acende))
@@ -103,9 +105,9 @@ fn PoeChuva (c:float)
     (Rendering|Components|Light|SetLightColor G.Sol "(R=0.5,G=0.66,B=1.0,A=1.0)")
     (else
       (Transformation|SetWorldRotation G.Sol ($rot 0.0 (* G.Alt -1.0) (+ -70.0 (* 13.846 (- G.Hora 6.0)))))
-      (Rendering|Components|Light|SetIntensity G.Sol (* (* 9.0 ($clamp (/ G.Alt 14.0) 0.02 1.0)) (- 1.0 (* 0.72 G.Chuva))))
+      (Rendering|Components|Light|SetIntensity G.Sol (* (* 9.0 ($clamp (/ G.Alt 14.0) 0.02 1.0)) (- 1.0 (* 0.5 G.Chuva))))
       (Rendering|Components|Light|SetLightColor G.Sol (Math|Color|MakeColor 1.0 (+ 0.55 (* 0.41 ($clamp (/ G.Alt 25.0) 0.0 1.0))) (+ 0.3 (* 0.58 ($clamp (/ G.Alt 25.0) 0.0 1.0))) 1.0))))
-  (Rendering|Components|ExponentialHeightFog|SetFogDensity G.Nev (+ 0.012 (* 0.03 G.Chuva)))
+  (Rendering|Components|ExponentialHeightFog|SetFogDensity G.Nev (+ 0.012 (* 0.008 G.Chuva)))
   (@BP_Ladrao=Noite G.Noite G.Jog))
 
 ;; mapa de alturas visto de cima, tirado quando a camera anda 9 m: a chuva nao atravessa telhado e o respingo sabe onde esta o chao

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """MENU 2 (rodar.ps1 menu/ue_2_menu.py -Editor): importa menu/pronto e cria M_Menu, a tela inicial que se mexe.
-Tudo acontece no codigo CENA: camera que balanca, nuvens, chuva, agua, asfalto molhado, luzes, carros passando, relampago e o personagem respirando.
+Tudo acontece no codigo CENA: camera que balanca, nuvens, chuva, agua, asfalto molhado, luzes, relampago e o personagem respirando.
 Dia, Tarde e Chuva (0 a 1) vem de hud.bp (Inicio): a cena acompanha a hora do jogo salvo."""
 import glob, os, unreal
 A = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); P = '/Game/Roubo/Menu'; E = unreal.EditorAssetLibrary; ML = unreal.MaterialEditingLibrary; AT = unreal.AssetToolsHelpers.get_asset_tools()
@@ -32,10 +32,6 @@ if(Dia>.001){
  float3 s=lerp(ceu,lerp(float3(.90,.93,.97),float3(1,.55,.36),Tarde),smoothstep(.035,.20,lum)*.75); s=lerp(s,float3(.36,.40,.46)*(.55+3*lum),Chuva*.9);
  g=lerp(g,lerp(ceu,float3(.5,.55,.6),Chuva),saturate((.42-UV.y)/.17)*(1-M.g)*.35);
  col=lerp(col,lerp(g,s,M.g),Dia); }
-// carros descendo a avenida
-for(int i=0;i<5;i++){ float k=frac(T*.045+i*.2+.03*sin(i*7)); int vai=i%2; float t=vai?k:1-k; float2 A0=float2(.728,.335),A1=float2(.800,.47),A2=float2(.755,.76),A3=float2(.560,.99); float2 c=pow(1-t,3)*A0+3*(1-t)*(1-t)*t*A1+3*(1-t)*t*t*A2+t*t*t*A3; c.x+=(vai?-1:1)*(.004+.016*t);
- float s=.0016+.0085*t; float2 d0=(UV-c)*float2(1.778,1); float2 l=float2(s*.9,0); float g=exp(-dot(d0-l,d0-l)/(s*s*.10))+exp(-dot(d0+l,d0+l)/(s*s*.10)); float halo=exp(-dot(d0,d0)/(s*s*5)); float2 e=d0-float2(0,s*2.6); float refl=exp(-(e.x*e.x)/(s*s*1.1)-(e.y*e.y)/(s*s*7)); float some=smoothstep(0,.08,k)*smoothstep(1,.92,k);
- col+=(vai?float3(1,.86,.62):float3(1,.06,.03))*(g*1.3+halo*.16+refl*.16*N.b)*some*(1-.8*Dia*(1-.7*Tarde)); }
 // relampago distante
 float q=frac(T/11.0); float ra=(exp(-q*90)+.7*exp(-abs(q-.018)*160))*step(.35,frac(floor(T/11.0)*.618))*step(.4,Chuva); col+=M.g*ra*float3(.45,.55,.8)*(.35+col*2);
 // personagem: respira, balanca e sente o vento
@@ -48,6 +44,7 @@ col+=ch*Chuva*float3(.55,.65,.8)*.055;
 float2 vg=(UV-float2(.65,.5))*float2(1.1,1.0); col*=1-.55*(1-.6*Dia)*dot(vg,vg);
 return col;
 """
+
 tarefas = []
 for f in glob.glob(A + '/pronto/*.png'): t = unreal.AssetImportTask(); t.filename = f; t.destination_path = P; t.destination_name = os.path.basename(f)[:-4]; t.automated = t.replace_existing = True; t.save = False; tarefas.append(t)
 AT.import_asset_tasks(tarefas); X = {t.destination_name: E.load_asset(P + '/' + t.destination_name) for t in tarefas}
