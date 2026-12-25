@@ -1,0 +1,188 @@
+;; COISAS que o E usa. Tipo: 0 objeto para roubar  1 alarme  2 porta  3 cofre  4 lixeira  5 balcao de loja  9 enfeite (arma largada)
+;;       6 cofre gigante  7 notebook  8 caixa da encomenda  11 bancada  12 cama  14 porta de aco da loja (fecha a noite)  15 moita para se esconder
+;;       16 armario (Trancada = precisa de gazua e guarda coisa boa; Valor = porcentagem)  17 camera de seguranca (Estado 0 vigiando  2 deu alarme  3 quebrada)
+;; Casa: numero da casa que se compra (-1 = nao e de casa). Local: numero em layout.json, para o valor no mapa. VoltaEm: hora em que o roubo volta (20 min)
+;; Reforco da porta: 0 gazua  1 furadeira  2 alicate corta-aco       Loja: 1 ferragens  2 armas  3 receptador
+classe BP_Coisa : Actor
+var Tipo int
+var Nome string
+var Valor int
+var Ativo bool = true
+var SoRoubo bool = true
+var Alcance float = 220
+var Estado int
+var Trancada bool
+var Aberta bool
+var Reforco int
+var Loja int
+var Alarme BP_Coisa
+var Centro Vector
+var Giro float
+var Abre float = 100
+var Casa int = -1
+var Local int = -1
+var ValorBase int
+var VoltaEm float
+var EraTrancada bool
+var FuraT float
+var ItNomes string[]
+var ItValores int[]
+var T0 float
+comp Malha StaticMeshComponent
+comp Extra StaticMeshComponent
+comp Som AudioComponent
+fn Rotulo () -> t:string
+fn Some ()
+fn Desliga ()
+fn Dispara ()
+fn Destranca ()
+fn Alterna ()
+fn AbreCofre ()
+fn Vira (m:StaticMesh)
+fn Volta ()
+fn Demora ()
+fn JaRoubado (falta:float)
+fn Fura ()
+fn Enche ()
+fn Mexe (DeltaSeconds:float)
+fn Poe (n:string a:int b:int chance:float)
+fn Tira (i:int)
+fn Quebra ()
+fn Gira (dt:float)
+fn Dentro (p:Vector) -> sim:bool
+---
+(event EventBeginPlay
+  (S.EraTrancada G.Trancada) (S.ValorBase G.Valor) (S.T0 ($rf 0.0 12.0))
+  (if (== G.Tipo 17) ($tick self true))
+  (if (and (> G.Valor 0) (!= G.Tipo 16)) (S.Valor ($i (* ($f G.Valor) ($rf 0.7 1.4))))))
+
+(event EventTick (DeltaSeconds) (if (== G.Tipo 17) (!Gira DeltaSeconds) (else (!Mexe DeltaSeconds))))
+
+(fn Mexe (DeltaSeconds)
+  (S.Giro (Math|Interpolation|FInterpToConstant G.Giro (select G.Aberta G.Abre 0.0) DeltaSeconds (select (== G.Tipo 6) 60.0 190.0)))
+  (if (== G.Tipo 6) (Transformation|SetRelativeLocation G.Malha ($vec G.Giro 0.0 0.0)) (else (Transformation|SetRelativeRotation G.Malha ($rot 0.0 0.0 G.Giro))))
+  (if (> G.FuraT 0.0)
+    (S.FuraT (- G.FuraT DeltaSeconds))
+    (Transformation|SetRelativeRotation G.Extra ($rot 90.0 (* G.FuraT 700.0) 0.0))
+    (if (<= G.FuraT 0.0)
+      ($parasom G.Som) ($vis G.Extra false)
+      (S.Ativo false) (S.Aberta true)
+      ($snd {som:cofre_abre} G.Centro)
+      (bind j (Utilities|Casting|CastToBP_Ladrao (Game|GetPlayerPawn 0))
+        (:then (@BP_Ladrao=Furando false j) (@BP_Ladrao!Avisa j "O cofre abriu! A broca quebrou."))))
+    (elif (== G.Giro (select G.Aberta G.Abre 0.0)) ($tick self false))))
+
+(fn Rotulo ()
+  (switch int G.Tipo
+    (:0 (return (Utilities|String|Append "Roubar " G.Nome)))
+    (:1 (return "Desligar o alarme"))
+    (:2 (if G.Trancada
+        (return (select (== G.Reforco 0) "Arrombar a porta (gazua)" (select (== G.Reforco 1) "Furar a porta reforçada (furadeira)" "Cortar o cadeado (alicate)")))
+        (else (return (select G.Aberta "Fechar a porta" "Abrir a porta")))))
+    (:3 (return (select (== G.Estado 1) "Ver o cofre" "Abrir o cofre (gazua)")))
+    (:16 (return (select (== G.Estado 1) "Ver o armário" (select G.Trancada "Abrir o armário trancado (gazua)" "Abrir o armário"))))
+    (:4 (return "Esconder na lixeira"))
+    (:6 (return "Furar o cofre gigante (broca)"))
+    (:7 (return "Usar o notebook"))
+    (:8 (return "Pegar a caixa"))
+    (:11 (return "Usar a bancada"))
+    (:12 (return "Dormir e salvar"))
+    (:Default (return G.Nome))))
+
+(fn Some ()
+  (!Demora)
+  (S.Ativo false)
+  (Rendering|SetActorHiddenInGame self true)
+  (Collision|SetActorEnableCollision self false))
+
+(fn Desliga ()
+  (!Demora)
+  (S.Estado 1) (S.Ativo false)
+  (Audio|Components|Audio|Stop G.Som)
+  (Audio|PlaySoundatLocation {som:alarme_desligado} (Transformation|GetActorLocation)))
+
+(fn Dispara ()
+  (if (== G.Estado 0)
+    (S.Estado 2)
+    (Audio|Components|Audio|SetSound G.Som {som:alarme_loop})
+    (Audio|Components|Audio|Play G.Som)
+    (Audio|Components|Audio|StopDelayed G.Som 45.0)
+    (bind j (Utilities|Casting|CastToBP_Ladrao (Game|GetPlayerPawn 0))
+      (:then (@BP_Ladrao!ChamaPolicia j (Transformation|GetActorLocation))))))
+
+(fn Destranca ()
+  (!Demora)
+  (S.Trancada false)
+  (if (== G.Reforco 2) (Audio|PlaySoundatLocation {som:corta} G.Centro) (else (Audio|PlaySoundatLocation {som:destrancou} G.Centro)))
+  (!Alterna)
+  (Utilities|IsValid G.Alarme (:"Is Valid" (@BP_Coisa!Dispara G.Alarme))))
+
+(fn Alterna ()
+  (S.Aberta (not G.Aberta))
+  (Actor|Tick|SetActorTickEnabled self true)
+  (if G.Aberta (Audio|PlaySoundatLocation {som:porta_abre} G.Centro) (else (Audio|PlaySoundatLocation {som:porta_fecha} G.Centro))))
+
+(fn AbreCofre ()
+  (!Demora) (!Enche)
+  (S.Estado 1)
+  (if (== G.Tipo 16) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_armario_aberto}) ($snd {som:porta_abre} G.Centro)
+    (else ($snd {som:cofre_abre} G.Centro))))
+
+;; o que tem dentro do cofre (3) ou do armario (16), sorteado na hora de abrir
+(fn Poe (n a b chance)
+  (if (< ($rf 0.0 1.0) chance)
+    ($add G.ItNomes n) ($add G.ItValores ($i (* (select (== G.Tipo 16) (* 0.01 ($f G.Valor)) 1.0) ($rf ($f a) ($f b)))))))
+
+(fn Enche ()
+  ($clear G.ItNomes) ($clear G.ItValores)
+  (if (== G.Tipo 3)
+    (!Poe "Dinheiro" G.Valor G.Valor 2.0) (!Poe "Barra de ouro" 900 2200 0.5) (!Poe "Relógio de luxo" 700 1900 0.45) (!Poe "Documentos valiosos" 300 900 0.4)
+    (elif G.EraTrancada
+      (!Poe "Joias de família" 700 2100 0.8) (!Poe "Dinheiro" 300 1300 0.75) (!Poe "Câmera fotográfica" 500 1200 0.5) (!Poe "Relógio de luxo" 700 1900 0.35) (!Poe "Tablet" 400 900 0.5)
+      (else
+        (!Poe "Roupas" 30 90 0.9) (!Poe "Perfume" 50 180 0.6) (!Poe "Moedas" 10 60 0.6) (!Poe "Fone de ouvido" 60 260 0.35)))))
+
+(fn Tira (i)
+  (Utilities|Array|RemoveIndex G.ItNomes i) (Utilities|Array|RemoveIndex G.ItValores i)
+  (if (== ($len G.ItNomes) 0) (S.Ativo false)))
+
+;; camera: vira devagar de um lado para o outro; tiro quebra (volta depois de 20 minutos)
+(fn Gira (dt)
+  (if (!= G.Estado 3) (Transformation|SetRelativeRotation G.Malha ($rot 0.0 -12.0 (* 32.0 (Math|Trig|Sin(Radians) (* 0.55 (+ ($agora) G.T0))))))))
+
+(fn Quebra ()
+  (if (and (== G.Tipo 17) (!= G.Estado 3))
+    (!Demora) (S.Estado 3)
+    (Transformation|SetRelativeRotation G.Malha ($rot 25.0 -62.0 15.0))
+    ($snd {som:vidro} ($loc))))
+
+(fn Vira (m)
+  (S.Tipo 9) (S.Ativo false)
+  (Components|StaticMesh|SetStaticMesh G.Malha m)
+  (Actor|SetLifeSpan self 90.0))
+
+;; o que foi roubado volta depois de 20 minutos (BP_Mundo confere)
+(fn Demora () (if (< G.Casa 0) (S.VoltaEm (+ ($agora) 1200.0))))
+
+(fn Volta ()
+  (S.VoltaEm 0.0) (S.Ativo true) (S.Estado 0) (S.Aberta false) (S.Trancada G.EraTrancada)
+  (S.Valor (select (== G.Tipo 16) G.ValorBase ($i (* ($f G.ValorBase) ($rf 0.7 1.4)))))
+  ($clear G.ItNomes) ($clear G.ItValores)
+  (if (== G.Tipo 16) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_armario}))
+  ($some self false) ($col self true) ($tick self true))
+
+(fn JaRoubado (falta)
+  (if (== G.Tipo 0) (!Some) (elif (or (== G.Tipo 1) (or (== G.Tipo 3) (== G.Tipo 16))) (S.Estado 1) (S.Ativo false) (elif (== G.Tipo 2) (S.Trancada false) (elif (== G.Tipo 6) (S.Ativo false) (S.Aberta true) ($tick self true)))))
+  (S.VoltaEm (+ ($agora) falta)))
+
+(fn Fura ()
+  (!Demora)
+  (S.FuraT 40.0) (S.Ativo false)
+  ($vis G.Extra true)
+  ($poesom G.Som {som:furadeira_loop}) ($ligasom G.Som)
+  ($tick self true)
+  (Utilities|IsValid G.Alarme (:"Is Valid" (@BP_Coisa!Dispara G.Alarme))))
+
+;; o ponto p esta dentro da casa de 14 x 10 m onde este notebook fica? (Centro guarda o meio da casa)
+(fn Dentro (p)
+  (return (< ($vd p G.Centro) 620.0)))

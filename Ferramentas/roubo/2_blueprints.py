@@ -1,0 +1,100 @@
+# -*- coding: utf-8 -*-
+"""ROUBO 2 (rodar.ps1 roubo/2_blueprints.py -Editor): monta os Blueprints a partir dos textos .bp desta pasta.
+Um so: $env:SO='hud' (nomes separados por virgula). O texto .bp e a fonte: mudou nele, rode isto."""
+import json, os, sys, time, traceback, unreal
+A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, A); import kit
+E = unreal.EditorAssetLibrary; V, R = unreal.Vector, unreal.Rotator; log = kit.log
+unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(['/Game'], True)
+MW, MH = json.load(open(os.path.join(A, '..', 'mapa', 'layout.json'), encoding='utf-8'))['tam']
+TR = dict(OX='%.1f' % (MW * 50), OY='%.1f' % (MH * 50), LX='%.1f' % (MW * 100), LY='%.1f' % (MH * 100), NX=str(MW // 12), NY=str(MH // 12 + 1))
+_L = json.load(open(os.path.join(A, '..', 'mapa', 'layout.json'), encoding='utf-8'))['bairros']; _h = unreal.get_default_object(E.load_blueprint_class('/Game/Mapa/Jogo/BP_MapaHUD'))
+VERM = {b['nome'].upper() for b in _L if b['cor'] == 'vermelho'}; TR['VERM'] = '|'.join('true' if str(n).upper() in VERM else 'false' for n in _h.get_editor_property('Nomes')); log('areas vermelhas', TR['VERM'].count('true'), 'de', len(VERM))
+ORDEM = ['ajustes', 'progresso', 'impacto', 'fogo', 'coisa', 'mundo', 'jogador', 'policial', 'pessoa', 'viatura', 'hud']
+SO = [x for x in os.environ.get('SO', '').split(',') if x] or ORDEM
+bps = {n: kit.BP(os.path.join(A, n + '.bp'), TR) for n in ORDEM}
+for b in bps.values(): b.cria()
+for b in bps.values(): b.declara()
+enc = json.load(open(os.path.join(A, 'encaixes.json')))
+poe = lambda o, **k: [o.set_editor_property(a, b) for a, b in k.items()]
+giro = lambda e: R(*e['giro'])
+
+
+def luz(o, cor, forca, raio, vis=False): poe(o, intensity_units=unreal.LightUnits.CANDELAS, intensity=forca, attenuation_radius=raio, light_color=unreal.Color(r=cor[0], g=cor[1], b=cor[2], a=255), cast_shadows=False, visible=vis)
+
+
+def malha(o, m, e=None, vis=True):
+    if m: o.set_static_mesh(E.load_asset(m))
+    o.set_collision_profile_name('NoCollision'); o.set_editor_property('visible', vis)
+    if e: poe(o, relative_location=V(*e['pos']), relative_rotation=giro(e), relative_scale3d=V(e['esc'], e['esc'], e['esc']))
+
+
+def modelos():
+    m = bps['jogador'].modelo
+    lad = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'ladrao.json'))); malha(m['Costas'], lad['costas']['malha'], lad['costas']); malha(m['Alicate'], lad['alicate']['malha'], lad['alicate'], False); malha(m['MalhaArma'], enc['pistola']['malha'], enc['pistola'], False)
+    luz(m['Clarao'], (255, 190, 90), 40.0, 900.0); poe(m['Clarao'], relative_location=V(30, 0, 8)); poe(m['SomAcao'], auto_activate=False); poe(m['SomCidade'], auto_activate=False, volume_multiplier=1.0); malha(m['NaMao'], '/Game/Modelos/caixa/SM_caixa', None, False)
+    m = bps['policial'].modelo
+    malha(m['Pistola'], enc['pistola']['malha'], enc['pistola']); luz(m['Clarao'], (255, 190, 90), 40.0, 900.0); poe(m['Voz'], auto_activate=False)
+    m = bps['pessoa'].modelo; poe(m['Voz'], auto_activate=False, relative_location=V(0, 0, 160))
+    m = bps['viatura'].modelo
+    for n in ('Motorista', 'Carona'):
+        poe(m[n], relative_rotation=R(0, 0, -90), animation_mode=unreal.AnimationMode.ANIMATION_SINGLE_NODE, ld_max_draw_distance=4500.0, visibility_based_anim_tick_option=unreal.VisibilityBasedAnimTickOption.ONLY_TICK_POSE_WHEN_RENDERED, enable_update_rate_optimizations=True, cast_shadow=False); m[n].set_collision_profile_name('NoCollision')
+    poe(m['Motor'], auto_activate=False, volume_multiplier=1.0); m['Motor'].set_sound(E.load_asset('/Game/Roubo/Sons/motor_loop')); poe(m['Sirene'], auto_activate=False); m['Sirene'].set_sound(E.load_asset('/Game/Roubo/Sons/sirene_loop'))
+    luz(m['LuzA'], (255, 20, 20), 120.0, 1400.0); luz(m['LuzB'], (20, 60, 255), 120.0, 1400.0); poe(m['LuzA'], relative_location=V(-20, -40, 175)); poe(m['LuzB'], relative_location=V(-20, 40, 175))
+    m = bps['coisa'].modelo; m['Malha'].set_collision_profile_name('BlockAll'); poe(m['Malha'], mobility=unreal.ComponentMobility.MOVABLE); poe(m['Som'], auto_activate=False); malha(m['Extra'], None, None, False)
+    m = bps['mundo'].modelo; F = '/Game/Roubo/Fx/M_'; SM = '/Game/Roubo/Modelos/SM_'
+    malha(m['Riscos'], SM + 'chuva', None, False); poe(m['Riscos'], cast_shadow=False, bounds_scale=20.0, translucency_sort_priority=5)
+    for n, x in (('SomChuva', 'amb_chuva_loop'), ('SomVento', 'amb_vento_loop')): poe(m[n], auto_activate=False); m[n].set_sound(E.load_asset('/Game/Roubo/Sons/' + x))
+    for i in range(14): luz(m['L%d' % i], (255, 196, 120), 700.0, 2200.0)
+    m = bps['fogo'].modelo
+    for n, x, e, y, z in (('Expl', 'Explosao', 11, 0, -60), ('Fogo', 'Fogo', 2.6, 0, 10), ('Fogo2', 'Fogo', 1.9, 90, 0), ('F0', 'Fumaca', 1, 0, 60), ('F1', 'Fumaca', 1, 0, 60), ('F2', 'Fumaca', 1, 0, 60), ('F3', 'Fumaca', 1, 0, 60)):
+        malha(m[n], SM + 'quadro'); m[n].set_material(0, E.load_asset(F + x)); poe(m[n], relative_scale3d=V(e, e, e), relative_location=V(-y, y * .4, z), cast_shadow=False)
+    luz(m['Luz'], (255, 150, 60), 60.0, 1800.0); poe(m['Luz'], relative_location=V(0, 0, 150)); poe(m['Som'], auto_activate=False); m['Som'].set_sound(E.load_asset('/Game/Roubo/Sons/fogo_loop'))
+    m = bps['impacto'].modelo; malha(m['Furo'], '/Engine/BasicShapes/Sphere'); poe(m['Furo'], relative_scale3d=V(.045, .045, .045)); m['Furo'].set_material(0, E.load_asset('/Game/Roubo/Modelos/M_capuz')); luz(m['Faisca'], (255, 200, 120), 6.0, 200.0, True)
+    for b in ('mundo', 'fogo', 'pessoa', 'viatura'):            # as balas e a mira enxergam gente e carro; eles nao mexem na navegacao
+        for h in kit.SO.k2_gather_subobject_data_for_blueprint(bps[b].b):
+            o = kit.FL.get_object(kit.SO.k2_find_subobject_data_from_handle(h))
+            if isinstance(o, (unreal.CapsuleComponent, unreal.BoxComponent)): o.set_collision_response_to_channel(unreal.CollisionChannel.ECC_VISIBILITY, unreal.CollisionResponseType.ECR_BLOCK); o.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE)
+            if isinstance(o, unreal.PrimitiveComponent): o.set_editor_property('can_ever_affect_navigation', False)
+
+
+def corpo(b, quem, anim):
+    c = unreal.get_default_object(b.generated_class()); m = c.mesh
+    m.set_skeletal_mesh_asset(E.load_asset('/Game/Pessoas/Modelos/SKM_' + quem))
+    poe(m, override_materials=[], animation_mode=unreal.AnimationMode.ANIMATION_BLUEPRINT, anim_class=E.load_blueprint_class('/Game/Roubo/Anim/' + anim), relative_location=V(0, 0, -95), relative_rotation=R(0, 0, -90)); return c
+
+
+def fase2():
+    modelos()
+    o = unreal.get_default_object(bps['jogador'].b.generated_class())
+    for n in SO: bps[n].escreve()
+    kit.B.compile_blueprint(bps['jogador'].b); o = corpo(bps['jogador'].b, 'Male_Adult_04', 'ABP_Unarmed_RB')
+    poe(o.character_movement, braking_deceleration_flying=500.0, max_fly_speed=210.0)
+    ar = [enc[k] for k in ('pistola', 'pistola', 'escopeta', 'submetralhadora', 'fuzil')]; so = lambda *n: [E.load_asset('/Game/Roubo/Sons/' + x) for x in n]
+    lad = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'ladrao.json'))); poe(o, PosMoc=[V(*lad[k]['pos']) for k in ('costas', 'mao')], GiroMoc=[giro(lad[k]) for k in ('costas', 'mao')])
+    poe(o, MalhasArma=[E.load_asset(a['malha']) for a in ar], PosArma=[V(*a['pos']) for a in ar], GiroArma=[giro(a) for a in ar], EscArma=[a['esc'] for a in ar], SonsTiro=so('tiro_pistola', 'tiro_pistola', 'tiro_escopeta', 'tiro_smg', 'tiro_fuzil'), SonsRecarga=so('recarga_pistola', 'recarga_pistola', 'recarga_escopeta', 'recarga_fuzil', 'recarga_fuzil'))
+    reg = lambda i: {os.path.basename(x).split('.')[0]: x for x in E.list_assets('/Game/Roubo/Sons' + i, False) if '/voz_' in x}
+    pt, en, es = reg(''), reg('/en'), reg('/es'); ks = [k for k in sorted(pt) if k in en and k in es]; ps = lambda d: [E.load_asset(d[k]) for k in ks]
+    poe(o, VozPt=ps(pt), VozEn=ps(en), VozEs=ps(es)); log('vozes com 3 idiomas', len(ks), 'de', len(pt))
+    import idiomas, importlib; a, b, c = importlib.reload(idiomas).listas(); kit.B.compile_blueprint(bps['hud'].b); poe(unreal.get_default_object(bps['hud'].b.generated_class()), FrPt=a, FrEn=b, FrEs=c); log('frases', len(a))
+    o = corpo(bps['policial'].b, 'Police_Male_06', 'ABP_TP_Pistol_RB')
+    poe(o, auto_possess_ai=unreal.AutoPossessAI.PLACED_IN_WORLD_OR_SPAWNED, use_controller_rotation_yaw=False); o.capsule_component.set_capsule_size(34, 96); o.capsule_component.set_collision_response_to_channel(unreal.CollisionChannel.ECC_VISIBILITY, unreal.CollisionResponseType.ECR_BLOCK); o.capsule_component.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE); o.mesh.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE)
+    poe(o.character_movement, orient_rotation_to_movement=True, rotation_rate=R(0, 0, 420), max_walk_speed=400.0)
+    for n in ('jogador', 'policial', 'coisa', 'mundo', 'fogo', 'viatura', 'pessoa', 'impacto', 'hud'): kit.B.compile_blueprint(bps[n].b); E.save_loaded_asset(bps[n].b, False)
+    gm = E.load_asset('/Game/ThirdPerson/Blueprints/BP_ThirdPersonGameMode'); poe(unreal.get_default_object(gm.generated_class()), default_pawn_class=bps['jogador'].b.generated_class(), hud_class=bps['hud'].b.generated_class())
+    kit.B.compile_blueprint(gm); E.save_loaded_asset(gm, False)
+    o = unreal.get_default_object(bps['jogador'].b.generated_class()); log('conferindo jogador', len(o.get_editor_property('MalhasArma')), o.mesh.get_skeletal_mesh_asset().get_name(), [str(x) for x in o.get_editor_property('NomeArma')])
+    log('roubo ok')
+
+
+_t = time.time()
+
+
+def _espera(dt):
+    if time.time() - _t < 4: return
+    unreal.unregister_slate_post_tick_callback(_h)
+    try: fase2()
+    except Exception: unreal.log_error('MAPA ' + traceback.format_exc())
+    if os.environ.get('MAPA_SAIR') == '1': unreal.SystemLibrary.quit_editor()
+
+
+_h = unreal.register_slate_post_tick_callback(_espera)

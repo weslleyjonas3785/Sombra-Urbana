@@ -1,0 +1,9 @@
+;; AJUSTES gravados em disco (Saved/SaveGames/Ajustes.sav)
+classe BP_Ajustes : SaveGame
+var Volume int = 8
+var Sens int = 10
+var Qualidade int = 2
+var Cheia bool
+var ComecaCompleto bool = true
+var Idioma int
+---

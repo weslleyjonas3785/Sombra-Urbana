@@ -1,0 +1,19 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.8",
+	"Category": "",
+	"Description": "Jogo de roubar - mapa das duas ilhas",
+	"Plugins": [
+		{ "Name": "ModelingToolsEditorMode", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "GameplayStateTree", "Enabled": true },
+		{ "Name": "ChaosVehiclesPlugin", "Enabled": true },
+		{ "Name": "PythonScriptPlugin", "Enabled": true },
+		{ "Name": "EditorScriptingUtilities", "Enabled": true },
+		{ "Name": "GeometryScripting", "Enabled": true },
+		{ "Name": "EditorToolset", "Enabled": true },
+		{ "Name": "PCGBiomeSample", "Enabled": true },
+		{ "Name": "ProceduralVegetationEditor", "Enabled": true },
+		{ "Name": "Water", "Enabled": true },
+		{ "Name": "AndroidFileServer", "Enabled": false }
+	]
+}

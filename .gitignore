@@ -1,0 +1,33 @@
+# Repositorio publico: aqui ficam o codigo (Ferramentas), os documentos e a configuracao. O jogo pronto fica em Releases.
+# Os assets da Unreal (Epic) nao podem ser publicados soltos, so dentro do jogo empacotado.
+/Content/
+/_trabalho/
+/_copia*/
+/Saved/
+/Intermediate/
+/DerivedDataCache/
+/Binaries/
+/Ferramentas/sons/ambiente/
+/Ferramentas/sons/modelo*/
+/Ferramentas/sons/original/
+/Ferramentas/sons/wav/
+/Ferramentas/modelos/original/
+/Ferramentas/modelos/pronto/
+/Ferramentas/personagens/original/
+/Ferramentas/mapa/arvores/
+/Ferramentas/testes/fotos/
+/Ferramentas/testes/*.txt
+/Ferramentas/menu/pronto/
+/Ferramentas/_probe.py
+__pycache__/
+*.npy
+*.wav
+*.glb
+*.fbx
+*.onnx
+*.pt
+*.safetensors
+/Ferramentas/sons/cache/
+/Ferramentas/menu/modelo/
+/Ferramentas/publicar/icone_previa.png
+/Ferramentas/publicar/programas/

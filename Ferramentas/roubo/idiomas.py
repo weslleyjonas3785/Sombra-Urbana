@@ -1,0 +1,334 @@
+# -*- coding: utf-8 -*-
+"""IDIOMAS da tela: portugues | ingles | espanhol, uma frase por linha. O jogo e escrito em portugues; hud.bp (Tr) troca na hora de desenhar.
+Frase nova no jogo: acrescente aqui e rode 2_blueprints.py com $env:SO='hud'. Espacos nas pontas contam (use _ no lugar deles).
+As falas gravadas ficam em sons/1_vozes.py."""
+T = '''
+SOMBRA URBANA|URBAN SHADOW|SOMBRA URBANA
+Continuar|Continue|Continuar
+Escondido na moita|Hidden in the bush|Escondido en el arbusto
+Ouviram você! Aponte a arma antes que liguem para a polícia|They heard you! Aim your gun before they call the police|¡Te oyeron! Apunta el arma antes de que llamen a la policía
+Ouviram você: saque -40%|They heard you: loot -40%|Te oyeron: botín -40%
+Furtivo: saque +40%|Stealthy: loot +40%|Sigiloso: botín +40%
+Criar partida (apaga o jogo salvo)|New game (erases the saved game)|Crear partida (borra la partida guardada)
+Criar partida|New game|Crear partida
+Configurações|Settings|Configuración
+CONFIGURAÇÕES|SETTINGS|CONFIGURACIÓN
+Créditos|Credits|Créditos
+CRÉDITOS|CREDITS|CRÉDITOS
+Sair|Quit|Salir
+Volume:__|Volume:__|Volumen:__
+Sensibilidade do mouse:__|Mouse sensitivity:__|Sensibilidad del ratón:__
+Qualidade da imagem:__|Image quality:__|Calidad de imagen:__
+Muito alta|Very high|Muy alta
+Baixa|Low|Baja
+Média|Medium|Media
+Tela cheia:__|Full screen:__|Pantalla completa:__
+Sim|Yes|Sí
+Não|No|No
+Voltar|Back|Volver
+PAUSA|PAUSED|PAUSA
+Salvar jogo|Save game|Guardar partida
+Salvar e ir para a tela inicial|Save and go to the title screen|Guardar e ir a la pantalla inicial
+BOLSO DA VÍTIMA|VICTIM'S POCKETS|BOLSILLO DE LA VÍCTIMA
+Vender tudo da mochila e do porta-malas___R$_|Sell everything in backpack and trunk___R$_|Vender todo de la mochila y el maletero___R$_
+Ferramentas e brocas|Tools and drills|Herramientas y brocas
+Armas, munição e colete|Weapons, ammo and vest|Armas, munición y chaleco
+Livros e bancada|Books and workbench|Libros y banco de trabajo
+Farmácia e mercado|Pharmacy and groceries|Farmacia y mercado
+Minha conta no banco|My bank account|Mi cuenta bancaria
+Depositar todo o dinheiro da carteira___R$_|Deposit all the cash___R$_|Depositar todo el dinero___R$_
+Sacar R$ 500|Withdraw R$ 500|Retirar R$ 500
+Sacar tudo___R$_|Withdraw everything___R$_|Retirar todo___R$_
+___é sua|___is yours|___es tuya
+2 gazuas___1 peça___(você tem_|2 lockpicks___1 part___(you have_|2 ganzúas___1 pieza___(tienes_
+_peças)|_parts)|_piezas)
+Alicate corta-aço___4 peças|Bolt cutter___4 parts|Cizalla___4 piezas
+Furadeira___10 peças|Drill___10 parts|Taladro___10 piezas
+Broca gigante___40 peças|Giant drill___40 parts|Broca gigante___40 piezas
+___comprado|___owned|___comprado
+___tem_|___you have_|___tienes_
+Você começa sem nada. Entre em casa e use o notebook. M abre o mapa, G liga o modo roubo.|You start with nothing. Go home and use the laptop. M opens the map, hold G for robbery mode.|Empiezas sin nada. Entra en casa y usa el portátil. M abre el mapa, G activa el modo robo.
+Clique ou 1 a 5: pega um______E: pega tudo______botão direito: sai|Click or 1 to 5: take one______E: take all______right button: close|Clic o 1 a 5: toma uno______E: toma todo______botón derecho: salir
+Seu dinheiro: R$_|Your money: R$_|Tu dinero: R$_
+Clique para escolher______E ou botão direito: volta|Click to choose______E or right button: back|Clic para elegir______E o botón derecho: volver
+___chuva|___rain|___lluvia
+Mochila_|Backpack_|Mochila_
+Gazuas_|Lockpicks_|Ganzúas_
+___Furadeiras_|___Drills_|___Taladros_
+___Alicates_|___Cutters_|___Cizallas_
+___Brocas_|___Giant drills_|___Brocas_
+MODO ROUBO: 1 pistola, 2 arma longa, 3 comida, 4 curativo. F manda deitar no chão|ROBBERY MODE: 1 pistol, 2 long gun, 3 food, 4 healing. F orders people down|MODO ROBO: 1 pistola, 2 arma larga, 3 comida, 4 cura. F manda al suelo
+MODO ROUBO|ROBBERY MODE|MODO ROBO
+Recarregando...|Reloading...|Recargando...
+Bandagem|Bandage|Vendaje
+Espaço 1 vazio: falta uma pistola. A loja de armas vende.|Slot 1 is empty: you need a pistol. The gun shop sells them.|Espacio 1 vacío: falta una pistola. La armería las vende.
+Espaço 2 vazio: falta uma arma longa. A loja de armas vende.|Slot 2 is empty: you need a long gun. The gun shop sells them.|Espacio 2 vacío: falta un arma larga. La armería las vende.
+Sem bandagem nem kit médico. As farmácias vendem.|No bandage or medkit. Pharmacies sell them.|Sin vendaje ni botiquín. Las farmacias los venden.
+Não vai nesse espaço. 1 pistola, 2 arma longa, 3 comida ou água, 4 curativo|It doesn't go there. 1 pistol, 2 long gun, 3 food or water, 4 healing|No va en ese espacio. 1 pistola, 2 arma larga, 3 comida o agua, 4 cura
+Arraste uma coisa para os espaços 1 a 4      Tab ou botão direito: fecha|Drag an item to slots 1 to 4      Tab or right click: close|Arrastra algo a los espacios 1 a 4      Tab o clic derecho: cerrar
+Usando o kit médico|Using the medkit|Usando el botiquín
+Kit médico (cura tudo)|Medkit (full heal)|Botiquín (cura todo)
+Kit médico|Medkit|Botiquín
+MOCHILA|BACKPACK|MOCHILA
+Mochila pequena|Small backpack|Mochila pequeña
+Mochila média|Medium backpack|Mochila mediana
+Mochila grande|Large backpack|Mochila grande
+Sem colete|No vest|Sin chaleco
+Pistola (vazio)|Pistol (empty)|Pistola (vacío)
+Arma longa (vazio)|Long gun (empty)|Arma larga (vacío)
+Comida ou água (vazio)|Food or water (empty)|Comida o agua (vacío)
+Curativo (vazio)|Healing (empty)|Cura (vacío)
+Alicate corta-aço|Bolt cutter|Cizalla
+Broca gigante|Giant drill bit|Broca gigante
+Peças de metal|Metal parts|Piezas de metal
+Comida/água|Food/water|Comida/agua
+Broca furando o cofre|Drilling the vault|Perforando la bóveda
+%___vale R$_|%___worth R$_|%___vale R$_
+E___Vender o carro no desmanche|E___Sell the car to the chop shop|E___Vender el coche al desguace
+Alguém está ligando para a polícia!|Someone is calling the police!|¡Alguien está llamando a la policía!
+FUJA DA VISTA|GET OUT OF SIGHT|DESAPARECE DE SU VISTA
+PROCURADO|WANTED|BUSCADO
+SE RENDER|SURRENDER|RENDIRSE
+SE NEGAR|REFUSE|NEGARSE
+MANDAR SE FUDER|TELL THEM TO FUCK OFF|MANDARLOS A LA MIERDA
+Mova o mouse e solte Q|Move the mouse and release Q|Mueve el ratón y suelta Q
+MÃOS AO ALTO!__Segure Q para responder|HANDS UP!__Hold Q to answer|¡MANOS ARRIBA!__Mantén Q para responder
+VOCÊ FOI PRESO|YOU WERE ARRESTED|FUISTE ARRESTADO
+VOCÊ FOI BALEADO|YOU WERE SHOT|TE DISPARARON
+VOCÊ SE AFOGOU|YOU DROWNED|TE AHOGASTE
+VOCÊ FOI ATROPELADO|YOU WERE RUN OVER|TE ATROPELARON
+VOCÊ EXPLODIU|YOU BLEW UP|EXPLOTASTE
+Multa: R$_|Fine: R$_|Multa: R$_
+Hospital e multa: R$_|Hospital and fine: R$_|Hospital y multa: R$_
+Você resistiu: multa maior|You resisted: higher fine|Te resististe: multa mayor
+Você se rendeu: multa menor|You surrendered: lower fine|Te rendiste: multa menor
+LIGAÇÃO DIRETA|HOTWIRE|PUENTE ELÉCTRICO
+Clique num fio da esquerda e na ponta da mesma cor. Errou, o alarme dispara.|Click a wire on the left and the end of the same color. One mistake sets off the alarm.|Clic en un cable de la izquierda y en la punta del mismo color. Si fallas, suena la alarma.
+Dois cliques: marcar______Botão direito na marca: apagar______M: fechar|Double click: set marker______Right click on marker: remove______M: close|Doble clic: marcar______Botón derecho en la marca: borrar______M: cerrar
+Compra carros roubados|Buys stolen cars|Compra coches robados
+Roubo: R$_|Loot: R$_|Botín: R$_
+_a R$_|_to R$_|_a R$_
+Já roubado. Volta em_|Already robbed. Back in_|Ya robado. Vuelve en_
+Nada para roubar aqui|Nothing to steal here|Nada que robar aquí
+Tirando a máscara|Taking off the mask|Quitándose la máscara
+Colocando a máscara|Putting on the mask|Poniéndose la máscara
+Armas só no modo roubo: segure G|Weapons only in robbery mode: hold G|Armas solo en modo robo: mantén G
+Máscara guardada|Mask put away|Máscara guardada
+Você não tem essa arma. A loja de armas vende.|You don't have that weapon. The gun shop sells it.|No tienes esa arma. La armería la vende.
+Pegue uma arma primeiro (tecla 1)|Draw a weapon first (key 1)|Saca un arma primero (tecla 1)
+E___Roubar|E___Rob|E___Robar
+Cancelado|Canceled|Cancelado
+Desligando o alarme|Disabling the alarm|Desactivando la alarma
+Esta casa está à venda. Compre pelo notebook da sua casa.|This house is for sale. Buy it on the laptop at your home.|Esta casa está en venta. Cómprala en el portátil de tu casa.
+Arrombando a porta|Picking the lock|Forzando la puerta
+Você precisa de uma gazua. A loja de ferragens vende.|You need a lockpick. The hardware store sells it.|Necesitas una ganzúa. La ferretería la vende.
+Furando a fechadura|Drilling the lock|Taladrando la cerradura
+Porta reforçada: precisa de uma furadeira.|Reinforced door: you need a drill.|Puerta reforzada: necesitas un taladro.
+Cortando o cadeado|Cutting the padlock|Cortando el candado
+Cadeado: precisa de um alicate corta-aço.|Padlock: you need a bolt cutter.|Candado: necesitas una cizalla.
+Furando o cofre|Drilling the safe|Taladrando la caja fuerte
+Cofre: precisa de uma furadeira.|Safe: you need a drill.|Caja fuerte: necesitas un taladro.
+Montando a broca gigante|Setting up the giant drill|Montando la broca gigante
+Cofre gigante: precisa de uma broca gigante.|Giant vault: you need a giant drill.|Bóveda gigante: necesitas una broca gigante.
+Tire a máscara para pegar a caixa|Take off the mask to pick up the box|Quítate la máscara para tomar la caja
+Você dormiu e o jogo foi salvo|You slept and the game was saved|Dormiste y la partida se guardó
+Alarme desligado. Agora a porta.|Alarm disabled. Now the door.|Alarma desactivada. Ahora la puerta.
+A porta deste carro emperrou|This car's door is stuck|La puerta de este coche está atascada
+A broca está furando. Defenda a posição!|The drill is running. Hold your position!|La broca está perforando. ¡Defiende la posición!
+O cofre abriu! A broca quebrou.|The vault is open! The drill broke.|¡La bóveda se abrió! La broca se rompió.
+Cofre aberto: R$_|Safe opened: R$_|Caja abierta: R$_
+Abrir o cofre (gazua)|Open the safe (lockpick)|Abrir la caja fuerte (ganzúa)
+Ver o cofre|Look in the safe|Ver la caja fuerte
+Ver o armário|Look in the cabinet|Ver el armario
+Abrir o armário trancado (gazua)|Open the locked cabinet (lockpick)|Abrir el armario cerrado (ganzúa)
+Abrir o armário|Open the cabinet|Abrir el armario
+ARMÁRIO|CABINET|ARMARIO
+COFRE|SAFE|CAJA FUERTE
+Abrindo o cofre com a gazua|Picking the safe|Abriendo la caja con la ganzúa
+Abrindo o armário|Opening the cabinet|Abriendo el armario
+Destrancando o armário|Unlocking the cabinet|Abriendo la cerradura del armario
+Cofre: precisa de uma gazua ou furadeira.|Safe: you need a lockpick or a drill.|Caja fuerte: necesitas una ganzúa o un taladro.
+Armário trancado: precisa de uma gazua.|Locked cabinet: you need a lockpick.|Armario cerrado: necesitas una ganzúa.
+A câmera viu você! Alarme disparado|The camera saw you! Alarm triggered|¡La cámara te vio! Alarma activada
+Clique: pega um    Shift + clique: pega na hora    E: pega tudo    botão direito: sai|Click: take one    Shift + click: take instantly    E: take all    right click: leave|Clic: toma uno    Shift + clic: al instante    E: toma todo    clic derecho: salir
+Barra de ouro|Gold bar|Lingote de oro
+Relógio de luxo|Luxury watch|Reloj de lujo
+Documentos valiosos|Valuable documents|Documentos valiosos
+Joias de família|Family jewels|Joyas de familia
+Câmera fotográfica|Photo camera|Cámara de fotos
+Roupas|Clothes|Ropa
+Perfume|Perfume|Perfume
+Moedas|Coins|Monedas
+Não cabe: precisa de_|No room: needs_|No cabe: necesita_
+_espaço(s). Guarde coisas no porta-malas ou compre uma mochila maior.|_slot(s). Store things in a trunk or buy a bigger backpack.|_espacio(s). Guarda cosas en el maletero o compra una mochila más grande.
+E   Abrir o porta-malas|E   Open the trunk|E   Abrir el maletero
+PORTA-MALAS|TRUNK|MALETERO
+Suas coisas estão no porta-malas do outro carro.|Your things are in the other car's trunk.|Tus cosas están en el maletero del otro coche.
+O porta-malas está cheio|The trunk is full|El maletero está lleno
+Não cabe na mochila|It doesn't fit in the backpack|No cabe en la mochila
+Clique em uma coisa para passar para o outro lado      E ou botão direito: fecha|Click an item to move it to the other side      E or right click: close|Haz clic en algo para pasarlo al otro lado      E o clic derecho: cerrar
+SERVIÇO DE REBOQUE|TOWING SERVICE|SERVICIO DE GRÚA
+Nenhum carro seu está aqui|None of your cars are here|Ningún coche tuyo está aquí
+Carro apreendido|Impounded car|Coche incautado
+Falta dinheiro na carteira e no banco|Not enough money in wallet or bank|Falta dinero en la cartera y en el banco
+Conta paga! Seu carro está no pátio, do lado de fora.|Bill paid! Your car is in the yard outside.|¡Cuenta pagada! Tu coche está en el patio, afuera.
+Os policiais vão revistar o seu porta-malas|The officers will search your trunk|Los policías van a registrar tu maletero
+Seu carro foi apreendido. Retire no serviço de reboque, ao lado da delegacia|Your car was impounded. Pick it up at the towing service next to the police station|Tu coche fue incautado. Retíralo en el servicio de grúa, junto a la comisaría
+___Seu carro está no serviço de reboque, ao lado.|___Your car is at the towing service next door.|___Tu coche está en el servicio de grúa, al lado.
+Delegacia de polícia|Police station|Comisaría
+Serviço de reboque|Towing service|Servicio de grúa
+Retire aqui o carro apreendido|Pick up impounded cars here|Retira aquí el coche incautado
+Polícia|Police|Policía
+Falar com o atendente|Talk to the clerk|Hablar con el empleado
+Porta-malas_|Trunk_|Maletero_
+Mochilas|Backpacks|Mochilas
+Mochila nova: agora cabem_|New backpack: now holds_|Mochila nueva: ahora caben_
+Mochila média (25 espaços)|Medium backpack (25 slots)|Mochila mediana (25 espacios)
+Mochila grande (45 espaços)|Large backpack (45 slots)|Mochila grande (45 espacios)
+ROUPAS E MOCHILAS|CLOTHES AND BACKPACKS|ROPA Y MOCHILAS
+MOCHILAS PELA INTERNET|ONLINE BACKPACKS|MOCHILAS POR INTERNET
+Há coisas no porta-malas. Saia do carro e tire tudo antes de vender.|There are items in the trunk. Get out and empty it before selling.|Hay cosas en el maletero. Sal y vacíalo antes de vender.
+Condomínio Vila Serena|Vila Serena Gated Community|Condominio Vila Serena
+Micro-ondas|Microwave|Microondas
+_Muito alta|_Very high|_Muy alta
+_Alta|_High|_Alta
+_Média|_Medium|_Media
+_Baixa|_Low|_Baja
+_espaços|_slots|_espacios
+Dinheiro insuficiente|Not enough money|Dinero insuficiente
+_é sua! Ela aparece em azul no mapa.|_is yours! It shows in blue on the map.|_es tuya! Aparece en azul en el mapa.
+Faltam peças de metal|Not enough metal parts|Faltan piezas de metal
+Pedido feito! Espere a campainha: a caixa fica na calçada.|Order placed! Wait for the doorbell: the box will be on the sidewalk.|¡Pedido hecho! Espera el timbre: la caja estará en la acera.
+O carro está na sua garagem|The car is in your garage|El coche está en tu garaje
+Você leu o livro: agora sabe fazer ligação direta em carros|You read the book: now you can hotwire cars|Leíste el libro: ahora sabes puentear coches
+A campainha tocou: a encomenda está na calçada|The doorbell rang: your order is on the sidewalk|Sonó el timbre: tu pedido está en la acera
+Pegando a caixa|Picking up the box|Recogiendo la caja
+Leve a caixa para dentro de casa|Take the box inside the house|Lleva la caja dentro de casa
+Caixa aberta:_|Box opened:_|Caja abierta:_
+_item(ns) guardado(s)|_item(s) stored|_artículo(s) guardado(s)
+Jogo salvo|Game saved|Partida guardada
+Bem-vindo de volta. Está tudo como você deixou.|Welcome back. Everything is as you left it.|Bienvenido de nuevo. Todo está como lo dejaste.
+Escondido na lixeira. E para sair.|Hidden in the dumpster. E to leave.|Escondido en el contenedor. E para salir.
+A POLÍCIA FOI CHAMADA!|THE POLICE WERE CALLED!|¡LLAMARON A LA POLICÍA!
+Você despistou a polícia|You lost the police|Despistaste a la policía
+Você saiu sem nada. Multa: R$_|You left with nothing. Fine: R$_|Saliste sin nada. Multa: R$_
+Você teve alta, mas perdeu tudo. Hospital: R$_|You were discharged. Hospital: R$_|Te dieron el alta. Hospital: R$_
+Você não tem arma. A loja de armas vende.|You have no weapon. The gun shop sells them.|No tienes arma. La armería las vende.
+Sem bandagem. As farmácias vendem.|No bandages. Pharmacies sell them.|Sin vendajes. Las farmacias los venden.
+Sua vida já está cheia|Your health is already full|Tu vida ya está llena
+Passando a bandagem|Applying the bandage|Poniéndose el vendaje
+Comendo|Eating|Comiendo
+Bebendo|Drinking|Bebiendo
+Sem comida nem água. Lanchonetes e lojas de bebidas vendem.|No food or water. Snack bars and liquor stores sell them.|Sin comida ni agua. Cafeterías y licorerías las venden.
+E___Entrar no carro|E___Get in the car|E___Entrar al coche
+E___Entrar e ligar os fios|E___Get in and hotwire it|E___Entrar y hacer el puente
+Carro destravado! Aperte E para entrar e fazer a ligação direta|Car unlocked! Press E to get in and hotwire it|¡Coche abierto! Pulsa E para entrar y hacer el puente
+E___Tomar o carro|E___Take the car|E___Quitar el coche
+E___Destravar o carro|E___Unlock the car|E___Abrir el coche
+Destravando o carro|Unlocking the car|Abriendo el coche
+Você não sabe ligar carros. Compre o livro de elétrica veicular no notebook.|You don't know how to hotwire. Buy the car electrics book on the laptop.|No sabes puentear coches. Compra el libro de electricidad en el portátil.
+W S A D dirigem, espaço freia, E sai do carro|W S A D drive, space brakes, E gets out|W S A D conducen, espacio frena, E sale del coche
+Ligação direta feita! Leve o carro ao desmanche (rosto mascarado no mapa).|Hotwired! Take the car to the chop shop (masked face on the map).|¡Puenteado! Lleva el coche al desguace (rostro enmascarado en el mapa).
+Fio errado! O alarme disparou|Wrong wire! The alarm went off|¡Cable equivocado! Sonó la alarma
+Carro vendido por R$_|Car sold for R$_|Coche vendido por R$_
+O carro afundou!|The car sank!|¡El coche se hundió!
+O CARRO VAI EXPLODIR! Saia com E|THE CAR IS GOING TO BLOW! Get out with E|¡EL COCHE VA A EXPLOTAR! Sal con E
+Gazua (abre porta comum)|Lockpick (ordinary doors)|Ganzúa (puertas comunes)
+Furadeira (cofre pequeno e porta reforçada)|Drill (small safes and reinforced doors)|Taladro (cajas pequeñas y puertas reforzadas)
+Alicate corta-aço (cadeado)|Bolt cutter (padlocks)|Cizalla (candados)
+Broca gigante (cofre do banco)|Giant drill (bank vault)|Broca gigante (bóveda del banco)
+Peças de metal (para a bancada)|Metal parts (for the workbench)|Piezas de metal (para el banco de trabajo)
+Munição para todas as armas|Ammo for all weapons|Munición para todas las armas
+Colete à prova de balas|Bulletproof vest|Chaleco antibalas
+Livro: elétrica veicular|Book: car electrics|Libro: electricidad del automóvil
+Bancada de criação|Crafting workbench|Banco de trabajo
+Submetralhadora|Submachine gun|Subfusil
+Sem arma|No weapon|Sin arma
+Pistola|Pistol|Pistola
+Escopeta|Shotgun|Escopeta
+Fuzil|Rifle|Fusil
+Sanduíche|Sandwich|Sándwich
+Energético|Energy drink|Bebida energética
+Água|Water|Agua
+Sedan usado|Used sedan|Sedán usado
+Picape antiga|Old pickup|Camioneta antigua
+Hatch esportivo|Sport hatchback|Hatchback deportivo
+Jipe de luxo|Luxury SUV|Todoterreno de lujo
+LOJA DE FERRAGENS|HARDWARE STORE|FERRETERÍA
+LOJA DE ARMAS|GUN SHOP|ARMERÍA
+RECEPTADOR|FENCE|PERISTA
+FARMÁCIA E MERCADO|PHARMACY AND GROCERIES|FARMACIA Y MERCADO
+FARMÁCIA|PHARMACY|FARMACIA
+LANCHES|SNACKS|COMIDAS
+LOJA DE BEBIDAS|LIQUOR STORE|LICORERÍA
+CONCESSIONÁRIA|CAR DEALER|CONCESIONARIO
+NOTEBOOK|LAPTOP|PORTÁTIL
+BANCO PELA INTERNET|ONLINE BANKING|BANCO EN LÍNEA
+CASAS À VENDA|HOUSES FOR SALE|CASAS EN VENTA
+FERRAMENTAS PELA INTERNET|TOOLS ONLINE|HERRAMIENTAS EN LÍNEA
+ARMAS PELA INTERNET|WEAPONS ONLINE|ARMAS EN LÍNEA
+LIVROS E BANCADA|BOOKS AND WORKBENCH|LIBROS Y BANCO DE TRABAJO
+CARROS PELA INTERNET|CARS ONLINE|COCHES EN LÍNEA
+BANCADA DE CRIAÇÃO|CRAFTING WORKBENCH|BANCO DE TRABAJO
+Minha Casa|My House|Mi Casa
+MINHA CASA|MY HOUSE|MI CASA
+Casa do Lago|Lake House|Casa del Lago
+Casa do Parque|Park House|Casa del Parque
+Casa da Praia|Beach House|Casa de la Playa
+Casas|Houses|Casas
+Casa|House|Casa
+Carros|Cars|Coches
+Carro_|Car_|Coche_
+Desligar o alarme|Disable the alarm|Desactivar la alarma
+Arrombar a porta (gazua)|Pick the lock (lockpick)|Forzar la puerta (ganzúa)
+Furar a porta reforçada (furadeira)|Drill the reinforced door (drill)|Taladrar la puerta reforzada (taladro)
+Cortar o cadeado (alicate)|Cut the padlock (bolt cutter)|Cortar el candado (cizalla)
+Fechar a porta|Close the door|Cerrar la puerta
+Abrir a porta|Open the door|Abrir la puerta
+Furar o cofre gigante (broca)|Drill the giant vault (giant drill)|Perforar la bóveda gigante (broca)
+Furar o cofre (furadeira)|Drill the safe (drill)|Taladrar la caja fuerte (taladro)
+Esconder na lixeira|Hide in the dumpster|Esconderse en el contenedor
+Usar o notebook|Use the laptop|Usar el portátil
+Pegar a caixa|Pick up the box|Recoger la caja
+Usar a bancada|Use the workbench|Usar el banco de trabajo
+Dormir e salvar|Sleep and save|Dormir y guardar
+Roubar_|Steal_|Robar_
+Celular|Phone|Móvil
+Relógio|Watch|Reloj
+Colar de ouro|Gold necklace|Collar de oro
+Colar de perolas|Pearl necklace|Collar de perlas
+Colar de brilhantes|Diamond necklace|Collar de diamantes
+Colar historico|Historic necklace|Collar histórico
+Pulseira de ouro|Gold bracelet|Pulsera de oro
+Pulseira de prata|Silver bracelet|Pulsera de plata
+Pulseira antiga|Ancient bracelet|Pulsera antigua
+Fone de ouvido|Headphones|Auriculares
+Anel|Ring|Anillo
+Dinheiro|Cash|Dinero
+Pilha de dinheiro|Stack of cash|Pila de dinero
+Bolsa de grife|Designer bag|Bolso de marca
+Mala de couro|Leather suitcase|Maleta de cuero
+Mochila impermeavel|Waterproof backpack|Mochila impermeable
+Tablet da farmacia|Pharmacy tablet|Tableta de la farmacia
+Notebook da oficina|Garage laptop|Portátil del taller
+Furadeira da vitrine|Display drill|Taladro de la vitrina
+Pistola da vitrine|Display pistol|Pistola de la vitrina
+Escopeta da vitrine|Display shotgun|Escopeta de la vitrina
+Caixa de mercadoria|Box of goods|Caja de mercancía
+Malote do banco|Bank bag|Bolsa del banco
+Furadeira|Drill|Taladro
+Armas|Weapons|Armas
+desmanche veicular|chop shop|desguace
+Personagens: Microsoft Rocketbox (MIT).|Characters: Microsoft Rocketbox (MIT).|Personajes: Microsoft Rocketbox (MIT).
+Vozes:|Voices:|Voces:
+Motor e armas:|Engine and weapons:|Motor y armas:
+Sons:|Sounds:|Sonidos:
+Carros, árvores e objetos: autores do Sketchfab e Poly Pizza (CC-BY); lista completa em CREDITOS.md|Cars, trees and objects: Sketchfab and Poly Pizza authors (CC-BY); full list in CREDITOS.md|Coches, árboles y objetos: autores de Sketchfab y Poly Pizza (CC-BY); lista completa en CREDITOS.md
+'''
+
+
+def listas():
+    l = [[p.replace('_', ' ') for p in x.split('|')] for x in T.strip('\n').split('\n')]
+    assert all(len(x) == 3 for x in l), [x for x in l if len(x) != 3]
+    l.sort(key=lambda x: -len(x[0]))                       # frases longas primeiro, para uma curta nao estragar a longa
+    return [x[0] for x in l], [x[1] for x in l], [x[2] for x in l]

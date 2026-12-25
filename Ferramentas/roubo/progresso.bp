@@ -1,0 +1,23 @@
+;; JOGO SALVO (Saved/SaveGames/Progresso.sav). Escrito por SalvaJogo e lido por CarregaJogo, em jogador.bp
+classe BP_Progresso : SaveGame
+var Dinheiro int
+var Banco int
+var Vida float = 100
+var Colete float
+var Hora float = 9
+var Pos Vector
+var ItNome string[]
+var ItValor int[]
+var Qtd int[]
+var Mochila int = 15
+var BauNome string[]
+var BauValor int[]
+var Tem bool[]
+var Pente int[]
+var Reserva int[]
+var Casas bool[]
+var CarroMeu int
+var ApMeu int
+var Encomenda int[]
+var Tempos float[]
+---

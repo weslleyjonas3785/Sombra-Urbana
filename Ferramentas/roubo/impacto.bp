@@ -1,0 +1,10 @@
+;; IMPACTO da bala na parede: marca pequena, clarao e som
+classe BP_Impacto : Actor
+comp Furo StaticMeshComponent
+comp Faisca PointLightComponent
+---
+(event EventBeginPlay
+  (Actor|SetLifeSpan self 8.0)
+  (Audio|PlaySoundatLocation {som:impacto} (Transformation|GetActorLocation) :VolumeMultiplier 0.4)
+  (Utilities|FlowControl|Delay 0.07)
+  (Rendering|SetVisibility G.Faisca false))

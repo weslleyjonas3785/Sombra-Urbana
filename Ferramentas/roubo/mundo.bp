@@ -1,0 +1,162 @@
+;; MUNDO: hora do dia, sol e lua, chuva e trovao, postes acesos, lojas que fecham a noite, roubo que volta e valores do mapa.
+;; Dia: 6h as 19h em 40 min reais; noite em 20 min. Chuva: sorteada a cada 5 a 10 min.
+classe BP_Mundo : Actor
+var Jog BP_Ladrao
+var Hora float = 9
+var Noite float
+var Chuva float
+var ChuvaAlvo float
+var ProxClima float = 300
+var ProxRaio float
+var RaioAte float
+var Agora float
+var TL float
+var T5 float = 4
+var TC float = 9
+var Alt float
+var Coberto bool
+var Sol DirectionalLightComponent
+var Nev ExponentialHeightFogComponent
+var Postes Vector[]
+var Luzes PointLightComponent[]
+var N int
+;; mapa: Tipo 0 da para roubar  1 so compra  2 casa a venda  3 desmanche
+var Lugar string[]
+var LugarPos Vector[]
+var LugarTipo int[]
+var LugarVal int[]
+var LugarVolta float[]
+var Portas Vector[]
+comp Riscos StaticMeshComponent
+comp SomChuva AudioComponent
+comp SomVento AudioComponent
+comp L0 PointLightComponent
+comp L1 PointLightComponent
+comp L2 PointLightComponent
+comp L3 PointLightComponent
+comp L4 PointLightComponent
+comp L5 PointLightComponent
+comp L6 PointLightComponent
+comp L7 PointLightComponent
+comp L8 PointLightComponent
+comp L9 PointLightComponent
+comp L10 PointLightComponent
+comp L11 PointLightComponent
+comp L12 PointLightComponent
+comp L13 PointLightComponent
+fn PegaJogador ()
+fn PegaSol (a:Actor)
+fn PegaNev (a:Actor)
+fn Ceu ()
+fn Clima (dt:float)
+fn Acende ()
+fn Confere ()
+fn Dorme ()
+fn PoeHora (h:float)
+fn PoeChuva (c:float)
+---
+(event EventBeginPlay
+  (!PegaJogador)
+  (for a ($tag :Tag "Sol") (!PegaSol a))
+  (for a ($tag :Tag "Neblina") (!PegaNev a))
+  ($add G.Luzes G.L0)
+  ($add G.Luzes G.L1)
+  ($add G.Luzes G.L2)
+  ($add G.Luzes G.L3)
+  ($add G.Luzes G.L4)
+  ($add G.Luzes G.L5)
+  ($add G.Luzes G.L6)
+  ($add G.Luzes G.L7)
+  ($add G.Luzes G.L8)
+  ($add G.Luzes G.L9)
+  ($add G.Luzes G.L10)
+  ($add G.Luzes G.L11)
+  ($add G.Luzes G.L12)
+  ($add G.Luzes G.L13)
+  ($ligasom G.SomChuva) ($ligasom G.SomVento)
+  (!Ceu))
+
+(event EventTick (DeltaSeconds)
+  (S.Agora ($agora))
+  (if (> (@BP_Ladrao.Tela G.Jog) 0)
+    (S.Hora (+ G.Hora (* DeltaSeconds (select (and (> G.Hora 6.0) (< G.Hora 19.0)) 0.0054 0.0092))))
+    (if (>= G.Hora 24.0) (S.Hora (- G.Hora 24.0)))
+    (!Clima DeltaSeconds))
+  (S.TC (+ G.TC DeltaSeconds)) (S.TL (+ G.TL DeltaSeconds)) (S.T5 (+ G.T5 DeltaSeconds))
+  (if (> G.TC 3.0) (S.TC 0.0) (!Ceu))
+  (if (> G.TL 0.4) (S.TL 0.0) (!Acende))
+  (if (> G.T5 5.0) (S.T5 0.0) (!Confere)))
+
+(fn Ceu ()
+  (bind longe ($abs (- G.Hora 12.5)))
+  (S.Noite ($clamp (/ (- longe 5.9) 0.7) 0.0 1.0))
+  (S.Alt (* 62.0 (Math|Trig|Sin(Degrees) (* 13.846 (- G.Hora 6.0)))))
+  (Direto|MPC :Collection {obj:/Game/Mapa/Materiais/MPC_Mundo} :ParameterName "Noite" :ParameterValue G.Noite)
+  (if (> longe 6.5)
+    (Transformation|SetWorldRotation G.Sol ($rot 0.0 -48.0 -60.0))
+    (Rendering|Components|Light|SetIntensity G.Sol (* 0.55 ($clamp (/ (- longe 6.5) 0.6) 0.02 1.0)))
+    (Rendering|Components|Light|SetLightColor G.Sol "(R=0.5,G=0.66,B=1.0,A=1.0)")
+    (else
+      (Transformation|SetWorldRotation G.Sol ($rot 0.0 (* G.Alt -1.0) (+ -70.0 (* 13.846 (- G.Hora 6.0)))))
+      (Rendering|Components|Light|SetIntensity G.Sol (* (* 9.0 ($clamp (/ G.Alt 14.0) 0.02 1.0)) (- 1.0 (* 0.72 G.Chuva))))
+      (Rendering|Components|Light|SetLightColor G.Sol (Math|Color|MakeColor 1.0 (+ 0.55 (* 0.41 ($clamp (/ G.Alt 25.0) 0.0 1.0))) (+ 0.3 (* 0.58 ($clamp (/ G.Alt 25.0) 0.0 1.0))) 1.0))))
+  (Rendering|Components|ExponentialHeightFog|SetFogDensity G.Nev (+ 0.012 (* 0.03 G.Chuva)))
+  (@BP_Ladrao=Noite G.Noite G.Jog))
+
+(fn Clima (dt)
+  (if (> G.Agora G.ProxClima)
+    (S.ChuvaAlvo (- 1.0 G.ChuvaAlvo))
+    (S.ProxClima (+ G.Agora (select (> G.ChuvaAlvo 0.5) ($rf 130.0 210.0) ($rf 300.0 600.0)))))
+  (S.Chuva ($reto G.Chuva G.ChuvaAlvo dt 0.07))
+  (@BP_Ladrao=Chuva G.Chuva G.Jog)
+  (if (and (> G.Chuva 0.02) (not G.Coberto))
+    (Transformation|SetWorldLocation G.Riscos (Camera|GetCameraLocation (Game|GetPlayerCameraManager 0)))
+    ($vis G.Riscos true)
+    (else ($vis G.Riscos false)))
+  (if (and (> G.Chuva 0.7) (> G.Agora G.ProxRaio))
+    (S.ProxRaio (+ G.Agora ($rf 14.0 38.0)))
+    (S.RaioAte (+ G.Agora 0.14))
+    (Rendering|Components|Light|SetIntensity G.Sol 16.0)
+    (if (Math|Random|RandomBool) ($snd2 {som:trovao_1} 0.8) (else ($snd2 {som:trovao_2} 0.8))))
+  (if (and (> G.RaioAte 0.0) (> G.Agora G.RaioAte)) (S.RaioAte 0.0) (!Ceu)))
+
+;; os 14 postes mais perto acendem de verdade; os outros so brilham
+(fn Acende ()
+  (bind eu ($loc G.Jog))
+  (bind cam (Camera|GetCameraLocation (Game|GetPlayerCameraManager 0)))
+  (bind (h teto) ($line (+ cam ($vec 0.0 0.0 20.0)) (+ cam ($vec 0.0 0.0 2500.0))))
+  (S.Coberto teto)
+  (Direto|MPC :Collection {obj:/Game/Mapa/Materiais/MPC_Mundo} :ParameterName "Chuva" :ParameterValue G.Chuva)
+  (Direto|MPC :Collection {obj:/Game/Mapa/Materiais/MPC_Mundo} :ParameterName "Vento" :ParameterValue (+ 1.0 (* 1.6 G.Chuva)))
+  ($vol G.SomChuva ($max 0.001 (* G.Chuva (select G.Coberto 0.35 1.0))))
+  ($vol G.SomVento (* (select G.Coberto 0.3 1.0) (+ 0.7 (* 0.8 G.Chuva))))
+  (S.N 0)
+  (if (> G.Noite 0.3)
+    (for p G.Postes
+      (if (and (< G.N 14) (< ($vd p eu) 4200.0))
+        (Transformation|SetWorldLocation ($get G.Luzes G.N) p)
+        ($vis ($get G.Luzes G.N) true)
+        (S.N (+ G.N 1)))))
+  (for k (range G.N 14) ($vis ($get G.Luzes k) false)))
+
+;; a cada 5 s: o que foi roubado ha 20 min volta (longe da vista), lojas fecham ou abrem, soma quanto ha para roubar em cada lugar
+(fn Confere ()
+  (for k (range ($len G.LugarVal)) ($set G.LugarVal k 0) ($set G.LugarVolta k 0.0))
+  (for c (@BP_Ladrao.Coisas G.Jog)
+    (bind tp (@BP_Coisa.Tipo c))
+    (if (and (> (@BP_Coisa.VoltaEm c) 0.0) (and (> G.Agora (@BP_Coisa.VoltaEm c)) (> ($dist c G.Jog) 3000.0))) (@BP_Coisa!Volta c))
+    (if (== tp 14)
+      (if (and (and (> G.Noite 0.5) (== (@BP_Coisa.Loja c) 0)) (> ($dist c G.Jog) 1100.0)) (@BP_Coisa=Loja 1 c) (@BP_Coisa!Volta c))
+      (if (and (< G.Noite 0.5) (== (@BP_Coisa.Loja c) 1)) (@BP_Coisa=Loja 0 c) (@BP_Coisa!Some c)))
+    (if (and (>= (@BP_Coisa.Local c) 0) (or (== tp 0) (== tp 3)))
+      (if (@BP_Coisa.Ativo c)
+        ($set G.LugarVal (@BP_Coisa.Local c) (+ ($get G.LugarVal (@BP_Coisa.Local c)) (@BP_Coisa.Valor c)))
+        (else ($set G.LugarVolta (@BP_Coisa.Local c) ($max ($get G.LugarVolta (@BP_Coisa.Local c)) (@BP_Coisa.VoltaEm c))))))))
+
+(fn Dorme () (!PoeHora (Math|Float|%(Float) (+ G.Hora 8.0) 24.0)))
+(fn PoeHora (h) (S.Hora h) (!Ceu))
+(fn PoeChuva (c) (S.ChuvaAlvo c) (S.Chuva c) (S.ProxClima (+ G.Agora 200.0)))
+
+(fn PegaJogador () (bind j (Utilities|Casting|CastToBP_Ladrao (Game|GetPlayerPawn 0)) (:then (S.Jog j))))
+(fn PegaSol (a) (bind c (Utilities|Casting|CastToDirectionalLightComponent (Actor|GetComponentbyClass a "/Script/Engine.DirectionalLightComponent")) (:then (S.Sol c))))
+(fn PegaNev (a) (bind c (Utilities|Casting|CastToExponentialHeightFogComponent (Actor|GetComponentbyClass a "/Script/Engine.ExponentialHeightFogComponent")) (:then (S.Nev c))))

@@ -1,0 +1,44 @@
+{
+ "mao": {
+  "malha": "/Game/Roubo/Modelos/SM_mochila_ladrao",
+  "pos": [
+   35.4,
+   1.44,
+   -6.98
+  ],
+  "giro": [
+   70.15,
+   -59.47,
+   105.21
+  ],
+  "esc": 1.0
+ },
+ "costas": {
+  "malha": "/Game/Roubo/Modelos/SM_mochila_ladrao",
+  "pos": [
+   0.69,
+   11.96,
+   -5.04
+  ],
+  "giro": [
+   -89.67,
+   67.18,
+   87.06
+  ],
+  "esc": 1.0
+ },
+ "alicate": {
+  "malha": "/Game/Modelos/alicate/SM_alicate",
+  "pos": [
+   -5.42,
+   -4.98,
+   -19.26
+  ],
+  "giro": [
+   -157.37,
+   1.1,
+   2.52
+  ],
+  "esc": 0.435
+ }
+}

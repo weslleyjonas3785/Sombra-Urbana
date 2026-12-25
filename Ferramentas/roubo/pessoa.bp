@@ -1,0 +1,574 @@
+;; PESSOAS da cidade: anda na calcada, fica na loja, levanta as maos, deita, foge gritando, liga para a policia.
+;; Estado: 0 anda  1 para  2 maos ao alto  3 foge  4 ligando  5 deitado  6 morto  7 encolhido  10 parado no lugar (loja)
+;;         8 atropelado  9 corre para se abrigar da chuva  11 abrigado na parede  12 fora de cena (dentro do predio ou dormindo)
+classe BP_Pedestre : Actor
+pasta /Game/Cidade
+var Rota Actor
+var Spl SplineComponent
+var Comp float
+var Dist float
+var Relogio float
+var Achou bool
+var TmpI int
+var TmpD float
+var VelBase float
+var VelNatural float
+var Sentido float
+var Lado float
+var Fator float
+var Tempo float
+var OlhaPara float
+var Estado int
+var Indice int
+var Interno bool
+var AnimAnda AnimSequence
+var AnimPara AnimSequence
+var Rotas Actor[]
+;; novas
+var Fixo bool
+var AnimFixo AnimSequence
+var RotaFuga Actor
+var Saida1 Vector
+var Saida2 Vector
+var Fuga int
+var T float
+var Jog BP_Ladrao
+var Vida float = 100
+var Roubado bool
+var Viu bool
+var Pm bool
+var Mulher bool
+var Ligou bool
+var ItNomes string[]
+var ItValores int[]
+var AnMaos AnimSequence
+var AnDeita AnimSequence
+var AnMedo AnimSequence
+var MedoAte float
+var AnCorre AnimSequence
+var AnLiga AnimSequence
+var AnMorre AnimSequence
+var SomSocorro SoundWave
+var SomMedo SoundWave
+var SomLiga SoundWave
+var SomOuviu SoundWave
+var VelCorre float = 520
+var Coruja bool
+var DZ float
+var DZalvo float
+var ChaoZ float
+var Fecha bool
+var FerAte float
+var Emp Vector
+var LadoEx float
+var LadoAlvo float
+var Dir Vector
+var Preso float
+var Rumo float = 1
+var Abrigo Vector
+var AbrigoPorta bool
+var Perigo Vector
+var PassoD float
+var SonsPapo SoundWave[]
+;; frases: esbarrao, jogador sujo com a policia ou devendo, mascara, bairro pesado (area vermelha)
+var SonsEsb SoundWave[]
+var SonsSusp SoundWave[]
+var SonsMasc SoundWave[]
+var SonsBravo SoundWave[]
+var ProxEsb float
+var OlhaJog float
+var LigaDepois bool
+var TmpE float
+var SonsPasso SoundWave[] = /Game/Roubo/Sons/passo_1|/Game/Roubo/Sons/passo_2|/Game/Roubo/Sons/passo_3|/Game/Roubo/Sons/passo_4|/Game/Roubo/Sons/passo_5|/Game/Roubo/Sons/passo_6
+comp Voz AudioComponent
+fn PegaCurva (r:Actor)
+fn PegaJogador ()
+fn Comeca ()
+fn Age (dt:float)
+fn Renova ()
+fn Poe (e:int an:AnimSequence volta:bool tempo:float)
+fn Fala (s:SoundWave)
+fn Anda (dt:float)
+fn Corre (dt:float)
+fn ViraPara (onde:Vector dt:float)
+fn Passo ()
+fn Vigia ()
+fn Recicla ()
+fn Foge (grita:bool)
+fn Ameaca ()
+fn Deita ()
+fn Perde (i:int)
+fn Assaltado ()
+fn Ferido (d:float)
+fn LargaTelefone ()
+fn ViraPolicial ()
+fn Livre () -> sim:bool
+fn AndaAte (onde:Vector vel:float dt:float) -> chegou:bool
+fn Pisa (v:float dt:float)
+fn Sumir ()
+fn Acorda ()
+fn Abriga ()
+fn VoltaCalcada ()
+fn Atropelado (c:BP_Carro vel:float)
+fn Nasce (onde:Vector)
+fn Papo ()
+fn Pisada ()
+fn Frase (i:int)
+fn Esbarra ()
+fn Susto ()
+fn Estranha ()
+fn Ouve ()
+---
+(event EventBeginPlay
+  (S.Rotas (Actor|GetAllActorsWithTag :Tag "RotaPedestre"))
+  (!Renova)
+  (!PegaJogador)
+  (!Comeca))
+
+(fn PegaJogador ()
+  (bind j (Utilities|Casting|CastToBP_Ladrao (Game|GetPlayerPawn 0))
+    (:then (S.Jog j))))
+
+(fn Comeca ()
+  (if G.Fixo
+    (S.Estado 10)
+    (Components|Animation|PlayAnimation G.Corpo G.AnimFixo true)
+    (Components|Animation|SetPosition G.Corpo (Math|Random|RandomFloatInRange 0.0 2.0) false)
+    (Actor|Tick|SetActorTickInterval self 0.3)
+    (else
+      (Components|Animation|PlayAnimation G.Corpo G.AnimAnda true)
+      (Components|Animation|SetPlayRate G.Corpo (/ G.VelBase G.VelNatural))
+      (Components|Animation|SetPosition G.Corpo (Math|Random|RandomFloatInRange 0.0 0.9) false)
+      (!PegaCurva G.Rota))))
+
+(event EventTick (DeltaSeconds)
+  (S.Relogio (+ G.Relogio DeltaSeconds))
+  (!Age DeltaSeconds)
+  (if (> G.Relogio 0.3)
+    (S.Relogio 0.0)
+    (if (or (== G.Estado 0) (or (== G.Estado 1) (or (== G.Estado 11) (== G.Estado 10)))) (!Vigia) (if (or (< G.Estado 2) (> G.Estado 9)) (!Susto)) (if (or (< G.Estado 2) (> G.Estado 9)) (!Esbarra) (!Papo)))
+    (if (== G.Estado 12) (!Acorda))
+    (if (and (!= G.Estado 12) (and (not G.Fixo) (not G.Interno)))
+      (if (and (and (not G.Coruja) (> (@BP_Ladrao.Noite G.Jog) 0.5)) (> ($dist self G.Jog) 5000.0)) (!Sumir))
+      (if (> (Transformation|GetDistanceTo self G.Jog) 13500.0) (!Recicla)))))
+
+(fn Age (dt)
+  (switch int G.Estado
+    (:0 (!Anda dt))
+    (:1 (S.Tempo (- G.Tempo dt))
+      (if (> G.OlhaJog ($agora)) (!ViraPara ($loc G.Jog) dt))
+      (if (and (< G.OlhaJog ($agora)) (and G.Interno (> G.Comp 100.0)))
+        (!ViraPara (+ (Transformation|GetActorLocation) (* (Spline|GetRightVectorAtDistanceAlongSpline G.Spl G.Dist "World") (* G.OlhaPara 100.0))) dt))
+      (if (< G.Tempo 0.0)
+        (S.Estado 0)
+        (Components|Animation|PlayAnimation G.Corpo G.AnimAnda true)
+        (Components|Animation|SetPlayRate G.Corpo (/ G.VelBase G.VelNatural))))
+    ;; maos ao alto e ouviu um tiro: se encolhe de medo
+    (:2 (S.T (- G.T dt))
+      (!ViraPara (Transformation|GetActorLocation G.Jog) dt)
+      (if (and (> (@BP_Ladrao.Barulho G.Jog) ($agora)) (< ($dist self G.Jog) 5000.0)) (S.MedoAte (+ ($agora) 8.0)) (S.T 99.0) (!Poe 7 G.AnMedo true ($rf 9.0 16.0)) (if (Math|Random|RandomBool) (!Fala G.SomMedo)))
+      (if (and (== G.Estado 2) (or (< G.T 0.0) (and G.Roubado (> (Transformation|GetDistanceTo self G.Jog) 420.0)))) (!Foge true)))
+    (:3 (!Corre dt))
+    (:4 (S.T (+ G.T dt))
+      (!ViraPara (Transformation|GetActorLocation G.Jog) dt)
+      (if (and (not G.Ligou) (> G.T 2.4)) (S.Ligou true) (!Fala G.SomLiga))
+      (if (> G.T 8.6)
+        (@BP_Ladrao!ChamaPolicia G.Jog (Transformation|GetActorLocation))
+        (!Foge false)))
+    (:5 (S.T (- G.T dt))
+      (if (and (< G.T 0.0) (> (Transformation|GetDistanceTo self G.Jog) 1800.0)) (!Foge true)))
+    (:8 (S.T (- G.T dt))
+      (if (> G.T 3.3) ($go self (+ ($loc) (* G.Emp dt)) true))
+      (if (< G.T 0.0) ($col self true) (!Foge true)))
+    (:9 (S.T (- G.T dt))
+      (if (or (!AndaAte G.Abrigo G.VelCorre dt) (< G.T 0.0))
+        (if G.AbrigoPorta (!Sumir) (else (!Poe 11 G.AnimPara true 0.0)))))
+    (:11 (if (< (@BP_Ladrao.Chuva G.Jog) 0.25) (!VoltaCalcada)))
+    ;; susto com a mascara: encara, se afasta e depois liga para a policia
+    (:13 (S.T (- G.T dt))
+      (!ViraPara ($loc G.Jog) dt)
+      (if (< G.T 0.0) (!Foge false) (S.T 4.5) (S.LigaDepois true)))
+    (:7 (S.T (- G.T dt))
+      (if (< G.T 0.0) (!Foge true)))
+    (:Default)))
+
+(fn PegaCurva (r)
+  (bind sc (Utilities|Casting|CastToSplineComponent (Actor|GetComponentbyClass r "/Script/Engine.SplineComponent"))
+    (:then (S.Rota r) (S.Spl sc) (S.Comp (Spline|GetSplineLength sc)))))
+
+;; o que a pessoa leva no bolso
+(fn Renova ()
+  (S.Roubado false) (S.Viu false) (S.Vida 100.0) (S.LigaDepois false)
+  (Utilities|Array|Clear G.ItNomes) (Utilities|Array|Clear G.ItValores)
+  (Utilities|Array|Add G.ItNomes "Dinheiro") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 20 260))
+  (if (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.85) (Utilities|Array|Add G.ItNomes "Celular") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 250 900)))
+  (if (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.35) (Utilities|Array|Add G.ItNomes "Relógio") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 150 1200)))
+  (if (and G.Mulher (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.6)) (Utilities|Array|Add G.ItNomes "Colar de ouro") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 300 1500)))
+  (if (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.25) (Utilities|Array|Add G.ItNomes "Anel") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 200 900)))
+  (if (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.3) (Utilities|Array|Add G.ItNomes "Fone de ouvido") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 60 300))))
+
+(fn Poe (e an volta tempo)
+  (S.Estado e)
+  (S.T tempo)
+  (Actor|Tick|SetActorTickInterval self 0.0)
+  (Components|Animation|PlayAnimation G.Corpo an volta)
+  (Components|Animation|SetPlayRate G.Corpo 1.0))
+
+(fn Fala (s)
+  (Audio|Components|Audio|SetSound G.Voz (@BP_Ladrao!Vz G.Jog s))
+  (Audio|Components|Audio|Play G.Voz))
+
+(fn ViraPara (onde dt)
+  (bind r (Math|Rotator|FindLookatRotation (Transformation|GetActorLocation) onde))
+  (Transformation|SetActorRotation :NewRotation (Math|Interpolation|RInterpTo (Transformation|GetActorRotation) (Math|Rotator|MakeRotator 0.0 0.0 (.yaw r)) dt 5.0)))
+
+(fn Anda (dt)
+  (if (> G.Comp 100.0)
+    (S.Dist (Math|Float|%(Float) (+ (+ G.Dist G.Comp) (* (* (* G.VelBase G.Fator) G.Sentido) dt)) G.Comp))
+    (S.DZ ($reto G.DZ G.DZalvo dt 90.0))
+    (S.LadoEx ($reto G.LadoEx G.LadoAlvo dt 110.0))
+    (!Pisa G.VelBase dt)
+    (bind lado (* (Spline|GetRightVectorAtDistanceAlongSpline G.Spl G.Dist "World") (* (+ G.Lado G.LadoEx) G.Sentido)))
+    (bind dir (* (Spline|GetDirectionAtDistanceAlongSpline G.Spl G.Dist "World") (Math|Vector|MakeVector G.Sentido G.Sentido 0.0)))
+    (Transformation|SetActorLocationAndRotation :NewLocation (+ (Spline|GetLocationAtDistanceAlongSpline G.Spl G.Dist "World") (+ lado ($vec 0.0 0.0 G.DZ))) :NewRotation (Math|Interpolation|RInterpTo (Transformation|GetActorRotation) (Math|Rotator|MakeRotFromX dir) dt 5.0))
+    (if (> G.Relogio 0.3) (!Passo))))
+
+;; olha 1 m a frente: espera quem esta no caminho; de vez em quando para e mexe no celular
+(fn Passo ()
+  (!Pisada)
+  (bind ponta (+ (+ (Transformation|GetActorLocation) (Math|Vector|MakeVector 0.0 0.0 95.0)) (* (Transformation|GetActorForwardVector) 60.0)))
+  (bind (hit bateu) (Collision|SphereTraceByChannel :Start ponta :End (+ ponta (* (Transformation|GetActorForwardVector) 70.0)) :Radius 20.0))
+  ;; o jogador parado na frente: para antes de encostar; se ele nao sai, da meia-volta (nunca atravessa)
+  (S.TmpE ($vd (+ ($loc) ($vec 0.0 0.0 95.0)) ($loc G.Jog)))
+  (if (or (and bateu (< (Transformation|GetDistanceTo self G.Jog) 260.0)) (and (< G.TmpE 125.0) (> ($dot ($fwd) ($norm (- ($loc G.Jog) ($loc)))) 0.15)))
+    (S.Estado 1) (S.Tempo 1.6) (S.Preso (+ G.Preso 1.4))
+    (if (> G.Preso 2.6) (S.Preso 0.0) (S.LadoAlvo 0.0) (S.Sentido (* G.Sentido -1.0)))
+    (Components|Animation|PlayAnimation G.Corpo G.AnimPara true)
+    (else
+      ;; desvia para a direita de quem vier; sem espaco, para e da meia-volta
+      (S.LadoAlvo (select bateu ($min 110.0 (+ G.LadoAlvo 60.0)) ($max 0.0 (- G.LadoAlvo 12.0))))
+      (S.Preso (select bateu (+ G.Preso 0.3) 0.0))
+      (if (> G.Preso 2.6) (S.Preso 0.0) (S.LadoAlvo 0.0) (S.Sentido (* G.Sentido -1.0)))
+      (if (!= (select bateu (select (> G.Preso 0.7) 0.0 0.5) 1.0) G.Fator)
+        (S.Fator (select bateu (select (> G.Preso 0.7) 0.0 0.5) 1.0))
+        (Components|Animation|SetPlayRate G.Corpo (* G.Fator (/ G.VelBase G.VelNatural))))
+      (S.TmpI (Math|Float|Truncate (Spline|GetInputKeyValueAtDistanceAlongSpline G.Spl G.Dist)))
+      (S.TmpD (Math|Random|RandomFloatInRange 0.0 1.0))
+      (if (or (and G.Interno (!= G.TmpI G.Indice)) (and (not G.Interno) (< G.TmpD 0.006)))
+        (S.Indice G.TmpI)
+        (S.Estado 1)
+        (S.Tempo (Math|Random|RandomFloatInRange 5.0 13.0))
+        (Components|Animation|PlayAnimation G.Corpo G.AnimPara true)))))
+
+;; testemunha: viu ou ouviu um crime?
+(fn Vigia ()
+  (bind agora (Utilities|Time|GetGameTimeinSeconds))
+  ;; loja fechada de noite; chuva; sirene passando perto
+  (if (and G.Fecha (and (> (@BP_Ladrao.Noite G.Jog) 0.5) (> ($dist self G.Jog) 1600.0))) (!Sumir))
+  (if (and (not (or G.Fixo G.Interno)) (and (< G.Estado 2) (> (@BP_Ladrao.Chuva G.Jog) 0.35))) (!Abriga))
+  (if (and (< G.Estado 2) (and (@BP_Ladrao.TemSirene G.Jog) (not (or G.Fixo G.Interno))))
+    (if (and (< ($dist self (@BP_Ladrao.Escolhida G.Jog)) 2600.0) (< ($rf 0.0 1.0) 0.5))
+      (S.Perigo ($loc (@BP_Ladrao.Escolhida G.Jog)))
+      (!Foge (Math|Random|RandomBool))))
+  (if (and (not G.Viu) (> (@BP_Ladrao.Crime G.Jog) agora))
+    (S.TmpD (Transformation|GetDistanceTo self G.Jog))
+    (if (< G.TmpD 4500.0)
+      (bind olho (+ (Transformation|GetActorLocation) (Math|Vector|MakeVector 0.0 0.0 160.0)))
+      (bind (h tapado) (Collision|LineTraceByChannel olho (+ (Transformation|GetActorLocation G.Jog) (Math|Vector|MakeVector 0.0 0.0 (select (@BP_Ladrao.Agachado G.Jog) -15.0 55.0))) :ActorsToIgnore (Utilities|Array|MakeArray G.Jog)))
+      (if (or (> (@BP_Ladrao.Barulho G.Jog) agora) (and (and (not tapado) (not (@BP_Ladrao.Oculto G.Jog))) (and (< G.TmpD (select (@BP_Ladrao.Agachado G.Jog) 1500.0 2600.0)) (> ($dot (Transformation|GetActorForwardVector) (Math|Vector|Normalize (- ($loc G.Jog) ($loc)))) (select (@BP_Ladrao.Agachado G.Jog) 0.3 -0.15)))))
+        (S.Viu true)
+        (S.Perigo ($loc G.Jog))
+        (if G.Pm (!ViraPolicial)
+          (elif (and (> G.TmpD 550.0) (and (not (or (@BP_Ladrao.Ligando G.Jog) (and (> (@BP_Ladrao.Barulho G.Jog) agora) (< G.TmpD 1800.0)))) (== (@BP_Ladrao.Procurado G.Jog) 0)))
+            (@BP_Ladrao=Ligando true G.Jog)
+            (S.Ligou false)
+            (!Poe 4 G.AnLiga true 0.0)
+            (Audio|PlaySoundatLocation {som:digitando} (Transformation|GetActorLocation))
+            (elif (and (or G.Fixo G.Interno) (< G.TmpD 1500.0))
+              (!Poe 7 G.AnMedo true (Math|Random|RandomFloatInRange 5.0 14.0))
+              (else (!Foge true)))))))))
+
+(fn Foge (grita)
+  (!LargaTelefone)
+  (!Poe 3 G.AnCorre true (Math|Random|RandomFloatInRange 13.0 20.0))
+  (S.Viu true)
+  (if grita (!Fala G.SomSocorro))
+  (S.Preso 0.0)
+  (if (or G.Fixo G.Interno)
+    (S.Fuga 1)
+    (else (S.Fuga 2)
+      (S.RotaFuga G.Rota)
+      (S.Saida2 (Spline|FindLocationClosesttoWorldLocation G.Spl ($loc) "World"))
+      (if (< ($vd G.Saida2 ($loc)) 170.0) (S.Fuga 3))
+      (S.Dist (Spline|GetDistanceAlongSplineatSplineInputKey G.Spl (Spline|FindInputKeyClosesttoWorldLocation G.Spl ($loc))))
+      (bind paraLa (Math|Vector|DotProduct (Spline|GetDirectionAtDistanceAlongSpline G.Spl G.Dist "World") (- ($loc) G.Perigo)))
+      (S.Sentido (select (> paraLa 0.0) 1.0 -1.0)))))
+
+;; 1 ate a porta, 2 ate a calcada, 3 correndo pela calcada
+(fn Corre (dt)
+  (S.T (- G.T dt))
+  (if (< G.Fuga 3)
+    (if (!AndaAte (select (== G.Fuga 1) G.Saida1 G.Saida2) G.VelCorre dt)
+      (S.Fuga (+ G.Fuga 1)) (S.Preso 0.0)
+      (if (== G.Fuga 3)
+        (!PegaCurva G.RotaFuga)
+        (S.Fixo false) (S.Interno false) (S.LadoEx 0.0)
+        (S.Dist (Spline|GetDistanceAlongSplineatSplineInputKey G.Spl (Spline|FindInputKeyClosesttoWorldLocation G.Spl G.Saida2)))))
+    (else
+      (!Pisa G.VelCorre dt)
+      (S.DZ ($reto G.DZ G.DZalvo dt 140.0))
+      (S.LadoEx ($reto G.LadoEx G.LadoAlvo dt 260.0))
+      (if (> G.Relogio 0.28)
+        (!Pisada)
+        (bind ponta (+ ($loc) ($vec 0.0 0.0 95.0)))
+        (bind (h b) (Collision|SphereTraceByChannel :Start (+ ponta (* ($fwd) 60.0)) :End (+ ponta (* ($fwd) 260.0)) :Radius 26.0))
+        (S.LadoAlvo (select b ($min 120.0 (+ G.LadoAlvo 80.0)) 0.0)))
+      (S.Dist (Math|Float|%(Float) (+ (+ G.Dist G.Comp) (* (* G.VelCorre G.Sentido) dt)) G.Comp))
+      (bind lado (* (Spline|GetRightVectorAtDistanceAlongSpline G.Spl G.Dist "World") (* (+ G.Lado G.LadoEx) G.Sentido)))
+      (bind dir (* (Spline|GetDirectionAtDistanceAlongSpline G.Spl G.Dist "World") ($vec G.Sentido G.Sentido 0.0)))
+      (Transformation|SetActorLocationAndRotation :NewLocation (Math|Interpolation|VInterpTo ($loc) (+ (Spline|GetLocationAtDistanceAlongSpline G.Spl G.Dist "World") (+ lado ($vec 0.0 0.0 G.DZ))) dt 9.0) :NewRotation (Math|Interpolation|RInterpTo (Transformation|GetActorRotation) (Math|Rotator|MakeRotFromX dir) dt 8.0))
+      (if (< G.T 0.0)
+        (S.LadoAlvo 0.0)
+        (if (and G.LigaDepois (and (not (@BP_Ladrao.Ligando G.Jog)) (== (@BP_Ladrao.Procurado G.Jog) 0)))
+          (S.LigaDepois false) (S.Ligou false)
+          (@BP_Ladrao=Ligando true G.Jog)
+          (!Poe 4 G.AnLiga true 0.0)
+          ($snd {som:digitando} ($loc))
+          (else
+            (S.LigaDepois false)
+            (S.Estado 0) (S.Viu false)
+            ($play G.Corpo G.AnimAnda true)
+            (Components|Animation|SetPlayRate G.Corpo (/ G.VelBase G.VelNatural))))))))
+
+(fn LargaTelefone ()
+  (if (== G.Estado 4)
+    (@BP_Ladrao=Ligando false G.Jog)
+    (Audio|Components|Audio|Stop G.Voz)
+    (bind solta (Utilities|Casting|CastToBP_Coisa (Game|SpawnActorfromClass {cls:/Game/Roubo/BP_Coisa} (Math|Transform|MakeTransform (+ (+ ($loc) ($vec 0.0 0.0 2.0)) (* (Transformation|GetActorForwardVector) 45.0)) ($rot 0.0 0.0 40.0)) "AlwaysSpawn"))
+      (:then (@BP_Coisa!Vira solta {obj:/Game/Modelos/celular/SM_celular})))))
+
+;; ouviu barulho: primeiro estranha e olha; com a orelha cheia, liga para a policia
+(fn Estranha ()
+  (!ViraPara ($loc G.Jog) 0.12)
+  (!Fala G.SomOuviu))
+
+(fn Ouve ()
+  (S.Viu true)
+  (S.Perigo ($loc G.Jog))
+  (if G.Pm (!ViraPolicial)
+    (else
+      (@BP_Ladrao=Ligando true G.Jog)
+      (S.Ligou false)
+      (!Poe 4 G.AnLiga true 0.0)
+      ($snd {som:digitando} ($loc)))))
+
+(fn Ameaca ()
+  (if G.Pm (!ViraPolicial)
+    (elif (== G.Estado 2) (S.T 7.0)
+      (elif (and (and (!= G.Estado 5) (!= G.Estado 6)) (not (and (== G.Estado 7) (< ($agora) G.MedoAte))))
+        (!LargaTelefone)
+        (S.Viu true)
+        (!Poe 2 G.AnMaos true 7.0)
+        (if (Math|Random|RandomBool) (!Fala G.SomMedo))))))
+
+(fn Deita ()
+  (if G.Pm (!ViraPolicial)
+    (elif (and (!= G.Estado 5) (!= G.Estado 6))
+      (!LargaTelefone)
+      (S.Viu true)
+      (!Poe 5 G.AnDeita false (Math|Random|RandomFloatInRange 25.0 40.0))
+      (if (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.3) (!Fala G.SomMedo)))))
+
+(fn Perde (i)
+  (Utilities|Array|RemoveIndex G.ItNomes i)
+  (Utilities|Array|RemoveIndex G.ItValores i))
+
+(fn Assaltado ()
+  (S.Roubado true)
+  (Utilities|Array|Clear G.ItNomes) (Utilities|Array|Clear G.ItValores)
+  (if (== G.Estado 2) (S.T 9.0)))
+
+(fn Ferido (d)
+  (if (and (!= G.Estado 6) (!= G.Estado 12))
+    (S.Vida (- G.Vida d)) (S.FerAte (+ ($agora) 5.0)) (S.Perigo ($loc G.Jog))
+    (if G.Pm (!ViraPolicial)
+      (elif (<= G.Vida 0.0)
+        (!LargaTelefone)
+        (!Poe 6 G.AnMorre false 0.0)
+        (Audio|Components|Audio|Stop G.Voz)
+        (Collision|SetActorEnableCollision self false)
+        (else (!Foge true))))))
+
+;; policial a pe que ve o crime vira policial de verdade
+(fn ViraPolicial ()
+  (S.Pm false)
+  (S.Roubado true)
+  (S.Estado 6)
+  (Rendering|SetActorHiddenInGame self true)
+  (Collision|SetActorEnableCollision self false)
+  (bind o (Utilities|Casting|CastToBP_Policial (Game|SpawnActorfromClass {cls:/Game/Roubo/BP_Policial} (Math|Transform|MakeTransform (+ (Transformation|GetActorLocation) (Math|Vector|MakeVector 0.0 0.0 100.0)) (Transformation|GetActorRotation)) "AlwaysSpawn"))
+    (:then (Components|SkeletalMesh|SetSkeletalMeshAsset (Class|Character|GetMesh o) (Class|SkeletalMeshComponent|GetSkeletalMeshAsset G.Corpo))
+      (@BP_Ladrao!ChamaPolicia G.Jog (Transformation|GetActorLocation G.Jog)))))
+
+;; quem ficou longe do jogador reaparece em outra calcada, fora da vista
+(fn Recicla ()
+  (S.Achou false)
+  (bind jog (Transformation|GetActorLocation G.Jog))
+  (bind cam (Game|GetPlayerCameraManager 0))
+  (for k (range 8)
+    (if (not G.Achou)
+      (S.TmpI (Math|Random|RandomIntegerInRange 0 (- (Utilities|Array|Length G.Rotas) 1)))
+      (!PegaCurva (Utilities|Array|Get(acopy) G.Rotas G.TmpI))
+      (S.Dist (Math|Random|RandomFloatInRange 0.0 G.Comp))
+      (bind pp (Spline|GetLocationAtDistanceAlongSpline G.Spl G.Dist "World"))
+      (bind dd (Math|Vector|Distance(Vector) pp jog))
+      (bind naFrente (Math|Vector|DotProduct (Math|Vector|Normalize (- pp (Camera|GetCameraLocation cam))) (Math|Vector|GetForwardVector (Camera|GetCameraRotation cam))))
+      (if (and (and (> dd 4500.0) (< dd 12800.0)) (or (> dd 9500.0) (< naFrente 0.25)))
+        (bind (h2 ocupado) (Collision|SphereTraceForObjects :Start pp :End (+ pp (Math|Vector|MakeVector 0.0 0.0 50.0)) :Radius 90.0 :ObjectTypes (Utilities|Array|MakeArray (Utilities|Enum|LiteralenumEObjectTypeQuery "ObjectTypeQuery3"))))
+        (if (not ocupado) (S.Achou true)))))
+  (if (and G.Achou (> G.Estado 1))
+    (!LargaTelefone)
+    (!Renova)
+    (S.Estado 0) (S.LadoEx 0.0) (S.LadoAlvo 0.0) (S.Preso 0.0) (S.FerAte 0.0)
+    (Rendering|SetActorHiddenInGame self false)
+    (Collision|SetActorEnableCollision self true)
+    (Components|Animation|PlayAnimation G.Corpo G.AnimAnda true)
+    (Components|Animation|SetPlayRate G.Corpo (/ G.VelBase G.VelNatural))))
+
+;; ---------------------------------------------------------------- andar solto sem atravessar parede, carro nem gente
+(fn AndaAte (onde vel dt)
+  (bind eu ($loc))
+  (S.Dir ($norm (* (- onde eu) ($vec 1.0 1.0 0.0))))
+  (bind peito (+ eu ($vec 0.0 0.0 95.0)))
+  (bind (h b) (Collision|SphereTraceByChannel :Start peito :End (+ peito (* G.Dir 62.0)) :Radius 23.0))
+  (if (and b (< G.Preso 6.0))
+    (bind (b1 b2 b3 b4 b5 b6 n) ($hit h))
+    (bind lisa ($vec (* (.y n) -1.0) (.x n) 0.0))
+    (if (== G.Preso 0.0) (S.Rumo (select (> ($dot lisa G.Dir) 0.0) 1.0 -1.0)))
+    (S.Preso (+ G.Preso dt))
+    (S.Dir ($norm (+ (* lisa G.Rumo) (* n 0.3)))))
+  (S.Emp (+ eu (* G.Dir (* vel dt))))
+  (!Pisa vel dt)
+  (!ViraPara (+ eu (* G.Dir 100.0)) (* dt 2.0))
+  (!Pisada)
+  ($go self ($vec (.x G.Emp) (.y G.Emp) ($reto (.z eu) G.ChaoZ dt 140.0)))
+  (return (< ($vd ($loc) onde) 50.0)))
+
+(fn Pisa (v dt)
+  (S.PassoD (+ G.PassoD (* v dt)))
+  (if (> G.PassoD (select (> v 300.0) 150.0 72.0))
+    (S.PassoD 0.0)
+    (if (< ($dist self G.Jog) 1600.0)
+      ($snd ($get G.SonsPasso ($ri 0 5)) ($loc) :VolumeMultiplier (select (> v 300.0) 0.8 0.42) :PitchMultiplier ($rf 0.9 1.1)))))
+
+(fn Livre () (return (and (not (or G.Fixo G.Interno)) (and (not G.Pm) (or (< G.Estado 2) (== G.Estado 12))))))
+
+(fn Sumir ()
+  (!LargaTelefone)
+  (S.Estado 12)
+  ($some self true) ($col self false)
+  (Actor|Tick|SetActorTickInterval self 1.5))
+
+;; volta a cena quando amanhece ou para de chover
+(fn Acorda ()
+  (if (and (< (@BP_Ladrao.Chuva G.Jog) 0.3) (or (and G.Coruja (not G.Fecha)) (< (@BP_Ladrao.Noite G.Jog) 0.45)))
+    (Actor|Tick|SetActorTickInterval self 0.0)
+    ($some self false) ($col self true)
+    (if G.Fixo
+      (S.Estado 10) ($play G.Corpo G.AnimFixo true) (Actor|Tick|SetActorTickInterval self 0.3)
+      (elif (or G.Interno (not G.AbrigoPorta)) (S.Estado 0) ($play G.Corpo G.AnimAnda true) (if (not G.Interno) (!Recicla))
+        (else (S.AbrigoPorta false) ($go self G.Abrigo) (!VoltaCalcada))))))
+
+;; chuva: porta de loja perto e com caminho livre; senao, a parede mais proxima, embaixo da marquise
+(fn Abriga ()
+  (S.TmpD 3500.0) (S.AbrigoPorta false)
+  (bind peito (+ ($loc) ($vec 0.0 0.0 95.0)))
+  (for p (@BP_Mundo.Portas (@BP_Ladrao.Mundo G.Jog))
+    (if (< ($vd p ($loc)) G.TmpD) (S.TmpD ($vd p ($loc))) (S.Abrigo p) (S.AbrigoPorta true)))
+  (if G.AbrigoPorta
+    (bind (h1 tapado) ($line peito (+ G.Abrigo ($vec 0.0 0.0 95.0))))
+    (if tapado (S.AbrigoPorta false)))
+  (if G.AbrigoPorta
+    (!Poe 9 G.AnCorre true 14.0) (S.Preso 0.0)
+    (else
+      (bind lado (* ($right) (select (Math|Random|RandomBool) 1500.0 -1500.0)))
+      (bind (h2 b) (Collision|SphereTraceByChannel :Start peito :End (+ peito lado) :Radius 20.0))
+      (if b
+        (bind (b1 b2 b3 b4 onde b6 n) ($hit h2))
+        (if (< ($abs (.z n)) 0.3)
+          (S.Abrigo (- (+ onde (* n 35.0)) ($vec 0.0 0.0 95.0)))
+          (!Poe 9 G.AnCorre true 9.0) (S.Preso 0.0))))))
+
+(fn VoltaCalcada ()
+  (!Poe 3 G.AnimAnda true 1.0)
+  (S.Fuga 2) (S.Preso 0.0) (S.RotaFuga G.Rota)
+  (S.Saida2 (Spline|FindLocationClosesttoWorldLocation G.Spl ($loc) "World")))
+
+(fn Atropelado (c vel)
+  (if (and (!= G.Estado 6) (and (!= G.Estado 8) (!= G.Estado 12)))
+    (!LargaTelefone)
+    ($snd {som:atropela} ($loc))
+    ($col self false)
+    (S.Emp (* ($fwd c) (* vel 0.8)))
+    (S.Vida (- G.Vida (* vel 0.06))) (S.FerAte (+ ($agora) 6.0)) (S.Perigo ($loc c))
+    (if (@BP_Ladrao.Dirigindo G.Jog) (@BP_Ladrao=Crime (+ ($agora) 6.0) G.Jog))
+    (if (<= G.Vida 0.0) (!Poe 6 G.AnMorre false 0.0)
+      (else (!Poe 8 G.AnMorre false 4.0) (!Fala G.SomMedo)))))
+
+;; aparece na porta do carro tomado e foge
+(fn Nasce (onde)
+  (!Renova)
+  (Actor|Tick|SetActorTickInterval self 0.0)
+  ($some self false) ($col self true)
+  ($go self onde)
+  (S.TmpD 9999999.0)
+  (for r G.Rotas
+    (if (< ($dist r self) G.TmpD) (S.TmpD ($dist r self)) (!PegaCurva r)))
+  (S.Perigo ($loc G.Jog))
+  (!Foge true))
+
+(fn Papo ()
+  (if (and (> ($len G.SonsPapo) 0) (and (< ($dist self G.Jog) 1100.0) (and (> ($agora) (@BP_Ladrao.ProxPapo G.Jog)) (< ($rf 0.0 1.0) 0.12))))
+    (@BP_Ladrao=ProxPapo (+ ($agora) ($rf 2.5 7.0)) G.Jog)
+    (!Fala ($get G.SonsPapo ($ri 0 (- ($len G.SonsPapo) 1))))))
+
+(fn Frase (i)
+  (@BP_Ladrao=ProxPapo (+ ($agora) 3.5) G.Jog)
+  (if (and (== i 0) (> ($len G.SonsEsb) 0)) (!Fala ($get G.SonsEsb ($ri 0 (- ($len G.SonsEsb) 1)))))
+  (if (and (== i 1) (> ($len G.SonsSusp) 0)) (!Fala ($get G.SonsSusp ($ri 0 (- ($len G.SonsSusp) 1)))))
+  (if (and (== i 2) (> ($len G.SonsMasc) 0)) (!Fala ($get G.SonsMasc ($ri 0 (- ($len G.SonsMasc) 1)))))
+  (if (and (== i 3) (> ($len G.SonsBravo) 0)) (!Fala ($get G.SonsBravo ($ri 0 (- ($len G.SonsBravo) 1))))))
+
+;; o jogador encostou (ou passou perto estando sujo com a policia): a pessoa para, olha e reclama
+(fn Esbarra ()
+  (if (and (> ($agora) G.ProxEsb) (not (or (@BP_Ladrao.Dirigindo G.Jog) (@BP_Ladrao.Rendido G.Jog))))
+    (S.TmpE ($vd (+ ($loc) ($vec 0.0 0.0 95.0)) ($loc G.Jog)))
+    (if (and (< G.TmpE 95.0) (or (> ($tam (Transformation|GetVelocity G.Jog)) 60.0) (> ($tam (Pawn|Input|GetLastMovementInputVector G.Jog)) 0.1)))
+      (S.ProxEsb (+ ($agora) 7.0))
+      (!Frase (select (@BP_Ladrao.Sujo G.Jog) 1 (select (and (@BP_Ladrao.Vermelha G.Jog) (< ($rf 0.0 1.0) 0.75)) 3 0)))
+      (if (or (== G.Estado 0) (== G.Estado 1))
+        (S.Estado 1) (S.Tempo 2.6) (S.OlhaJog (+ ($agora) 2.6))
+        ($play G.Corpo G.AnimPara true) (Components|Animation|SetPlayRate G.Corpo 1.0))
+      (elif (and (@BP_Ladrao.Sujo G.Jog) (and (< G.TmpE 330.0) (and (> ($agora) (@BP_Ladrao.ProxPapo G.Jog)) (< ($rf 0.0 1.0) 0.15))))
+        (S.ProxEsb (+ ($agora) 20.0))
+        (!Frase 1)))))
+
+;; viu alguem de balaclava: se assusta
+(fn Susto ()
+  (if (and (@BP_Ladrao.Modo G.Jog) (and (not G.Viu) (and (== (@BP_Ladrao.Procurado G.Jog) 0) (not (@BP_Ladrao.Oculto G.Jog)))))
+    (if (and (< ($dist self G.Jog) (select (@BP_Ladrao.Agachado G.Jog) 450.0 800.0)) (> ($dot ($fwd) ($norm (- ($loc G.Jog) ($loc)))) 0.25))
+      (bind (h tapado) (Collision|LineTraceByChannel (+ ($loc) ($vec 0.0 0.0 160.0)) (+ ($loc G.Jog) ($vec 0.0 0.0 (select (@BP_Ladrao.Agachado G.Jog) -15.0 55.0))) :ActorsToIgnore ($arr G.Jog)))
+      (if (not tapado)
+        (S.Viu true) (S.Perigo ($loc G.Jog))
+        (if G.Pm (!ViraPolicial)
+          (else
+            (!Poe 13 G.AnimPara true (select (or G.Fixo G.Interno) 5.0 1.8))
+            (if (> ($agora) (@BP_Ladrao.ProxSusto G.Jog)) (@BP_Ladrao=ProxSusto (+ ($agora) 1.6) G.Jog) (!Frase 2))))))))
+
+;; pe no chao: mede a altura do piso embaixo da pessoa (calcada, rua, degrau) para nao afundar nem flutuar
+(fn Pisada ()
+  (bind eu ($loc))
+  (bind (h b) ($line (+ eu ($vec 0.0 0.0 80.0)) (- eu ($vec 0.0 0.0 150.0))))
+  (bind (b1 b2 b3 b4 onde) ($hit h))
+  (S.ChaoZ (select b (select (< (.z onde) (+ (.z eu) 55.0)) (.z onde) (.z eu)) (.z eu)))
+  (S.DZalvo ($clamp (+ G.DZ (- G.ChaoZ (.z eu))) -80.0 80.0)))

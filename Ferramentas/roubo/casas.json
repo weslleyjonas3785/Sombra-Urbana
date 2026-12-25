@@ -1,0 +1,208 @@
+[
+ {
+  "nome": "Minha Casa",
+  "bairro": "Alto dos Pinheiros",
+  "x": 553.945946956946,
+  "y": 158.066444029449,
+  "ang": 0.19739555984987894,
+  "z": 5.311749774991769,
+  "casa": 0,
+  "indice": 2
+ },
+ {
+  "nome": "Casa do Lago",
+  "bairro": "Vila da Colina",
+  "x": 781.7792270050417,
+  "y": 194.142881543899,
+  "ang": 2.8357137821849427,
+  "z": 7.96723834570177,
+  "casa": 1,
+  "indice": 34
+ },
+ {
+  "nome": "Casa do Parque",
+  "bairro": "Bairro do Parque",
+  "x": 1644.4521599731104,
+  "y": 377.6182813924185,
+  "ang": 3.1939525311496273,
+  "z": 4.849451644089795,
+  "casa": 2,
+  "indice": 35
+ },
+ {
+  "nome": "Casa da Praia",
+  "bairro": "Praia do Sul",
+  "x": 592.7275252312572,
+  "y": 860.9954417364518,
+  "ang": -2.924093982196223,
+  "z": 4.65704480523561,
+  "casa": 3,
+  "indice": 36
+ },
+ {
+  "nome": "Casa em Vila da Sul",
+  "bairro": "Vila da Sul",
+  "x": 802.2015618812732,
+  "y": 679.4954623279308,
+  "ang": 0.03490658503988551,
+  "z": 4.63821859515585,
+  "casa": -1,
+  "indice": 37
+ },
+ {
+  "nome": "Casa em Costa Oeste",
+  "bairro": "Costa Oeste",
+  "x": 296.1073453049947,
+  "y": 400.61079627362733,
+  "ang": 1.5882496193148397,
+  "z": 5.002439048613591,
+  "casa": -1,
+  "indice": 38
+ },
+ {
+  "nome": "Casa em Bairro do Parque",
+  "bairro": "Bairro do Parque",
+  "x": 1373.5785609611794,
+  "y": 356.0588658690728,
+  "ang": 6.022582915432242,
+  "z": 4.538852745101333,
+  "casa": -1,
+  "indice": 39
+ },
+ {
+  "nome": "Casa em Vila da Sul",
+  "bairro": "Vila da Sul",
+  "x": 629.7874825790419,
+  "y": 554.7539799255658,
+  "ang": -0.10272986741866949,
+  "z": 4.931823831421179,
+  "casa": -1,
+  "indice": 40
+ },
+ {
+  "nome": "Casa em Bairro do Lago",
+  "bairro": "Bairro do Lago",
+  "x": 946.6197818907165,
+  "y": 219.19558145794502,
+  "ang": 3.4557519189487715,
+  "z": 5.442112594581731,
+  "casa": -1,
+  "indice": 41
+ },
+ {
+  "nome": "Casa em Baia Azul",
+  "bairro": "Baia Azul",
+  "x": 1625.0985829959798,
+  "y": 877.0916722970335,
+  "ang": 0.05235987755982748,
+  "z": 5.087828340895551,
+  "casa": -1,
+  "indice": 42
+ },
+ {
+  "nome": "Casa em Bairro Europa",
+  "bairro": "Bairro Europa",
+  "x": 446.9714101872486,
+  "y": 322.55144893789907,
+  "ang": 3.106686068549907,
+  "z": 5.093074653964506,
+  "casa": -1,
+  "indice": 43
+ },
+ {
+  "nome": "Condominio casa 1",
+  "bairro": "Centro Histórico",
+  "x": 674.07,
+  "y": 469.23,
+  "ang": 0.0,
+  "z": 4.9608331990242,
+  "casa": -1,
+  "indice": 44,
+  "condo": true,
+  "vazia": false
+ },
+ {
+  "nome": "Condominio casa 2",
+  "bairro": "Centro Histórico",
+  "x": 691.07,
+  "y": 469.23,
+  "ang": 0.0,
+  "z": 4.9608331990242,
+  "casa": -1,
+  "indice": 44,
+  "condo": true,
+  "vazia": true
+ },
+ {
+  "nome": "Condominio casa 3",
+  "bairro": "Centro Histórico",
+  "x": 708.07,
+  "y": 469.23,
+  "ang": 0.0,
+  "z": 4.9608331990242,
+  "casa": -1,
+  "indice": 44,
+  "condo": true,
+  "vazia": false
+ },
+ {
+  "nome": "Condominio casa 4",
+  "bairro": "Centro Histórico",
+  "x": 725.07,
+  "y": 469.23,
+  "ang": 0.0,
+  "z": 4.9608331990242,
+  "casa": -1,
+  "indice": 44,
+  "condo": true,
+  "vazia": false
+ },
+ {
+  "nome": "Condominio casa 5",
+  "bairro": "Centro Histórico",
+  "x": 674.07,
+  "y": 440.23,
+  "ang": 3.141592653589793,
+  "z": 4.9608331990242,
+  "casa": -1,
+  "indice": 44,
+  "condo": true,
+  "vazia": true
+ },
+ {
+  "nome": "Condominio casa 6",
+  "bairro": "Centro Histórico",
+  "x": 691.07,
+  "y": 440.23,
+  "ang": 3.141592653589793,
+  "z": 4.9608331990242,
+  "casa": -1,
+  "indice": 44,
+  "condo": true,
+  "vazia": false
+ },
+ {
+  "nome": "Condominio casa 7",
+  "bairro": "Centro Histórico",
+  "x": 708.07,
+  "y": 440.23,
+  "ang": 3.141592653589793,
+  "z": 4.9608331990242,
+  "casa": -1,
+  "indice": 44,
+  "condo": true,
+  "vazia": true
+ },
+ {
+  "nome": "Condominio casa 8",
+  "bairro": "Centro Histórico",
+  "x": 725.07,
+  "y": 440.23,
+  "ang": 3.141592653589793,
+  "z": 4.9608331990242,
+  "casa": -1,
+  "indice": 44,
+  "condo": true,
+  "vazia": false
+ }
+]

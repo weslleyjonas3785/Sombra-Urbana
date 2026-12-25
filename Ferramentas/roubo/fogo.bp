@@ -1,0 +1,48 @@
+;; EFEITOS de fogo e fumaca (quadros virados para a camera). Tipo: 1 fumaca  2 fogo e fumaca  3 explosao que vira fogo
+classe BP_Fogo : Actor
+var Tipo int = 1
+var T float
+var Dur float = 45
+var Fums StaticMeshComponent[]
+comp Expl StaticMeshComponent
+comp Fogo StaticMeshComponent
+comp Fogo2 StaticMeshComponent
+comp F0 StaticMeshComponent
+comp F1 StaticMeshComponent
+comp F2 StaticMeshComponent
+comp F3 StaticMeshComponent
+comp Luz PointLightComponent
+comp Som AudioComponent
+fn Muda (t:int dur:float)
+---
+(event EventBeginPlay
+  ($add G.Fums G.F0) ($add G.Fums G.F1) ($add G.Fums G.F2) ($add G.Fums G.F3)
+  (for k (range 4) (Rendering|Material|SetCustomPrimitiveDataFloat ($get G.Fums k) 1 (* 0.23 ($f k))))
+  (!Muda G.Tipo G.Dur))
+
+(fn Muda (t dur)
+  (S.Tipo t) (S.T 0.0) (S.Dur dur)
+  ($vis G.Expl (== t 3)) ($vis G.Fogo (> t 1)) ($vis G.Fogo2 (> t 1)) ($vis G.Luz (> t 1))
+  (if (> t 1) ($ligasom G.Som)))
+
+(event EventTick (DeltaSeconds)
+  (S.T (+ G.T DeltaSeconds))
+  (bind base ($loc))
+  (bind olha (Math|Rotator|FindLookatRotation base (Camera|GetCameraLocation (Game|GetPlayerCameraManager 0))))
+  (bind giro ($rot 0.0 0.0 (.yaw olha)))
+  (bind fraco ($clamp (- G.Dur G.T) 0.0 1.0))
+  (for k (range 4)
+    (bind q (Math|Float|%(Float) (+ (* G.T 0.3) (* 0.25 ($f k))) 1.0))
+    (bind tam (+ (select (== G.Tipo 1) 0.9 1.7) (* q (select (== G.Tipo 1) 2.2 4.6))))
+    (Transformation|SetWorldLocationAndRotation ($get G.Fums k) (+ base ($vec (* 60.0 q) (* 25.0 q) (+ 60.0 (* q (select (== G.Tipo 1) 330.0 720.0))))) giro)
+    (Transformation|SetWorldScale3D ($get G.Fums k) ($vec tam tam tam))
+    (Rendering|Material|SetCustomPrimitiveDataFloat ($get G.Fums k) 0 (* fraco (* (- 1.0 q) ($min 1.0 (* q 6.0))))))
+  (if (> G.Tipo 1)
+    (Transformation|SetWorldRotation G.Fogo giro) (Transformation|SetWorldRotation G.Fogo2 giro)
+    (Rendering|Material|SetCustomPrimitiveDataFloat G.Fogo 0 fraco) (Rendering|Material|SetCustomPrimitiveDataFloat G.Fogo2 0 fraco)
+    (Rendering|Components|Light|SetIntensity G.Luz (* fraco (select (< G.T 0.5) 900.0 ($rf 45.0 80.0)))))
+  (if (== G.Tipo 3)
+    (Transformation|SetWorldRotation G.Expl giro)
+    (Rendering|Material|SetCustomPrimitiveDataFloat G.Expl 1 ($min 0.99 (/ G.T 1.1)))
+    (if (> G.T 1.05) ($vis G.Expl false)))
+  (if (> G.T G.Dur) (Actor|DestroyActor)))
