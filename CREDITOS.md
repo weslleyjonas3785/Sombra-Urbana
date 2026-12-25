@@ -63,6 +63,13 @@ Estes recursos são gratuitos e podem ser usados em jogo comercial, **desde que 
 ## Personagens
 Microsoft Rocketbox, licença MIT (modelos e animações de andar, conversar, telefonar e esperar).
 
+## Movimentos do jogador
+- MoCap Online Free Animation Pack, de MoCap Online (sem arma). Licença padrão da Fab.
+- Pistol and Rifle Locomotion, de Kingboars (com arma). Licença padrão da Fab.
+
+## Chuva
+Rain, da LumioLab (malha e contas da gota). Licença padrão da Fab.
+
 ## Vozes
 - Chatterbox (Resemble AI), licença MIT.
 - Kokoro-82M, licença Apache 2.0 (vozes de referência).

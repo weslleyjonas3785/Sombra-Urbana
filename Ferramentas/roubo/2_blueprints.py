@@ -48,7 +48,9 @@ def modelos():
     luz(m['LuzA'], (255, 20, 20), 120.0, 1400.0); luz(m['LuzB'], (20, 60, 255), 120.0, 1400.0); poe(m['LuzA'], relative_location=V(-20, -40, 175)); poe(m['LuzB'], relative_location=V(-20, 40, 175))
     m = bps['coisa'].modelo; m['Malha'].set_collision_profile_name('BlockAll'); poe(m['Malha'], mobility=unreal.ComponentMobility.MOVABLE); poe(m['Som'], auto_activate=False); malha(m['Extra'], None, None, False)
     m = bps['mundo'].modelo; F = '/Game/Roubo/Fx/M_'; SM = '/Game/Roubo/Modelos/SM_'
-    malha(m['Riscos'], SM + 'chuva', None, False); poe(m['Riscos'], cast_shadow=False, bounds_scale=20.0, translucency_sort_priority=5)
+    for n, x in (('Riscos', 'Gota'), ('Respingo', 'Respingo')):      # chuva: mapa/ue_7_chuva.py
+        malha(m[n], '/Game/Roubo/Fx/SM_LR_RainField', None, False); m[n].set_material(0, E.load_asset('/Game/Roubo/Fx/M_Chuva' + x)); poe(m[n], cast_shadow=False, bounds_scale=60.0, translucency_sort_priority=5)
+    poe(m['Teto'], projection_type=unreal.CameraProjectionMode.ORTHOGRAPHIC, ortho_width=6000.0, capture_source=unreal.SceneCaptureSource.SCS_SCENE_DEPTH, capture_every_frame=False, capture_on_movement=False, texture_target=E.load_asset('/Game/Roubo/Fx/RT_Teto'))
     for n, x in (('SomChuva', 'amb_chuva_loop'), ('SomVento', 'amb_vento_loop')): poe(m[n], auto_activate=False); m[n].set_sound(E.load_asset('/Game/Roubo/Sons/' + x))
     for i in range(14): luz(m['L%d' % i], (255, 196, 120), 700.0, 2200.0)
     m = bps['fogo'].modelo
@@ -73,9 +75,9 @@ def fase2():
     modelos()
     o = unreal.get_default_object(bps['jogador'].b.generated_class())
     for n in SO: bps[n].escreve()
-    kit.B.compile_blueprint(bps['jogador'].b); o = corpo(bps['jogador'].b, 'Male_Adult_04', 'ABP_Unarmed_RB')
+    kit.B.compile_blueprint(bps['jogador'].b); o = corpo(bps['jogador'].b, 'Male_Adult_08', 'ABP_Unarmed_RB')      # corpo do jogador (viatura.bp, Jogad, usa o mesmo)
     ca = [(i, x) for i, x in enumerate(o.mesh.get_skeletal_mesh_asset().materials) if 'body' not in str(x.material_slot_name).lower()]; poe(o, Cab=[i for i, _ in ca], CabMat=[x.material_interface for _, x in ca]); log('cabeca', [(i, str(x.material_slot_name)) for i, x in ca])
-    poe(o.character_movement, braking_deceleration_flying=500.0, max_fly_speed=210.0)
+    poe(o.character_movement, braking_deceleration_flying=500.0, max_fly_speed=210.0, max_acceleration=1100.0, braking_deceleration_walking=1000.0, ground_friction=6.0, rotation_rate=R(0, 0, 460))      # arranca, freia e vira sem tranco
     ar = [enc[k] for k in ('pistola', 'pistola', 'escopeta', 'submetralhadora', 'fuzil')]; so = lambda *n: [E.load_asset('/Game/Roubo/Sons/' + x) for x in n]
     lad = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'ladrao.json'))); poe(o, PosMoc=[V(*lad[k]['pos']) for k in ('costas', 'mao')], GiroMoc=[giro(lad[k]) for k in ('costas', 'mao')])
     poe(o, MalhasArma=[E.load_asset(a['malha']) for a in ar], PosArma=[V(*a['pos']) for a in ar], GiroArma=[giro(a) for a in ar], EscArma=[a['esc'] for a in ar], SonsTiro=so('tiro_pistola', 'tiro_pistola', 'tiro_escopeta', 'tiro_smg', 'tiro_fuzil'), SonsRecarga=so('recarga_pistola', 'recarga_pistola', 'recarga_escopeta', 'recarga_fuzil', 'recarga_fuzil'))

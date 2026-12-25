@@ -94,7 +94,7 @@ for i, l in enumerate(L['locais']):
         for a in velho: coisas.remove(a)
         AS.destroy_actors(velho); coisa(o, i, 19, 'Caixa registradora', 'registradora', o.v(4.2, 2.6, 1.24), 180, o.v(4.2, 2.4, 1.45), random.randint(250, 800)); ndin += 1
     if l['tema'] == 'banco':
-        al = next((a for a in coisas if a.get_editor_property('Tipo') == 1 and (a.get_actor_location() - o.v(4.6, 9.95, 2.5)).length() < 300), None)
+        al = next((a for a in coisas if a.get_editor_property('Tipo') == 1 and (a.get_actor_location() - o.v(7.4, 15.3, 2.5)).length() < 300), None)
         for k in range(4): coisa(o, i, 18, 'Caixa eletronico', 'caixa_eletronico', o.v(-14.06, -3.6 + 1.5 * k, 1.22), 90, o.v(-13.6, -3.6 + 1.5 * k, 2.2), random.randint(3500, 8000), al)
         feitos.append(nome + ' x4'); continue
     if l['tema'] in ('bebida', 'farmacia', 'roupa', 'ferragem', 'burger', 'surf'):      # dentro da loja, encostado na parede

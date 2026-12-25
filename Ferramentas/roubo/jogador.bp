@@ -103,6 +103,9 @@ var RelAlvo float
 var TemAlvo int
 var AlvoPessoa BP_Pedestre
 var AlvoCoisa BP_Coisa
+var SoAviso bool
+var AvisoD float
+var AvisoC BP_Coisa
 var AlvoPos Vector
 var MelhorD float
 var Dica string
@@ -376,6 +379,7 @@ fn Retira (i:int)
 fn Extra (l:int) -> id:int
 fn Macos (v:int) -> n:int
 fn Arromba (dur:float nome:string)
+fn SoNoRoubo (oque:string)
 fn Coleta ()
 fn GuardaMaco ()
 fn MostraFerr (id:int)
@@ -649,7 +653,7 @@ fn NaPalma (nome:string)
     (Utilities|Array|SetArrayElem G.Pente G.Arma (+ (Utilities|Array|Get(acopy) G.Pente G.Arma) (Math|Float|Truncate G.MelhorD)))
     (Utilities|Array|SetArrayElem G.Reserva G.Arma (- (Utilities|Array|Get(acopy) G.Reserva G.Arma) (Math|Float|Truncate G.MelhorD)))
     (!PoeAnim))
-  (Class|CharacterMovementComponent|SetMaxWalkSpeed (select G.Mirando 230.0 (select G.Agachado 190.0 (select G.Carregando 210.0 (select (and G.sCorre (> G.Folego 4.0)) 680.0 (select (> G.Arma 0) 400.0 430.0))))) G.CharacterMovement)
+  (Class|CharacterMovementComponent|SetMaxWalkSpeed (select G.Mirando 190.0 (select G.Agachado (select (> G.Arma 0) 200.0 150.0) (select G.Carregando 210.0 (select (and G.sCorre (> G.Folego 4.0)) 600.0 (select (> G.Arma 0) 400.0 350.0))))) G.CharacterMovement)
   (!Interage dt)
   (!Roda dt))
 
@@ -822,9 +826,12 @@ fn NaPalma (nome:string)
     (else (!Avisa "Pegue uma arma primeiro (tecla 1)"))))
 
 ;; ------------------------------------------------------------ E: roubar, abrir, entrar, comprar
+(fn SoNoRoubo (oque)
+  (S.SoAviso true) (S.Dica (cat oque "   |   só no modo roubo: segure G")))
+
 (fn Procura ()
-  (S.TemAlvo 0)
-  (S.MelhorD 240.0)
+  (S.TemAlvo 0) (S.SoAviso false)
+  (S.MelhorD 240.0) (S.AvisoD 200.0)
   (bind eu (Transformation|GetActorLocation))
   (if G.Modo
     (for p G.Pessoas
@@ -838,10 +845,15 @@ fn NaPalma (nome:string)
     (for c G.Coisas
       (bind d (Math|Vector|Distance(Vector) (@BP_Coisa.Centro c) eu))
       (if (and (< d (Math|Float|Min(Float) G.MelhorD (@BP_Coisa.Alcance c))) (@BP_Coisa.Ativo c))
+        (if (and (not G.Modo) (and (@BP_Coisa.SoRoubo c) (and (< (@BP_Coisa.Casa c) 0) (< d G.AvisoD)))) (S.AvisoD d) (S.AvisoC c))
         (if (and (or G.Modo (not (@BP_Coisa.SoRoubo c))) (or (< (@BP_Coisa.Casa c) 0) (or (== (@BP_Coisa.Tipo c) 2) ($get G.Casas ($i ($max 0.0 ($f (@BP_Coisa.Casa c))))))))
           (S.MelhorD d) (S.AlvoCoisa c) (S.TemAlvo 2) (S.AlvoPos (+ (@BP_Coisa.Centro c) (Math|Vector|MakeVector 0.0 0.0 30.0)))
           (S.TmpO (select (== (@BP_Coisa.Tipo c) 0) (!Espaco (@BP_Coisa.Nome c)) 1))
           (S.Dica (cat "E   " (@BP_Coisa!Rotulo c) (select (> G.TmpO 1) (cat "   (" (num G.TmpO) " espaços)") "")))))))
+  ;; perto de algo que so se rouba no modo roubo: avisa em vez de esconder
+  (if (and (== G.TemAlvo 0) (< G.AvisoD 200.0))
+    (S.AlvoCoisa G.AvisoC) (S.TemAlvo 2) (S.AlvoPos (+ (@BP_Coisa.Centro G.AvisoC) ($vec 0.0 0.0 30.0)))
+    (!SoNoRoubo (@BP_Coisa!Rotulo G.AvisoC)))
   (if (and (!= G.TemAlvo 1) (not G.Carregando)) (!AchaCarro)))
 
 (fn Interage (dt)
@@ -865,12 +877,13 @@ fn NaPalma (nome:string)
       (elif (and G.aE (< G.Acao 20)) (!ParaAcao) (!Avisa "Cancelado")))
     (elif G.aE
       (if G.Escondido (!Esconde false)
+       (elif (and G.SoAviso (>= G.TemAlvo 2)) ($snd2 {som:bip_erro}) (!Avisa "Você precisa estar no modo roubo: segure G")
         (elif (== G.TemAlvo 1)
           (@BP_Pedestre!Ameaca G.AlvoPessoa)
           (S.Crime (+ G.Agora 5.0))
           (S.Fonte false) (!MudaTela 4)
           (elif (== G.TemAlvo 2) (!UsaCoisa)
-            (elif (>= G.TemAlvo 3) (!UsaCarro))))))))
+            (elif (>= G.TemAlvo 3) (!UsaCarro)))))))))
 
 (fn Aponta (a)
   (S.Crime (+ G.Agora 2.0))
@@ -909,6 +922,7 @@ fn NaPalma (nome:string)
     (:7 (S.Loja 10) (!MudaTela 5))
     (:8 (if G.Modo (!Avisa "Tire a máscara para pegar a caixa") (else (!PegaCaixa true))))
     (:11 (S.Loja 18) (!MudaTela 5))
+    (:14 (@BP_Coisa!Some G.AlvoCoisa) ($snd {som:porta_abre} ($loc)))
     (:12 (@BP_Mundo!Dorme G.Mundo) (S.Vida 100.0) (S.Folego 100.0) (!SalvaJogo false) (!Avisa "Você dormiu e o jogo foi salvo"))
     (:Default)))
 
@@ -1618,7 +1632,10 @@ fn NaPalma (nome:string)
   (if (and G.Agachado (and (== G.Acao 0) (and (not G.Mirando) (not G.Nadando))))
     (if (!= G.AnimNado (select (> v 25.0) 5 6))
       (S.AnimNado (select (> v 25.0) 5 6))
-      (if (== G.AnimNado 5) ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_agacha_anda} true) (else ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_agacha} true)))))
+      (if (== G.AnimNado 5)
+        (if (== G.Arma 0) ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/MOB1_CrouchWalk_F_RB} true) (elif (== G.Arma 1) ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/M_Neutral_Crouch_Loop_F_Pistol_RB} true) (else ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/M_Neutral_Crouch_Loop_F_Rifle_RB} true))))
+        (Components|Animation|SetPlayRate G.Mesh (select (== G.Arma 0) 1.62 0.93))
+        (else (if (== G.Arma 0) ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/MOB1_Crouch_Idle_V2_RB} true) (elif (== G.Arma 1) ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/M_Neutral_Crouch_Idle_Loop_Pistol_RB} true) (else ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/M_Neutral_Crouch_Idle_Loop_Rifle_RB} true))))))))
   ;; caixa nos bracos: duas animacoes
   (if (and G.Carregando (== G.Acao 0))
     (Transformation|SetWorldLocationAndRotation G.NaMao (+ (+ ($loc) (* ($fwd) 38.0)) ($vec 0.0 0.0 6.0)) ($rot 0.0 0.0 (+ 90.0 (.yaw (Transformation|GetActorRotation)))))
@@ -1642,15 +1659,18 @@ fn NaPalma (nome:string)
     (bind c (Utilities|Casting|CastToBP_Carro quem)
       (:then
         (if (== (@BP_Carro.Modo c) 4)
-          (S.AlvoCarro c) (S.TemAlvo 3) (S.AlvoPos (+ onde ($vec 0.0 0.0 95.0)))
+          (S.SoAviso false) (S.AlvoCarro c) (S.TemAlvo 3) (S.AlvoPos (+ onde ($vec 0.0 0.0 95.0)))
           ;; atras do para-choque: porta-malas
           (if (and (< ($dot (- eu ($loc c)) ($fwd c)) -165.0) (< ($abs ($dot (- eu ($loc c)) ($right c))) 115.0)) (S.TemAlvo 5))
           (S.Dica (select (== G.TemAlvo 5) "E   Abrir o porta-malas" (select (@BP_Carro.Ligado c) "E   Entrar no carro" "E   Entrar e ligar os fios")))
           (elif (and (== (@BP_Carro.Modo c) 0) (and (not (@BP_Carro.Policia c)) (and G.Modo (and (> G.Arma 0) (< (@BP_Carro.Vel c) 250.0)))))
-            (S.AlvoCarro c) (S.TemAlvo 3) (S.AlvoPos (+ onde ($vec 0.0 0.0 95.0))) (S.Dica "E   Tomar o carro"))))
+            (S.AlvoCarro c) (S.TemAlvo 3) (S.AlvoPos (+ onde ($vec 0.0 0.0 95.0))) (S.Dica "E   Tomar o carro")
+            (elif (and (== (@BP_Carro.Modo c) 0) (and (not (@BP_Carro.Policia c)) (and (not G.Modo) (< (@BP_Carro.Vel c) 250.0))))
+              (S.AlvoCarro c) (S.TemAlvo 3) (S.AlvoPos (+ onde ($vec 0.0 0.0 95.0))) (!SoNoRoubo "Tomar o carro")))))
       (:CastFailed
         (if (Actor|ActorHasTag quem "Parado")
-          (S.ParadoA quem) (S.ParadoI item) (S.TemAlvo 4) (S.AlvoPos (+ onde ($vec 0.0 0.0 95.0))) (S.Dica "E   Destravar o carro"))))))
+          (S.ParadoA quem) (S.ParadoI item) (S.TemAlvo 4) (S.AlvoPos (+ onde ($vec 0.0 0.0 95.0))) (S.Dica "E   Destravar o carro") (S.SoAviso false)
+          (if (not G.Modo) (!SoNoRoubo "Roubar o carro")))))))
 
 (fn UsaCarro ()
   (if (== G.TemAlvo 5) (!UsaBau)

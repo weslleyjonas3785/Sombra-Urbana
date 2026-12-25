@@ -299,13 +299,16 @@ def mesa(M, x, y, z):
         M.cilindro(x + q * .2, y + .24, z + .76, .032, .13, 'vermelho', 10, .038)
 
 
-def loja(comida=False):
+def loja(comida=False, fundos=False):
     """loja com interior: da para entrar"""
     M = Malha()
     w, d, h = 14.0, 11.0, 4.4
     M.caixa(0, 0, -1.6, w + .3, d + .3, 1.72, 'piso_loja')
     e = .3
-    M.caixa(0, d / 2 - e / 2, .12, w, e, h, 'parede', fundo=True)
+    if fundos:                               # vao da porta que da no corredor dos fundos (x de -3,5 a -2,5)
+        for a, b in ((-w / 2, -3.5), (-2.5, w / 2)): M.caixa((a + b) / 2, d / 2 - e / 2, .12, b - a, e, h, 'parede', fundo=True)
+        M.caixa(-3, d / 2 - e / 2, 2.22, 1.0, e, h - 2.1, 'parede', fundo=True)
+    else: M.caixa(0, d / 2 - e / 2, .12, w, e, h, 'parede', fundo=True)
     for q in (-1, 1): M.caixa(q * (w / 2 - e / 2), 0, .12, e, d, h, 'parede', fundo=True)
     M.caixa(0, 0, h, w - .2, d - .2, .35, 'concreto', fundo=True)
     for x, y, ww, dd in ((0, -d / 2 + .15, w, .3), (0, d / 2 - .15, w, .3), (-w / 2 + .15, 0, .3, d), (w / 2 - .15, 0, .3, d)): M.caixa(x, y, h + .12, ww, dd, 1.0, 'parede')
@@ -325,7 +328,6 @@ def loja(comida=False):
     # interior
     M.caixa(1.5, 2.6, .12, 7.0, .8, 1.05, 'porta')
     M.caixa(1.5, 2.55, 1.17, 7.3, 1.0, .07, 'branco')
-    M.caixa(4.2, 2.6, 1.24, .5, .4, .4, 'escuro')
     if comida:
         for x, y in MESAS: mesa(M, x, y, .12)
     else:
@@ -334,7 +336,9 @@ def loja(comida=False):
             for z in (.7, 1.3, 1.9): M.caixa(q * (w / 2 - .7), -.6, z, .7, 5.0, .06, 'porta', fundo=True)
             for y in (-3.05, 1.85): M.caixa(q * (w / 2 - .7), y, .12, .7, .06, 2.2, 'porta')
             for i in range(6):
-                for z in (.24, .76, 1.36): M.caixa(q * (w / 2 - .7), -2.6 + i * .8, z, .4, .45, .36, ('toldo', 'branco', 'escuro')[(i + int(z * 3)) % 3])
+                for z in (.24, .76, 1.36):
+                    if z == 1.36 and i < 3: continue        # espaco livre para a mercadoria roubavel (VENDE em roubo/3_becos.py)
+                    M.caixa(q * (w / 2 - .7), -2.6 + i * .8, z, .4, .45, .36, ('toldo', 'branco', 'escuro')[(i + int(z * 3)) % 3])
     M.caixa(1.5, d / 2 - .55, .12, 7, .4, 2.3, 'escuro')
     for i in range(5): M.caixa(-1.3 + i * 1.4, d / 2 - .78, 1.2, 1.0, .06, .7, 'toldo')
     for x in (-3, 3):
@@ -354,7 +358,9 @@ def dentro_banco(M):
         if i < 4:
             M.caixa(x + 2, 5.35, z + 1.4, 3.8, .04, .95, 'vidro_loja')
             M.caixa(x + 2.7, 5.75, z + 1.0, .5, .08, .4, 'escuro')
-    for q in (-1, 1): M.caixa(q * 11.3, 5.2, z, 6.6, .25, 5.3, 'marmore')
+    M.caixa(-11.3, 5.2, z, 6.6, .25, 5.3, 'marmore')
+    for a, b in ((8.0, 9.0), (10.0, 14.6)): M.caixa((a + b) / 2, 5.2, z, b - a, .25, 5.3, 'marmore')        # porta dos funcionarios em x de 9 a 10
+    M.caixa(9.5, 5.2, z + 2.1, 1.0, .25, 3.2, 'marmore', fundo=True)
     for x in (-6, -4, -2, 0, 2):
         for y in (.6, 2.2):
             M.cilindro(x, y, z, .16, .03, 'escuro', 14); M.cilindro(x, y, z, .028, .95, 'cobre', 10)
@@ -365,13 +371,21 @@ def dentro_banco(M):
     for i in range(4):
         y = -3.6 + i * 1.5
         M.caixa(-14.1, y, z, .8, .85, 1.75, 'azul_claro'); M.caixa(-13.68, y, z + 1.05, .05, .5, .4, 'escuro'); M.caixa(-13.6, y, z + .85, .25, .6, .06, 'chapa', fundo=True)
-    # sala do cofre, atras do saguao (a porta de aco e um BP_Coisa: roubo/3_becos.py)
-    for x in (-3.9, 3.9): M.caixa(x, 13.0, z - .02, .3, 5.0, 3.4, 'concreto', fundo=True)
+    # sala do cofre, atras do saguao: a porta gigante fica na parede de x=3,9 (y de 11,25 a 13,55), virada para a antessala
+    M.caixa(-3.9, 13.0, z - .02, .3, 5.0, 3.4, 'concreto', fundo=True)
+    for a, b in ((10.5, 11.25), (13.55, 15.5)): M.caixa(3.9, (a + b) / 2, z - .02, .4, b - a, 3.4, 'aco', fundo=True)
+    M.caixa(3.9, 12.4, z + 2.6, .4, 2.3, .78, 'aco', fundo=True)
     M.caixa(0, 15.4, z - .02, 8.1, .3, 3.4, 'concreto', fundo=True); M.caixa(0, 13.0, z + 3.38, 8.1, 5.0, .25, 'concreto', fundo=True); M.caixa(0, 13.0, -1.6, 8.1, 5.0, 2.82, 'concreto')
-    for q in (-1, 1):
-        for h in (.45, 1.1, 1.75): M.caixa(q * 3.4, 13.0, z + h, .65, 4.2, .05, 'chapa', fundo=True)
-        for y in (10.95, 13.0, 15.05): M.caixa(q * 3.4, y, z, .65, .05, 2.2, 'chapa')
-    M.caixa(0, 14.7, z, 2.2, .8, .8, 'chapa'); M.caixa(0, 13.0, z + 3.3, 2.4, .4, .07, 'luz', fundo=True)
+    for h in (.45, 1.1, 1.75):              # prateleiras nas tres paredes, tampo a z + h + .05
+        M.caixa(-3.45, 13.0, z + h, .6, 4.5, .05, 'aco', fundo=True); M.caixa(.0, 14.95, z + h, 6.3, .6, .05, 'aco', fundo=True); M.caixa(.0, 10.8, z + h, 6.3, .6, .05, 'aco', fundo=True)
+    for x in (-3.13, -1.05, 1.05, 3.13):
+        for y in (14.95, 10.8): M.caixa(x, y, z, .05, .6, 2.2, 'aco')
+    for y in (12.2, 13.7): M.caixa(-3.45, y, z, .6, .05, 2.2, 'aco')
+    M.caixa(-.6, 12.9, z + .8, 2.6, 1.3, .06, 'aco', fundo=True)                                    # mesa do dinheiro, tampo a z + .86
+    for a in (-1.2, 1.2):
+        for b in (-.55, .55): M.caixa(-.6 + a, 12.9 + b, z, .08, .08, .8, 'aco')
+    M.caixa(-.6, 12.9, z + 3.3, 2.4, .4, .07, 'luz', fundo=True)
+
 
 def dentro_museu(M):
     """galeria: quadros nas paredes, vitrines e esculturas em pedestais"""
@@ -406,10 +420,8 @@ def banco(museu=False):
     for i in range(6): M.caixa(0, -8.0 - i * .4, -1.6, 17, .8, 2.8 - (i + 1) * .19, 'marmore')
     # casca oca: da para entrar pela porta da frente (vao de 3 m)
     e = .4
-    if museu: M.caixa(0, 10.5 - e / 2, 1.2, w, e, 9.0, 'marmore')
-    else:                                   # vao de 2,4 m da porta do cofre
-        for q in (-1, 1): M.caixa(q * (w / 4 + .6), 10.5 - e / 2, 1.2, w / 2 - 1.2, e, 9.0, 'marmore')
-        M.caixa(0, 10.5 - e / 2, 3.85, 2.4, e, 6.35, 'marmore', fundo=True)
+    # vao de x 9 a 10: no museu leva aos fundos, no banco leva a antessala do cofre (roubo/3_becos.py)
+    M.caixa(-3, 10.5 - e / 2, 1.2, w - 6, e, 9.0, 'marmore'); M.caixa(12.5, 10.5 - e / 2, 1.2, 5, e, 9.0, 'marmore'); M.caixa(9.5, 10.5 - e / 2, 3.32, 1.0, e, 6.88, 'marmore', fundo=True)
     for q in (-1, 1):
         M.caixa(q * (w / 2 - e / 2), 2.5, 1.2, e, d - 2, 9.0, 'marmore')
         M.caixa(q * (w / 4 + .75), -5.5 + e / 2, 1.2, w / 2 - 1.5, e, 9.0, 'marmore')
@@ -834,7 +846,7 @@ def giroflex():
 MODELOS = dict(
     giroflex=giroflex,
     casa_1=lambda: casa(12, 9.4), casa_2=lambda: casa(14, 9.4, 2, 4, chamine=True, garagem=True), casa_3=lambda: casa(10, 11.4, 2, 4), casa_4=casa_4, mansao=mansao,
-    predio_1=lambda: predio(18, 14, 4), predio_2=lambda: predio(20, 16.5, 6, sacadas=True), predio_3=lambda: predio(17, 16, 9), sobrado=sobrado, loja=loja, loja_comida=lambda: loja(True), banco=banco, museu=lambda: banco(True), hospital=hospital, posto=posto,
+    predio_1=lambda: predio(18, 14, 4), predio_2=lambda: predio(20, 16.5, 6, sacadas=True), predio_3=lambda: predio(17, 16, 9), sobrado=sobrado, loja=loja, loja_comida=lambda: loja(True), loja_fundos=lambda: loja(False, True), loja_comida_fundos=lambda: loja(True, True), banco=banco, museu=lambda: banco(True), hospital=hospital, posto=posto,
     concessionaria=concessionaria, hotel=hotel, galpao_1=lambda: galpao(28, 18.5, 7, 2), galpao_2=lambda: galpao(44, 23.5, 8.5, 3), fabrica=fabrica, tanque=lambda: tanque(9, 11), tanque_p=lambda: tanque(5, 9),
     refinaria=refinaria, conteineres=conteineres, marina=marina, farol=farol, monumento=monumento, guindaste=guindaste, poste=poste, coqueiro=coqueiro, arvore_1=lambda: arvore(1, 3.6, 2.3, 'folha', 'folha_clara'), arvore_2=lambda: arvore(2, 4.6, 2.0, 'folha_clara', 'folha'), pinheiro=pinheiro, arbusto=arbusto, barco=barco, navio=navio, banco_praca=banco_praca)
 

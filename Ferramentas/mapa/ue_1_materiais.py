@@ -141,6 +141,7 @@ INST = {
     'telha': (MS, 'telha', .4, (1, 1, 1), .8, {}), 'concreto': (MS, 'concreto', .3, (.85, .85, .85), .9, {}), 'branco': (MS, 'parede', .4, (.92, .92, .9), .7, {}),
     'vidro': (MS, 'parede', .1, (.035, .06, .085), .08, dict(Metal=.6, ForcaRelevo=0, ForcaMancha=0, Janela=1.6)), 'porta': (MS, 'madeira', .8, (.62, .42, .28), .6, {}),
     'madeira': (MS, 'madeira', .5, (.75, .68, .6), .85, {}), 'madeira_clara': (MS, 'madeira', .5, (1.1, 1.05, 1), .8, {}),
+    'ouro': (MS, 'parede', .3, (1.0, .6, .12), .24, dict(Metal=1.0, ForcaRelevo=.05, ForcaMancha=0)), 'aco': (MS, 'parede', .3, (.5, .52, .55), .3, dict(Metal=.9, ForcaRelevo=.05)),
     'chapa': (MS, 'chapa', .5, (.75, .77, .8), .5, dict(Metal=.35)), 'telhado_metal': (MS, 'chapa', .5, (.42, .45, .48), .5, dict(Metal=.4)),
     'escuro': (MS, 'concreto', .5, (.12, .12, .13), .5, {}), 'toldo': (MS, 'chapa', 1.0, (.75, .12, .08), .8, dict(ForcaRelevo=.1)), 'placa': (MS, 'parede', .3, (.06, .06, .07), .45, dict(ForcaRelevo=0)),
     'piso_loja': (MS, 'calcada', .5, (1.15, 1.12, 1.05), .35, dict(ForcaRelevo=.4)), 'luz': (MS, 'parede', .3, (1, .95, .85), .5, dict(Brilho=9)), 'luz_farol': (MS, 'parede', .3, (1, .85, .5), .5, dict(Brilho=40)),

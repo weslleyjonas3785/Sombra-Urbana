@@ -26,7 +26,7 @@ if not globals().get('_PRONTO'):
     raise SystemExit
 
 N_PEDESTRES, N_CARROS, N_POLICIA, N_PM_A_PE = 104, 27, 7, 6
-HOMENS = ['Male_Adult_01', 'Male_Adult_02', 'Male_Adult_18', 'Male_Adult_08', 'Male_Adult_10', 'Male_Adult_12', 'Male_Adult_14', 'Business_Male_01']
+HOMENS = ['Male_Adult_01', 'Male_Adult_02', 'Male_Adult_18', 'Male_Adult_04', 'Male_Adult_10', 'Male_Adult_12', 'Male_Adult_14', 'Business_Male_01']
 MULHERES = ['Female_Adult_01', 'Female_Adult_03', 'Female_Adult_05', 'Female_Adult_07', 'Business_Female_01']
 PMS = ['Police_Male_01', 'Police_Male_03', 'Police_Male_04', 'Police_Male_05', 'Police_Male_06', 'Police_Female_01']
 VIATURAS = ['pol_suv', 'pol_charger', 'pol_ranger', 'pol_crown', 'pol_ranger', 'pol_suv', 'pol_fox']      # ranger = picape, desce com 4
@@ -410,7 +410,7 @@ for l in L['locais']:
     fecha = l['tema'] not in DE24H
     P = lambda *k, **w: (parado(l, *k, pasta, **w).set_editor_property('Fecha', fecha and k[4] != 'Security_Male_01'), feitos.update([l['tema']]))
     if l['tipo'] == 'loja' and l['tema'] in COMIDA:
-        troca_malha(a, '/Game/Mapa/Modelos/SM_loja_comida')
+        troca_malha(a, '/Game/Mapa/Modelos/SM_loja_comida' + ('_fundos' if a.actor_has_tag('Fundos') else ''))
         P(2.6, 3.7, .12, -90, 'Chef_Female_01', 'idle_neutral_01')
         P(-.6, 3.7, .12, -90, random.choice(HOMENS[:7]), 'gestic_talk_neutral_01')
         P(-.6, 1.75, .12, 90, alguem(), 'gestic_listen_neutral_01')
@@ -419,7 +419,7 @@ for l in L['locais']:
             for q in (-1, 1):
                 if random.random() < .72: P(x + q * malha.CADEIRA, y, .12, 180 if q > 0 else 0, alguem(), random.choice(('sit_comendo', 'sit_comendo', 'sit_table_idle_neutral_01', 'sit_table_idle_look_around')))
     elif l['tipo'] == 'loja':
-        troca_malha(a, '/Game/Mapa/Modelos/SM_loja')
+        troca_malha(a, '/Game/Mapa/Modelos/SM_loja' + ('_fundos' if a.actor_has_tag('Fundos') else ''))
         P(1.5, 3.7, .12, -90, alguem(), 'idle_neutral_01')
         if random.random() < .7: P(1.5, 1.75, .12, 90, alguem(), 'gestic_talk_neutral_01')
         volta(l, [(5.2, -2.4), (5.2, -.6), (5.2, 1.0), (0, 1.1), (-5.2, 1.0), (-5.2, -.6), (-5.2, -2.4), (0, -2.9)], .12, 'RotaInterna ' + l['nome'], 2, -1.0, pasta)

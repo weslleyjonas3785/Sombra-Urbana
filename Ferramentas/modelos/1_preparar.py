@@ -16,6 +16,7 @@ os.makedirs(S, exist_ok=True)
 CARROS = dict(pol_charger=(5.05, '+z'), pol_crown=(5.38, '+z'), pol_ranger=(5.4, '+z'), pol_suv=(5.0, '+z'), pol_80s=(4.95, '-x'), pol_fox=(4.9, '-x'),
               sedan2010=(4.65, '-x'), sedan83=(4.75, '-x'), sedan80s=(4.9, '-x'), japones86=(4.4, '-x'), mazda3=(4.58, '+z'), van=(5.9, '+z'),
               jipe_g=(4.7, '+z'), ranger=(5.4, '+z'), picape_jp=(5.0, '-x'), picape78=(4.7, '-x'))
+TORTAS = ('japones86', 'picape78')      # no original a roda da frente esta esterçada: usa a de tras
 OBJETOS = dict(escopeta=(1.0, ''), escopeta2=(1.0, ''), mp5=(.68, ''), ak47=(.88, ''), mascara=(.31, ''), furadeira=(.3, ''), parafusadeira=(.27, ''), corta_aco=(.62, ''), macarico=(.3, ''), alicate=(.62, ''), lockpick=(.2, ''), cofre=(.75, ''), celular=(.15, ''), colar=(.2, ''), pulseira=(.09, ''),
                grana=(.16, ''), notebook=(.36, ''), tv=(.7, ''), alarme=(.4, ''), lixeira=(2.0, ''), mala=(.7, ''),
                cofre_gigante3=(3.2, ''), broca=(1.1, ''), caixa=(.5, ''), bancada=(1.8, ''), bandagem=(.12, ''), agua=(.24, ''), sanduiche=(.2, ''), mesa=(1.5, ''), sofa=(2.1, ''), cama=(2.1, ''), livro=(.26, ''), colete=(.6, ''), maquina=(1.9, ''))
@@ -143,8 +144,8 @@ def um(n):
                 if np.hypot(*(cc - cen)[:2]) < r * .9 and (q1 - q0)[:2].max() < 2 * r * 1.03 and q0[2] > p0[2] - .16 and q1[2] < p1[2] + .16 and np.abs(np.array([q0, q1])[:, :2] - cen[:2]).max() < r * 1.04:
                     usados[i][t] = True; x = recorta(ps[i], t); x[0] = x[0] - cen; pt.append(x)
             nome = 'E' if sz < 0 else 'D'; nome = ('F' if sx > 0 else 'T') + nome
-            info['rodas'][nome] = [round(float(v), 3) for v in cen] + [round(float(r), 3)]
-            if nome == 'FD': exporta(pt, S + n + '_roda.glb')
+            info['rodas'][nome] = [round(float(v), 3) for v in (cen[0], r, cen[2])] + [round(float(r), 3)]      # altura = raio: o pneu encosta no chao
+            if nome == ('TD' if n in TORTAS else 'FD'): exporta(pt, S + n + '_roda.glb')
         corpo = [recorta(p, np.flatnonzero(~usados[i])) for i, p in enumerate(ps) if (~usados[i]).any()]
         info['mats'] = exporta(corpo, S + n + '.glb')
     else:

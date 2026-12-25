@@ -1,0 +1,267 @@
+{
+ "MOB1_Stand_Relaxed_Idle_v2_RB": [
+  0.0,
+  6.13,
+  2.5
+ ],
+ "MOB1_Stand_Relaxed_Fgt_v1_RB": [
+  0.0,
+  5.03,
+  1.5
+ ],
+ "MOB1_Stand_Relaxed_Fgt_v4_RB": [
+  0.0,
+  6.77,
+  3.4
+ ],
+ "MOB1_Walk_F_RB": [
+  118.6,
+  1.2,
+  4.2
+ ],
+ "MOB1_Jog_F_RB": [
+  320.7,
+  0.8,
+  10.1
+ ],
+ "MOB1_Run_F_RB": [
+  583.3,
+  0.57,
+  14.3
+ ],
+ "MOB1_Crouch_Idle_V2_RB": [
+  0.0,
+  4.67,
+  32.2
+ ],
+ "MOB1_CrouchWalk_F_RB": [
+  91.4,
+  1.2,
+  53.7
+ ],
+ "Walk_02_Cheerful_Loop_RB": [
+  107.2,
+  1.2,
+  3.1
+ ],
+ "Walk_04_Texting_Loop_RB": [
+  128.4,
+  3.3,
+  3.7
+ ],
+ "Walk_06_Look_Around_Loop_RB": [
+  128.8,
+  11.93,
+  5.3
+ ],
+ "Walk_08_Listen_Music_Loop_RB": [
+  132.3,
+  7.03,
+  7.4
+ ],
+ "Walk_13_Power_Walk_Loop_RB": [
+  211.0,
+  4.17,
+  6.8
+ ],
+ "M_Neutral_Crouch_Idle_Loop_Pistol_RB": [
+  0.0,
+  9.97,
+  16.9
+ ],
+ "M_Neutral_Crouch_Idle_Loop_Rifle_RB": [
+  0.0,
+  9.93,
+  16.9
+ ],
+ "M_Neutral_Crouch_Loop_F_Pistol_RB": [
+  216.0,
+  3.67,
+  46.8
+ ],
+ "M_Neutral_Crouch_Loop_F_Rifle_RB": [
+  215.7,
+  3.63,
+  46.8
+ ],
+ "M_Neutral_Run_Loop_BL_Pistol_RB": [
+  288.2,
+  2.53,
+  13.6
+ ],
+ "M_Neutral_Run_Loop_BL_Rifle_RB": [
+  287.8,
+  2.5,
+  13.6
+ ],
+ "M_Neutral_Run_Loop_BR_Pistol_RB": [
+  288.1,
+  2.53,
+  9.0
+ ],
+ "M_Neutral_Run_Loop_BR_Rifle_RB": [
+  287.6,
+  2.5,
+  9.0
+ ],
+ "M_Neutral_Run_Loop_B_Pistol_RB": [
+  288.2,
+  2.53,
+  3.2
+ ],
+ "M_Neutral_Run_Loop_B_Rifle_RB": [
+  288.0,
+  2.5,
+  3.2
+ ],
+ "M_Neutral_Run_Loop_FL_Pistol_RB": [
+  481.2,
+  2.47,
+  22.4
+ ],
+ "M_Neutral_Run_Loop_FL_Rifle_RB": [
+  481.5,
+  2.43,
+  22.4
+ ],
+ "M_Neutral_Run_Loop_FR_Pistol_RB": [
+  481.1,
+  2.47,
+  23.3
+ ],
+ "M_Neutral_Run_Loop_FR_Rifle_RB": [
+  481.4,
+  2.43,
+  23.3
+ ],
+ "M_Neutral_Run_Loop_F_Pistol_RB": [
+  481.1,
+  2.47,
+  29.3
+ ],
+ "M_Neutral_Run_Loop_F_Rifle_RB": [
+  481.2,
+  2.43,
+  29.3
+ ],
+ "M_Neutral_Run_Loop_LL_Pistol_RB": [
+  336.4,
+  2.33,
+  13.5
+ ],
+ "M_Neutral_Run_Loop_LL_Rifle_RB": [
+  336.3,
+  2.3,
+  13.5
+ ],
+ "M_Neutral_Run_Loop_RR_Pistol_RB": [
+  336.3,
+  2.33,
+  11.2
+ ],
+ "M_Neutral_Run_Loop_RR_Rifle_RB": [
+  336.0,
+  2.3,
+  11.2
+ ],
+ "M_Neutral_Sprint_Loop_F_Pistol_RB": [
+  673.6,
+  1.97,
+  35.1
+ ],
+ "M_Neutral_Sprint_Loop_F_Rifle_RB": [
+  673.9,
+  1.93,
+  35.1
+ ],
+ "M_Neutral_Stand_Idle_Loop_Pistol_RB": [
+  0.0,
+  9.97,
+  2.5
+ ],
+ "M_Neutral_Stand_Idle_Loop_Rifle_RB": [
+  0.0,
+  9.93,
+  2.5
+ ],
+ "M_Neutral_Walk_Loop_BL_Pistol_RB": [
+  144.0,
+  4.0,
+  4.7
+ ],
+ "M_Neutral_Walk_Loop_BL_Rifle_RB": [
+  143.8,
+  3.97,
+  4.8
+ ],
+ "M_Neutral_Walk_Loop_BR_Pistol_RB": [
+  143.9,
+  4.0,
+  4.6
+ ],
+ "M_Neutral_Walk_Loop_BR_Rifle_RB": [
+  143.7,
+  3.97,
+  4.1
+ ],
+ "M_Neutral_Walk_Loop_B_Pistol_RB": [
+  143.8,
+  4.0,
+  4.1
+ ],
+ "M_Neutral_Walk_Loop_B_Rifle_RB": [
+  143.6,
+  3.97,
+  3.7
+ ],
+ "M_Neutral_Walk_Loop_FL_Pistol_RB": [
+  192.0,
+  3.97,
+  0.5
+ ],
+ "M_Neutral_Walk_Loop_FL_Rifle_RB": [
+  191.9,
+  3.93,
+  0.5
+ ],
+ "M_Neutral_Walk_Loop_FR_Pistol_RB": [
+  192.0,
+  3.97,
+  3.5
+ ],
+ "M_Neutral_Walk_Loop_FR_Rifle_RB": [
+  191.9,
+  3.93,
+  3.5
+ ],
+ "M_Neutral_Walk_Loop_F_Pistol_RB": [
+  192.1,
+  3.97,
+  4.0
+ ],
+ "M_Neutral_Walk_Loop_F_Rifle_RB": [
+  192.0,
+  3.93,
+  4.0
+ ],
+ "M_Neutral_Walk_Loop_LL_Pistol_RB": [
+  172.6,
+  3.67,
+  6.8
+ ],
+ "M_Neutral_Walk_Loop_LL_Rifle_RB": [
+  172.5,
+  3.63,
+  6.8
+ ],
+ "M_Neutral_Walk_Loop_RR_Pistol_RB": [
+  172.7,
+  3.67,
+  6.6
+ ],
+ "M_Neutral_Walk_Loop_RR_Rifle_RB": [
+  172.5,
+  3.63,
+  6.6
+ ]
+}

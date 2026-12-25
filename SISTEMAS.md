@@ -75,6 +75,10 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Mapa (M), nomes, valores, marcação | `hud.bp`: `Mapa`, `Lugares` | `BP_MapaHUD` | `menu` |
 | Barras, avisos, orelha, vida | `hud.bp`: `Jogo`, `Orelha`, `VidaDe`, `Caixinha` | `BP_MapaHUD` | `furtivo` |
 | Textos em inglês e espanhol | `roubo/idiomas.py` | `BP_MapaHUD` | `menu` |
+| Fundos das lojas: corredor, salas, objetos nas mesas e caixas | paredes e móveis: `roubo/3_becos.py`: `anexo()`; objetos: `solta(` | nível, pasta `Becos` | `loja` |
+| Banco: porta dos funcionários, antessala, cofre gigante, mesa de dinheiro | `roubo/3_becos.py`: `anexo_banco`, `cofre_banco`; porta que gira em `coisa.bp` (Tipo 6) | nível, `BP_Coisa` | `banco` |
+| Objetos encostados na mesa ou prateleira (rode sempre depois de mudar objetos) | `roubo/3c_assenta.py -Editor` | nível | `loja` |
+| Alarme fechado ou aberto; aviso "só no modo roubo" | `coisa.bp`: `CaixaAlarme`; `jogador.bp`: `SoNoRoubo`, `Procura`, `AchaCarro` | `BP_Coisa`, `BP_Ladrao` | `loja` |
 | Becos, portas dos fundos, casas, cofre do banco, moitas, desmanche | `roubo/3_becos.py -Editor` | nível | `loja`, `banco`, `casa` |
 
 ## Sons, vozes, árvores, pés
@@ -87,6 +91,10 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Árvores, palmeiras, moitas, balanço do vento | `mapa/arvores.py` e `mapa/ue_6_arvores.py -Editor` | |
 | Pés no chão e joelho na calçada | `personagens/ue_5_pes.py -Editor` | |
 | Poses e animações próprias (agachar, nadar, comer...) | `personagens/ue_4_acoes.py`: `$env:POSES='nome'` | |
+| Movimentos do jogador sem arma e com arma (parado, andar, correr, agachar) | `personagens/ue_9_mocap.py -Editor`; velocidades em `roubo/jogador.bp`: `Jogando` (SetMaxWalkSpeed) | teste `movimento` |
+| Chuva: brilho, vento, respingo, não molhar embaixo de telhado | `mapa/ue_7_chuva.py -Editor`; quem liga e move: `roubo/mundo.bp`: `Clima`, `Telhado` | teste `chuva` |
+| Rodas dos carros do mapa depois de mudar `modelos/pronto/medidas.json` | `cidade/4_rodas.py -Editor` | teste `carro` |
+| Som de fundo (rua, gente, restaurante, loja) | `sons/2b_ambientes.py` (rode depois de `2_efeitos.py`) | depois `3_importar.py` |
 | Quem usa qual andar, conversa e jeito de parar | `personagens/ue_7_movimentos.py -Editor` | |
 | Carros, viaturas e móveis: modelos, cores, colisão | `modelos/1_preparar.py`, `ue_2_importar.py`, `ue_3_materiais.py`, `ue_4_colisao.py -Editor` | |
 

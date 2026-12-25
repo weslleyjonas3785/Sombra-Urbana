@@ -49,6 +49,7 @@ fn Mexe (DeltaSeconds:float)
 fn Poe (n:string a:int b:int chance:float)
 fn Tira (i:int)
 fn Quebra ()
+fn CaixaAlarme (aberta:bool)
 fn Gira (dt:float)
 fn Dentro (p:Vector) -> sim:bool
 ---
@@ -60,8 +61,11 @@ fn Dentro (p:Vector) -> sim:bool
 (event EventTick (DeltaSeconds) (if (== G.Tipo 17) (!Gira DeltaSeconds) (else (!Mexe DeltaSeconds))))
 
 (fn Mexe (DeltaSeconds)
-  (S.Giro (Math|Interpolation|FInterpToConstant G.Giro (select G.Aberta G.Abre 0.0) DeltaSeconds (select (== G.Tipo 6) 60.0 190.0)))
-  (if (== G.Tipo 6) (Transformation|SetRelativeLocation G.Malha ($vec G.Giro 0.0 0.0)) (else (Transformation|SetRelativeRotation G.Malha ($rot 0.0 0.0 G.Giro))))
+  (S.Giro (Math|Interpolation|FInterpToConstant G.Giro (select G.Aberta G.Abre 0.0) DeltaSeconds (select (== G.Tipo 6) 22.0 190.0)))
+  ;; dobradica do cofre gigante: x 149,4 e y 88,8 no modelo
+  (if (== G.Tipo 6)
+    (bind co (Math|Trig|Cos(Degrees) G.Giro)) (bind se (Math|Trig|Sin(Degrees) G.Giro))
+    (Transformation|SetRelativeLocationAndRotation G.Malha ($vec (- 149.4 (- (* 149.4 co) (* 88.8 se))) (- 88.8 (+ (* 149.4 se) (* 88.8 co))) 0.0) ($rot 0.0 0.0 G.Giro)) (else (Transformation|SetRelativeRotation G.Malha ($rot 0.0 0.0 G.Giro))))
   (if (> G.FuraT 0.0)
     (S.FuraT (- G.FuraT DeltaSeconds))
     (Transformation|SetRelativeRotation G.Extra ($rot 90.0 (* G.FuraT 700.0) 0.0))
@@ -87,6 +91,7 @@ fn Dentro (p:Vector) -> sim:bool
     (:4 (return "Esconder na lixeira"))
     (:6 (return "Furar o cofre gigante (broca)"))
     (:7 (return "Usar o notebook"))
+    (:14 (return "Levantar a porta de aço"))
     (:8 (return "Pegar a caixa"))
     (:11 (return "Usar a bancada"))
     (:12 (return "Dormir e salvar"))
@@ -100,7 +105,7 @@ fn Dentro (p:Vector) -> sim:bool
 
 (fn Desliga ()
   (!Demora)
-  (S.Estado 1) (S.Ativo false)
+  (S.Estado 1) (S.Ativo false) (!CaixaAlarme true)
   (Audio|Components|Audio|Stop G.Som)
   (Audio|PlaySoundatLocation {som:alarme_desligado} (Transformation|GetActorLocation)))
 
@@ -156,7 +161,13 @@ fn Dentro (p:Vector) -> sim:bool
 (fn Gira (dt)
   (if (!= G.Estado 3) (Transformation|SetRelativeRotation G.Malha ($rot 0.0 -12.0 (* 32.0 (Math|Trig|Sin(Radians) (* 0.55 (+ ($agora) G.T0))))))))
 
+(fn CaixaAlarme (aberta)
+  (if (== G.Tipo 1) (if aberta (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_alarme_aberto}) (else (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_alarme_fechado})))))
+
+;; tiro no alarme: a caixa abre estragada e a sirene toca
 (fn Quebra ()
+  (if (and (== G.Tipo 1) (== G.Estado 0))
+    (!Demora) (!CaixaAlarme true) (S.Ativo false) ($snd {som:vidro} ($loc)) (!Dispara))
   (if (and (== G.Tipo 17) (!= G.Estado 3))
     (!Demora) (S.Estado 3)
     (Transformation|SetRelativeRotation G.Malha ($rot 25.0 -62.0 15.0))
@@ -174,13 +185,14 @@ fn Dentro (p:Vector) -> sim:bool
   (S.VoltaEm 0.0) (S.Ativo true) (S.Estado 0) (S.Aberta false) (S.Trancada G.EraTrancada)
   (S.Valor (select (== G.Tipo 16) G.ValorBase ($i (* ($f G.ValorBase) ($rf 0.7 1.4)))))
   ($clear G.ItNomes) ($clear G.ItValores)
+  (!CaixaAlarme false)
   (if (== G.Tipo 16) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_armario}))
   (if (== G.Tipo 18) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_caixa_eletronico}))
   (if (== G.Tipo 19) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_registradora}))
   ($some self false) ($col self true) ($tick self true))
 
 (fn JaRoubado (falta)
-  (if (== G.Tipo 0) (!Some) (elif (or (== G.Tipo 1) (or (== G.Tipo 3) (or (== G.Tipo 16) (>= G.Tipo 18)))) (S.Estado 1) (S.Ativo false) (elif (== G.Tipo 2) (S.Trancada false) (elif (== G.Tipo 6) (S.Ativo false) (S.Aberta true) ($tick self true)))))
+  (if (== G.Tipo 0) (!Some) (elif (or (== G.Tipo 1) (or (== G.Tipo 3) (or (== G.Tipo 16) (>= G.Tipo 18)))) (S.Estado 1) (S.Ativo false) (!CaixaAlarme true) (elif (== G.Tipo 2) (S.Trancada false) (elif (== G.Tipo 6) (S.Ativo false) (S.Aberta true) ($tick self true)))))
   (S.VoltaEm (+ ($agora) falta)))
 
 (fn Fura ()

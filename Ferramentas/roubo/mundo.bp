@@ -15,6 +15,8 @@ var T5 float = 4
 var TC float = 9
 var Alt float
 var Coberto bool
+var TetoPos Vector
+var TetoT float = 99
 var Sol DirectionalLightComponent
 var Nev ExponentialHeightFogComponent
 var Postes Vector[]
@@ -28,6 +30,8 @@ var LugarVal int[]
 var LugarVolta float[]
 var Portas Vector[]
 comp Riscos StaticMeshComponent
+comp Respingo StaticMeshComponent
+comp Teto SceneCaptureComponent2D
 comp SomChuva AudioComponent
 comp SomVento AudioComponent
 comp L0 PointLightComponent
@@ -49,6 +53,7 @@ fn PegaSol (a:Actor)
 fn PegaNev (a:Actor)
 fn Ceu ()
 fn Clima (dt:float)
+fn Telhado (dt:float)
 fn Acende ()
 fn Confere ()
 fn Dorme ()
@@ -103,16 +108,30 @@ fn PoeChuva (c:float)
   (Rendering|Components|ExponentialHeightFog|SetFogDensity G.Nev (+ 0.012 (* 0.03 G.Chuva)))
   (@BP_Ladrao=Noite G.Noite G.Jog))
 
+;; mapa de alturas visto de cima, tirado quando a camera anda 9 m: a chuva nao atravessa telhado e o respingo sabe onde esta o chao
+(fn Telhado (dt)
+  (S.TetoT (+ G.TetoT dt))
+  (bind cam (Camera|GetCameraLocation (Game|GetPlayerCameraManager 0)))
+  (if (and (> G.TetoT 0.35) (or (> G.TetoT 20.0) (> ($vd cam G.TetoPos) 900.0)))
+    (S.TetoT 0.0) (S.TetoPos cam)
+    (Transformation|SetWorldLocationAndRotation G.Teto (+ cam ($vec 0.0 0.0 3500.0)) ($rot 0.0 -90.0 0.0))
+    (Direto|Captura G.Teto)
+    (Direto|MPC :Collection {obj:/Game/Mapa/Materiais/MPC_Mundo} :ParameterName "TetoX" :ParameterValue (.x cam))
+    (Direto|MPC :Collection {obj:/Game/Mapa/Materiais/MPC_Mundo} :ParameterName "TetoY" :ParameterValue (.y cam))
+    (Direto|MPC :Collection {obj:/Game/Mapa/Materiais/MPC_Mundo} :ParameterName "TetoZ" :ParameterValue (+ (.z cam) 3500.0))))
+
 (fn Clima (dt)
   (if (> G.Agora G.ProxClima)
     (S.ChuvaAlvo (- 1.0 G.ChuvaAlvo))
     (S.ProxClima (+ G.Agora (select (> G.ChuvaAlvo 0.5) ($rf 130.0 210.0) ($rf 300.0 600.0)))))
   (S.Chuva ($reto G.Chuva G.ChuvaAlvo dt 0.07))
   (@BP_Ladrao=Chuva G.Chuva G.Jog)
-  (if (and (> G.Chuva 0.02) (not G.Coberto))
+  (if (> G.Chuva 0.02)
+    (!Telhado dt)
     (Transformation|SetWorldLocation G.Riscos (Camera|GetCameraLocation (Game|GetPlayerCameraManager 0)))
-    ($vis G.Riscos true)
-    (else ($vis G.Riscos false)))
+    (Transformation|SetWorldLocation G.Respingo (Camera|GetCameraLocation (Game|GetPlayerCameraManager 0)))
+    ($vis G.Riscos true) ($vis G.Respingo true)
+    (else ($vis G.Riscos false) ($vis G.Respingo false) (S.TetoT 99.0)))
   (if (and (> G.Chuva 0.7) (> G.Agora G.ProxRaio))
     (S.ProxRaio (+ G.Agora ($rf 14.0 38.0)))
     (S.RaioAte (+ G.Agora 0.14))
@@ -144,7 +163,7 @@ fn PoeChuva (c:float)
   (for k (range ($len G.LugarVal)) ($set G.LugarVal k 0) ($set G.LugarVolta k 0.0))
   (for c (@BP_Ladrao.Coisas G.Jog)
     (bind tp (@BP_Coisa.Tipo c))
-    (if (and (> (@BP_Coisa.VoltaEm c) 0.0) (and (> G.Agora (@BP_Coisa.VoltaEm c)) (> ($dist c G.Jog) 3000.0))) (@BP_Coisa!Volta c))
+    (if (and (and (!= tp 14) (> (@BP_Coisa.VoltaEm c) 0.0)) (and (> G.Agora (@BP_Coisa.VoltaEm c)) (> ($dist c G.Jog) 3000.0))) (@BP_Coisa!Volta c))
     (if (== tp 14)
       (if (and (and (> G.Noite 0.5) (== (@BP_Coisa.Loja c) 0)) (> ($dist c G.Jog) 1100.0)) (@BP_Coisa=Loja 1 c) (@BP_Coisa!Volta c))
       (if (and (< G.Noite 0.5) (== (@BP_Coisa.Loja c) 1)) (@BP_Coisa=Loja 0 c) (@BP_Coisa!Some c)))

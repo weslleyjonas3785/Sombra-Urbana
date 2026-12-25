@@ -6,6 +6,7 @@ import os, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'original', 'Military_Male_01', ''); rnd = np.random.default_rng(4)
 OLHOS = (300, 163, 82, 23)
+JOGADOR = os.path.join(os.path.dirname(D), '..', 'Male_Adult_08', 'm014_head_color.tga')      # pele em volta dos olhos: a do jogador
 le = lambda n: np.asarray(Image.open(D + 'sm002_' + n + '.tga').convert('RGB'), np.float32)
 borra = lambda a, r: np.asarray(Image.fromarray(np.clip(a, 0, 255).astype('uint8')).filter(ImageFilter.GaussianBlur(r)), np.float32)
 
@@ -33,7 +34,7 @@ d = (np.abs(xx - cx) / a) ** 2.6 + (np.abs(yy - cy - 2.5 * np.cos((xx - cx) / a 
 abre = 1 / (1 + np.exp(np.minimum((d - 1) * 16, 60)))
 malha = 23 + 3.2 * np.sin(xx * 5.2) + 1.6 * np.sin(yy * 7.0) + rnd.normal(0, 1.5, d.shape); malha += 15 * np.exp(-((d - 1.22) / .1) ** 2)          # tricô e a costura em volta dos olhos
 sombra = 1 - .55 * np.exp(-((d - .95) / .22) ** 2)
-touca = np.stack([malha * .98, malha, malha * 1.06], 2); pele = h * 1.12 * sombra[..., None]
+touca = np.stack([malha * .98, malha, malha * 1.06], 2); pele = np.asarray(Image.open(JOGADOR).convert('RGB').resize((N, N), Image.LANCZOS), np.float32) * sombra[..., None]
 rosto = Image.new('L', (N, N), 0); ds = ImageDraw.Draw(rosto); ds.polygon([(int(x * k), int(y * k)) for x, y in ((0, 0), (600, 0), (600, 276), (545, 303), (478, 350), (440, 380), (400, 393), (185, 393), (150, 378), (95, 345), (50, 300), (0, 286))], fill=255); rosto = np.asarray(rosto, np.float32) / 255
 boca = ((xx < 118) & (yy > 352) & ~((xx > 88) & (yy < 515))) | ((xx < 206) & (yy > 513))
 fora = (rosto < .5)[..., None]; grava('head_color', np.where(fora, h, touca * (1 - abre[..., None]) + pele * abre[..., None]), np.maximum(rosto, boca))

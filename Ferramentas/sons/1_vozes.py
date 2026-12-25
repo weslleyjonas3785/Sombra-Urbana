@@ -186,7 +186,7 @@ if __name__ == '__main__':
                     x = limpa(x, emo); r = confere(x, txt, idi)
                     if r[0] < .97 or r[2] != idi: r = max(r, confere(x, txt, idi, 'turbo'))      # tira a duvida com o Whisper maior
                     seg = len(x) / SR; ritmo = len(txt) / seg
-                    nota = r[0] - (0 if r[2] == idi else .3) - (0 if 7 < ritmo < 26 else .25)
+                    nota = r[0] - (max(0, .97 - r[3]) if r[2] == idi else .5) - (0 if 7 < ritmo < 26 else .25)      # certeza baixa do idioma = sotaque estrangeiro
                     if melhor is None or nota > melhor[0]: melhor = (nota, x, r, k)
                     if nota >= float(os.environ.get('EXIGE', .97)): break
                 if melhor is None: print('FALHOU', idi, n, flush=True); continue

@@ -54,7 +54,7 @@ var VelB float
 var Encosta float
 var Desvio float
 var ProxBatida float
-var Jogad SkeletalMesh = /Game/Pessoas/Modelos/SKM_Male_Adult_04
+var Jogad SkeletalMesh = /Game/Pessoas/Modelos/SKM_Male_Adult_08
 comp Motorista SkeletalMeshComponent
 comp Carona SkeletalMeshComponent
 comp Touca SkeletalMeshComponent pai=Motorista

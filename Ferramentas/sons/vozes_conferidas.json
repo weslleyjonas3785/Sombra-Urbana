@@ -10,12 +10,12 @@
  },
  "pt/voz_policia_m1_2": {
   "texto": "Larga a arma! Larga a arma agora!",
-  "whisper": "Larga a arma! Larga a arma agora!",
+  "whisper": "Larga a arma. Larga a arma agora.",
   "acerto": 1.0,
   "idioma": "pt",
-  "certeza": 0.95,
+  "certeza": 1.0,
   "tentativa": 1,
-  "segundos": 2.57
+  "segundos": 2.56
  },
  "pt/voz_ligar_m1_1": {
   "texto": "Alô? Por favor, mandem uma viatura para a minha localização! Acabei de ver um cara roubando aqui!",
@@ -159,7 +159,7 @@
   "idioma": "pt",
   "certeza": 0.95,
   "tentativa": 1,
-  "segundos": 3.27
+  "segundos": 3.26
  },
  "pt/voz_medo_m1_1": {
   "texto": "Calma, calma! Não atira, por favor!",
@@ -248,8 +248,8 @@
   "acerto": 1.0,
   "idioma": "pt",
   "certeza": 1.0,
-  "tentativa": 1,
-  "segundos": 2.29
+  "tentativa": 2,
+  "segundos": 2.04
  },
  "pt/voz_policia_xingado_m1": {
   "texto": "Ah, é? Então vai ser do jeito difícil!",
@@ -307,21 +307,21 @@
  },
  "pt/voz_policia_fogo_m1": {
   "texto": "Suspeito armado! Abrir fogo!",
-  "whisper": "Suspeito armado, abri fogo.",
-  "acerto": 0.98,
+  "whisper": "Suspeito armado, abrir fogo.",
+  "acerto": 1.0,
   "idioma": "pt",
   "certeza": 0.97,
-  "tentativa": 1,
-  "segundos": 1.99
+  "tentativa": 3,
+  "segundos": 2.29
  },
  "pt/voz_policia_fogo_m2": {
   "texto": "Suspeito armado! Abrir fogo!",
-  "whisper": "Suspeito Armado, abri fogo!",
-  "acerto": 0.98,
+  "whisper": "Suspeito armado, abrir fogo.",
+  "acerto": 1.0,
   "idioma": "pt",
-  "certeza": 0.94,
-  "tentativa": 1,
-  "segundos": 2.3
+  "certeza": 0.95,
+  "tentativa": 2,
+  "segundos": 2.17
  },
  "pt/voz_jogador_render": {
   "texto": "Tá bom, tá bom! Eu me rendo!",
@@ -346,9 +346,9 @@
   "whisper": "Vai se foder!",
   "acerto": 1.0,
   "idioma": "pt",
-  "certeza": 0.82,
-  "tentativa": 6,
-  "segundos": 0.91
+  "certeza": 0.86,
+  "tentativa": 2,
+  "segundos": 0.92
  },
  "pt/voz_jogador_chao": {
   "texto": "Todo mundo no chão! Agora! Ninguém se mexe!",
@@ -643,9 +643,9 @@
   "whisper": "Para com isso, não acredito.",
   "acerto": 1.0,
   "idioma": "pt",
-  "certeza": 1.0,
-  "tentativa": 1,
-  "segundos": 1.86
+  "certeza": 0.96,
+  "tentativa": 2,
+  "segundos": 1.68
  },
  "pt/voz_papo_f2_7": {
   "texto": "Para com isso! Não acredito!",
@@ -697,9 +697,9 @@
   "whisper": "Oi, tudo bem? Quanto tempo?",
   "acerto": 1.0,
   "idioma": "pt",
-  "certeza": 0.92,
-  "tentativa": 1,
-  "segundos": 1.54
+  "certeza": 0.98,
+  "tentativa": 5,
+  "segundos": 1.87
  },
  "pt/voz_papo_m2_9": {
   "texto": "Oi, tudo bem? Quanto tempo!",
@@ -724,9 +724,9 @@
   "whisper": "Oi, tudo bem? Quanto tempo?",
   "acerto": 1.0,
   "idioma": "pt",
-  "certeza": 0.94,
+  "certeza": 0.98,
   "tentativa": 2,
-  "segundos": 1.97
+  "segundos": 1.98
  },
  "pt/voz_carro_m1": {
   "texto": "Ei! Esse carro é meu! Pega ladrão!",
@@ -2260,21 +2260,21 @@
  },
  "pt/voz_ouviu_f1": {
   "texto": "Quem está aí? Tem alguém aí?",
-  "whisper": "Quem está aí, tem alguém aí?",
-  "acerto": 1.0,
+  "whisper": "Quem está aí? Tem alguém a?",
+  "acerto": 0.979,
   "idioma": "pt",
-  "certeza": 0.97,
-  "tentativa": 4,
-  "segundos": 1.53
+  "certeza": 0.99,
+  "tentativa": 1,
+  "segundos": 1.89
  },
  "pt/voz_ouviu_f2": {
   "texto": "Quem está aí? Tem alguém aí?",
-  "whisper": "Quem está aí tem alguém aí.",
-  "acerto": 1.0,
+  "whisper": "Quem está aí? Tem alguém a...",
+  "acerto": 0.979,
   "idioma": "pt",
-  "certeza": 0.78,
-  "tentativa": 6,
-  "segundos": 1.68
+  "certeza": 1.0,
+  "tentativa": 8,
+  "segundos": 1.9
  },
  "en/voz_ouviu_m1": {
   "texto": "Who's there? Is somebody there?",
@@ -2350,12 +2350,12 @@
  },
  "pt/voz_esb_m1_0": {
   "texto": "Ei! Olha por onde anda!",
-  "whisper": "Ei, olha por onde anda!",
+  "whisper": "Ei, olha por onde anda.",
   "acerto": 1.0,
   "idioma": "pt",
-  "certeza": 0.96,
+  "certeza": 1.0,
   "tentativa": 1,
-  "segundos": 2.01
+  "segundos": 2.02
  },
  "pt/voz_esb_m2_0": {
   "texto": "Ei! Olha por onde anda!",
@@ -2440,21 +2440,21 @@
  },
  "pt/voz_esb_f1_2": {
   "texto": "Qual é, a calçada é larga!",
-  "whisper": "Qual é a calçada e larga?",
-  "acerto": 1.0,
+  "whisper": "Qual é a calçada larga?",
+  "acerto": 0.957,
   "idioma": "pt",
-  "certeza": 0.43,
-  "tentativa": 4,
-  "segundos": 1.74
+  "certeza": 1.0,
+  "tentativa": 1,
+  "segundos": 1.86
  },
  "pt/voz_esb_f2_2": {
   "texto": "Qual é, a calçada é larga!",
-  "whisper": "Qual é, a calçada é larga?",
+  "whisper": "Qual é a calçada e larga?",
   "acerto": 1.0,
   "idioma": "pt",
-  "certeza": 0.92,
-  "tentativa": 2,
-  "segundos": 2.06
+  "certeza": 0.94,
+  "tentativa": 3,
+  "segundos": 2.3
  },
  "pt/voz_esb_m1_3": {
   "texto": "Eita, desculpa aí... quer dizer, cuidado!",
@@ -2521,12 +2521,12 @@
  },
  "pt/voz_esb_f2_4": {
   "texto": "Pô, tá cego, parceiro?",
-  "whisper": "Pô, tá cego, parceiro.",
-  "acerto": 1.0,
+  "whisper": "Pô, te cego, parceiro.",
+  "acerto": 0.947,
   "idioma": "pt",
-  "certeza": 0.94,
-  "tentativa": 1,
-  "segundos": 1.45
+  "certeza": 0.99,
+  "tentativa": 8,
+  "segundos": 1.82
  },
  "pt/voz_esb_m1_5": {
   "texto": "Que pressa toda é essa? Vai perder a hora?",
@@ -2611,21 +2611,21 @@
  },
  "pt/voz_susp_m2_1": {
   "texto": "Cuidado aí, cidadão... tô te achando meio suspeito.",
-  "whisper": "Cuidado aí, Cidal. Tô te achando meio suspeito.",
-  "acerto": 0.956,
+  "whisper": "— Cuidado! Ai! Cidado! Te achando meio suspeito.",
+  "acerto": 0.955,
   "idioma": "pt",
   "certeza": 1.0,
-  "tentativa": 6,
-  "segundos": 3.08
+  "tentativa": 3,
+  "segundos": 4.09
  },
  "pt/voz_susp_f1_1": {
   "texto": "Cuidado aí, cidadão... tô te achando meio suspeito.",
-  "whisper": "Cuidado ai, cidado, te te achando mais suspeito",
-  "acerto": 0.923,
+  "whisper": "Cuidado ai, se dado de te achando meio suspeito.",
+  "acerto": 0.891,
   "idioma": "pt",
-  "certeza": 0.84,
-  "tentativa": 6,
-  "segundos": 3.1
+  "certeza": 1.0,
+  "tentativa": 8,
+  "segundos": 3.72
  },
  "pt/voz_susp_f2_1": {
   "texto": "Cuidado aí, cidadão... tô te achando meio suspeito.",
@@ -2785,9 +2785,9 @@
   "whisper": "Que porra é essa? Socorro!",
   "acerto": 1.0,
   "idioma": "pt",
-  "certeza": 0.53,
-  "tentativa": 1,
-  "segundos": 1.87
+  "certeza": 1.0,
+  "tentativa": 3,
+  "segundos": 2.5
  },
  "pt/voz_masc_m2_1": {
   "texto": "Que porra é essa?! Socorro!",
@@ -2803,18 +2803,18 @@
   "whisper": "Que porra é essa? Socorro!",
   "acerto": 1.0,
   "idioma": "pt",
-  "certeza": 0.93,
-  "tentativa": 1,
-  "segundos": 2.04
+  "certeza": 1.0,
+  "tentativa": 3,
+  "segundos": 1.45
  },
  "pt/voz_masc_f2_1": {
   "texto": "Que porra é essa?! Socorro!",
-  "whisper": "Que porra é essa? Socorro!",
+  "whisper": "Que porra e essa socorro?",
   "acerto": 1.0,
   "idioma": "pt",
-  "certeza": 0.94,
-  "tentativa": 1,
-  "segundos": 2.01
+  "certeza": 0.95,
+  "tentativa": 3,
+  "segundos": 1.77
  },
  "pt/voz_masc_m1_2": {
   "texto": "Não chega perto! Eu vou chamar a polícia!",
@@ -2939,8 +2939,8 @@
   "acerto": 1.0,
   "idioma": "pt",
   "certeza": 1.0,
-  "tentativa": 1,
-  "segundos": 1.8
+  "tentativa": 2,
+  "segundos": 1.79
  },
  "pt/voz_bravo_f1_1": {
   "texto": "Se encostar em mim de novo vai sobrar!",
@@ -2966,8 +2966,8 @@
   "acerto": 0.944,
   "idioma": "pt",
   "certeza": 1.0,
-  "tentativa": 4,
-  "segundos": 1.41
+  "tentativa": 2,
+  "segundos": 1.21
  },
  "pt/voz_bravo_m2_2": {
   "texto": "Respeita o espaço, ô!",
@@ -2980,12 +2980,12 @@
  },
  "pt/voz_bravo_f1_2": {
   "texto": "Respeita o espaço, ô!",
-  "whisper": "Respeito o espaço. O.",
-  "acerto": 0.947,
+  "whisper": "Respeita o espaço. O.",
+  "acerto": 1.0,
   "idioma": "pt",
-  "certeza": 0.91,
+  "certeza": 1.0,
   "tentativa": 8,
-  "segundos": 1.8
+  "segundos": 1.77
  },
  "pt/voz_bravo_f2_2": {
   "texto": "Respeita o espaço, ô!",
@@ -2994,7 +2994,7 @@
   "idioma": "pt",
   "certeza": 1.0,
   "tentativa": 1,
-  "segundos": 1.44
+  "segundos": 1.45
  },
  "pt/voz_bravo_m1_3": {
   "texto": "Acha que a rua é tua?",
@@ -3003,7 +3003,7 @@
   "idioma": "pt",
   "certeza": 1.0,
   "tentativa": 3,
-  "segundos": 1.32
+  "segundos": 1.33
  },
  "pt/voz_bravo_m2_3": {
   "texto": "Acha que a rua é tua?",
@@ -3019,16 +3019,16 @@
   "whisper": "Acha que a rua é tua?",
   "acerto": 1.0,
   "idioma": "pt",
-  "certeza": 0.75,
+  "certeza": 1.0,
   "tentativa": 1,
-  "segundos": 1.13
+  "segundos": 1.12
  },
  "pt/voz_bravo_f2_3": {
   "texto": "Acha que a rua é tua?",
   "whisper": "Acha que a rua é tua?",
   "acerto": 1.0,
   "idioma": "pt",
-  "certeza": 0.98,
+  "certeza": 1.0,
   "tentativa": 2,
   "segundos": 1.47
  },
@@ -3037,27 +3037,27 @@
   "whisper": "Ei, olha por onde anda!",
   "acerto": 1.0,
   "idioma": "pt",
-  "certeza": 0.95,
-  "tentativa": 1,
-  "segundos": 1.55
+  "certeza": 0.98,
+  "tentativa": 4,
+  "segundos": 1.61
  },
  "pt/voz_policia_rua_m2_0": {
   "texto": "Ei! Olha por onde anda!",
-  "whisper": "Ei, olha por onde anda!",
+  "whisper": "Ei, olha por onde anda.",
   "acerto": 1.0,
-  "idioma": "pt",
-  "certeza": 0.3,
-  "tentativa": 1,
-  "segundos": 1.79
- },
- "pt/voz_policia_rua_m1_1": {
-  "texto": "Cuidado aí, cidadão... tô te achando meio suspeito.",
-  "whisper": "Cuidado ai Cidal, tio te achando meio suspeito",
-  "acerto": 0.945,
   "idioma": "pt",
   "certeza": 1.0,
   "tentativa": 1,
-  "segundos": 2.81
+  "segundos": 1.77
+ },
+ "pt/voz_policia_rua_m1_1": {
+  "texto": "Cuidado aí, cidadão... tô te achando meio suspeito.",
+  "whisper": "Cuidado ai, Sidao. Tio te achando meio suspeito.",
+  "acerto": 0.945,
+  "idioma": "pt",
+  "certeza": 0.99,
+  "tentativa": 1,
+  "segundos": 2.88
  },
  "pt/voz_policia_rua_m2_1": {
   "texto": "Cuidado aí, cidadão... tô te achando meio suspeito.",

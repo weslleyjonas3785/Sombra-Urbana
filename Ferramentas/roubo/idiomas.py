@@ -4,6 +4,10 @@ Frase nova no jogo: acrescente aqui e rode 2_blueprints.py com $env:SO='hud'. Es
 As falas gravadas ficam em sons/1_vozes.py."""
 T = '''
 SOMBRA URBANA|URBAN SHADOW|SOMBRA URBANA
+Você precisa estar no modo roubo: segure G|You need to be in robbery mode: hold G|Necesitas estar en modo robo: mantén G
+só no modo roubo: segure G|robbery mode only: hold G|solo en modo robo: mantén G
+Roubar o carro|Steal the car|Robar el coche
+Levantar a porta de aço|Lift the steel shutter|Levantar la persiana metálica
 Continuar|Continue|Continuar
 Arrombar o caixa eletrônico|Break into the ATM|Forzar el cajero automático
 Pegar o dinheiro da registradora|Take the money from the register|Tomar el dinero de la caja registradora
