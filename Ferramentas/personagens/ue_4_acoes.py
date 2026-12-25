@@ -150,12 +150,16 @@ RETO = {'Thigh': (.08, -.98, -.08), 'Calf': (.05, -.99, .04), 'Foot': (0, -.9, -
 _r = ((-1, 0, 0), 80)
 _nada = lambda b, k: dict(RETO, **{'UpperArm': b[0], 'Forearm': b[1], 'Hand': b[1], 'L-Thigh': (.1, -.95, k), 'R-Thigh': (.1, -.95, -k)})
 _boia = lambda a, k: {'UpperArm': (.85, .35, -.35 + a), 'Forearm': (.5, .8, -.1 - a), 'Hand': (.4, .9, 0), 'L-Thigh': (.2, .5 + k, -.8), 'R-Thigh': (.2, .5 - k, -.8), 'Calf': (.05, -.35, -.9), 'Foot': (0, .5, -.8)}
+# recolher dinheiro: as duas maos vao a frente, e a direita leva por cima do ombro para a mochila
+PEGA = {'UpperArm': (.2, .6, -.75), 'Forearm': (-.15, .95, .1), 'Hand': (-.1, .95, 0)}
+MOCH = {'L-UpperArm': (.22, .4, -.88), 'L-Forearm': (-.2, .9, .05), 'L-Hand': (-.2, .9, 0), 'R-UpperArm': (.6, .3, .72), 'R-Forearm': (-.4, -.72, .35), 'R-Hand': (-.2, -.75, -.55)}
 NOVAS = {
     'carrega': [(0, CARREGA, {}), (1, CARREGA, dict(tronco=-4)), (2, CARREGA, {})],
     'pegar_caixa': [(0, {}, {}), (.55, dict(AGACHA, UpperArm=(.2, .55, -.8), Forearm=(-.1, .5, -.85), Hand=(-.2, .5, -.8)), dict(z=63, tronco=42)), (.9, dict(AGACHA, UpperArm=(.2, .5, -.8), Forearm=(-.15, .8, -.55), Hand=(-.3, .7, -.5)), dict(z=63, tronco=38)), (1.6, CARREGA, {})],
     'bandagem': [(0, dict(BAND, **{'R-Forearm': (-.8, .55, .1), 'R-Hand': (-.85, .5, 0)}), dict(tronco=6)), (.35, dict(BAND, **{'R-Forearm': (-.7, .6, .45), 'R-Hand': (-.8, .4, .4)}), dict(tronco=6)), (.7, dict(BAND, **{'R-Forearm': (-.65, .85, .05), 'R-Hand': (-.8, .55, -.2)}), dict(tronco=6)), (1.0, dict(BAND, **{'R-Forearm': (-.8, .55, .1), 'R-Hand': (-.85, .5, 0)}), dict(tronco=6))],
     'comer': [(0, {'R-UpperArm': (.25, .4, -.88), 'R-Forearm': (-.25, .9, .3), 'R-Hand': (-.3, .85, .35)}, {}), (.6, {'R-UpperArm': (.35, .55, -.75), 'R-Forearm': (-.5, .05, .87), 'R-Hand': (-.55, -.45, .6)}, {}), (1.1, {'R-UpperArm': (.35, .55, -.75), 'R-Forearm': (-.5, .08, .87), 'R-Hand': (-.55, -.45, .6)}, {}), (1.7, {'R-UpperArm': (.25, .4, -.88), 'R-Forearm': (-.25, .9, .3), 'R-Hand': (-.3, .85, .35)}, {})],
     'nadar': [(t, _nada(b, k), dict(z=95, raiz=_r)) for t, b, k in ((0, ((.22, .97, .02), (.05, .99, 0)), .22), (.35, ((.75, .62, -.15), (.55, .75, -.35)), -.2), (.7, ((.9, .05, -.35), (.1, .75, -.65)), .2), (.95, ((.55, .3, -.7), (-.35, .92, .05)), -.18), (1.3, ((.22, .97, .02), (.05, .99, 0)), .22))],
+    'coletar': [(0, PEGA, dict(tronco=12)), (.4, PEGA, dict(tronco=17)), (.85, MOCH, dict(tronco=2)), (1.1, MOCH, dict(tronco=2)), (1.5, PEGA, dict(tronco=12))],
     'boiar': [(t, _boia(a, k), dict(z=88)) for t, a, k in ((0, 0, .35), (.5, .3, -.1), (1.0, 0, -.35), (1.5, .3, .1), (2.0, 0, .35))],
 }
 if os.environ.get('POSES') == 'novas': POSES = NOVAS
@@ -228,6 +232,7 @@ for g in 'mf':
         for (f0, A), (f1, B) in zip(P, P[1:]):
             for f in range(f0, f1): k = (f - f0) / (f1 - f0); q.append(mistura(A, B, k * k * (3 - 2 * k)))
         grava(nome, b, q + [P[-1][1]], g)
+    if os.environ.get('SOPOSE'): continue
     w = E.load_asset(AN + g + '_walk_neutral'); grava('carrega_anda', w, [posar(w, f, CARREGA) for f in range(AL.get_num_frames(w) + 1)], g)
     if os.environ.get('POSES') == 'novas': continue
     grava('algemado_anda', w, [posar(w, f, TRAS, tronco=10) for f in range(AL.get_num_frames(w) + 1)], g)

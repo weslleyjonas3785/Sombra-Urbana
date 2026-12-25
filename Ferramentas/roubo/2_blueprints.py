@@ -28,14 +28,20 @@ def malha(o, m, e=None, vis=True):
     if e: poe(o, relative_location=V(*e['pos']), relative_rotation=giro(e), relative_scale3d=V(e['esc'], e['esc'], e['esc']))
 
 
+def touca(o):
+    # cabeca de balaclava: o corpo do SKM_Ladrao com tudo invisivel menos a cabeca
+    sm = E.load_asset('/Game/Pessoas/Modelos/SKM_Ladrao'); su = E.load_asset('/Game/Roubo/Modelos/M_invisivel'); o.set_skeletal_mesh_asset(sm)
+    poe(o, override_materials=[x.material_interface if 'head' in str(x.material_slot_name).lower() else su for x in sm.materials], visible=False); o.set_collision_profile_name('NoCollision')
+
+
 def modelos():
-    m = bps['jogador'].modelo
+    m = bps['jogador'].modelo; touca(m['Touca'])
     lad = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'ladrao.json'))); malha(m['Costas'], lad['costas']['malha'], lad['costas']); malha(m['Alicate'], lad['alicate']['malha'], lad['alicate'], False); malha(m['MalhaArma'], enc['pistola']['malha'], enc['pistola'], False)
     luz(m['Clarao'], (255, 190, 90), 40.0, 900.0); poe(m['Clarao'], relative_location=V(30, 0, 8)); poe(m['SomAcao'], auto_activate=False); poe(m['SomCidade'], auto_activate=False, volume_multiplier=1.0); malha(m['NaMao'], '/Game/Modelos/caixa/SM_caixa', None, False)
     m = bps['policial'].modelo
     malha(m['Pistola'], enc['pistola']['malha'], enc['pistola']); luz(m['Clarao'], (255, 190, 90), 40.0, 900.0); poe(m['Voz'], auto_activate=False)
     m = bps['pessoa'].modelo; poe(m['Voz'], auto_activate=False, relative_location=V(0, 0, 160))
-    m = bps['viatura'].modelo
+    m = bps['viatura'].modelo; touca(m['Touca'])
     for n in ('Motorista', 'Carona'):
         poe(m[n], relative_rotation=R(0, 0, -90), animation_mode=unreal.AnimationMode.ANIMATION_SINGLE_NODE, ld_max_draw_distance=4500.0, visibility_based_anim_tick_option=unreal.VisibilityBasedAnimTickOption.ONLY_TICK_POSE_WHEN_RENDERED, enable_update_rate_optimizations=True, cast_shadow=False); m[n].set_collision_profile_name('NoCollision')
     poe(m['Motor'], auto_activate=False, volume_multiplier=1.0); m['Motor'].set_sound(E.load_asset('/Game/Roubo/Sons/motor_loop')); poe(m['Sirene'], auto_activate=False); m['Sirene'].set_sound(E.load_asset('/Game/Roubo/Sons/sirene_loop'))
@@ -68,6 +74,7 @@ def fase2():
     o = unreal.get_default_object(bps['jogador'].b.generated_class())
     for n in SO: bps[n].escreve()
     kit.B.compile_blueprint(bps['jogador'].b); o = corpo(bps['jogador'].b, 'Male_Adult_04', 'ABP_Unarmed_RB')
+    ca = [(i, x) for i, x in enumerate(o.mesh.get_skeletal_mesh_asset().materials) if 'body' not in str(x.material_slot_name).lower()]; poe(o, Cab=[i for i, _ in ca], CabMat=[x.material_interface for _, x in ca]); log('cabeca', [(i, str(x.material_slot_name)) for i, x in ca])
     poe(o.character_movement, braking_deceleration_flying=500.0, max_fly_speed=210.0)
     ar = [enc[k] for k in ('pistola', 'pistola', 'escopeta', 'submetralhadora', 'fuzil')]; so = lambda *n: [E.load_asset('/Game/Roubo/Sons/' + x) for x in n]
     lad = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'ladrao.json'))); poe(o, PosMoc=[V(*lad[k]['pos']) for k in ('costas', 'mao')], GiroMoc=[giro(lad[k]) for k in ('costas', 'mao')])

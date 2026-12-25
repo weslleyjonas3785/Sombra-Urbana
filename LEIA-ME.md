@@ -6,7 +6,7 @@ Para jogar: abra o `SombraUrbana.exe` (ele se atualiza sozinho) ou abra `JogoDeR
 |---|---|
 | W A S D + mouse | andar e olhar |
 | Shift / Espaço / C | correr / pular / agachar (menos barulho) |
-| Segurar G | virar bandido (balaclava e roupa preta) ou voltar ao normal |
+| Segurar G | virar bandido (veste a balaclava) ou voltar ao normal |
 | E | usar, abrir, pegar, assaltar |
 | Segurar botão direito / esquerdo / R | mirar / atirar / recarregar |
 | F | mandar todos deitarem |
@@ -14,6 +14,8 @@ Para jogar: abra o `SombraUrbana.exe` (ele se atualiza sozinho) ou abra `JogoDeR
 | 1 / 2 / 3 / 4 | pistola / arma longa / comida ou bebida / curativo |
 | Tab | abrir ou fechar a mochila; arraste as coisas para os slots 1 a 4 |
 | E atrás do carro | abrir o porta-malas; clique passa cada coisa |
+| E no caixa eletrônico ou cofre | no modo roubo, arrombar com maçarico, furadeira ou gazua |
+| E na registradora | no modo roubo, pegar o dinheiro (5 s, sem ferramenta) |
 | Shift + clique | pegar na hora um item de cofre, armário ou vítima |
 | M | mapa: dois cliques marcam, botão direito desmarca |
 | P | pausa, salvar e configurações |

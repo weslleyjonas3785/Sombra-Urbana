@@ -5,6 +5,7 @@ var Banco int
 var Vida float = 100
 var Colete float
 var Hora float = 9
+var Chuva float
 var Pos Vector
 var ItNome string[]
 var ItValor int[]

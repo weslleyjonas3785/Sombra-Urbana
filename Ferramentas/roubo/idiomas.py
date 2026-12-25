@@ -5,6 +5,23 @@ As falas gravadas ficam em sons/1_vozes.py."""
 T = '''
 SOMBRA URBANA|URBAN SHADOW|SOMBRA URBANA
 Continuar|Continue|Continuar
+Arrombar o caixa eletrônico|Break into the ATM|Forzar el cajero automático
+Pegar o dinheiro da registradora|Take the money from the register|Tomar el dinero de la caja registradora
+Abrindo com a chave|Opening with the key|Abriendo con la llave
++ Chave de cofre: abre um cofre pequeno sem ferramenta|+ Safe key: opens a small safe without tools|+ Llave de caja fuerte: abre una caja pequeña sin herramientas
+Chave de cofre|Safe key|Llave de caja fuerte
+Arrombando o caixa eletrônico|Breaking into the ATM|Forzando el cajero automático
+Pegar o dinheiro|Take the cash|Tomar el dinero
+Abrir o cofre|Open the safe|Abrir la caja fuerte
+Abrindo o cofre|Opening the safe|Abriendo la caja fuerte
+Guardando o dinheiro na mochila|Putting the cash in the backpack|Guardando el dinero en la mochila
+Precisa de gazua, furadeira ou maçarico. A loja de ferragens vende.|You need a lockpick, drill or blowtorch. The hardware store sells them.|Necesitas ganzúa, taladro o soplete. La ferretería los vende.
+Maçarico (o mais rápido para caixas e cofres)|Blowtorch (fastest for ATMs and safes)|Soplete (el más rápido para cajeros y cajas)
+Maçarico|Blowtorch|Soplete
+Gazua (abre quase tudo, mas demora)|Lockpick (opens almost anything, but slowly)|Ganzúa (abre casi todo, pero tarda)
+Furadeira (caixa, cofre pequeno e porta reforçada)|Drill (ATMs, small safes and reinforced doors)|Taladro (cajeros, cajas pequeñas y puertas reforzadas)
+Dinheiro na mochila: R$_|Cash in the backpack: R$_|Dinero en la mochila: R$_
+No banco: R$_|In the bank: R$_|En el banco: R$_
 Escondido na moita|Hidden in the bush|Escondido en el arbusto
 Ouviram você! Aponte a arma antes que liguem para a polícia|They heard you! Aim your gun before they call the police|¡Te oyeron! Apunta el arma antes de que llamen a la policía
 Ouviram você: saque -40%|They heard you: loot -40%|Te oyeron: botín -40%

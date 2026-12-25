@@ -52,6 +52,10 @@ if os.environ.get('SO_MONTAR'): sys.exit(0)
 # ---- codigo e documentos (o .gitignore deixa de fora os assets da Epic, que nao podem ser publicados soltos)
 if not os.path.isdir(os.path.join(P, '.git')): roda('git', 'init', '-b', 'main', cwd=P); roda('git', 'remote', 'add', 'origin', 'https://github.com/%s.git' % REPO, cwd=P)
 u = json.loads(subprocess.run(['gh', 'api', 'user'], check=True, capture_output=True, text=True, encoding='utf-8').stdout); quem = ['-c', 'user.name=' + u['login'], '-c', 'user.email=%d+%s@users.noreply.github.com' % (u['id'], u['login'])]
+# a Unreal grava sozinha um SecurityToken (testes de Android) no Config ao abrir: nunca vai para o repositorio publico
+for f in glob.glob(P + '/Config/*.ini'):
+    b = open(f, 'rb').read(); k = b''.join(l for l in b.splitlines(True) if not l.startswith(b'SecurityToken='))
+    if k != b: open(f, 'wb').write(k); print('SecurityToken retirado de', f)
 roda('git', 'add', '-A', cwd=P)
 if subprocess.run(['git', 'diff', '--cached', '--quiet'], cwd=P).returncode: roda('git', *quem, 'commit', '-q', '-m', 'v%d: %s' % (v, nota), cwd=P)
 roda('git', '-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential', 'push', '-u', 'origin', 'main', cwd=P)

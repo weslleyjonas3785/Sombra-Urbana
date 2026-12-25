@@ -1,5 +1,5 @@
 ;; JOGADOR: teclas, modo roubo (G), armas, interacao (E), roda do Q, policia, prisao, menus. Atalhos explicados em kit.py
-;; Produtos (Qtd, PNome, PPreco): 0 gazua 1 furadeira 2 alicate 3 broca 4 pecas 5-8 armas 9 municao 10 colete 11 bandagem 12 sanduiche 13 agua 14 energetico 15 livro 16 bancada 17-20 carros 21 mochila media 22 mochila grande 23 kit medico
+;; Produtos (Qtd, PNome, PPreco): 0 gazua 1 furadeira 2 alicate 3 broca 4 pecas 5-8 armas 9 municao 10 colete 11 bandagem 12 sanduiche 13 agua 14 energetico 15 livro 16 bancada 17-20 carros 21 mochila media 22 mochila grande 23 kit medico 24 macarico 25 chave de cofre
 ;; Lojas: 1 ferragens 2 armas 3 receptador 4 farmacia 5 comida 6 bebidas 7 concessionaria 8 roupas e mochilas | notebook: 9 mochilas 10 inicio 11 banco 12 casas 13-17 lojas da internet | 18 bancada 19 servico de reboque
 ;; Espacos rapidos: 1 pistola  2 arma longa (RapArma)  3 comida ou agua (RapCom)  4 curativo (RapCura). Tela 11: mochila (Tab), arrastar com o mouse chama PoeRapido
 ;; Tela: 10 porta-malas aberto   9 fios da ligacao direta   Motivo: 1 preso 2 baleado 3 afogado 4 atropelado 5 explosao
@@ -60,18 +60,22 @@ var Mochila int = 15
 var RapArma int
 var RapCom int
 var RapCura int
-;; quadrados da mochila: tudo que ocupa espaco. GrId: produto, ou 100 + posicao em ItNome. GrQt: quantidade ou valor
+;; quadrados da mochila: tudo que ocupa espaco. GrId: produto, 50 = maco de dinheiro de ate 260 mil, ou 100 + posicao em ItNome. GrQt: quantidade ou valor
 var GrNome string[]
 var GrTam int[]
 var GrId int[]
 var GrQt int[]
-var Curto string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Submetralhadora|Fuzil|Munição|Colete|Bandagem|Sanduíche|Água|Energético|Livro|Bancada|-|-|-|-|-|-|Kit médico
+var Curto string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Submetralhadora|Fuzil|Munição|Colete|Bandagem|Sanduíche|Água|Energético|Livro|Bancada|-|-|-|-|-|-|Kit médico|Maçarico|Chave de cofre
 ;; onde a mochila esta: 0 costas 1 mao esquerda 2 no chao. Cena = virar bandido (Acao 20) ou guardar a touca (21); Furt = andando furtivo
 var MocOnde int = -1
 var PosMoc Vector[]
 var GiroMoc Rotator[]
 var CenaP int
 var Furt bool
+var Cab int[]
+var CabMat MaterialInterface[]
+var MouseEm float
+var Abriu bool
 var Usado int
 var EspNome string[] = TV|Micro-ondas|Caixa de som|Mala|Mala de couro|Caixa de mercadoria|Notebook|Notebook da oficina|Furadeira|Furadeira da vitrine|Escopeta da vitrine|Bolsa de grife|Mochila impermeavel
 var EspTam int[] = 10|6|4|4|4|4|3|3|3|3|3|2|2
@@ -153,9 +157,12 @@ var Qualidade int = 2
 var Cheia bool = false
 var Jogou bool
 var CamMenu Actor
-var Qtd int[] = 0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
-var PNome string[] = Gazua (abre porta comum)|Furadeira (cofre pequeno e porta reforçada)|Alicate corta-aço (cadeado)|Broca gigante (cofre do banco)|Peças de metal (para a bancada)|Pistola|Escopeta|Submetralhadora|Fuzil|Munição para todas as armas|Colete à prova de balas|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico (cura tudo)
-var PPreco int[] = 60|900|350|8000|40|1500|3200|4500|7000|250|1200|80|25|8|30|1800|2500|9000|14000|28000|60000|900|2600|320
+var Qtd int[] = 0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
+var PNome string[] = Gazua (abre quase tudo, mas demora)|Furadeira (caixa, cofre pequeno e porta reforçada)|Alicate corta-aço (cadeado)|Broca gigante (cofre do banco)|Peças de metal (para a bancada)|Pistola|Escopeta|Submetralhadora|Fuzil|Munição para todas as armas|Colete à prova de balas|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico (cura tudo)|Maçarico (o mais rápido para caixas e cofres)|Chave de cofre
+var PPreco int[] = 60|900|350|8000|40|1500|3200|4500|7000|250|1200|80|25|8|30|1800|2500|9000|14000|28000|60000|900|2600|320|1400|0
+;; produto que a loja vende alem da faixa LojaIni a LojaFim (-1 = nenhum)
+var ExtraI int = -1
+var VeDepois bool
 var LojaIni int[] = 0|0|5|0|11|12|13|17|21|21|0|0|0|0|5|15|11|17|0
 var LojaFim int[] = 0|4|10|0|11|13|14|20|22|22|0|0|0|4|10|16|13|20|0
 var LojaNome string[] = -|LOJA DE FERRAGENS|LOJA DE ARMAS|RECEPTADOR|FARMÁCIA|LANCHES|LOJA DE BEBIDAS|CONCESSIONÁRIA|ROUPAS E MOCHILAS|MOCHILAS PELA INTERNET|NOTEBOOK|BANCO PELA INTERNET|CASAS À VENDA|FERRAMENTAS PELA INTERNET|ARMAS PELA INTERNET|LIVROS E BANCADA|FARMÁCIA E MERCADO|CARROS PELA INTERNET|BANCADA DE CRIAÇÃO|SERVIÇO DE REBOQUE
@@ -249,12 +256,17 @@ comp NaMao StaticMeshComponent
 ;; mochila nas costas e alicate no cinto da roupa de ladrao (posicao em personagens/ladrao.json)
 comp Costas StaticMeshComponent
 comp Alicate StaticMeshComponent
+;; so a touca muda no modo roubo: cabeca de balaclava que segue o corpo. Cab/CabMat: materiais da cabeca normal, escondidos enquanto isso
+comp Touca SkeletalMeshComponent
 comp MalhaArma StaticMeshComponent
 comp Clarao PointLightComponent
 comp SomAcao AudioComponent
 comp SomCidade AudioComponent
 comp Nav NavigationInvokerComponent
 fn LeTeclas ()
+fn HoraMenu ()
+fn PoeTouca (m:SkeletalMeshComponent t:SkeletalMeshComponent sim:bool)
+fn SomGeral ()
 fn Finge (k:int v:bool)
 fn JuntaCurva (a:Actor)
 fn Aponta (a:Actor)
@@ -361,11 +373,19 @@ fn Apreende ()
 fn EstaAp (c:BP_Carro) -> sim:bool
 fn PagaConta (preco:int) -> ok:bool
 fn Retira (i:int)
+fn Extra (l:int) -> id:int
+fn Macos (v:int) -> n:int
+fn Arromba (dur:float nome:string)
+fn Coleta ()
+fn GuardaMaco ()
+fn MostraFerr (id:int)
+fn NaPalma (nome:string)
 ---
 (event EventBeginPlay
   (S.PC (Game|GetPlayerController 0))
   (S.Casa (Transformation|GetActorLocation))
   (S.GiroCasa (Transformation|GetActorRotation))
+  (Transformation|AttachComponentToComponent G.Touca G.Mesh "None")
   (Transformation|AttachComponentToComponent G.Costas G.Mesh "Bip01-Spine2")
   (Transformation|AttachComponentToComponent G.Alicate G.Mesh "Bip01-Pelvis")
   (Transformation|AttachComponentToComponent G.MalhaArma G.Mesh "Bip01-R-Hand")
@@ -397,6 +417,7 @@ fn Retira (i:int)
 (event EventTick (DeltaSeconds)
   (S.Agora (Utilities|Time|GetGameTimeinSeconds))
   (S.TelaQ G.Tela)
+  (if (and (== G.Tela 0) (not G.Abriu)) (S.Abriu true) (!HoraMenu))
   (!LeTeclas)
   (!Camera DeltaSeconds)
   (if (== G.TelaQ 1)
@@ -502,7 +523,8 @@ fn Retira (i:int)
           (for id (range ($get G.LojaIni G.Loja) (+ ($get G.LojaFim G.Loja) 1))
             (bind ja (!Ja id))
             (!Linha (cat ($get G.PNome id) (select ja "   comprado" (cat "   R$ " (num ($get G.PPreco id)) (select (> (!Tenho id) 0) (cat "   tem " (num (!Tenho id))) ""))))))
-          (if (or (== G.Loja 4) (== G.Loja 16)) (!Linha (cat ($get G.PNome 23) "   R$ " (num ($get G.PPreco 23)) (select (> (!Tenho 23) 0) (cat "   tem " (num (!Tenho 23))) "")))))))
+          (S.ExtraI (!Extra G.Loja))
+          (if (>= G.ExtraI 0) (!Linha (cat ($get G.PNome G.ExtraI) "   R$ " (num ($get G.PPreco G.ExtraI)) (select (> (!Tenho G.ExtraI) 0) (cat "   tem " (num (!Tenho G.ExtraI))) "")))))))
 
 (fn Linha (t) ($add G.Linhas t))
 
@@ -511,7 +533,7 @@ fn Retira (i:int)
   (switch int G.Tela
     (:0 (switch int (+ i (select G.TemSave 0 1))
         (:0 (!Comeca) (!CarregaJogo))
-        (:1 (!Comeca))
+        (:1 (@BP_Mundo!PoeHora G.Mundo 9.0) (@BP_Mundo!PoeChuva G.Mundo 0.0) (!Comeca))
         (:2 (!MudaTela 2))
         (:3 (!MudaTela 8))
         (:4 (Game|QuitGame G.PC))
@@ -548,8 +570,7 @@ fn Retira (i:int)
 (fn Avisa (t) (S.Aviso t) (S.AvisoAte (+ G.Agora 4.5)))
 
 (fn AplicaAjustes ()
-  (Audio|SetSoundMixClassOverride {obj:/Game/Roubo/Sons/Mix_Geral} "/Engine/EngineSounds/Master.Master" (/ (Math|Conversions|ToFloat(Integer) G.Volume) 10.0) 1.0 0.1 true)
-  (Audio|PushSoundMixModifier {obj:/Game/Roubo/Sons/Mix_Geral})
+  (!SomGeral)
   (bind us (Settings|GetGameUserSettings))
   (Settings|SetOverallScalabilityLevel us G.Qualidade)
   (Settings|SetFullscreenMode us "WindowedFullscreen")
@@ -562,7 +583,13 @@ fn Retira (i:int)
       (@BP_Ajustes=Volume G.Volume n) (@BP_Ajustes=Sens G.Sens n) (@BP_Ajustes=Qualidade G.Qualidade n) (@BP_Ajustes=Cheia G.Cheia n) (@BP_Ajustes=Idioma G.Idioma n)
       (SaveGame|SaveGametoSlot n "Ajustes" 0))))
 
+;; o volume geral vale mesmo sem arquivo de ajustes; 100% na tela = 55% do volume cheio
+(fn SomGeral ()
+  (Audio|SetSoundMixClassOverride {obj:/Game/Roubo/Sons/Mix_Geral} "/Engine/EngineSounds/Master.Master" (* 0.055 (Math|Conversions|ToFloat(Integer) G.Volume)) 1.0 0.1 true)
+  (Audio|PushSoundMixModifier {obj:/Game/Roubo/Sons/Mix_Geral}))
+
 (fn LeAjustes ()
+  (!SomGeral)
   (if (SaveGame|DoesSaveGameExist "Ajustes" 0)
     (bind n (Utilities|Casting|CastToBP_Ajustes (SaveGame|LoadGamefromSlot "Ajustes" 0))
       (:then
@@ -622,7 +649,7 @@ fn Retira (i:int)
     (Utilities|Array|SetArrayElem G.Pente G.Arma (+ (Utilities|Array|Get(acopy) G.Pente G.Arma) (Math|Float|Truncate G.MelhorD)))
     (Utilities|Array|SetArrayElem G.Reserva G.Arma (- (Utilities|Array|Get(acopy) G.Reserva G.Arma) (Math|Float|Truncate G.MelhorD)))
     (!PoeAnim))
-  (Class|CharacterMovementComponent|SetMaxWalkSpeed (select G.Mirando 230.0 (select G.Agachado 190.0 (select G.Carregando 210.0 (select (and G.sCorre (> G.Folego 4.0)) 680.0 (select (> G.Arma 0) 400.0 (select G.Modo 215.0 430.0)))))) G.CharacterMovement)
+  (Class|CharacterMovementComponent|SetMaxWalkSpeed (select G.Mirando 230.0 (select G.Agachado 190.0 (select G.Carregando 210.0 (select (and G.sCorre (> G.Folego 4.0)) 680.0 (select (> G.Arma 0) 400.0 430.0))))) G.CharacterMovement)
   (!Interage dt)
   (!Roda dt))
 
@@ -631,6 +658,14 @@ fn Retira (i:int)
     (Class|SpringArmComponent|SetTargetArmLength (Math|Interpolation|FInterpTo (Class|SpringArmComponent|GetTargetArmLength G.Braco) (select G.Dirigindo 720.0 (select G.Mirando 165.0 (select G.Escondido 430.0 330.0))) dt 9.0) G.Braco)
     (Class|SpringArmComponent|SetSocketOffset (Math|Interpolation|VInterpTo (Class|SpringArmComponent|GetSocketOffset G.Braco) (select G.Mirando (Math|Vector|MakeVector 0.0 58.0 62.0) (select (or G.Escondido G.Dirigindo) (Math|Vector|MakeVector 0.0 0.0 150.0) (Math|Vector|MakeVector 0.0 35.0 (select G.Agachado 12.0 55.0)))) dt 9.0) G.Braco)
     (Camera|SetFieldOfView G.Cam (Math|Interpolation|FInterpTo (Class|CameraComponent|GetFieldOfView G.Cam) (select G.Mirando 62.0 88.0) dt 9.0)))
+  ;; sem mexer o mouse, a camera vira sozinha para onde ele anda
+  (if (and (== G.Tela 1) (not (or G.Dirigindo (or G.Escondido G.Rendido))))
+    (bind (cx cy) (Game|Player|GetInputMouseDelta G.PC))
+    (if (or G.Mirando (> (+ ($abs cx) ($abs cy)) 0.01)) (S.MouseEm G.Agora))
+    (bind vv (Transformation|GetVelocity self))
+    (if (and (> ($tam vv) 60.0) (> (- G.Agora G.MouseEm) 0.45))
+      (bind cc (Pawn|GetControlRotation G.PC))
+      (Pawn|SetControlRotation G.PC ($rot 0.0 (.pitch cc) (+ (.yaw cc) (* (* dt 95.0) ($dot ($norm vv) (Math|Vector|GetRightVector cc))))))))
   (if (== G.Tela 0) (Transformation|AddActorWorldRotation G.CamMenu (Math|Rotator|MakeRotator 0.0 0.0 (* dt 1.6)))))
 
 ;; ------------------------------------------------------------ mascara e armas
@@ -645,7 +680,7 @@ fn Retira (i:int)
       (!Avisa "Máscara guardada"))))
 
 ;; escolha entre dois arquivos ({obj:..}) tem de ser com if: dentro de select a Unreal perde o arquivo
-;; vira bandido: abaixa, poe a mochila no chao, pega a balaclava, veste e levanta com a mochila na mao. Desvira: o contrario
+;; vira bandido: abaixa, poe a mochila no chao, pega a balaclava, veste, levanta e poe a mochila nas costas. Desvira: o contrario
 ;; movimentos A_m_vira_bandido e A_m_desvira em personagens/ue_4_acoes.py (POSES=bandido); os tempos daqui seguem os de la
 (fn Cena (sim)
   (if (> G.Arma 0) (!TrocaArma 0))
@@ -655,7 +690,7 @@ fn Retira (i:int)
   (S.AcaoDur (select sim 6.0 4.6))
   (S.BarraNome (select sim "Colocando a máscara" "Tirando a máscara"))
   (Input|SetIgnoreMoveInput G.PC true)
-  (Components|StaticMesh|SetStaticMesh G.NaMao {obj:/Game/Roubo/Modelos/SM_touca})
+  (Components|StaticMesh|SetStaticMesh G.NaMao {obj:/Game/Roubo/Modelos/SM_touca}) (Transformation|SetRelativeScale3D G.NaMao ($vec 1.0 1.0 1.0))
   (Transformation|SetRelativeLocationAndRotation G.NaMao ($vec 10.0 3.0 0.0) ($rot 0.0 0.0 90.0))
   ($vis G.NaMao false)
   (if sim ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_vira_bandido} false) (else ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_desvira} false))))
@@ -669,6 +704,7 @@ fn Retira (i:int)
     (if (and (== G.CenaP 4) (> G.AcaoT 4.3)) (S.CenaP 5) ($vis G.NaMao false) (!BotaMascara true)
       ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_vira_bandido} false) (Components|Animation|SetPosition G.Mesh G.AcaoT))
     (if (and (== G.CenaP 5) (> G.AcaoT 5.1)) (S.CenaP 6) (!PoeMochila 1) ($snd2 {som:mochila}))
+    (if (and (== G.CenaP 6) (> G.AcaoT 5.65)) (S.CenaP 7) (!PoeMochila 0))
     (else
       (if (and (== G.CenaP 0) (> G.AcaoT 0.75)) (S.CenaP 1) (!PoeMochila 2) ($snd2 {som:pegar}))
       (if (and (== G.CenaP 1) (> G.AcaoT 1.7)) (S.CenaP 2) (!BotaMascara false) ($vis G.NaMao true)
@@ -854,18 +890,18 @@ fn Retira (i:int)
         (!Avisa "Esta casa está à venda. Compre pelo notebook da sua casa.")
         (elif (@BP_Coisa.Trancada G.AlvoCoisa)
           (if (== (@BP_Coisa.Reforco G.AlvoCoisa) 0)
-            (if (> (!Tenho 0) 0) (!Trabalha 2 5.0 "Arrombando a porta" {som:gazua_loop}) (else (!Avisa "Você precisa de uma gazua. A loja de ferragens vende.")))
+            (if (> (!Tenho 0) 0) (!Trabalha 2 5.0 "Arrombando a porta" {som:gazua_loop}) (!MostraFerr 0) (else (!Avisa "Você precisa de uma gazua. A loja de ferragens vende.")))
             (elif (== (@BP_Coisa.Reforco G.AlvoCoisa) 1)
-              (if (> (!Tenho 1) 0) (!Trabalha 2 10.0 "Furando a fechadura" {som:furadeira_loop}) (else (!Avisa "Porta reforçada: precisa de uma furadeira.")))
-              (else (if (> (!Tenho 2) 0) (!Trabalha 2 2.5 "Cortando o cadeado" {som:gazua_loop}) (else (!Avisa "Cadeado: precisa de um alicate corta-aço."))))))
+              (if (> (!Tenho 1) 0) (!Trabalha 2 10.0 "Furando a fechadura" {som:furadeira_loop}) (!MostraFerr 1) (else (!Avisa "Porta reforçada: precisa de uma furadeira.")))
+              (else (if (> (!Tenho 2) 0) (!Trabalha 2 2.5 "Cortando o cadeado" {som:gazua_loop}) (!MostraFerr 2) (else (!Avisa "Cadeado: precisa de um alicate corta-aço."))))))
           (else (@BP_Coisa!Alterna G.AlvoCoisa)))))
-    (:3 (if (== (@BP_Coisa.Estado G.AlvoCoisa) 1) (S.Fonte true) (!MudaTela 4)
-        (elif (> (!Tenho 0) 0) (S.Ferr 0) (!Trabalha 3 7.0 "Abrindo o cofre com a gazua" {som:gazua_loop})
-          (elif (> (!Tenho 1) 0) (S.Ferr 1) (!Trabalha 3 9.0 "Furando o cofre" {som:furadeira_loop})
-            (else (!Avisa "Cofre: precisa de uma gazua ou furadeira."))))))
+    (:3 (if (== (@BP_Coisa.Estado G.AlvoCoisa) 1) (!Coleta)
+        (else (!Arromba 6.0 "Abrindo o cofre"))))
+    (:18 (if (== (@BP_Coisa.Estado G.AlvoCoisa) 1) (!Coleta) (else (!Arromba 7.0 "Arrombando o caixa eletrônico"))))
+    (:19 (if (== (@BP_Coisa.Estado G.AlvoCoisa) 1) (!Coleta) (else (@BP_Coisa!AbreCofre G.AlvoCoisa) (!Coleta))))
     (:16 (if (== (@BP_Coisa.Estado G.AlvoCoisa) 1) (S.Fonte true) (!MudaTela 4)
         (elif (not (@BP_Coisa.Trancada G.AlvoCoisa)) (S.Ferr -1) (!Trabalha 3 1.4 "Abrindo o armário" {som:pegar})
-          (elif (> (!Tenho 0) 0) (S.Ferr 0) (!Trabalha 3 5.0 "Destrancando o armário" {som:gazua_loop})
+          (elif (> (!Tenho 0) 0) (S.Ferr 0) (!Trabalha 3 5.0 "Destrancando o armário" {som:gazua_loop}) (!MostraFerr 0)
             (else (!Avisa "Armário trancado: precisa de uma gazua."))))))
     (:4 (!Esconde true))
     (:5 (S.Loja (@BP_Coisa.Loja G.AlvoCoisa)) (!MudaTela 5))
@@ -875,6 +911,92 @@ fn Retira (i:int)
     (:11 (S.Loja 18) (!MudaTela 5))
     (:12 (@BP_Mundo!Dorme G.Mundo) (S.Vida 100.0) (S.Folego 100.0) (!SalvaJogo false) (!Avisa "Você dormiu e o jogo foi salvo"))
     (:Default)))
+
+;; caixa eletronico, registradora e cofre: usa a ferramenta mais rapida que tiver (macarico, furadeira, gazua). dur = segundos com macarico
+(fn Arromba (dur nome)
+  ;; a chave achada em outros roubos abre um cofre pequeno na hora
+  (if (and (== (@BP_Coisa.Tipo G.AlvoCoisa) 3) (> (!Tenho 25) 0))
+    (S.Ferr 25) (!Trabalha 3 1.6 "Abrindo com a chave" {som:gazua_loop})
+    (else
+  (S.Ferr (select (> (!Tenho 24) 0) 24 (select (> (!Tenho 1) 0) 1 (select (> (!Tenho 0) 0) 0 -1))))
+  (if (< G.Ferr 0) ($snd2 {som:bip_erro}) (!Avisa "Precisa de gazua, furadeira ou maçarico. A loja de ferragens vende.")
+    (else
+      (if (== G.Ferr 0) (!Trabalha 3 (* dur 2.6) nome {som:gazua_loop}))
+      (if (== G.Ferr 1) (!Trabalha 3 (* dur 1.25) nome {som:furadeira_loop}))
+      (if (== G.Ferr 24) (!Trabalha 3 dur nome {som:macarico_loop}))
+      (!MostraFerr G.Ferr))))))
+
+;; <pega> gerado por pega.py a partir de pega.json: nao edite aqui
+(fn NaPalma (nome)
+  (if ($eq nome "gazua")
+    (Components|StaticMesh|SetStaticMesh G.NaMao {obj:/Game/Modelos/lockpick/SM_lockpick})
+    (Transformation|SetRelativeLocationAndRotation G.NaMao ($vec 5.70 0.50 2.00) ($rot -90.0 0.0 90.0))
+    (Transformation|SetRelativeScale3D G.NaMao ($vec 0.70 0.70 0.70))
+    ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_gazua} true))
+  (if ($eq nome "furadeira")
+    (Components|StaticMesh|SetStaticMesh G.NaMao {obj:/Game/Modelos/parafusadeira/SM_parafusadeira})
+    (Transformation|SetRelativeLocationAndRotation G.NaMao ($vec 13.00 -12.00 3.70) ($rot 90.0 90.0 0.0))
+    (Transformation|SetRelativeScale3D G.NaMao ($vec 1.00 1.00 1.00))
+    ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_ferramenta} true))
+  (if ($eq nome "alicate")
+    (Components|StaticMesh|SetStaticMesh G.NaMao {obj:/Game/Modelos/corta_aco/SM_corta_aco})
+    (Transformation|SetRelativeLocationAndRotation G.NaMao ($vec 21.76 20.56 7.70) ($rot -90.0 0.0 -119.9))
+    (Transformation|SetRelativeScale3D G.NaMao ($vec 1.00 1.00 1.00))
+    ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_ferramenta} true))
+  (if ($eq nome "macarico")
+    (Components|StaticMesh|SetStaticMesh G.NaMao {obj:/Game/Modelos/macarico/SM_macarico})
+    (Transformation|SetRelativeLocationAndRotation G.NaMao ($vec 22.00 -7.50 3.00) ($rot -90.0 0.0 180.0))
+    (Transformation|SetRelativeScale3D G.NaMao ($vec 1.00 1.00 1.00))
+    ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_ferramenta} true))
+  (if ($eq nome "agua")
+    (Components|StaticMesh|SetStaticMesh G.NaMao {obj:/Game/Modelos/agua/SM_agua})
+    (Transformation|SetRelativeLocationAndRotation G.NaMao ($vec 8.50 -9.50 5.70) ($rot 90.0 0.0 0.0))
+    (Transformation|SetRelativeScale3D G.NaMao ($vec 1.00 1.00 1.00))
+    ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_comer_mao} true))
+  (if ($eq nome "sanduiche")
+    (Components|StaticMesh|SetStaticMesh G.NaMao {obj:/Game/Modelos/sanduiche/SM_sanduiche})
+    (Transformation|SetRelativeLocationAndRotation G.NaMao ($vec 12.50 -3.00 6.00) ($rot 90.0 90.0 0.0))
+    (Transformation|SetRelativeScale3D G.NaMao ($vec 1.00 1.00 1.00))
+    ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_comer_mao} true))
+  (if ($eq nome "bandagem")
+    (Components|StaticMesh|SetStaticMesh G.NaMao {obj:/Game/Modelos/bandagem/SM_bandagem})
+    (Transformation|SetRelativeLocationAndRotation G.NaMao ($vec 8.50 -2.50 2.50) ($rot 90.0 90.0 0.0))
+    (Transformation|SetRelativeScale3D G.NaMao ($vec 1.00 1.00 1.00))
+    ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_bandagem_mao} true))
+  (if ($eq nome "grana")
+    (Components|StaticMesh|SetStaticMesh G.NaMao {obj:/Game/Modelos/grana/SM_grana})
+    (Transformation|SetRelativeLocationAndRotation G.NaMao ($vec 11.50 0.50 1.70) ($rot 0.0 0.0 0.0))
+    (Transformation|SetRelativeScale3D G.NaMao ($vec 1.00 1.00 1.00))
+    ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_coletar_mao} true))
+  ($vis G.NaMao true))
+;; </pega>
+
+;; ferramenta na mao direita: 0 gazua  1 furadeira  2 alicate  24 macarico
+(fn MostraFerr (id)
+  (if (== id 0) (!NaPalma "gazua"))
+  (if (== id 1) (!NaPalma "furadeira"))
+  (if (== id 2) (!NaPalma "alicate"))
+  (if (== id 24) (!NaPalma "macarico")))
+
+;; aberto: recolhe as notas e poe na mochila (Acao 7); o que nao for dinheiro aparece depois, na lista
+(fn Coleta ()
+  (S.TmpI -1)
+  (for k (range ($len (@BP_Coisa.ItNomes G.AlvoCoisa))) (if ($eq ($get (@BP_Coisa.ItNomes G.AlvoCoisa) k) "Dinheiro") (S.TmpI k)))
+  (if (< G.TmpI 0) (S.Fonte true) (!MudaTela 4)
+    (else
+      (!Trabalha 7 (select (== (@BP_Coisa.Tipo G.AlvoCoisa) 19) 5.0 3.0) "Guardando o dinheiro na mochila" {som:notas_loop})
+      (!NaPalma "grana"))))
+
+(fn GuardaMaco ()
+  (S.TmpI -1)
+  (for k (range ($len (@BP_Coisa.ItNomes G.AlvoCoisa))) (if ($eq ($get (@BP_Coisa.ItNomes G.AlvoCoisa) k) "Dinheiro") (S.TmpI k)))
+  (if (>= G.TmpI 0)
+    (if (!Guarda "Dinheiro" (!Saque ($get (@BP_Coisa.ItValores G.AlvoCoisa) G.TmpI))) (@BP_Coisa!Tira G.AlvoCoisa G.TmpI)))
+  (S.VeDepois (> ($len (@BP_Coisa.ItNomes G.AlvoCoisa)) 0)))
+
+(fn Extra (l) (return (select (or (== l 4) (== l 16)) 23 (select (or (== l 1) (== l 13)) 24 -1))))
+;; quantos macos de ate 260 mil este dinheiro ocupa
+(fn Macos (v) (return (/ (+ v 259999) 260000)))
 
 (fn Trabalha (n dur nome som)
   (S.Acao n) (S.AcaoT 0.0) (S.AcaoDur dur) (S.BarraNome nome)
@@ -893,7 +1015,9 @@ fn Retira (i:int)
   (Audio|Components|Audio|Stop G.SomAcao)
   (if (and (== G.Tela 1) (not G.Dirigindo)) (Input|ResetIgnoreMoveInput G.PC) ($vis G.MalhaArma (> G.Arma 0)) (!PoeAnim)))
 
-(fn FimAcao () (!Conclui) (!ParaAcao) (if G.AbreDepois (S.AbreDepois false) (S.Fonte true) (!MudaTela 4)))
+(fn FimAcao () (!Conclui) (!ParaAcao)
+  (if G.VeDepois (S.VeDepois false) (S.Fonte true) (!MudaTela 4)
+    (elif G.AbreDepois (S.AbreDepois false) (!Coleta))))
 
 (fn Conclui ()
   (switch int G.Acao
@@ -907,15 +1031,22 @@ fn Retira (i:int)
     (:11 (!Muda 12 -1) (S.Vida ($min 100.0 (+ G.Vida 20.0))) (S.Folego 100.0))
     (:12 (!Muda G.RapCom -1) (S.Folego 100.0) (S.Vida ($min 100.0 (+ G.Vida 6.0))))
     (:14 (!Muda 23 -1) (S.Vida 100.0))
+    (:7 (!GuardaMaco))
     (:3 (if (>= G.Ferr 0) (!Muda G.Ferr -1))
         (@BP_Coisa!AbreCofre G.AlvoCoisa) (S.AbreDepois true))
     (:Default)))
 
 (fn Guarda (nome valor)
   (if (Utilities|String|EqualExactly(String) nome "Dinheiro")
-    (S.Dinheiro (+ G.Dinheiro valor)) ($snd2 {som:dinheiro})
-    (!Avisa (cat "+ Dinheiro   R$ " (num valor)))
-    (return true)
+    (S.TmpE (- (!Macos (+ G.Dinheiro valor)) (!Macos G.Dinheiro)))
+    (if (or (== G.TmpE 0) (<= (+ G.Usado G.TmpE) G.Mochila))
+      (S.Dinheiro (+ G.Dinheiro valor)) (!Conta) ($snd2 {som:dinheiro})
+      (!Avisa (cat "+ Dinheiro   R$ " (num valor)))
+      (return true)
+      (else (!Avisa "Não cabe na mochila") (return false)))
+    (elif ($eq nome "Chave de cofre")
+      (if (< G.Usado G.Mochila) (!Muda 25 1) ($snd2 {som:pegar}) (!Avisa "+ Chave de cofre: abre um cofre pequeno sem ferramenta") (return true)
+        (else (!Avisa "Não cabe na mochila") (return false)))
     (else
       (bind n (!Espaco nome))
       (if (<= (+ G.Usado n) G.Mochila)
@@ -925,7 +1056,7 @@ fn Retira (i:int)
         (return true)
         (else
           (!Avisa (cat "Não cabe: precisa de " (num n) " espaço(s). Guarde coisas no porta-malas ou compre uma mochila maior."))
-          (return false))))))
+          (return false)))))))
 
 ;; quantos espacos uma coisa ocupa
 (fn Espaco (nome)
@@ -935,8 +1066,10 @@ fn Retira (i:int)
 
 (fn Conta ()
   ($clear G.GrNome) ($clear G.GrTam) ($clear G.GrId) ($clear G.GrQt)
-  (for id (range 0 24)
-    (if (or (< id 5) (or (and (> id 10) (< id 15)) (== id 23)))
+  (for k (range (!Macos G.Dinheiro))
+    ($add G.GrNome "Dinheiro") ($add G.GrTam 1) ($add G.GrId 50) ($add G.GrQt (Math|Integer|Min(Integer) 260000 (- G.Dinheiro (* k 260000)))))
+  (for id (range 0 26)
+    (if (or (< id 5) (or (and (> id 10) (< id 15)) (>= id 23)))
       (if (> (!Tenho id) 0) ($add G.GrNome ($get G.Curto id)) ($add G.GrTam 1) ($add G.GrId id) ($add G.GrQt (!Tenho id)))))
   (for k (range 2 5)
     (if (and ($get G.Tem k) (!= k G.RapArma)) ($add G.GrNome ($get G.NomeArma k)) ($add G.GrTam 3) ($add G.GrId (+ k 4)) ($add G.GrQt ($get G.Pente k))))
@@ -999,7 +1132,7 @@ fn Retira (i:int)
 ;; paga com a carteira; se nao der, com a conta do banco
 (fn PagaConta (preco)
   (if (>= G.Dinheiro preco)
-    (S.Dinheiro (- G.Dinheiro preco)) ($snd2 {som:compra}) (return true)
+    (S.Dinheiro (- G.Dinheiro preco)) (!Conta) ($snd2 {som:compra}) (return true)
     (elif (>= G.Banco preco)
       (S.Banco (- G.Banco preco)) ($snd2 {som:compra}) (return true)
       (else ($snd2 {som:bip_erro}) (!Avisa "Falta dinheiro na carteira e no banco") (return false)))))
@@ -1050,9 +1183,7 @@ fn Retira (i:int)
           (else (!MontaMenu)))))))
 
 (fn Paga (preco)
-  (if (>= G.Dinheiro preco)
-    (S.Dinheiro (- G.Dinheiro preco)) (Audio|PlaySound2D {som:compra}) (return true)
-    (else (Audio|PlaySound2D {som:bip_erro}) (!Avisa "Dinheiro insuficiente") (return false))))
+  (if (!PagaConta preco) (return true) (else (return false))))
 
 (fn Compra (i) (!FazCompra i) (!MontaMenu))
 
@@ -1068,7 +1199,7 @@ fn Retira (i:int)
     (:11 (if (== i 0) (S.Banco (+ G.Banco G.Dinheiro)) (S.Dinheiro 0))
         (if (and (== i 1) (>= G.Banco 500)) (S.Banco (- G.Banco 500)) (S.Dinheiro (+ G.Dinheiro 500)))
         (if (== i 2) (S.Dinheiro (+ G.Dinheiro G.Banco)) (S.Banco 0))
-        ($snd2 {som:dinheiro}))
+        (!Conta) ($snd2 {som:dinheiro}))
     (:12 (if (and (< i 4) (not ($get G.Casas i)))
         (if (!Paga ($get G.CasaPreco i))
           ($set G.Casas i true) (!ArrumaCasas) (!PoeMeuCarro)
@@ -1081,11 +1212,12 @@ fn Retira (i:int)
           (else ($snd2 {som:bip_erro}) (!Avisa "Faltam peças de metal"))))
     (:19 (if (< i ($len G.ApCarros)) (if (!PagaConta ($get G.ApValor i)) (!Retira i))))
     (:Default
-      (bind id (select (and (or (== G.Loja 4) (== G.Loja 16)) (> (+ ($get G.LojaIni G.Loja) i) ($get G.LojaFim G.Loja))) 23 (+ ($get G.LojaIni G.Loja) i)))
+      (S.ExtraI (!Extra G.Loja))
+      (bind id (select (and (>= G.ExtraI 0) (> (+ ($get G.LojaIni G.Loja) i) ($get G.LojaFim G.Loja))) G.ExtraI (+ ($get G.LojaIni G.Loja) i)))
       ;; coisa nova na mochila precisa de espaco
-      (bind pesa (select (or (< id 5) (or (and (> id 10) (< id 15)) (== id 23))) (select (> (!Tenho id) 0) 0 1) (select (and (and (>= id 6) (<= id 8)) (> G.RapArma 0)) 3 0)))
+      (bind pesa (select (or (< id 5) (or (and (> id 10) (< id 15)) (>= id 23))) (select (> (!Tenho id) 0) 0 1) (select (and (and (>= id 6) (<= id 8)) (> G.RapArma 0)) 3 0)))
       (if (> (+ G.Usado pesa) (select (> pesa 0) G.Mochila 999)) ($snd2 {som:bip_erro}) (!Avisa "Não cabe na mochila")
-      (elif (or (== id 23) (<= id ($get G.LojaFim G.Loja)))
+      (elif (or (== id G.ExtraI) (<= id ($get G.LojaFim G.Loja)))
         (bind ja (!Ja id))
         (if (not ja)
           (if (!Paga ($get G.PPreco id))
@@ -1160,7 +1292,7 @@ fn Retira (i:int)
   (bind n (Utilities|Casting|CastToBP_Progresso (SaveGame|CreateSaveGameObject {cls:/Game/Roubo/BP_Progresso}))
     (:then
       (@BP_Progresso=Dinheiro G.Dinheiro n) (@BP_Progresso=Banco G.Banco n) (@BP_Progresso=Vida G.Vida n) (@BP_Progresso=Colete G.Colete n)
-      (@BP_Progresso=Hora (@BP_Mundo.Hora G.Mundo) n)
+      (@BP_Progresso=Hora (@BP_Mundo.Hora G.Mundo) n) (@BP_Progresso=Chuva (@BP_Mundo.ChuvaAlvo G.Mundo) n)
       (@BP_Progresso=Pos (select (or G.Dirigindo (or G.Nadando G.Escondido)) G.Casa ($loc)) n)
       (@BP_Progresso=ItNome G.ItNome n) (@BP_Progresso=ItValor G.ItValor n) (@BP_Progresso=Qtd G.Qtd n)
       (@BP_Progresso=Mochila G.Mochila n) (@BP_Progresso=BauNome G.BauNome n) (@BP_Progresso=BauValor G.BauValor n) (@BP_Progresso=Tem G.Tem n) (@BP_Progresso=Pente G.Pente n) (@BP_Progresso=Reserva G.Reserva n)
@@ -1172,8 +1304,10 @@ fn Retira (i:int)
   (bind n (Utilities|Casting|CastToBP_Progresso (SaveGame|LoadGamefromSlot G.SlotJogo 0))
     (:then
       (S.Dinheiro (@BP_Progresso.Dinheiro n)) (S.Banco (@BP_Progresso.Banco n)) (S.Vida ($max 20.0 (@BP_Progresso.Vida n))) (S.Colete (@BP_Progresso.Colete n))
-      (@BP_Mundo=Hora (@BP_Progresso.Hora n) G.Mundo)
+      (@BP_Mundo=Hora (@BP_Progresso.Hora n) G.Mundo) (@BP_Mundo!PoeChuva G.Mundo (@BP_Progresso.Chuva n))
       (S.ItNome (@BP_Progresso.ItNome n)) (S.ItValor (@BP_Progresso.ItValor n)) (S.Qtd (@BP_Progresso.Qtd n)) (S.Mochila (@BP_Progresso.Mochila n))
+      (if (< ($len G.Qtd) 25) ($add G.Qtd 0))
+      (if (< ($len G.Qtd) 26) ($add G.Qtd 0))      ;; jogo salvo antes do macarico existir
       (S.Tem (@BP_Progresso.Tem n)) (S.Pente (@BP_Progresso.Pente n)) (S.Reserva (@BP_Progresso.Reserva n))
       (S.Casas (@BP_Progresso.Casas n)) (S.CarroMeu (@BP_Progresso.CarroMeu n)) (S.Encomenda (@BP_Progresso.Encomenda n)) (S.Tempos (@BP_Progresso.Tempos n))
       (if (== ($len G.Tempos) ($len G.Coisas))
@@ -1197,7 +1331,7 @@ fn Retira (i:int)
 (fn Trapaca ()
   (for k (range 1 5) ($set G.Tem k true) ($set G.Reserva k 90))
   (for k (range 0 17) (if (or (< k 5) (> k 10)) ($set G.Qtd k 10)))
-  ($set G.Qtd 23 10) (S.Mochila 45) (!Escolhe) (!Conta)
+  ($set G.Qtd 23 10) ($set G.Qtd 24 10) (S.Mochila 45) (!Escolhe) (!Conta)
   (S.Dinheiro 300000) (!ArrumaCasas))
 
 (fn Esconde (sim)
@@ -1219,16 +1353,27 @@ fn Retira (i:int)
       (Collision|SetActorEnableCollision self true)
       (!BotaMascara2))))
 
-;; troca o corpo inteiro: roupa preta, balaclava, luvas e mochila (SKM_Ladrao, feito em personagens/ue_6_ladrao.py) ou a roupa do dia a dia
+;; so a balaclava muda; a roupa continua a mesma. t = cabeca de balaclava (SKM_Ladrao so com a cabeca visivel) seguindo o corpo m
+(fn PoeTouca (m t sim)
+  (Components|SkinnedMesh|SetLeaderPoseComponent t m)
+  (for k (range ($len G.Cab))
+    (if sim (Rendering|Material|SetMaterial m ($get G.Cab k) {obj:/Game/Roubo/Modelos/M_invisivel})
+      (else (Rendering|Material|SetMaterial m ($get G.Cab k) ($get G.CabMat k)))))
+  ($vis t sim))
+
+;; tela inicial na hora e no tempo do jogo salvo
+(fn HoraMenu ()
+  (if G.TemSave
+    (bind n (Utilities|Casting|CastToBP_Progresso (SaveGame|LoadGamefromSlot G.SlotJogo 0))
+      (:then (@BP_Mundo!PoeHora G.Mundo (@BP_Progresso.Hora n)) (@BP_Mundo!PoeChuva G.Mundo (@BP_Progresso.Chuva n))))))
+
 (fn Veste (ladrao)
-  (if ladrao
-    (Components|SkeletalMesh|SetSkeletalMeshAsset G.Mesh {obj:/Game/Pessoas/Modelos/SKM_Ladrao})
-    (else (Components|SkeletalMesh|SetSkeletalMeshAsset G.Mesh {obj:/Game/Pessoas/Modelos/SKM_Male_Adult_04})))
-  (Rendering|SetVisibility G.Alicate ladrao))
+  (!PoeTouca G.Mesh G.Touca ladrao))
 
 (fn BotaMascara2 ()
   (Rendering|SetVisibility G.Costas true)
-  (Rendering|SetVisibility G.Alicate G.Modo)
+  (Rendering|SetVisibility G.Alicate false)
+  ($vis G.Touca G.Modo)
   (Rendering|SetVisibility G.MalhaArma (> G.Arma 0))
   (Rendering|SetVisibility G.Clarao false))
 
@@ -1379,7 +1524,7 @@ fn Retira (i:int)
   ($clear G.ItNome) ($clear G.ItValor)
   (for k (range 1 5) ($set G.Tem k false) ($set G.Reserva k 0))
   (for k (range 0 15) ($set G.Qtd k 0))
-  ($set G.Qtd 23 0) (S.RapArma 0) (S.RapCom 0) (S.RapCura 0) (!PoeMochila 0)
+  ($set G.Qtd 23 0) ($set G.Qtd 24 0) ($set G.Qtd 25 0) (S.RapArma 0) (S.RapCom 0) (S.RapCura 0) (!PoeMochila 0)
   (S.Colete 0.0) (S.Mochila 15) (!Conta)
   (if G.Carregando ($clear G.Encomenda))
   (S.Nadando false) (S.Folego 100.0) (S.CaidoAte 0.0) (S.Carregando false) ($vis G.NaMao false) (S.TemSirene false)
@@ -1418,10 +1563,9 @@ fn Retira (i:int)
   (S.Acao n) (S.AcaoT 0.0) (S.AcaoDur dur) (S.BarraNome nome) (S.Mirando false)
   (Input|SetIgnoreMoveInput G.PC true)
   ($vis G.MalhaArma false)
-  (Components|StaticMesh|SetStaticMesh G.NaMao m)
-  (Transformation|SetRelativeLocationAndRotation G.NaMao ($vec 9.0 3.0 0.0) ($rot 0.0 0.0 90.0))
-  ($vis G.NaMao true)
-  ($play G.Mesh an true)
+  (if (== n 11) (!NaPalma "sanduiche"))
+  (if (== n 12) (!NaPalma "agua"))
+  (if (or (== n 10) (== n 14)) (!NaPalma "bandagem"))
   ($poesom G.SomAcao som)
   ($ligasom G.SomAcao))
 
@@ -1475,22 +1619,12 @@ fn Retira (i:int)
     (if (!= G.AnimNado (select (> v 25.0) 5 6))
       (S.AnimNado (select (> v 25.0) 5 6))
       (if (== G.AnimNado 5) ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_agacha_anda} true) (else ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_agacha} true)))))
-  ;; de mascara e sem arma: anda furtivo, com a mochila na mao
-  (bind fu (and G.Modo (and (== G.Arma 0) (and (== G.Acao 0) (and (not G.Agachado) (and (< v 470.0) (and (<= G.CaidoAte 0.0) (not (or G.Nadando (or G.Carregando (or G.Rendido G.Escondido)))))))))))
-  (if (!= fu G.Furt)
-    (S.Furt fu)
-    (if G.Furt (S.AnimNado 0)
-      (elif (and (== G.Acao 0) (and (not G.Agachado) (not (or G.Nadando (or G.Carregando G.Rendido))))) (S.AnimNado 0) (!PoeAnim))))
-  (if G.Furt
-    (if (!= G.AnimNado (select (> v 25.0) 7 8))
-      (S.AnimNado (select (> v 25.0) 7 8))
-      (if (== G.AnimNado 7) ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_furtivo_anda} true) (else ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_furtivo} true)))))
   ;; caixa nos bracos: duas animacoes
   (if (and G.Carregando (== G.Acao 0))
     (Transformation|SetWorldLocationAndRotation G.NaMao (+ (+ ($loc) (* ($fwd) 38.0)) ($vec 0.0 0.0 6.0)) ($rot 0.0 0.0 (+ 90.0 (.yaw (Transformation|GetActorRotation)))))
     (if (!= G.AnimNado (select (> v 30.0) 3 4))
       (S.AnimNado (select (> v 30.0) 3 4))
-      (Components|StaticMesh|SetStaticMesh G.NaMao {obj:/Game/Modelos/caixa/SM_caixa})
+      (Components|StaticMesh|SetStaticMesh G.NaMao {obj:/Game/Modelos/caixa/SM_caixa}) (Transformation|SetRelativeScale3D G.NaMao ($vec 1.0 1.0 1.0))
       
       ($vis G.NaMao true)
       (if (== G.AnimNado 3) ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_carrega_anda} true) (else ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_carrega} true))))
@@ -1547,7 +1681,7 @@ fn Retira (i:int)
   (Transformation|AttachActorToActor self c :LocationRule "SnapToTarget" :RotationRule "KeepWorld" :ScaleRule "KeepWorld")
   (Transformation|SetActorRelativeLocation self ($vec 0.0 0.0 110.0))
   (@BP_Carro!Pega c)
-    (if G.Modo (Components|SkeletalMesh|SetSkeletalMeshAsset (@BP_Carro.Motorista c) {obj:/Game/Pessoas/Modelos/SKM_Ladrao}))
+  (!PoeTouca (@BP_Carro.Motorista c) (@BP_Carro.Touca c) G.Modo)
   (Pawn|SetControlRotation G.PC ($rot 0.0 -12.0 (.yaw (Transformation|GetActorRotation c))))
   (!Avisa "W S A D dirigem, espaço freia, E sai do carro"))
 
@@ -1562,6 +1696,7 @@ fn Retira (i:int)
   ($vis G.Mesh true true)
   (!BotaMascara2) ($vis G.NaMao false)
   ($snd {som:porta_carro} ($loc))
+  ($vis (@BP_Carro.Touca G.Carro) false)
   (@BP_Carro!Larga G.Carro)
   (!PoeAnim))
 
@@ -1627,7 +1762,7 @@ fn Retira (i:int)
     (!Avisa "Há coisas no porta-malas. Saia do carro e tire tudo antes de vender.")
     (else
       (bind vale (@BP_Carro!Vale G.Carro))
-      (S.Dinheiro (+ G.Dinheiro vale))
+      (S.Dinheiro (+ G.Dinheiro vale)) (!Conta)
       ($snd2 {som:dinheiro})
       (!SaiCarro)
       (if (== (@BP_Carro.Origem G.Carro) 2) (S.CarroMeu 0))
@@ -1684,7 +1819,7 @@ fn Retira (i:int)
   (S.Oculto (and G.NaMoita (and (not G.Mirando) (> G.Agora (+ G.ProxTiro 2.0)))))
   (S.RelM (+ G.RelM dt))
   (if (> G.RelM 0.2) (S.RelM 0.0) (!AchaMoita) (!AchaOuvinte) (!Escolhe)
-    (if (< G.Acao 20) (!PoeMochila (select (and G.Modo (and (== G.Arma 0) (and (== G.Acao 0) (not (or G.Agachado (or G.Nadando (or G.Carregando G.Rendido))))))) 1 0))))
+    (if (< G.Acao 20) (!PoeMochila 0)))
   (bind v ($tam (Transformation|GetVelocity self)))
   (bind passo (select (< v 30.0) 0.0 (select G.Agachado 6.0 (select (> v 500.0) 62.0 (select G.Furt 14.0 28.0)))))
   (bind obra (select (== G.Acao 3) 24.0 (select (== G.Acao 2) 17.0 (select (> G.Acao 0) 9.0 0.0))))

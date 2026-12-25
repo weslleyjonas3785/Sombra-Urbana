@@ -133,7 +133,7 @@ def mochila():
     for k, q in enumerate((.9, 1.6, 2.6, 3.5, 4.0, 4.7, 5.6)):
         while g('AcaoT') < q and g('Acao') == 20: yield 0
         diz('t %.2f' % g('AcaoT'), 'passo', g('CenaP'), 'modo', g('Modo'), 'mochila', g('MocOnde'), fala()); unreal.SystemLibrary.execute_console_command(W, 'shot showui'); diz('FOTO cena_%d' % (k + 1)); yield 0
-    yield 1.4; estado('virou bandido'); diz('furtivo', g('Furt'), 'mochila na mao', g('MocOnde')); yield from foto('furtivo_parado')
+    yield 1.4; estado('virou bandido'); diz('mochila', g('MocOnde')); yield from foto('furtivo_parado')
     a0 = math.radians(PC.get_control_rotation().yaw + 60); d = unreal.Vector(math.cos(a0), math.sin(a0), 0); t1 = time.time()
     while time.time() - t1 < 1.1: J.add_movement_input(d, 1.0); yield 0
     unreal.SystemLibrary.execute_console_command(W, 'shot showui'); diz('FOTO furtivo_andando')
@@ -156,6 +156,91 @@ def mochila():
         unreal.SystemLibrary.execute_console_command(W, 'shot showui'); diz('FOTO volta_%d' % k); yield 0
     yield 2.4; estado('voltou ao normal'); yield from foto('normal')
 
+
+def dinheiro():
+    """macos de 260 mil, saldo so no notebook, caixa eletronico com cada ferramenta, registradora e cofre"""
+    yield from comeca(True, None, False); zera = lambda: [chama('Muda', i, -99) for i in (0, 1, 24)]; grade = lambda: [(n, q) for n, i, q in zip(g('GrNome'), g('GrId'), g('GrQt')) if i == 50]
+    T = todos(COI); at = [k for k in T if g('Tipo', k) == 18]; re = [k for k in T if g('Tipo', k) == 19]; diz('caixas eletronicos', len(at), 'registradoras', len(re)); estado('sem dinheiro'); yield from foto('d_tela')
+    def frente(k, m=1.0): f = k.get_actor_forward_vector(); r = unreal.Vector(f.y, -f.x, 0); vai(k.get_actor_location() + r * m * 100, 100); olha(k, -10)
+    fora = max(at, key=lambda k: min((k.get_actor_location() - b.get_actor_location()).length() for b in at if b != k))
+    for id, k, n in ((-1, at[0], 'sem_nada'), (0, at[0], 'gazua'), (1, at[1], 'furadeira'), (24, fora, 'macarico')):
+        zera(); yield .1
+        if id >= 0: chama('Ganha', id)
+        frente(k, .95); yield .8; estado(n); d0 = g('Dinheiro'); t0 = time.time(); yield from aperta('E'); yield 1.2
+        if id < 0: diz('sem ferramenta:', g('Aviso')); yield from foto('d_atm'); continue
+        diz(n, 'segundos', round(g('AcaoDur'), 1), g('BarraNome')); yield from foto('d_' + n)
+        while g('Acao') == 3 and time.time() - t0 < 30: yield .05
+        diz('abriu em %.1f s' % (time.time() - t0), 'acao', g('Acao'), g('BarraNome'), 'ferramenta sobrou', chama('Tenho', id)); yield 1.0; yield from foto('d_coleta_' + n); yield from espera_acao(); diz('ganhou R$', g('Dinheiro') - d0, 'tela', g('Tela'), 'grade', grade(), 'estado', g('Estado', k), 'ativo', g('Ativo', k))
+    chama('Ganha', 1); k = re[0]; f = k.get_actor_forward_vector(); r = unreal.Vector(f.y, -f.x, 0); vai(k.get_actor_location() - r * 130, 0); olha(k, -10); yield .8; estado('registradora'); yield from aperta('E'); yield 1; yield from foto('d_registradora'); yield from espera_acao(); d0 = g('Dinheiro'); yield from espera_acao(); diz('registradora: tinha', d0, 'agora', g('Dinheiro'), 'tela', g('Tela')); yield from foto('d_registradora_aberta')
+    chama('Ganha', 24); k = next(k for k in T if g('Tipo', k) == 3); frente(k, 1.0); yield .8; estado('cofre'); d0 = g('Dinheiro'); yield from aperta('E'); yield 6.6; estado('cofre aberto'); yield from espera_acao(); diz('cofre: R$', g('Dinheiro') - d0, 'tela', g('Tela'), 'resto', list(g('VeNome')) if g('Tela') == 4 else ''); yield .3
+    if g('Tela') == 4: yield from aperta('E'); yield .3
+    for v in (200000, 100000, 300000): diz('guardou', v, chama('Guarda', 'Dinheiro', v), grade(), 'usado', g('Usado'))
+    yield from aperta('TAB'); yield .4; chama('FingeMouse', 1010 / 1.5, 234 / 1.5, o=PC.get_hud()); yield .3; yield from foto('d_mochila'); yield from aperta('TAB'); yield .3
+    chama('Muda', 0, 1); b = local('ferragem', .5, .6); vai(b); olha(local('ferragem', .5, 3)); yield 1; yield from aperta('E'); yield .5; diz('loja', list(g('Linhas'))); yield from foto('d_ferragens'); n = chama('Tenho', 24); chama('Clica', 5); yield .2; diz('comprou macarico', n, '->', chama('Tenho', 24)); yield from aperta('E'); yield .3
+    k = next(k for k in T if g('Tipo', k) == 7 and g('Casa', k) == 0); chama('BotaMascara', False); frente(k, 1.2); yield .8; estado('notebook'); yield from aperta('E'); yield .5; yield from foto('d_notebook')
+
+
+def rob():
+    """jeito do ROB RUN: chave abre cofre, vendedor sem ninguem apontando pega o celular"""
+    yield from comeca(False, None, False); T = todos(COI); yield .3
+    chama('Guarda', 'Chave de cofre', 0); yield .2; diz('chaves', chama('Tenho', 25), g('Aviso')); chama('BotaMascara', True); yield .3; k = next(k for k in T if g('Tipo', k) == 3); f = k.get_actor_forward_vector(); vai(k.get_actor_location() + unreal.Vector(f.y, -f.x, 0) * 100, 100); olha(k, -10); yield .8; yield from aperta('E'); yield .5; diz('cofre com chave:', g('BarraNome'), round(g('AcaoDur'), 1)); yield 1.6; diz('abriu', g('Estado', k), 'chaves', chama('Tenho', 25)); yield from espera_acao()
+    if g('Tela') == 4: yield from aperta('E'); yield .3
+    chama('Trapaca'); vs = [p for p in todos(PED) if (g('Fixo', p) or g('Interno', p)) and not g('Pm', p) and g('Estado', p) < 2]; v = min(vs, key=lambda p: (p.get_actor_location() - local('ferragem', 0, 0)).length()); perto(v, 2.6); olha(v); yield .3; chama('Ameaca', o=v); yield .3; diz('vendedor estado', g('Estado', v)); t0 = time.time(); u = 2
+    while time.time() - t0 < 12:
+        if g('Estado', v) != u: u = g('Estado', v); diz('sem apontar %.1f s: estado' % (time.time() - t0), u, 'ligando', g('Ligando')); yield from foto('r_vendedor_%d' % u)
+        yield .1
+    chama('Ameaca', o=v); yield .3; diz('apontou de novo: estado', g('Estado', v), 'ligando', g('Ligando'))
+
+def ferramentas(prova=os.environ.get('PROVA') == '1'):
+    """cada item na mao, visto por uma camera solta. PROVA=1 calcula o encaixe de roubo/pega.json na hora (para acertar antes de gravar no jogador.bp)"""
+    yield from comeca(True, None, False); vai(chao(640, 212)); PC.set_control_rotation(unreal.Rotator(0, -10, 0)); yield 1; ML = unreal.MathLibrary; Q = json.load(open(P + 'Ferramentas/roubo/pega.json', encoding='utf-8'))
+    c = [a for a in G.get_all_actors_with_tag(W, 'CameraMenu')][0]; m = next(q for q in J.get_components_by_class(unreal.StaticMeshComponent) if q.get_name() == 'NaMao'); c.root_component.set_mobility(unreal.ComponentMobility.MOVABLE); AN = '/Game/Pessoas/Animacoes/A_m_'
+    for n, q in Q.items():
+        if n == '_': continue
+        chama('Trabalha', 3, 9.0, n, None); x = unreal.load_asset(q['m'])
+        J.get_component_by_class(unreal.SkeletalMeshComponent).play_animation(unreal.load_asset(AN + q['a']), True)
+        if prova:
+            R = ML.make_rot_from_xz(V0(*q['x']), V0(*q['z'])); L_ = V0(8.5, .5, 1.5 + q['r']) - ML.greater_greater_vector_rotator(V0(*q['g']) * q['s'], R); m.set_static_mesh(x); m.set_relative_location_and_rotation(L_, R, False, True); m.set_relative_scale3d(V0(q['s'], q['s'], q['s'])); m.set_visibility(True); diz('ENCAIXE', n, [round(v, 2) for v in L_.to_tuple()], [round(R.roll, 1), round(R.pitch, 1), round(R.yaw, 1)], q['s'])
+        else: chama('NaPalma', n)
+        yield .7; p = J.get_actor_location(); fr = J.get_actor_forward_vector(); ld = J.get_actor_right_vector(); h = osso('Bip01-R-Hand') + fr * 8
+        for s, d in (('d', ld * 62 + fr * 25 + V0(0, 0, 12)), ('e', fr * 62 + ld * 12 + V0(0, 0, 25))):
+            h = osso('Bip01-R-Hand') + fr * 8 + V0(0, 0, 8); c.set_actor_location(h + d, False, True); c.set_actor_rotation(ML.find_look_at_rotation(h + d, h), True); PC.set_view_target_with_blend(c, 0.0); yield .3; yield from foto('f_%s_%s' % (n, s))
+        chama('ParaAcao'); yield .2
+
+def camera():
+    """anda em circulo sem mexer o mouse: a camera tem de acabar atras do jogador"""
+    yield from comeca(False); vai(chao(640, 212)); yield 1; PC.set_control_rotation(unreal.Rotator(0, -10, 0)); cam = lambda: PC.player_camera_manager.get_camera_rotation().yaw
+    for ang in (90, 180, -90):
+        d = unreal.Vector(math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0); t1 = time.time(); s = []
+        while time.time() - t1 < 3.2:
+            J.add_movement_input(d, 1.0)
+            if len(s) < (time.time() - t1) / .4: s.append(round((J.get_actor_rotation().yaw - cam() + 180) % 360 - 180))
+            yield 0
+        diz('andando para', ang, 'diferenca corpo e camera', s, 'vel', round(J.get_velocity().length())); yield from foto('cam_%d' % (ang % 360))
+    yield from aperta('G', 1.0); yield 6.6; t1 = time.time(); d = J.get_actor_forward_vector()
+    while time.time() - t1 < 1.6: J.add_movement_input(d, 1.0); yield 0
+    diz('modo roubo: vel', round(J.get_velocity().length()), 'mochila', g('MocOnde'), 'agachado', g('Agachado')); unreal.SystemLibrary.execute_console_command(W, 'shot showui'); diz('FOTO cam_roubo'); t1 = time.time()
+    while time.time() - t1 < .4: J.add_movement_input(d, 1.0); yield 0
+
+
+def ligacao():
+    """quem viu o crime digita, chama, a atendente responde e a pessoa fala; so depois vem a policia"""
+    yield from comeca(False); som_ = lambda q: (lambda s: s.get_name() if s else '')(q.get_components_by_class(unreal.AudioComponent)[0].get_editor_property('sound')); vai(chao(640, 212)); yield 1
+    for m in (True, False):
+        p = min((q for q in todos(PED) if g('Estado', q) in (0, 1) and not g('Interno', q) and not g('Fixo', q) and not g('Pm', q) and g('Mulher', q) == m), key=dist); vai(p.get_actor_location() + p.get_actor_forward_vector() * 260, 100); olha(p, -6); yield .3; chama('Ouve', o=p); t0 = time.time(); u = None
+        while time.time() - t0 < 16:
+            v = (g('Estado', p), g('LigEt', p), som_(p))
+            if v != u: u = v; diz('%.1f s' % (time.time() - t0), 'estado', v[0], 'etapa', v[1], 'som', v[2], 'procurado', g('Procurado')); olha(p, -6); yield from foto('lig_%s_%d' % ('f' if m else 'm', v[1]))
+            yield .05
+        chama('Despistou'); yield 1
+
+
+def horas():
+    """a tela inicial segue a hora e a chuva do jogo salvo"""
+    yield from comeca(False); m = mundo(); chama('MudaTela', 0); yield .5
+    for n, h, c in (('dia', 12.0, 0.0), ('tarde', 18.0, 0.0), ('noite', 23.0, 0.0), ('chuva', 12.0, 1.0)):
+        chama('UsaSlot', 'Teste'); chama('PoeHora', h, o=m); chama('PoeChuva', c, o=m); chama('SalvaJogo', True); chama('PoeHora', 3.0, o=m); chama('PoeChuva', 0.0, o=m); chama('HoraMenu'); yield 1.2; diz(n, 'hora %.1f chuva %.1f noite %.1f' % (g('Hora', m), g('Chuva', m), g('Noite', m))); yield from foto('menu_' + n)
+    chama('Clica', 0 if g('TemSave') else 0); yield 1.5; diz('partida nova', 'hora %.1f chuva %.1f' % (g('Hora', m), g('Chuva', m)))
 
 def rua():
     yield from comeca(True, 1)

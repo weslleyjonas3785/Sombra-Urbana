@@ -39,6 +39,8 @@ var Viu bool
 var Pm bool
 var Mulher bool
 var Ligou bool
+;; ligacao: 0 digitando  1 chamando  2 atendente falou  3 a pessoa fala
+var LigEt int = 3
 var ItNomes string[]
 var ItValores int[]
 var AnMaos AnimSequence
@@ -167,12 +169,19 @@ fn Ouve ()
     (:2 (S.T (- G.T dt))
       (!ViraPara (Transformation|GetActorLocation G.Jog) dt)
       (if (and (> (@BP_Ladrao.Barulho G.Jog) ($agora)) (< ($dist self G.Jog) 5000.0)) (S.MedoAte (+ ($agora) 8.0)) (S.T 99.0) (!Poe 7 G.AnMedo true ($rf 9.0 16.0)) (if (Math|Random|RandomBool) (!Fala G.SomMedo)))
-      (if (and (== G.Estado 2) (or (< G.T 0.0) (and G.Roubado (> (Transformation|GetDistanceTo self G.Jog) 420.0)))) (!Foge true)))
+      (if (and (== G.Estado 2) (or (< G.T 0.0) (and G.Roubado (> (Transformation|GetDistanceTo self G.Jog) 420.0))))
+        ;; vendedor ou cliente que ficou sem ninguem apontando para ele: pega o celular e liga
+        (if (and (or G.Fixo G.Interno) (and (not (@BP_Ladrao.Ligando G.Jog)) (== (@BP_Ladrao.Procurado G.Jog) 0))) (!Ouve) (else (!Foge true)))))
     (:3 (!Corre dt))
+    ;; digita, chama, a atendente do 190 atende e pergunta, a pessoa conta o que viu; so no fim a viatura e mandada
     (:4 (S.T (+ G.T dt))
       (!ViraPara (Transformation|GetActorLocation G.Jog) dt)
-      (if (and (not G.Ligou) (> G.T 2.4)) (S.Ligou true) (!Fala G.SomLiga))
-      (if (> G.T 8.6)
+      (if (and (> G.LigEt 0) (< G.T 0.3)) (S.LigEt 0)
+        (if G.Mulher ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_f_cell_phone_textmessage} true) (else ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_m_cell_phone_textmessage} true))))
+      (if (and (== G.LigEt 0) (> G.T 2.3)) (S.LigEt 1) ($play G.Corpo G.AnLiga true) (!Fala {som:chamando}))
+      (if (and (== G.LigEt 1) (> G.T 4.75)) (S.LigEt 2) ($snd {som:atende} ($loc)) (!Fala {som:voz_atendente}))
+      (if (and (== G.LigEt 2) (> G.T 7.5)) (S.LigEt 3) (S.Ligou true) (!Fala G.SomLiga))
+      (if (> G.T 13.7)
         (@BP_Ladrao!ChamaPolicia G.Jog (Transformation|GetActorLocation))
         (!Foge false)))
     (:5 (S.T (- G.T dt))

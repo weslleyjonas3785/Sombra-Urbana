@@ -1,6 +1,7 @@
 ;; COISAS que o E usa. Tipo: 0 objeto para roubar  1 alarme  2 porta  3 cofre  4 lixeira  5 balcao de loja  9 enfeite (arma largada)
 ;;       6 cofre gigante  7 notebook  8 caixa da encomenda  11 bancada  12 cama  14 porta de aco da loja (fecha a noite)  15 moita para se esconder
 ;;       16 armario (Trancada = precisa de gazua e guarda coisa boa; Valor = porcentagem)  17 camera de seguranca (Estado 0 vigiando  2 deu alarme  3 quebrada)
+;;       18 caixa eletronico  19 caixa registradora (Estado 1 = ja aberto, com o dinheiro dentro)
 ;; Casa: numero da casa que se compra (-1 = nao e de casa). Local: numero em layout.json, para o valor no mapa. VoltaEm: hora em que o roubo volta (20 min)
 ;; Reforco da porta: 0 gazua  1 furadeira  2 alicate corta-aco       Loja: 1 ferragens  2 armas  3 receptador
 classe BP_Coisa : Actor
@@ -79,7 +80,9 @@ fn Dentro (p:Vector) -> sim:bool
     (:2 (if G.Trancada
         (return (select (== G.Reforco 0) "Arrombar a porta (gazua)" (select (== G.Reforco 1) "Furar a porta reforçada (furadeira)" "Cortar o cadeado (alicate)")))
         (else (return (select G.Aberta "Fechar a porta" "Abrir a porta")))))
-    (:3 (return (select (== G.Estado 1) "Ver o cofre" "Abrir o cofre (gazua)")))
+    (:3 (return (select (== G.Estado 1) "Ver o cofre" "Abrir o cofre")))
+    (:18 (return (select (== G.Estado 1) "Pegar o dinheiro" "Arrombar o caixa eletrônico")))
+    (:19 (return "Pegar o dinheiro da registradora"))
     (:16 (return (select (== G.Estado 1) "Ver o armário" (select G.Trancada "Abrir o armário trancado (gazua)" "Abrir o armário"))))
     (:4 (return "Esconder na lixeira"))
     (:6 (return "Furar o cofre gigante (broca)"))
@@ -126,7 +129,9 @@ fn Dentro (p:Vector) -> sim:bool
   (!Demora) (!Enche)
   (S.Estado 1)
   (if (== G.Tipo 16) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_armario_aberto}) ($snd {som:porta_abre} G.Centro)
-    (else ($snd {som:cofre_abre} G.Centro))))
+    (else ($snd {som:cofre_abre} G.Centro)
+      (if (== G.Tipo 18) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_caixa_eletronico_aberto}) (Utilities|IsValid G.Alarme (:"Is Valid" (@BP_Coisa!Dispara G.Alarme))))
+      (if (== G.Tipo 19) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_registradora_aberta})))))
 
 ;; o que tem dentro do cofre (3) ou do armario (16), sorteado na hora de abrir
 (fn Poe (n a b chance)
@@ -135,12 +140,13 @@ fn Dentro (p:Vector) -> sim:bool
 
 (fn Enche ()
   ($clear G.ItNomes) ($clear G.ItValores)
-  (if (== G.Tipo 3)
+  (if (>= G.Tipo 18) (!Poe "Dinheiro" G.Valor G.Valor 2.0) (if (== G.Tipo 19) (!Poe "Chave de cofre" 0 0 0.35))
+   (elif (== G.Tipo 3)
     (!Poe "Dinheiro" G.Valor G.Valor 2.0) (!Poe "Barra de ouro" 900 2200 0.5) (!Poe "Relógio de luxo" 700 1900 0.45) (!Poe "Documentos valiosos" 300 900 0.4)
     (elif G.EraTrancada
-      (!Poe "Joias de família" 700 2100 0.8) (!Poe "Dinheiro" 300 1300 0.75) (!Poe "Câmera fotográfica" 500 1200 0.5) (!Poe "Relógio de luxo" 700 1900 0.35) (!Poe "Tablet" 400 900 0.5)
+      (!Poe "Joias de família" 700 2100 0.8) (!Poe "Dinheiro" 300 1300 0.75) (!Poe "Câmera fotográfica" 500 1200 0.5) (!Poe "Relógio de luxo" 700 1900 0.35) (!Poe "Tablet" 400 900 0.5) (!Poe "Chave de cofre" 0 0 0.25)
       (else
-        (!Poe "Roupas" 30 90 0.9) (!Poe "Perfume" 50 180 0.6) (!Poe "Moedas" 10 60 0.6) (!Poe "Fone de ouvido" 60 260 0.35)))))
+        (!Poe "Roupas" 30 90 0.9) (!Poe "Perfume" 50 180 0.6) (!Poe "Moedas" 10 60 0.6) (!Poe "Fone de ouvido" 60 260 0.35))))))
 
 (fn Tira (i)
   (Utilities|Array|RemoveIndex G.ItNomes i) (Utilities|Array|RemoveIndex G.ItValores i)
@@ -169,10 +175,12 @@ fn Dentro (p:Vector) -> sim:bool
   (S.Valor (select (== G.Tipo 16) G.ValorBase ($i (* ($f G.ValorBase) ($rf 0.7 1.4)))))
   ($clear G.ItNomes) ($clear G.ItValores)
   (if (== G.Tipo 16) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_armario}))
+  (if (== G.Tipo 18) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_caixa_eletronico}))
+  (if (== G.Tipo 19) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_registradora}))
   ($some self false) ($col self true) ($tick self true))
 
 (fn JaRoubado (falta)
-  (if (== G.Tipo 0) (!Some) (elif (or (== G.Tipo 1) (or (== G.Tipo 3) (== G.Tipo 16))) (S.Estado 1) (S.Ativo false) (elif (== G.Tipo 2) (S.Trancada false) (elif (== G.Tipo 6) (S.Ativo false) (S.Aberta true) ($tick self true)))))
+  (if (== G.Tipo 0) (!Some) (elif (or (== G.Tipo 1) (or (== G.Tipo 3) (or (== G.Tipo 16) (>= G.Tipo 18)))) (S.Estado 1) (S.Ativo false) (elif (== G.Tipo 2) (S.Trancada false) (elif (== G.Tipo 6) (S.Ativo false) (S.Aberta true) ($tick self true)))))
   (S.VoltaEm (+ ($agora) falta)))
 
 (fn Fura ()

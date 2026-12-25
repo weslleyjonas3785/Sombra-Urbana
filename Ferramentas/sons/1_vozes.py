@@ -13,6 +13,7 @@ TIMBRE = {
     'm1': ({'pt': 'pm_alex', 'en': 'am_michael', 'es': 'em_alex'}, 0.0), 'm2': ({'pt': 'pm_santa', 'en': 'am_fenrir', 'es': 'em_santa'}, 1.2),
     'f1': ({'pt': 'pf_dora', 'en': 'af_heart', 'es': 'ef_dora'}, 0.0), 'f2': ({'pt': 'pf_dora', 'en': 'af_bella', 'es': 'ef_dora'}, -1.8),
     'p1': ({'pt': 'pm_alex', 'en': 'am_onyx', 'es': 'em_alex'}, -2.2), 'p2': ({'pt': 'pm_santa', 'en': 'am_eric', 'es': 'em_santa'}, -0.8),
+    'a': ({'pt': 'pf_dora', 'en': 'af_sarah', 'es': 'ef_dora'}, 1.4),      # atendente do 190, pelo telefone
     'j': ({'pt': 'pm_alex', 'en': 'am_puck', 'es': 'em_alex'}, 1.0)}
 REF = {'pt': 'Gente, que dia difícil! Hoje de manhã eu tive que correr pra pegar o ônibus, e de noite ainda choveu muito. Você acredita nisso?',
        'en': 'Man, what a day! This morning I had to run to catch the bus, and tonight it rained like crazy. Can you believe that?',
@@ -23,6 +24,7 @@ def fala(nome, quem, emo, pt, en, es): F.append((nome, quem.split(), emo, {'pt':
 CIV = 'm1 m2 f1 f2'
 fala('voz_ligar_{v}_1', CIV, .85, 'Alô? Por favor, mandem uma viatura para a minha localização! Acabei de ver um cara roubando aqui!', 'Hello? Please, send a patrol car to my location! I just saw a guy robbing someone here!', '¿Hola? ¡Por favor, manden una patrulla a mi ubicación! ¡Acabo de ver a un tipo robando aquí!')
 fala('voz_ligar_{v}_2', CIV, .95, 'Alô, polícia? Tem um homem mascarado roubando uma pessoa aqui na rua! Venham rápido, por favor!', 'Hello, police? There is a masked man robbing someone here on the street! Come quickly, please!', '¿Hola, policía? ¡Hay un hombre enmascarado robando a una persona en la calle! ¡Vengan rápido, por favor!')
+fala('voz_atendente', 'a', .5, 'Um nove zero, qual sua emergência?', "Nine one one, what's your emergency?", 'Nueve uno uno, ¿cuál es su emergencia?')
 fala('voz_socorro_{v}_1', CIV, 1.2, 'Socorro! Socorro! Fui assaltad{o}!', 'Help! Help! I was robbed!', '¡Socorro! ¡Socorro! ¡Me robaron!')
 fala('voz_socorro_{v}_2', CIV, 1.2, 'Ai meu Deus! Alguém me ajuda! Socorro!', 'Oh my God! Somebody help me! Help!', '¡Ay, Dios mío! ¡Que alguien me ayude! ¡Socorro!')
 fala('voz_ouviu_{v}', CIV, .9, 'Quem está aí? Tem alguém aí?', "Who's there? Is somebody there?", '¿Quién anda ahí? ¿Hay alguien ahí?')
@@ -150,6 +152,12 @@ def confere(x, txt, idi, qual='small'):
     return difflib.SequenceMatcher(None, norm(txt), norm(ouv)).ratio(), ouv, lng, round(float(prob), 2)
 
 
+def telefone(x):
+    """voz do outro lado da linha: so os medios, um pouco apertada e mais baixa"""
+    from scipy.signal import butter, sosfilt
+    y = sosfilt(butter(4, (380, 3200), 'band', fs=SR, output='sos'), x); y = np.tanh(y / (np.abs(y).max() + 1e-6) * 2.2); return (y * .42).astype(np.float32)
+
+
 def limpa(x, emo):
     x = librosa.effects.trim(x, top_db=38, frame_length=1024, hop_length=256)[0]
     x = np.concatenate((np.zeros(600, np.float32), x, np.zeros(1800, np.float32)))
@@ -183,6 +191,7 @@ if __name__ == '__main__':
                     if nota >= float(os.environ.get('EXIGE', .97)): break
                 if melhor is None: print('FALHOU', idi, n, flush=True); continue
                 nota, x, r, k = melhor
+                if 'atendente' in n: x = telefone(x)
                 sf.write(p, x, SR, subtype='PCM_16')
                 REL['%s/%s' % (idi, n)] = {'texto': txt, 'whisper': r[1], 'acerto': round(r[0], 3), 'idioma': r[2], 'certeza': r[3], 'tentativa': k + 1, 'segundos': round(len(x) / SR, 2)}
                 json.dump(REL, open(J, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

@@ -29,6 +29,8 @@ var CaA string[]
 var CaB string[]
 var CaI int
 var TrT string
+var MatMenu MaterialInstanceDynamic
+var TemMat bool
 var TrK int
 var Vermelhas bool[] = %VERM%
 var Sel int
@@ -122,7 +124,14 @@ fn Lugares (x0:float y0:float w:float a:float)
   (if (or (== tela 3) (and (== tela 2) (@BP_Ladrao.Jogou G.J)))
     (!Bloco 0.0 0.0 (* G.E 588.0) G.Y "(R=0.004,G=0.006,B=0.012,A=0.86)")
     (!Bloco (* G.E 588.0) 0.0 G.X G.Y "(R=0.0,G=0.0,B=0.0,A=0.35)")
-    (else (HUD|DrawMaterialSimple :Material {obj:/Game/Roubo/Menu/M_Menu} :ScreenX 0.0 :ScreenY 0.0 :ScreenW ($max G.X (* G.Y 1.7778)) :ScreenH G.Y)))
+    (else
+      ;; a cena segue a hora e a chuva do jogo salvo (BP_Mundo)
+      (if (not G.TemMat) (S.MatMenu (Direto|MID :Parent {obj:/Game/Roubo/Menu/M_Menu})) (S.TemMat true))
+      (bind mu (@BP_Ladrao.Mundo G.J))
+      (Direto|MIDP G.MatMenu "Dia" (- 1.0 (@BP_Mundo.Noite mu)))
+      (Direto|MIDP G.MatMenu "Tarde" ($clamp (/ (- ($abs (- (@BP_Mundo.Hora mu) 12.5)) 4.2) 1.4) 0.0 1.0))
+      (Direto|MIDP G.MatMenu "Chuva" (@BP_Mundo.Chuva mu))
+      (HUD|DrawMaterialSimple :Material G.MatMenu :ScreenX 0.0 :ScreenY 0.0 :ScreenW ($max G.X (* G.Y 1.7778)) :ScreenH G.Y)))
   (HUD|DrawTexture :Texture "/Game/Roubo/Menu/T_MenuTitulo.T_MenuTitulo" :ScreenX (* G.E 42.0) :ScreenY (* G.E 316.0) :ScreenW (* G.E 512.0) :ScreenH (* G.E 96.0) :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
   (!Bloco (* G.E 90.0) (* G.E 402.0) (* G.E 120.0) (* G.E 4.0) "(R=1.0,G=0.45,B=0.05,A=1.0)")
   (!Bloco (* G.E 210.0) (* G.E 403.0) (* G.E 330.0) (* G.E 2.0) "(R=1.0,G=0.55,B=0.2,A=0.3)")
@@ -163,7 +172,8 @@ fn Lugares (x0:float y0:float w:float a:float)
       (@BP_Ladrao!Clica G.J i)))
   (if (== tela 4) (!Texto "Clique: pega um    Shift + clique: pega na hora    E: pega tudo    botão direito: sai" x0 (+ y0 (* G.E 440.0)) 1.05 false "(R=0.75,G=0.75,B=0.75,A=1.0)"))
   (if (== tela 5)
-    (!Texto (Utilities|String|Append "Seu dinheiro: R$ " (Utilities|String|ToString(Integer) (@BP_Ladrao.Dinheiro G.J))) x0 (+ y0 (* G.E fim)) 1.4 false "(R=0.3,G=1.0,B=0.35,A=1.0)")
+    ;; o saldo so aparece no notebook (lojas 9 a 17)
+    (if (and (>= (@BP_Ladrao.Loja G.J) 9) (<= (@BP_Ladrao.Loja G.J) 17)) (!Texto (cat "Dinheiro na mochila: R$ " (num (@BP_Ladrao.Dinheiro G.J)) "      No banco: R$ " (num (@BP_Ladrao.Banco G.J))) x0 (+ y0 (* G.E fim)) 1.4 false "(R=0.3,G=1.0,B=0.35,A=1.0)"))
     (!Texto "Clique para escolher      E ou botão direito: volta" x0 (+ y0 (* G.E (+ fim 55.0))) 1.05 false "(R=0.75,G=0.75,B=0.75,A=1.0)")))
 
 
@@ -209,16 +219,15 @@ fn Lugares (x0:float y0:float w:float a:float)
       (S.AX (+ xd (* e (* 67.0 ($f (% G.Cel 9))))))
       (S.AY (* e (+ 204.0 (* 67.0 ($f (/ G.Cel 9))))))
       (if (and (and (> G.MX G.AX) (< G.MX (+ G.AX (* e 67.0)))) (and (> G.MY G.AY) (< G.MY (+ G.AY (* e 67.0))))) (S.Sob k))
-      (!Bloco (+ G.AX (* e 2.0)) (+ G.AY (* e 2.0)) (* e 58.0) (* e 58.0) (select (>= id 100) (select (== (% k 2) 0) "(R=0.62,G=0.25,B=0.02,A=0.95)" "(R=0.42,G=0.13,B=0.02,A=0.95)") (select (== (% k 2) 0) "(R=0.06,G=0.2,B=0.32,A=0.95)" "(R=0.05,G=0.14,B=0.25,A=0.95)")))
+      (!Bloco (+ G.AX (* e 2.0)) (+ G.AY (* e 2.0)) (* e 58.0) (* e 58.0) (select (== id 50) "(R=0.05,G=0.3,B=0.08,A=0.95)" (select (>= id 100) (select (== (% k 2) 0) "(R=0.62,G=0.25,B=0.02,A=0.95)" "(R=0.42,G=0.13,B=0.02,A=0.95)") (select (== (% k 2) 0) "(R=0.06,G=0.2,B=0.32,A=0.95)" "(R=0.05,G=0.14,B=0.25,A=0.95)"))))
       (if (== q 0)
         (!Ic (!IcDe id) (+ G.AX (* e 6.0)) (+ G.AY (* e 4.0)) (* e 50.0))
-        (if (< id 100) (!Texto (num ($get (@BP_Ladrao.GrQt G.J) k)) (+ G.AX (* e 5.0)) (+ G.AY (* e 40.0)) 0.75 false "(R=1.0,G=1.0,B=1.0,A=1.0)")))
+        (if (< id 100) (!Texto (select (and (== id 50) (>= ($get (@BP_Ladrao.GrQt G.J) k) 1000)) (cat (num (/ ($get (@BP_Ladrao.GrQt G.J) k) 1000)) "k") (num ($get (@BP_Ladrao.GrQt G.J) k))) (+ G.AX (* e 5.0)) (+ G.AY (* e 40.0)) 0.75 false "(R=1.0,G=1.0,B=1.0,A=1.0)")))
       (S.Cel (+ G.Cel 1))))
   ;; nome do que esta debaixo do mouse
   (if (>= G.Sob 0)
-    (!Texto (cat ($get (@BP_Ladrao.GrNome G.J) G.Sob) (select (>= ($get (@BP_Ladrao.GrId G.J) G.Sob) 100) "  R$ " "  x") (num ($get (@BP_Ladrao.GrQt G.J) G.Sob))) xd (* e 566.0) 1.4 false "(R=1.0,G=0.85,B=0.4,A=1.0)"))
+    (!Texto (cat ($get (@BP_Ladrao.GrNome G.J) G.Sob) (select (>= ($get (@BP_Ladrao.GrId G.J) G.Sob) 50) "  R$ " "  x") (num ($get (@BP_Ladrao.GrQt G.J) G.Sob))) xd (* e 566.0) 1.4 false "(R=1.0,G=0.85,B=0.4,A=1.0)"))
   (!Texto (cat "Gazuas " (num (@BP_Ladrao!Tenho G.J 0)) "   Furadeiras " (num (@BP_Ladrao!Tenho G.J 1)) "   Alicates " (num (@BP_Ladrao!Tenho G.J 2)) "   Brocas " (num (@BP_Ladrao!Tenho G.J 3))) xd (* e 640.0) 0.95 false "(R=0.8,G=0.8,B=0.8,A=1.0)")
-  (!Texto (cat "R$ " (num (@BP_Ladrao.Dinheiro G.J))) xd (* e 690.0) 1.6 false "(R=0.3,G=1.0,B=0.35,A=1.0)")
   ;; arrastar
   (if (and (@BP_Ladrao.aTiro G.J) (>= G.Sob 0)) (S.Arr G.Sob))
   (if (>= G.Arr 0)
@@ -276,8 +285,7 @@ fn Lugares (x0:float y0:float w:float a:float)
   ;; bairro
   (!Bloco (* e 36.0) (- G.Y (* e 92.0)) (* e 7.0) (* e 52.0) (select (@BP_Ladrao.Vermelha G.J) (Math|Color|MakeColor 1.0 0.05 0.03 1.0) (Math|Color|MakeColor 1.0 0.6 0.05 1.0)))
   (!Texto (Utilities|Array|Get(acopy) G.Nomes G.Bairro) (* e 56.0) (- G.Y (* e 90.0)) 1.5 false "(R=1.0,G=1.0,B=1.0,A=1.0)")
-  ;; dinheiro, vida, mochila
-  (!Texto (Utilities|String|Append "R$ " (Utilities|String|ToString(Integer) (@BP_Ladrao.Dinheiro G.J))) (- G.X (* e 330.0)) (* e 34.0) 1.8 false "(R=0.3,G=1.0,B=0.35,A=1.0)")
+  ;; vida, mochila (o dinheiro fica em macos na mochila; saldo so no notebook)
   (!Bloco (- G.X (* e 330.0)) (* e 84.0) (* e 290.0) (* e 14.0) "(R=0.0,G=0.0,B=0.0,A=0.6)")
   (!Bloco (- G.X (* e 330.0)) (* e 84.0) (* e (* 2.9 (@BP_Ladrao.Vida G.J))) (* e 14.0) "(R=0.85,G=0.08,B=0.06,A=1.0)")
   (if (> (@BP_Ladrao.Colete G.J) 0.0) (!Bloco (- G.X (* e 330.0)) (* e 78.0) (* e (* 2.9 (@BP_Ladrao.Colete G.J))) (* e 5.0) "(R=0.2,G=0.5,B=1.0,A=1.0)"))
@@ -398,9 +406,9 @@ fn Lugares (x0:float y0:float w:float a:float)
 ;; desenho k do quadro de icones (6 x 3, roubo/icones.py): 0-4 ferramentas 5-8 armas 9 coisa roubada 10 colete 11 bandagem 12-14 comida 15 mochila 16 kit 17 vazio
 (fn Ic (k x y t)
   (if (!= k 17)
-    (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Itens.T_Itens" :ScreenX x :ScreenY y :ScreenW t :ScreenH t :TextureU (/ ($f (% k 6)) 6.0) :TextureV (/ ($f (/ k 6)) 3.0) :TextureUWidth 0.16667 :TextureVHeight 0.33333 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")))
+    (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Itens.T_Itens" :ScreenX x :ScreenY y :ScreenW t :ScreenH t :TextureU (/ ($f (% k 6)) 6.0) :TextureV (/ ($f (/ k 6)) 4.0) :TextureUWidth 0.16667 :TextureVHeight 0.25 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")))
 
-(fn IcDe (id) (return (select (< id 0) 17 (select (>= id 100) 9 (select (== id 23) 16 id)))))
+(fn IcDe (id) (return (select (< id 0) 17 (select (>= id 100) 9 (select (== id 50) 18 (select (>= id 24) (- id 5) (select (== id 23) 16 id)))))))
 
 ;; barra de vida em cima da cabeca de quem levou dano
 ;; camera de seguranca vendo: circulo que enche de branco para vermelho em cima dela (ou no alto da tela, se ela estiver atras)

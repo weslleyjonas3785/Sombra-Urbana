@@ -73,6 +73,18 @@ grava('furadeira_loop', laco(le('0184', 1.5, 8), .5), rms=.14); grava('corta', s
 grava('porta_abre', ataque(le('0224'), 0, 1.5, .1), .7); grava('porta_fecha', ataque(le('0224'), 2.2, .9, .3), .8); grava('destrancou', ataque(ch, .9, .8, .2), .8)
 grava('cofre_abre', soma(2.4, (0, tom(clique[4], .6), 1), (.4, bordas(norm(le('0616', 3.6, 5.3)), .05, .4), .6)))
 grava('alarme_loop', np.concatenate([bordas(np.sign(np.sin(2 * np.pi * h * np.arange(int(.28 * SR)) / SR)) * .5 + np.sin(2 * np.pi * h * np.arange(int(.28 * SR)) / SR) * .5, .003, .006) for h in (2350, 1850)] * 3), .6)
+# ligacao para o 190: toque de chamada brasileiro (425 Hz) e o clique de quem atende
+_lin = lambda d: np.sin(2 * np.pi * 425 * np.arange(int(d * SR)) / SR) * .5
+grava('chamando', soma(2.4, (.05, bordas(_lin(1.0), .01, .02), 1), (1.75, bordas(_lin(.55), .01, .01), 1)), .3)
+grava('atende', bordas(filtro(np.random.default_rng(4).normal(0, 1, int(.05 * SR)) * np.exp(-np.arange(int(.05 * SR)) / (.008 * SR)), 'high', 900), .001, .01), .35)
+# macarico (chiado com estalos) e notas sendo contadas e guardadas
+_g = np.random.default_rng(9); _n = int(2.6 * SR); _x = filtro(_g.normal(0, 1, _n), 'high', 1400) * .5 + filtro(_g.normal(0, 1, _n), 'low', 300) * 1.2
+for _i in _g.integers(0, _n - 900, 46): _x[_i:_i + 900] += _g.normal(0, 1, 900) * np.exp(-np.arange(900) / 90.) * _g.uniform(1, 3)
+grava('macarico_loop', laco(_x, .5), .6, .11)
+_x = np.zeros(int(1.5 * SR))
+for _t, _d, _f in [(.06 + .07 * _k, .045, 2200) for _k in range(6)] + [(.78, .2, 900), (1.0, .16, 700)]:
+    _m = int(_d * SR); _i = int(_t * SR); _x[_i:_i + _m] += filtro(_g.normal(0, 1, _m), 'high', _f) * np.sin(np.pi * np.arange(_m) / _m) ** 2 * (1 if _d < .1 else .55)
+grava('notas_loop', _x, .4)
 grava('bip', bordas(np.sin(2 * np.pi * 1500 * np.arange(int(.09 * SR)) / SR), .003, .02), .4); grava('bip_erro', bordas(np.sign(np.sin(2 * np.pi * 190 * np.arange(int(.35 * SR)) / SR)), .003, .03), .3)
 grava('alarme_desligado', soma(.5, (0, bordas(np.sin(2 * np.pi * 880 * np.arange(int(.12 * SR)) / SR)), 1), (.15, bordas(np.sin(2 * np.pi * 1320 * np.arange(int(.22 * SR)) / SR)), 1)), .4)
 n = int(.32 * SR); r = rng.normal(size=n) * np.sin(np.pi * np.arange(n) / n) ** 2; grava('pegar', filtro(r, 'bandpass', [900, 6000]), .35)

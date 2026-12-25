@@ -2,7 +2,7 @@
 
 Estes recursos são gratuitos e podem ser usados em jogo comercial, **desde que os créditos abaixo apareçam no jogo** (a tela "Créditos" traz o resumo).
 
-## Modelos 3D (via Objaverse e Poly Pizza)
+## Modelos 3D (via Objaverse, Poly Pizza e Fab)
 
 | Uso no jogo | Modelo | Autor | Licença | Página |
 |---|---|---|---|---|
@@ -27,8 +27,9 @@ Estes recursos são gratuitos e podem ser usados em jogo comercial, **desde que 
 | mp5 | HK MP5 (9mm submachine gun) | so_O | CC-BY 4.0 | https://sketchfab.com/3d-models/c503d96157614fb78b5953d49e643b78 |
 | ak47 | AK-47  - Game Ready Assault Rifle Weapon | billyjackman3d | CC-BY 4.0 | https://sketchfab.com/3d-models/dc58144409534abbb60970638d171f9f |
 | mascara | Balaclava | shedmon | CC-BY 4.0 | https://sketchfab.com/3d-models/01ba582bfa254779af71baac65bb1a72 |
-| furadeira | Drill Retopo | topfrank2013 | CC-BY 4.0 | https://sketchfab.com/3d-models/8fd5608b449f4cde81a8d924cdaed416 |
-| alicate | Tool - Boltcutter | NikolasGaertling | CC-BY 4.0 | https://sketchfab.com/3d-models/a2c0bc1560eb491d80dce3d4818e4d58 |
+| furadeira | Garage Tools (Impact Wrench) | Guy in a Poncho | Licença padrão da Fab | https://www.fab.com/listings/551ac1db-812c-4510-8405-7be08b9acd9f |
+| maçarico | Rusty Blow Torch | Nichotine | Licença padrão da Fab | https://www.fab.com/listings/5d10b076-6a8d-4580-84a4-3384315e98c0 |
+| alicate | Bolt Cutter Low-poly | Max3d | Licença padrão da Fab | https://www.fab.com/listings/b03b9ac5-1f94-474c-bff0-46cd390345e5 |
 | lockpick | Lockpicking set | Diccbudd | CC-BY 4.0 | https://sketchfab.com/3d-models/72de48b792774932894946cab2be6848 |
 | cofre | Safe | shedmon | CC-BY 4.0 | https://sketchfab.com/3d-models/ce94013313394bd88c40621fb99e8791 |
 | celular | Cell Phone | MattGilchrist | CC-BY 4.0 | https://sketchfab.com/3d-models/793b092deff04d9fae3a368230bbc06f |
@@ -60,7 +61,7 @@ Estes recursos são gratuitos e podem ser usados em jogo comercial, **desde que 
 | arv_choupo | POPLAR TREE - HIGHT TEXTURE LOW-POLY MODEL | evseevdaniil0011 | CC-BY 4.0 | https://sketchfab.com/3d-models/ec7c1d301bbc43dca5fe5f0650148d13 |
 
 ## Personagens
-Microsoft Rocketbox, licença MIT.
+Microsoft Rocketbox, licença MIT (modelos e animações de andar, conversar, telefonar e esperar).
 
 ## Vozes
 - Chatterbox (Resemble AI), licença MIT.

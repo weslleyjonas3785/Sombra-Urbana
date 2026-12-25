@@ -1,0 +1,11 @@
+{
+ "_": "como cada item fica na mao direita. x, z: para onde os eixos X e Z do modelo apontam no osso da mao (osso: X dedos, Y polegar/cima, Z palma); g: ponto do modelo que fica na palma; r: meia grossura do cabo; s: escala",
+ "gazua": {"a": "gazua", "m": "/Game/Modelos/lockpick/SM_lockpick", "x": [0, 1, 0], "z": [1, 0, 0], "g": [0, 0, 4], "r": 0.5, "s": 0.7},
+ "furadeira": {"a": "ferramenta", "m": "/Game/Modelos/parafusadeira/SM_parafusadeira", "x": [0, 0, 1], "z": [0, 1, 0], "g": [0, -4.5, 12.5], "r": 2.2, "s": 1},
+ "alicate": {"a": "ferramenta", "m": "/Game/Modelos/corta_aco/SM_corta_aco", "x": [-0.5, -0.87, 0], "z": [-0.87, 0.5, 0], "g": [24, -5, 1.5], "r": 1.2, "s": 1},
+ "macarico": {"a": "ferramenta", "m": "/Game/Modelos/macarico/SM_macarico", "x": [-1, 0, 0], "z": [0, 1, 0], "g": [13.5, 0, 8], "r": 1.5, "s": 1},
+ "agua": {"a": "comer_mao", "m": "/Game/Modelos/agua/SM_agua", "x": [1, 0, 0], "z": [0, 1, 0], "g": [0, 0, 10], "r": 4.2, "s": 1},
+ "sanduiche": {"a": "comer_mao", "m": "/Game/Modelos/sanduiche/SM_sanduiche", "x": [0, 0, 1], "z": [0, 1, 0], "g": [0, -4, 3.5], "r": 4.5, "s": 1},
+ "bandagem": {"a": "bandagem_mao", "m": "/Game/Modelos/bandagem/SM_bandagem", "x": [0, 0, 1], "z": [0, 1, 0], "g": [0, 0, 3], "r": 1, "s": 1},
+ "grana": {"a": "coletar_mao", "m": "/Game/Modelos/grana/SM_grana", "x": [1, 0, 0], "z": [0, 0, 1], "g": [-3, 0, 0], "r": 0.2, "s": 1}
+}

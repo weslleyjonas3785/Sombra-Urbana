@@ -31,8 +31,9 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Quero mudar... | Arquivo e função | Blueprint (`SO`) | Roteiro de teste |
 |---|---|---|---|
 | Teclas | `roubo/jogador.bp`: linha `teclas` no topo | `BP_Ladrao` | `menu` |
-| Modo roubo (segurar G), roupa preta, balaclava e mochila | `jogador.bp`: `Jogando`, `BotaMascara`, `Veste`; visual em `personagens/6_ladrao_texturas.py` (cores, abertura dos olhos) e `personagens/ue_6_ladrao.py` (mochila, alicate) | `BP_Ladrao`, `SKM_Ladrao` | `capuz` |
-| Cena do G (abaixar, mochila no chão, balaclava, levantar) e andar furtivo com a mochila na mão | `jogador.bp`: `Cena`, `PassoCena`, `PoeMochila`, `Furtivo`; poses `vira_bandido`, `desvira`, `furtivo` em `personagens/ue_4_acoes.py` | `BP_Ladrao` | `mochila` |
+| Câmera que gira sozinha para trás do jogador | `jogador.bp`: `Camera` | `BP_Ladrao` | `camera` |
+| Modo roubo (segurar G): só a balaclava muda, a roupa fica | `jogador.bp`: `Jogando`, `BotaMascara`, `Veste`, `PoeTouca`; malha em `2_blueprints.py`: `touca(o)` | `BP_Ladrao`, `BP_Carro` | `capuz` |
+| Cena do G (abaixar, mochila no chão, balaclava, levantar); a mochila fica sempre nas costas | `jogador.bp`: `Cena`, `PassoCena`, `PoeMochila`; poses `vira_bandido`, `desvira` em `personagens/ue_4_acoes.py` | `BP_Ladrao` | `mochila` |
 | Slots 1 a 4 e arrastar no Tab | `jogador.bp`: `Escolhe`, `PoeRapido`, `UsaRapido`; tela em `hud.bp`: `Rapido`, `Inventario`; desenhos em `roubo/icones.py` | `BP_Ladrao`, `BP_MapaHUD` | `mochila` |
 | Armas: tiro, dano, recarga, troca | `jogador.bp`: `Atira`, `Acertou`, `Recarrega`, `TrocaArma` | `BP_Ladrao` | `tiro` |
 | Encaixe da arma na mão | `roubo/1_encaixes.py`, `1b_pose_arma.py` | assets em `Roubo/` | `menu` |
@@ -43,6 +44,8 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Agachar (C), barulho, orelha | `jogador.bp`: `Agacha`, `Furtivo`, `AchaOuvinte`, `Escutado`; quem ouve em `pessoa.bp`: `Ouve`, `Estranha` | `BP_Ladrao`, `BP_Pedestre` | `furtivo` |
 | Quanto rende roubar quieto ou ser ouvido | `jogador.bp`: `Saque` | `BP_Ladrao` | `furtivo` |
 | Espaços da mochila (15, 25, 45) e quanto cada coisa ocupa | `jogador.bp`: `Mochila`, `EspNome`, `EspTam`, `Guarda`, `Conta`; tela do Tab em `hud.bp`: `Inventario` | `BP_Ladrao`, `BP_MapaHUD` | `condominio` |
+| Dinheiro em maços de até 260 mil na mochila (saldo só aparece no notebook) | `jogador.bp`: `Macos`, `Conta`, `Guarda`; tela em `hud.bp`: `Inventario`, `Loja` | `BP_Ladrao`, `BP_MapaHUD` | `dinheiro` |
+| Onde ficam os caixas eletrônicos e as registradoras, modelos, quanto rendem | `roubo/3b_caixas.py -Editor` | nível, pasta `Caixas` | `dinheiro` |
 | Porta-malas: E atrás do carro, clique passa a coisa (60 espaços) | `jogador.bp`: `AchaCarro` (posição), `UsaBau`, `Passa`, `NoBau`; tela em `hud.bp`: `Bau`, `Espacos` | `BP_Ladrao`, `BP_MapaHUD` | `condominio` |
 | Carro apreendido na prisão, conta e retirada | `jogador.bp`: `Algemar` (`Revista`), `Apreende`, `PagaConta`, `Retira`; policial que revista em `policial.bp`: `RevistaBau` | `BP_Ladrao`, `BP_Policial` | `reboque` |
 | Delegacia e serviço de reboque (lugar, prédios, vagas) | `roubo/3_becos.py`: `DELEGACIA`, `patio()`, `delegacia()` | nível, pasta `Becos/Delegacia` | `reboque` |
@@ -57,17 +60,18 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Direção, batida, dano, explosão, atropelar | `viatura.bp`: `Dirige`, `Colide`, `Choque`, `Danifica`, `Explode`, `Atropela`, `Vale` | `BP_Carro` | `carro` |
 | Viaturas atendendo chamado, abrir caminho | `viatura.bp`: `Atender`, `Chega`, `Desembarca`, `Olha` | `BP_Carro` | `policia` |
 | Policial a pé: ordem, tiro, algema | `policial.bp`: `Encara`, `Pensa`, `Atira`, `Levar` | `BP_Policial` | `policia` |
-| Pessoas: fugir, gritar, ligar para a polícia | `pessoa.bp`: `Vigia`, `Foge`, `Assaltado`, `Ameaca` | `BP_Pedestre` | `tiro` |
+| Pessoas: fugir, gritar, ligar para o 190 (digitar, chamar, atendente, fala) | `pessoa.bp`: `Vigia`, `Foge`, `Assaltado`, `Ameaca`; ligação: `EventTick`, estado 4 (`LigEt`) | `BP_Pedestre` | `ligacao` |
 | Frases ao esbarrar, desconfiar (sujo com a polícia ou devendo), ver a máscara, bairro pesado | texto e voz: `sons/1_vozes.py` (`FRASES`); quando fala: `pessoa.bp`: `Esbarra`, `Susto`, `Frase`; quem é "sujo": `jogador.bp`: `Sujo`, `SujoAte` | `BP_Pedestre`, `BP_Ladrao` | `frases` |
 | Pessoas na chuva e à noite | `pessoa.bp`: `Abriga`; `mundo.bp`: `Clima`, `Dorme` | `BP_Pedestre`, `BP_Mundo` | `noite` |
 | Hora do dia, chuva, luzes, volta do dinheiro (20 min) | `mundo.bp`: `Ceu`, `Clima`, `Acende`, `Confere` | `BP_Mundo` | `noite` |
 | Porta, alarme, cofre, caixa, lixeira, broca | `coisa.bp` (o número em `Tipo` diz o que é) | `BP_Coisa` | `loja`, `banco` |
-| Cofre pequeno e armário (gazua), o que tem dentro | `coisa.bp`: `Enche`, `AbreCofre`; tempo da barra em `jogador.bp`: `UsaCoisa` (3 e 16) | `BP_Coisa`, `BP_Ladrao` | `seguranca` |
+| Caixa eletrônico e cofre: ferramenta e tempo da barra (maçarico, furadeira, gazua, chave). Registradora: sem ferramenta, 5 s | `jogador.bp`: `UsaCoisa` (3, 18, 19), `Arromba`; recolher o dinheiro: `Coleta`, `GuardaMaco`; o que tem dentro em `coisa.bp`: `Enche` | `BP_Coisa`, `BP_Ladrao` | `dinheiro` |
+| Chave de cofre, vendedor que liga se parar de apontar | `jogador.bp`: `Arromba`; sorteio em `coisa.bp`: `Enche`; vendedor em `pessoa.bp`: `Age` (2) | `BP_Ladrao`, `BP_Coisa`, `BP_Pedestre` | `rob` |
 | Lista do que tem dentro, Shift + clique | `jogador.bp`: `Clica` (4), `PegaDoBolso`, `PegaTudo` | `BP_Ladrao` | `seguranca` |
 | Câmera de segurança: alcance, tempo, alarme, tiro | `jogador.bp`: `Cameras`, `OlhaCam`; `coisa.bp`: `Gira`, `Quebra`; círculo em `hud.bp`: `Olho`; lugares em `roubo/3_becos.py`: `camera(` | `BP_Ladrao`, `BP_Coisa`, `BP_MapaHUD` | `seguranca` |
 | Quem está de mãos ao alto se encolhe ao ouvir tiro | `pessoa.bp`: `Age` (2) | `BP_Pedestre` | `seguranca` |
 | Símbolos do mapa (desmanche, condomínio) | desenho em `roubo/icones.py`; uso em `hud.bp`: `Lugares` | `BP_MapaHUD` | `menu` |
-| Tela inicial, pausa, ajustes | `hud.bp`: `Inicio`, `Botao`; cena animada em `menu/ue_2_menu.py` (`CENA`) | `BP_MapaHUD` | `menu` |
+| Tela inicial (segue a hora e a chuva do jogo salvo), pausa, ajustes | `hud.bp`: `Inicio`, `Botao`; hora em `jogador.bp`: `HoraMenu`; cena animada em `menu/ue_2_menu.py` (`CENA`) | `BP_MapaHUD`, `BP_Ladrao` | `horas` |
 | Mapa (M), nomes, valores, marcação | `hud.bp`: `Mapa`, `Lugares` | `BP_MapaHUD` | `menu` |
 | Barras, avisos, orelha, vida | `hud.bp`: `Jogo`, `Orelha`, `VidaDe`, `Caixinha` | `BP_MapaHUD` | `furtivo` |
 | Textos em inglês e espanhol | `roubo/idiomas.py` | `BP_MapaHUD` | `menu` |
@@ -79,9 +83,11 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 |---|---|---|
 | Uma fala (texto, emoção, voz) | `sons/1_vozes.py`: tabela de falas. Apague o `.wav` da fala antes | `sons\ambiente\Scripts\python.exe sons\1_vozes.py pt,en,es`, depois `sons\3_importar.py -Editor` |
 | Efeitos (passos, tiros, sirene, vento...) | `sons/2_efeitos.py` | o script e depois `3_importar.py` |
+| Volume dos sons | `sons/4_volumes.py -Editor`; volume geral em `jogador.bp`: `SomGeral` | teste `som` com `$env:COM_SOM=1` |
 | Árvores, palmeiras, moitas, balanço do vento | `mapa/arvores.py` e `mapa/ue_6_arvores.py -Editor` | |
 | Pés no chão e joelho na calçada | `personagens/ue_5_pes.py -Editor` | |
 | Poses e animações próprias (agachar, nadar, comer...) | `personagens/ue_4_acoes.py`: `$env:POSES='nome'` | |
+| Quem usa qual andar, conversa e jeito de parar | `personagens/ue_7_movimentos.py -Editor` | |
 | Carros, viaturas e móveis: modelos, cores, colisão | `modelos/1_preparar.py`, `ue_2_importar.py`, `ue_3_materiais.py`, `ue_4_colisao.py -Editor` | |
 
 ## Publicar (GitHub e .exe)
