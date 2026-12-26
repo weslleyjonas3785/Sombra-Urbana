@@ -161,6 +161,7 @@ fn MiraPol ()
 (fn Fala (i)
   (if (> G.Agora G.ProxFala)
     (S.ProxFala (+ G.Agora 2.5))
+    (@BP_Ladrao=FalaAte (+ G.Agora 3.0) G.Jog)
     (Audio|Components|Audio|SetSound G.Voz (@BP_Ladrao!Vz G.Jog (Utilities|Array|Get(acopy) G.Falas (+ i G.Tom))))
     (Audio|Components|Audio|Play G.Voz)))
 

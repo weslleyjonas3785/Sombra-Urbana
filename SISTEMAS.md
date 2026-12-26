@@ -42,8 +42,9 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Vida, estamina, cair no "limbo" | `jogador.bp`: `Ferir`, `Limbo` | `BP_Ladrao` | `nado` |
 | Nadar e se afogar | `jogador.bp`: `Agua`, `AguaEm` | `BP_Ladrao` | `nado` |
 | Agachar (C), barulho, orelha | `jogador.bp`: `Agacha`, `Furtivo`, `AchaOuvinte`, `Escutado`; quem ouve em `pessoa.bp`: `Ouve`, `Estranha` | `BP_Ladrao`, `BP_Pedestre` | `furtivo` |
+| Agachado sem arma (parado e andando) | `personagens/ue_15_agachado.py -Editor` (`POSES`) | `Roubo/Anim/Mocap/A_j_agacha*` | `agacha_pose` |
 | Quanto rende roubar quieto ou ser ouvido | `jogador.bp`: `Saque` | `BP_Ladrao` | `furtivo` |
-| Espaços da mochila (15, 25, 45) e quanto cada coisa ocupa | `jogador.bp`: `Mochila`, `EspNome`, `EspTam`, `Guarda`, `Conta`; tela do Tab em `hud.bp`: `Inventario` | `BP_Ladrao`, `BP_MapaHUD` | `condominio` |
+| Espaços da mochila (15, 25, 45) e quanto cada coisa ocupa | `jogador.bp`: `Mochila`, `EspNome`, `EspTam`, `Guarda`, `Conta`; tela do Tab em `hud.bp`: `Inventario` (fileiras de 5) | `BP_Ladrao`, `BP_MapaHUD` | `condominio` |
 | Dinheiro em maços de até 260 mil na mochila (saldo só aparece no notebook) | `jogador.bp`: `Macos`, `Conta`, `Guarda`; tela em `hud.bp`: `Inventario`, `Loja` | `BP_Ladrao`, `BP_MapaHUD` | `dinheiro` |
 | Onde ficam os caixas eletrônicos e as registradoras, modelos, quanto rendem | `roubo/3b_caixas.py -Editor` | nível, pasta `Caixas` | `dinheiro` |
 | Porta-malas: E atrás do carro, clique passa a coisa (60 espaços) | `jogador.bp`: `AchaCarro` (posição), `UsaBau`, `Passa`, `NoBau`; tela em `hud.bp`: `Bau`, `Espacos` | `BP_Ladrao`, `BP_MapaHUD` | `condominio` |
@@ -93,6 +94,8 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Não sair do modo roubo com a polícia atrás | `jogador.bp`: `Jogando` ("com a policia atras") | `BP_Ladrao` | `trava` |
 | Celular na mão de quem liga para a polícia | `roubo/3g_fone.py` (Python comum: posição) e `2_blueprints.py`; `pessoa.bp`: `PoeFone`, `LargaTelefone` | `BP_Pedestre` | `fone`, `ligacao` |
 | Onde a partida nova começa (Bairro Europa, 3 lugares para roubar) | `roubo/3f_inicio.py -Editor` (`PERTO`, `OLHA`); `jogador.bp`: `Clica` | nível, `BP_Ladrao` | `inicio` |
+| O que o personagem novo tem (2 sanduíches, 3 refrigerantes, R$ 1.000) | `jogador.bp`: `Clica`, tela 0, caso 1 | `BP_Ladrao` | `v5` |
+| ESC (ou P): menu com configurações; ESC volta em todas as telas | `jogador.bp`: linha `teclas`, `EventTick` (`aEsc`), `MontaMenu` | `BP_Ladrao` | `v5` |
 | Voltar no mesmo lugar, com o carro que estava usando | `jogador.bp`: `CarroComigo`, `VoltaCarro`, `SalvaJogo`, `CarregaJogo`; `progresso.bp` | `BP_Ladrao`, `BP_Progresso` | `volta` |
 | Jogador sentado dirigindo, mãos girando o volante | pose: `$env:POSES='volante'` em `personagens/ue_4_acoes.py`; `viatura.bp`: `Pega`, `Dirige` | `BP_Carro` | `volante`, `cabecas` |
 | Música da tela inicial | `sons/2c_musica.py`, depois `3_importar.py` (`$env:SO='musica'`) e `4_volumes.py` (volume); quem toca: `jogador.bp`: `MudaTela` | `Sons/musica_menu_loop` | `horas` |
@@ -103,6 +106,7 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Céu: nuvens e estrelas | `mapa/ue_8_ceu.py -Editor` (`COBRE`) | `Roubo/Fx/M_Nuvens` | `chuvas` |
 | Altura de quem está sentado nos carros | `cidade/5_tetos.py` (Python comum) e `cidade/5_bancos.py -Editor` (`FOLGA`) | nível | `carro` |
 | Tom e nitidez das vozes (mulher mais aguda, homem mais grave) | `sons/2_nitidez.py`, entre `1_vozes.py` e `3_importar.py` | `Sons` | `ligacao` |
+| Vozes mais altas, ouvidas de mais longe, e cidade mais baixa quando alguém fala | `sons/4_volumes.py` (`voz_`), `sons/3_importar.py` (`ALCANCE`; `$env:SO='NADA'` muda só o alcance), `jogador.bp`: `Vitais` (`Abafa`); `sons/5_clareza.py` mede a clareza com o Whisper | `Sons`, `BP_Ladrao` | `v5` |
 | Becos, portas dos fundos, casas, cofre do banco, moitas, desmanche | `roubo/3_becos.py -Editor` | nível | `loja`, `banco`, `casa` |
 
 ## Sons, vozes, árvores, pés

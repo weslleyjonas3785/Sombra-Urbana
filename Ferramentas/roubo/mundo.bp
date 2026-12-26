@@ -149,7 +149,7 @@ comp Nuvens StaticMeshComponent
   (S.Coberto teto)
   (Direto|MPC :Collection {obj:/Game/Mapa/Materiais/MPC_Mundo} :ParameterName "Chuva" :ParameterValue G.Chuva)
   (Direto|MPC :Collection {obj:/Game/Mapa/Materiais/MPC_Mundo} :ParameterName "Vento" :ParameterValue (+ 1.0 (* 1.6 G.Chuva)))
-  ($vol G.SomChuva ($max 0.001 (* G.Chuva (select G.Coberto 0.35 1.0))))
+  ($vol G.SomChuva ($max 0.001 (* (@BP_Ladrao.Abafa G.Jog) (* G.Chuva (select G.Coberto 0.35 1.0)))))
   ($vol G.SomVento (* (select G.Coberto 0.3 1.0) (+ 0.7 (* 0.8 G.Chuva))))
   (S.N 0)
   (if (> G.Noite 0.3)

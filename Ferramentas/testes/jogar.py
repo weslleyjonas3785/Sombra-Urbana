@@ -154,7 +154,7 @@ def mochila():
     yield from aperta('TAB'); yield .5; diz('tela', g('Tela')); yield from foto('tab')
     ids = list(g('GrId')); tam = list(g('GrTam')); M = lambda x, y: chama('FingeMouse', x / 1.5, y / 1.5, o=PC.get_hud())
     def arrasta(id, n, nome=None):
-        ids = list(g('GrId')); c = sum(list(g('GrTam'))[:ids.index(id)]); M(980 + 67 * (c % 9) + 30, 204 + 67 * (c // 9) + 30); yield .2; baixa('ESQ'); yield .2; M(600, (456, 556, 656, 786)[n - 1]); yield .25
+        ids = list(g('GrId')); c = sum(list(g('GrTam'))[:ids.index(id)]); M(980 + 67 * (c % 5) + 30, 204 + 67 * (c // 5) + 30); yield .2; baixa('ESQ'); yield .2; M(600, (456, 556, 656, 786)[n - 1]); yield .25
         if nome: yield from foto(nome)
         solta('ESQ'); yield .3
     yield from arrasta(8, 2, 'arrastando'); diz('fuzil no 2:', g('RapArma')); yield from arrasta(14, 3); diz('energetico no 3:', g('RapCom')); yield from arrasta(23, 4); diz('kit no 4:', g('RapCura')); yield from arrasta(0, 4); diz('gazua no 4 recusa:', g('RapCura'), g('Aviso')); yield from foto('tab_depois'); yield from aperta('TAB'); yield .3; diz('fechou', g('Tela'))
@@ -773,6 +773,29 @@ def algemar():
         if nome == 'perto sem algema': continue
         yield from aperta('E'); yield .6; ve('apertou E'); yield from foto('alg_%d_%d' % (d, k))
         if d < 150: yield 3.4; ve('terminou'); yield from foto('alg_fim'); yield from aperta('E'); yield .6; diz('tela', g('Tela'), 'itens da pessoa', list(g('ItNomes', p))); yield from foto('alg_revista')
+
+
+def agacha_pose():
+    """agachado: parado e quatro momentos da passada, de lado e de frente, com a camera parada"""
+    yield from comeca(False); vai(chao(640, 212)); yield 1; yield from aperta('C'); yield 1; M = J.mesh; A_ = '/Game/Roubo/Anim/Mocap/'
+    for n, an, ts in (('para', 'A_j_agacha', (0.2,)), ('anda', 'A_j_agacha_anda', (0.0, .3, .6, .9))):
+        x = unreal.load_asset(A_ + an); M.play_animation(x, True); M.set_play_rate(0.0)
+        for i, t in enumerate(ts):
+            M.set_position(t, False); yield .25; c = J.get_actor_location(); f, d = J.get_actor_forward_vector(), J.get_actor_right_vector(); chao_ = c.z - 90
+            diz(n, i, 'cabeca %.0f pes %.0f %.0f' % tuple(osso('Bip01-' + b).z - chao_ for b in ('Head', 'L-Foot', 'R-Foot')))
+            for z, v in (('lado', d * 300), ('frente', f * 270 + d * 130)): v_ = foto_de(c + v + unreal.Vector(0, 0, 20), c + unreal.Vector(0, 0, -25)); yield .15; yield from foto('ag_%s%d_%s' % (n, i, z)); v_()
+
+
+def v5():
+    """o que o personagem novo tem; Tab em fileiras de 5; ESC em cada tela; quem fala perto abaixa o som da cidade"""
+    chama('UsaSlot', 'Teste'); poe_var('TemSave', False); chama('Clica', 0); yield 2.5; q = list(g('Qtd')); diz('sanduiche', q[12], 'refrigerante', q[30], 'dinheiro', g('Dinheiro'), 'espaco 3', g('RapCom'), 'outros', [i for i, v in enumerate(q) if v and i not in (12, 30)], g('Aviso')); yield from foto('v5_novo')
+    yield from aperta('TAB'); yield .5; yield from foto('v5_tab_novo'); yield from aperta('Esc'); yield .3; diz('ESC no Tab: tela', g('Tela'))
+    chama('Trapaca'); yield .3; yield from aperta('TAB'); yield .5; chama('FingeMouse', (980 + 70) / 1.5, (204 + 30) / 1.5, o=PC.get_hud()); yield .3; yield from foto('v5_tab_cheio'); yield from aperta('Esc'); yield .3
+    yield from aperta('Esc'); yield .4; diz('ESC jogando: tela', g('Tela'), list(g('Linhas'))); yield from foto('v5_esc'); chama('Clica', 2); yield .4; diz('configuracoes: tela', g('Tela'), list(g('Linhas'))); yield from foto('v5_config'); yield from aperta('Esc'); yield .3; diz('ESC nas configuracoes: tela', g('Tela')); yield from aperta('Esc'); yield .3; diz('ESC na pausa: tela', g('Tela'))
+    yield from aperta('M'); yield .4; a_ = g('Tela'); yield from aperta('Esc'); yield .3; diz('mapa', a_, 'ESC ->', g('Tela'))
+    M = mundo(); chama('PoeChuva', 0.0, o=M); yield 1; ps = sorted((p for p in todos(PED) if not g('Interno', p)), key=dist); p = ps[0]; vai(p.get_actor_location() + unreal.Vector(300, 0, 60), 100); yield .3; n0 = g('Abafa'); som = [c for c in J.get_components_by_class(unreal.AudioComponent)]
+    v = unreal.load_asset('/Game/Roubo/Sons/voz_papo_m1_0'); at = unreal.load_asset('/Game/Roubo/Sons/Alcance/SA_voz_papo').get_editor_property('attenuation'); rg = unreal.AssetRegistryHelpers.get_asset_registry(); diz('a voz usa', [str(x) for x in rg.get_dependencies('/Game/Roubo/Sons/voz_papo_m1_0', unreal.AssetRegistryDependencyOptions())]); chama('Fala', v, o=p); yield 1.2; diz('cidade antes %.2f, com alguem falando %.2f' % (n0, g('Abafa')), 'volume da voz', v.get_editor_property('volume'), 'cheio ate', at.get_editor_property('attenuation_shape_extents').x, 'some em', at.get_editor_property('falloff_distance')); yield 6; diz('depois %.2f' % g('Abafa'))
+    abertos = lambda: sum(g('GC', x) for x in todos(PED)); chama('PoeChuva', 1.0, o=M); yield 3; diz('chovendo: guarda-chuvas', abertos()); chama('PoeChuva', 0.0, o=M); yield 5; b = [x for x in todos(PED) if g('GC', x)]; diz('parou: abertos', len(b), 'estados', [g('Estado', x) for x in b][:10])
 
 
 def foto_de(de, para):

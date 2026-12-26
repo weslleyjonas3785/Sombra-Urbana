@@ -119,7 +119,8 @@ Furadeira___10 peças|Drill___10 parts|Taladro___10 piezas
 Broca gigante___40 peças|Giant drill___40 parts|Broca gigante___40 piezas
 ___comprado|___owned|___comprado
 ___tem_|___you have_|___tienes_
-Você começa sem nada. Há 3 lugares para roubar aqui perto. M abre o mapa, com a sua casa marcada; G liga o modo roubo.|You start with nothing. There are 3 places to rob nearby. M opens the map, with your home marked; hold G for robbery mode.|Empiezas sin nada. Hay 3 lugares para robar cerca. M abre el mapa, con tu casa marcada; G activa el modo robo.
+Você tem comida, bebida e R$ 1.000. Há 3 lugares para roubar aqui perto.   M: mapa   G: modo roubo   ESC: menu|You have food, drinks and R$ 1,000. There are 3 places to rob nearby.   M: map   G: robbery mode   ESC: menu|Tienes comida, bebida y R$ 1.000. Hay 3 lugares para robar cerca.   M: mapa   G: modo robo   ESC: menú
+Bem-vindo de volta.   M: mapa   G: modo roubo   ESC: menu|Welcome back.   M: map   G: robbery mode   ESC: menu|Bienvenido de nuevo.   M: mapa   G: modo robo   ESC: menú
 Clique ou 1 a 5: pega um______E: pega tudo______botão direito: sai|Click or 1 to 5: take one______E: take all______right button: close|Clic o 1 a 5: toma uno______E: toma todo______botón derecho: salir
 Seu dinheiro: R$_|Your money: R$_|Tu dinero: R$_
 Clique para escolher______E ou botão direito: volta|Click to choose______E or right button: back|Clic para elegir______E o botón derecho: volver
