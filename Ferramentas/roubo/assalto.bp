@@ -122,7 +122,7 @@ fn Conta (dt:float)
 
 (fn Conta (dt)
   (if (and (>= G.Fase 1) (<= G.Fase 4))
-    (if (< ($dist self G.Jog) 1700.0) (@BP_Ladrao=NoBanco (+ ($agora) 0.5) G.Jog))
+    (if (< ($dist self G.Jog) 1700.0) (@BP_Ladrao=NoBanco (+ ($agora) 2.0) G.Jog))
     (S.Controle (- G.Controle (* dt (select G.Preso 1.7 2.9))))
     (if (<= G.Controle 0.0) (!Pula))
     (if (> (@BP_Ladrao.Procurado G.Jog) 0) (S.Fase 6) (S.T 300.0) (@BP_Ladrao!Cerco G.Jog ($loc) 300.0))

@@ -11,7 +11,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); MD = AQUI + '/modelo/'; SR = 
 # timbre: (voz de referencia por idioma, semitons). m/f = pessoas, p = policia, j = jogador
 TIMBRE = {
     'm1': ({'pt': 'pm_alex', 'en': 'am_michael', 'es': 'em_alex'}, 0.0), 'm2': ({'pt': 'pm_santa', 'en': 'am_fenrir', 'es': 'em_santa'}, 1.2),
-    'f1': ({'pt': 'pf_dora', 'en': 'af_heart', 'es': 'ef_dora'}, 0.0), 'f2': ({'pt': 'pf_dora', 'en': 'af_bella', 'es': 'ef_dora'}, -1.8),
+    'f1': ({'pt': 'pf_dora', 'en': 'af_heart', 'es': 'ef_dora'}, {'pt': 3.0, 'es': 3.0}), 'f2': ({'pt': 'pf_dora', 'en': 'af_bella', 'es': 'ef_dora'}, {'pt': 1.8, 'es': 1.8}),
     'p1': ({'pt': 'pm_alex', 'en': 'am_onyx', 'es': 'em_alex'}, -2.2), 'p2': ({'pt': 'pm_santa', 'en': 'am_eric', 'es': 'em_santa'}, -0.8),
     'a': ({'pt': 'pf_dora', 'en': 'af_sarah', 'es': 'ef_dora'}, 1.4),      # atendente do 190, pelo telefone
     'j': ({'pt': 'pm_alex', 'en': 'am_puck', 'es': 'em_alex'}, 1.0)}
@@ -80,6 +80,13 @@ for k, L in FRASES.items():
     for i, (e, *t) in enumerate(L): fala('voz_%s_{v}_%d' % (k, i), CIV, e, *t)
 for i, (e, *t) in enumerate((FRASES['esb'][0], FRASES['susp'][1], FRASES['susp'][3], FRASES['susp'][4])): fala('voz_policia_rua_{v}_%d' % i, POL, e, *t)
 
+# motorista que atropela ou quase atropela alguem
+for i, (e, *t) in enumerate((
+        (1.15, 'Tá maluco?! Sai da frente, porra!', 'Are you crazy?! Get out of the way, damn it!', '¡¿Estás loco?! ¡Quítate del medio, carajo!'),
+        (1.1, 'Olha a rua, seu idiota! Quer morrer?!', 'Watch the road, you idiot! Do you want to die?!', '¡Mira la calle, idiota! ¡¿Quieres morir?!'),
+        (1.15, 'Caralho! De onde você saiu?! Tá cego?!', 'Holy shit! Where did you come from?! Are you blind?!', '¡Mierda! ¡¿De dónde saliste?! ¡¿Estás ciego?!'),
+        (1.2, 'Filho da puta! Olha por onde anda!', 'Son of a bitch! Watch where you are going!', '¡Hijo de puta! ¡Mira por dónde caminas!'))): fala('voz_motorista_{v}_%d' % i, CIV, e, *t)
+
 INI, FIM = 6561, 6562
 
 
@@ -102,7 +109,7 @@ def carrega():
 def referencia(tim, idi):
     p = '%s/cache/ref_%s_%s.wav' % (AQUI, tim, idi)
     if not os.path.exists(p):
-        voz, semi = TIMBRE[tim]
+        voz, semi = TIMBRE[tim]; semi = semi.get(idi, 0) if isinstance(semi, dict) else semi      # mulher: a referencia ja vai aguda e a fala sai natural, sem mexer no som depois
         x, sr = KOK.create(REF[idi], voice=voz[idi], speed=1.12, lang={'pt': 'pt-br', 'en': 'en-us', 'es': 'es-419'}[idi])
         if semi: x = librosa.effects.pitch_shift(np.asarray(x, np.float32), sr=sr, n_steps=semi)
         sf.write(p, x, sr)
@@ -158,11 +165,15 @@ def telefone(x):
     y = sosfilt(butter(4, (380, 3200), 'band', fs=SR, output='sos'), x); y = np.tanh(y / (np.abs(y).max() + 1e-6) * 2.2); return (y * .42).astype(np.float32)
 
 
+def tom(x):
+    q = librosa.yin(librosa.resample(x, orig_sr=SR, target_sr=16000), fmin=70, fmax=420, sr=16000, frame_length=1024, hop_length=512); q = q[(q > 72) & (q < 410)]; return float(np.median(q)) if len(q) else 0
+
+
 def limpa(x, emo):
     x = librosa.effects.trim(x, top_db=38, frame_length=1024, hop_length=256)[0]
     x = np.concatenate((np.zeros(600, np.float32), x, np.zeros(1800, np.float32)))
     x = x / (np.abs(x).max() + 1e-6)
-    if emo >= .9: x = np.tanh(x * 1.9) / np.tanh(1.9)       # grito: mais presenca
+    if emo >= .9: x = np.tanh(x * 1.2) / np.tanh(1.2)       # grito: mais presenca
     return x * .92
 
 
@@ -186,7 +197,7 @@ if __name__ == '__main__':
                     x = limpa(x, emo); r = confere(x, txt, idi)
                     if r[0] < .97 or r[2] != idi: r = max(r, confere(x, txt, idi, 'turbo'))      # tira a duvida com o Whisper maior
                     seg = len(x) / SR; ritmo = len(txt) / seg
-                    nota = r[0] - (max(0, .97 - r[3]) if r[2] == idi else .5) - (0 if 7 < ritmo < 26 else .25)      # certeza baixa do idioma = sotaque estrangeiro
+                    nota = r[0] - (max(0, .97 - r[3]) if r[2] == idi else .5) - (0 if 7 < ritmo < 26 else .25) - (max(0, 180 - tom(x)) / 150 if v[0] == 'f' else 0)      # mulher com voz grave tambem repete; certeza baixa do idioma = sotaque estrangeiro
                     if melhor is None or nota > melhor[0]: melhor = (nota, x, r, k)
                     if nota >= float(os.environ.get('EXIGE', .97)): break
                 if melhor is None: print('FALHOU', idi, n, flush=True); continue

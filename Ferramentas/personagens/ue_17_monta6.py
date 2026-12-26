@@ -1,0 +1,188 @@
+# -*- coding: utf-8 -*-
+"""PERSONAGENS 17 (-Editor, depois do ue_16_mov6.py): monta os movimentos da versao 6 em /Game/Roubo/Anim/V6.
+Q_anda/Q_corre: passos do Quantum sincronizados. Q_arma_*: andar com a arma na mao (pose do Quantum), sincronizado com os passos de lado. A6_agacha*: agachado em cima do Quantum.
+A6_atropelado: cai, rola duas vezes, fica no chao e levanta; A6_atropelado_morre: fica no chao; A6_morre: queda de tiro.
+PARTE=a monta; b liga nas tabelas de passos e nos ABP; c (outra execucao) recalcula as tabelas. Para mudar a queda, mexa em QUEDA."""
+import os
+_a = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); _t = open(_a + '/ue_15_agachado.py', encoding='utf-8').read(); exec(_t[:_t.index('try: [monta')])
+_t = open(_a + '/ue_16_mov6.py', encoding='utf-8').read(); exec(_t[_t.index('_a = '):_t.index('V = {}; MANTEM')])
+MCP = '/Game/Roubo/Anim/Mocap/'; PARTE = os.environ.get('PARTE', 'a,b').split(','); P6 = _a + '/mov6.json'; VEL = json.load(open(P6))
+BO = E.load_asset(D6 + '/A_MM_Walk_Fwd_RB'); CERTO = {x.lower(): x for x in ['Bip01', 'Bip01-Pelvis', 'Bip01-Spine', 'Bip01-Spine1', 'Bip01-Spine2', 'Bip01-Neck', 'Bip01-Head'] + ['Bip01-%s-%s' % (l, k) for l in 'LR' for k in ('Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Thigh', 'Calf', 'Foot', 'Toe0')]}; certo = lambda x: CERTO.get(str(x).lower(), str(x))      # nomes sem diferenca de maiuscula
+OSSOS = [certo(x) for x in AL.get_animation_track_names(BO)]; PAI = {}; log('ossos', len(OSSOS), 'faltam', [x for x in CERTO.values() if x not in OSSOS], OSSOS[:12])
+for _b in OSSOS:
+    c = [certo(x) for x in AL.find_bone_path_to_root(BO, _b)]
+    for f, q in zip(c, c[1:] + [None]): PAI.setdefault(f, q if q in OSSOS else None)
+ORD = sorted(OSSOS, key=lambda b: len(list(iter_pais(PAI, b)))); sub = lambda raiz: {b for b in OSSOS if raiz in list(iter_pais(PAI, b))}
+lerp = lambda a, b, k: tuple(x + (y - x) * k for x, y in zip(a, b)); suav = lambda k: (lambda k: k * k * (3 - 2 * k))(max(0, min(1, k)))
+def nl(a, b, k): return un(lerp(a, b if pt(a, b) >= 0 else vez(b, -1), k))
+CACHE = {}
+
+
+class Fonte:
+    def __init__(s, nome):
+        s.a = E.load_asset(nome if nome.startswith('/') else D6 + '/' + nome); s.n = AL.get_num_frames(s.a); s.seg = s.a.get_play_length(); s.nome = nome; s.q = {}
+    def quadro(s, f):
+        if f not in s.q: s.q[f] = {b: ((t.translation.x, t.translation.y, t.translation.z), un((t.rotation.x, t.rotation.y, t.rotation.z, t.rotation.w))) for b, t in ((b, AL.get_bone_pose_for_frame(s.a, b, f, False)) for b in OSSOS)}
+        return s.q[f]
+    def pose(s, t, gira=False):
+        x = (t % s.seg if gira else max(0, min(s.seg, t))) / s.seg * s.n; f = min(int(x), s.n - 1); return mistura(s.quadro(f), s.quadro(f + 1), x - f)
+    def fase(s):
+        v = []
+        for f in range(s.n): c = corpo_de(s.quadro(f)); v.append(c['Bip01-L-Foot'][0][1] - c['Bip01-R-Foot'][0][1])
+        m = sum(v) / len(v); co = {k: sum((x - m) * complex(math.cos(2 * math.pi * k * i / s.n), -math.sin(2 * math.pi * k * i / s.n)) for i, x in enumerate(v)) for k in range(1, 7)}; N = max(co, key=lambda k: abs(co[k])); return N, math.atan2(co[N].imag, co[N].real)
+
+
+def fonte(n): CACHE.setdefault(n, None); CACHE[n] = CACHE[n] or Fonte(n); return CACHE[n]
+def mistura(a, b, k): return a if k <= 0 else {o: (lerp(a[o][0], b[o][0], k), nl(a[o][1], b[o][1], k)) for o in OSSOS}
+
+
+def corpo_de(p):
+    c = {}
+    for b in ORD: t, q = p[b]; c[b] = (t, q) if PAI[b] is None else (som(c[PAI[b]][0], gv(c[PAI[b]][1], t)), mul(c[PAI[b]][1], q))
+    return c
+
+
+def grava(nome, quadros, fps=30, molde=None):
+    p = D6 + '/' + nome
+    if E.does_asset_exist(p): E.delete_asset(p)
+    a = E.duplicate_asset(molde or D6 + '/A_MM_Walk_Fwd_RB', p); c = a.get_editor_property('controller'); c.open_bracket('v6', False); c.set_frame_rate(unreal.FrameRate(fps, 1), False); c.set_number_of_frames(unreal.FrameNumber(len(quadros) - 1), False)
+    for b in OSSOS:
+        qs = [f[b][1] for f in quadros]
+        for k in range(1, len(qs)):
+            if pt(qs[k], qs[k - 1]) < 0: qs[k] = vez(qs[k], -1)
+        c.set_bone_track_keys(b, [unreal.Vector(*f[b][0]) for f in quadros], [unreal.Quat(*q) for q in qs], [unreal.Vector(1, 1, 1)] * len(qs), False)
+    c.close_bracket(False); a.set_editor_property('enable_root_motion', False); E.save_loaded_asset(a, False); log(nome, 'quadros', len(quadros), 'seg', round(a.get_play_length(), 2)); return a
+
+
+def passo(src, alvo):      # recorta a captura para ter o mesmo numero de passos e comecar no mesmo pe que o alvo (numero, fase)
+    F = fonte(src); N, fi = F.fase(); Na, fa = alvo; T_ = F.seg / N * Na; t0 = (fa - fi) / (2 * math.pi * N) * F.seg; n = round(T_ * 30); em = 5; fr = [F.pose(t0 + T_ * i / n, True) for i in range(n + 1)]
+    if Na % N:      # emenda a volta
+        for i in range(em): fr[n - i] = mistura(fr[n - i], F.pose(t0 - T_ * i / n, True), .5 + .5 * (1 - i / em) if i else 1)
+    log(src, 'passos', N, 'fase', round(fi, 2), '->', Na, round(fa, 2)); return fr
+
+
+def no_chao(nome, fr):      # nada afunda no chao
+    falta = []; bip = fr[0]['Bip01']
+    for p in fr: c = corpo_de(p); falta.append(max(0, max([3 - c['Bip01-%s-%s' % (l, o)][0][2] for l in 'LR' for o in ('Hand', 'Toe0', 'Foot', 'Calf', 'Forearm')] + [11 - c['Bip01-Pelvis'][0][2], 11 - c['Bip01-Head'][0][2], 11 - c['Bip01-Spine2'][0][2]])))
+    larga = [max(falta[max(0, i - 3):i + 4]) for i in range(len(falta))]; liso = [sum(larga[max(0, i - 3):i + 4]) / len(larga[max(0, i - 3):i + 4]) for i in range(len(falta))]; r = []
+    for p, s_ in zip(fr, liso): p = dict(p); t, q = p['Bip01-Pelvis']; p['Bip01-Pelvis'] = (som(t, gv(inv(p['Bip01'][1]), (0, 0, s_))), q); r.append(p)
+    log(nome, 'subiu ate', round(max(liso), 1)); return r
+
+
+def feminina(nome):      # mesmas poses no esqueleto das mulheres: giros iguais, ossos do tamanho delas
+    global OSSOS
+    m = '/Game/Pessoas/Animacoes/A_f_deitar'; W = Fonte(m).quadro(0); M = Fonte(nome); Q0 = M.quadro(0); per = lambda q: sum(tam(q['Bip01-L-' + k][0]) for k in ('Calf', 'Foot')); k = per(W) / per(Q0); fr = []
+    for f in range(M.n + 1): q = M.quadro(f); fr.append({b: ((vez(q[b][0], k) if b in ('Bip01', 'Bip01-Pelvis') else W[b][0]), q[b][1]) for b in OSSOS})
+    log(nome, 'mulher', round(k, 3)); grava(nome + '_F', no_chao(nome + '_F', fr), molde=m)
+
+
+# (animacao, do segundo, ate, dura, emenda com a anterior)
+QUEDA = [('RM_Roll_front_RB', .08, 1.0, .85, 0), ('RM_Roll_front_RB', .25, .74, .5, .2), ('Levanta_Costas_RB', 1.4, 2.2, .95, .28), ('Levanta_Costas_RB', 2.2, 6.4, 2.35, 0), ('A_MM_Idle_RB', 0, .3, .3, .28)]
+
+
+def queda(nome, partes, fim=True):
+    fr = []; base = corpo_de(fonte('A_MM_Idle_RB').quadro(0)); bip = base['Bip01']; pe0 = base['Bip01-Pelvis'][0]; ant = None
+    lev = fonte('Levanta_Costas_RB'); pf = corpo_de(lev.pose(6.4))['Bip01-Pelvis'][0]; deita = corpo_de(lev.pose(1.4))['Bip01-Pelvis'][0]; X0 = (deita[0] - pf[0], deita[1] - pf[1])
+    def junta(k, u):      # pose no espaco do corpo, com o quadril no lugar
+        n, a, b, d, e = partes[k]; F = fonte(n); p = dict(F.pose(a + (b - a) * u / d)); t, q = corpo_de(p)['Bip01-Pelvis']
+        if n.startswith('Levanta'): t = (t[0] - pf[0] + pe0[0], t[1] - pf[1] + pe0[1], t[2])
+        else: t = (pe0[0], pe0[1], t[2])
+        p['Bip01'] = bip; p['Bip01-Pelvis'] = (gv(inv(bip[1]), men(t, bip[0])), mul(inv(bip[1]), q)); return p
+    for k, (n, a, b, d, e) in enumerate(partes):
+        m = round(d * 30)
+        for i in range(m):
+            u = i / 30; p = junta(k, u)
+            if e and u < e: p = mistura(junta(k - 1, partes[k - 1][3] + u), p, suav(u / e))
+            fr.append(p)
+    fr.append(junta(len(partes) - 1, partes[-1][3])); grava(nome, no_chao(nome, fr))
+
+
+def agachado():      # andar: captura do usuario; parado: o momento dela com os dois pes no chao, respirando
+    n = 'U_andar_agachado'; F = fonte(n); alt = lambda f: (lambda c: max(c['Bip01-L-Foot'][0][2], c['Bip01-R-Foot'][0][2]))(corpo_de(F.quadro(f))); grava('A6_agacha_anda', [F.quadro(f) for f in range(F.n + 1)]); f0 = min(range(F.n), key=alt); p = F.quadro(f0); fr = []
+    c = [corpo_de(F.quadro(f)) for f in range(0, F.n + 1, max(1, F.n // 6))]; log('agachado', n, VEL.get(n), 'parado no quadro', f0, 'quadril', [round(x['Bip01-Pelvis'][0][2]) for x in c], 'cabeca y,z', [(round(x['Bip01-Head'][0][1]), round(x['Bip01-Head'][0][2])) for x in c], 'pes z', [(round(x['Bip01-L-Foot'][0][2]), round(x['Bip01-R-Foot'][0][2])) for x in c])
+    for i in range(91): g = math.radians(1.3 * math.sin(2 * math.pi * i / 90)) / 2; q = dict(p); t, r = q['Bip01-Spine2']; q['Bip01-Spine2'] = (t, mul(r, (0, 0, math.sin(g), math.cos(g)))); fr.append(q)
+    grava('A6_agacha', fr)
+
+
+def parte_a():
+    an = fonte('U_andar').fase(); grava('Q_anda', passo('U_andar', an)); grava('Q_corre', passo('U_correr', an))
+    # com arma: braco direito da pose do Quantum
+    seg = fonte('A_Preset_Pose_0_RB').quadro(0); bd = sub('Bip01-R-Clavicle'); fz = fonte('U_fuzil_parado'); cima = sub('Bip01-Spine1')
+    for k in ('Pistol', 'Rifle'):
+        for d in ('F', 'B', 'LL', 'RR', 'FL', 'FR', 'BL', 'BR'):
+            g = MCP + 'M_Neutral_Walk_Loop_%s_%s_RB' % (d, k); G = fonte(g); al = G.fase(); q = passo('A_MM_Walk_Fwd_RB', al); fr = []
+            for i, w in enumerate(q):
+                w = dict(w)
+                for b in bd: w[b] = seg[b]
+                if d != 'F':
+                    x = G.pose(G.seg * i / (len(q) - 1)); cw, cx = corpo_de(w), corpo_de(x); y = {b: (w[b] if b in cima else x[b]) for b in OSSOS}; s1 = 'Bip01-Spine1'; y[s1] = (x[s1][0], mul(inv(cx[PAI[s1]][1]), cw[s1][1])); w = y
+                fr.append(w)
+            if k == 'Rifle':      # arma longa: tronco e bracos do Rifle Idle, pernas andando
+                for i, w in enumerate(fr):
+                    x = fz.pose(fz.seg * i / (len(fr) - 1)); cw, cx = corpo_de(w), corpo_de(x); y = {b: (x[b] if b in cima else w[b]) for b in OSSOS}; s1 = 'Bip01-Spine1'; y[s1] = (w[s1][0], mul(inv(cw[PAI[s1]][1]), cx[s1][1])); fr[i] = y
+            grava('Q_arma_%s_%s' % (d, k), fr); VEL['Q_arma_%s_%s' % (d, k)] = [round((224.0 if d == 'F' else json.load(open(_a + '/mocap.json'))['M_Neutral_Walk_Loop_%s_%s_RB' % (d, k)][0] * G.seg / ((len(q) - 1) / 30)), 1)]
+    for k, n in (('Pistol', 'U_pistola_corre'), ('Rifle', 'U_fuzil_corre')): grava('U_corre_' + k, passo(n, fonte(MCP + 'M_Neutral_Run_Loop_F_%s_RB' % k).fase()))
+    json.dump(VEL, open(P6, 'w'), indent=1)
+    agachado()
+    queda('A6_atropelado', QUEDA); queda('A6_atropelado_morre', QUEDA[:3])
+    sk = E.load_asset(MC + '/Character/Mesh/SK_Mannequin'); rt = E.load_asset(J + '/RTG_MCO'); x = adapta(rt, sk, [MC + '/Animation/Mobility_Pro/In_Place/MOB1_Stand_Relaxed_Death_B_IPC'], D6)[0]; E.save_loaded_asset(x, False); parte_m()
+    for m in ('SKM_Female_Adult_01', 'SKM_Male_Adult_08', 'SKM_Police_Male_01', 'SKM_Police_Female_01'):
+        q = E.load_asset('/Game/Pessoas/Modelos/' + m); log(m, q.skeleton.get_path_name() if q else None)
+    log('corpo', corpo.skeleton.get_path_name())
+
+
+TAB = ('BS_Idle_Walk_Run_RB', 'BS_Pistola_RB', 'BS_Fuzil_RB')
+
+
+def parte_m():
+    parte_d()
+    for n in ('A6_atropelado', 'A6_atropelado_morre'): feminina(n)
+
+
+def parte_d():      # morte: a animacao que o usuario mandou (fab_do_usuario/morre_costas.fbx)
+    F = fonte('U_morre_costas'); log('morte', F.seg, 'quadril', [tuple(round(v) for v in corpo_de(F.pose(F.seg * i / 10))['Bip01-Pelvis'][0]) for i in range(11)])
+    grava('A6_morre', no_chao('A6_morre', [F.pose(min(F.seg, i / 30)) for i in range(int(F.seg * 30) + 1)])); feminina('A6_morre')
+
+
+def parte_b():
+    R0 = '/Game/Roubo/Anim/'; M9 = json.load(open(_a + '/mocap.json')); tres = (-180, 0, 180); oito = ((-180, 'B'), (-135, 'BL'), (-90, 'LL'), (-45, 'FL'), (0, 'F'), (45, 'FR'), (90, 'RR'), (135, 'BR'), (180, 'B'))
+    def tabela(n, linhas):
+        bs = E.load_asset(R0 + n); L = []
+        for x, y, an, rate in linhas:
+            q = unreal.BlendSample(); a = E.load_asset(an); assert a, an; q.set_editor_property('animation', a); q.set_editor_property('sample_value', unreal.Vector(x, y, 0)); q.set_editor_property('rate_scale', round(rate, 3)); L.append(q)
+        bs.set_editor_property('sample_data', L); E.save_loaded_asset(bs, False); log(n, len(L), 'ritmo', sorted({round(l[3], 2) for l in linhas}))
+    tabela('BS_Idle_Walk_Run_RB', [(x, 0, D6 + '/A_MM_Idle_RB', 1) for x in tres] + [(x, 200, D6 + '/Q_anda', 200 / VEL['U_andar'][0]) for x in tres] + [(x, 520, D6 + '/Q_corre', 520 / VEL['U_correr'][0]) for x in tres] + [(x, 600, D6 + '/Q_corre', 600 / VEL['U_correr'][0]) for x in tres])
+    for n, k in (('BS_Pistola_RB', 'Pistol'), ('BS_Fuzil_RB', 'Rifle')):
+        ve = lambda m: M9[m + '_RB'][0]; vu = lambda k: VEL['U_pistola_corre' if k == 'Pistol' else 'U_fuzil_corre'][0]
+        tabela(n, [(x, 0, D6 + ('/U_fuzil_parado' if k == 'Rifle' else '/A_Preset_Pose_0_RB'), 1) for x in tres] + [(x, 210, D6 + '/Q_arma_%s_%s' % (d, k), 210 / VEL['Q_arma_%s_%s' % (d, k)][0]) for x, d in oito] + [(x, 440, D6 + '/U_corre_' + k, 440 / vu(k)) if d == 'F' else (x, 440, MCP + 'M_Neutral_Run_Loop_%s_%s_RB' % (d, k), 440 / ve('M_Neutral_Run_Loop_%s_%s' % (d, k))) for x, d in oito] + [(x, 600, D6 + '/U_corre_' + k, 600 / vu(k)) for x in tres])
+    TROCA = {'MOB1_Stand_Relaxed_Idle_v2_RB': 'A_MM_Idle_RB', 'MM_Jump_RB': 'A_MM_Jump_RB', 'MM_Fall_Loop_RB': 'A_MM_Fall_Loop_RB', 'MM_Land_RB': 'A_MM_Land_RB'}
+    for abp in ('ABP_Unarmed_RB', 'ABP_TP_Pistol_RB', 'ABP_TP_Rifle_RB', 'ABP_TP_Escopeta_RB', 'ABP_TP_Smg_RB'):
+        bp = E.load_asset(R0 + abp); tr = []
+        for q in unreal.ObjectIterator(unreal.AnimGraphNode_SequencePlayer):
+            if not q.get_path_name().startswith(R0 + abp + '.'): continue
+            k = q.get_editor_property('node'); v = k.get_editor_property('sequence'); nome = v.get_name() if v else ''; novo = TROCA.get(nome) or (('A_Preset_Pose_0_RB' if 'Pistol' in abp else 'U_fuzil_parado') if nome.startswith(('M_Neutral_Stand_Idle', 'A_Preset_Pose')) else None)
+            tr.append(nome + ('->' + novo if novo else ''))
+            if novo: k.set_editor_property('sequence', E.load_asset(D6 + '/' + novo)); q.set_editor_property('node', k)
+        unreal.BlueprintEditorLibrary.compile_blueprint(bp); E.save_loaded_asset(bp, False); log(abp, tr)
+    import struct; marca = struct.pack('<4I', 0x697DD581, 0xE64F41AB, 0xAA4A51EC, 0xBEB7B628); pasta = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir())
+    for n in TAB:      # igual ao ue_9: obriga a recalcular os triangulos ao abrir
+        p = pasta + 'Roubo/Anim/' + n + '.uasset'; b = bytearray(open(p, 'rb').read()); i = b.find(marca); assert i > 0; b[i + 16:i + 20] = struct.pack('<i', 47); open(p, 'wb').write(b)
+
+
+def desenha():
+    B = ['Bip01-Pelvis', 'Bip01-Spine', 'Bip01-Spine1', 'Bip01-Spine2', 'Bip01-Neck', 'Bip01-Head'] + ['Bip01-%s-%s' % (l, k) for l in 'LR' for k in ('Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Thigh', 'Calf', 'Foot', 'Toe0')]; R = {}
+    for n in ('Q_anda', 'Q_corre', 'U_fuzil_parado', 'U_corre_Rifle', 'U_corre_Pistol', 'U_pistola_agachado', 'U_recarrega', 'Q_arma_F_Rifle', 'Q_arma_LL_Rifle', 'Q_arma_B_Pistol', 'A6_agacha', 'A6_agacha_anda', 'A6_atropelado', 'A6_atropelado_morre', 'MOB1_Stand_Relaxed_Death_B_IPC_RB'):
+        F = Fonte(n); R[n] = {'seg': round(F.seg, 2), 'q': [{b: [round(v, 1) for v in c[b][0]] for b in B} for c in (corpo_de(F.quadro(round(F.n * k / 15))) for k in range(16))]}
+    json.dump(R, open(_a + '/poses6.json', 'w'))
+
+
+try:
+    if 'a' in PARTE: parte_a(); desenha()
+    if 'm' in PARTE: queda('A6_atropelado', QUEDA); queda('A6_atropelado_morre', QUEDA[:3]); parte_m()
+    if 'd' in PARTE: parte_d()
+    if 'b' in PARTE: parte_b()
+    if 'c' in PARTE:
+        for n in TAB: b = E.load_asset('/Game/Roubo/Anim/' + n); b.modify(); E.save_loaded_asset(b, False); log('tabela', n, len(b.get_editor_property('sample_data')))
+    log('monta6 ok')
+except Exception: unreal.log_error('MAPA ' + traceback.format_exc())
+if os.environ.get('MAPA_SAIR'): unreal.SystemLibrary.quit_editor()

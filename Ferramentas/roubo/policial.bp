@@ -26,6 +26,7 @@ var Dir Vector
 var Antes Vector
 var Falas SoundWave[] = /Game/Roubo/Sons/voz_policia_m1_1|/Game/Roubo/Sons/voz_policia_m2_1|/Game/Roubo/Sons/voz_policia_joelho_m1|/Game/Roubo/Sons/voz_policia_joelho_m2|/Game/Roubo/Sons/voz_policia_fogo_m1|/Game/Roubo/Sons/voz_policia_fogo_m2|/Game/Roubo/Sons/voz_policia_xingado_m1|/Game/Roubo/Sons/voz_policia_xingado_m2|/Game/Roubo/Sons/voz_policia_preso_m1|/Game/Roubo/Sons/voz_policia_preso_m2
 var Tom int
+var Fem SkeletalMesh[] = /Game/Pessoas/Modelos/SKM_Police_Female_01
 var FerAte float
 comp Pistola StaticMeshComponent
 comp Clarao PointLightComponent
@@ -184,7 +185,7 @@ fn MiraPol ()
       (Rendering|SetVisibility G.Clarao false)
       (Pawn|Components|CharacterMovement|DisableMovement G.CharacterMovement)
       (Collision|SetActorEnableCollision self false)
-      (Components|Animation|PlayAnimation G.Mesh {obj:/Game/Roubo/Anim/MM_Death_Front_01_RB} false)
+      (if (== (Utilities|Array|FindItem G.Fem (Class|SkeletalMeshComponent|GetSkeletalMeshAsset G.Mesh)) 0) ($play G.Mesh {obj:/Game/Roubo/Anim/V6/A6_morre_F} false) (else ($play G.Mesh {obj:/Game/Roubo/Anim/V6/A6_morre} false)))
       (Actor|SetLifeSpan self 40.0))))
 
 (fn Xingado ()

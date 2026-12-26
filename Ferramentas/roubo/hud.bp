@@ -400,7 +400,7 @@ var MiR float = 11000
   (!Bloco 0.0 0.0 G.X G.Y "(R=0.0,G=0.0,B=0.0,A=1.0)")
   (!Texto (select (== m 1) "VOCÊ FOI PRESO" (select (== m 2) "VOCÊ FOI BALEADO" (select (== m 3) "VOCÊ SE AFOGOU" (select (== m 4) "VOCÊ FOI ATROPELADO" "VOCÊ EXPLODIU")))) (/ G.X 2.0) (- (/ G.Y 2.0) (* G.E 90.0)) 4.0 true "(R=0.9,G=0.05,B=0.04,A=1.0)")
   (!Texto (cat (select (== m 1) "Multa: R$ " (select (== m 2) "Hospital e multa: R$ " "Hospital: R$ ")) (num (@BP_Ladrao.Multa G.J))) (/ G.X 2.0) (+ (/ G.Y 2.0) (* G.E 20.0)) 1.6 true "(R=1.0,G=1.0,B=1.0,A=1.0)")
-  (if (<= m 2) (!Texto (select (@BP_Ladrao.Resistiu G.J) "Você resistiu: multa maior" "Você se rendeu: multa menor") (/ G.X 2.0) (+ (/ G.Y 2.0) (* G.E 65.0)) 1.2 true "(R=0.7,G=0.7,B=0.7,A=1.0)"))
+  (if (== m 1) (!Texto (select (@BP_Ladrao.Resistiu G.J) "Você resistiu: multa maior" "Você se rendeu: multa menor") (/ G.X 2.0) (+ (/ G.Y 2.0) (* G.E 65.0)) 1.2 true "(R=0.7,G=0.7,B=0.7,A=1.0)"))
   (if (and (== m 1) (@BP_Ladrao.Revista G.J)) (!Texto "Seu carro foi apreendido. Retire no serviço de reboque, ao lado da delegacia" (/ G.X 2.0) (+ (/ G.Y 2.0) (* G.E 110.0)) 1.25 true "(R=1.0,G=0.75,B=0.2,A=1.0)")))
 
 (fn Rapido (n ic t sub on)

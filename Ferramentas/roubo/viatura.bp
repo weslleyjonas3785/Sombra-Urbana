@@ -54,6 +54,12 @@ var VelB float
 var Encosta float
 var Desvio float
 var ProxBatida float
+;; motorista bravo: FreiaAte = pe no freio ate esta hora; XingaEm = hora de xingar; Xinga = m1, m2, f1, f2 (4 frases cada, sons/1_vozes.py voz_motorista)
+var FreiaAte float
+var XingaEm float
+var ProxSusto float
+var Fem SkeletalMesh[] = /Game/Pessoas/Modelos/SKM_Female_Adult_01|/Game/Pessoas/Modelos/SKM_Female_Adult_03|/Game/Pessoas/Modelos/SKM_Female_Adult_05|/Game/Pessoas/Modelos/SKM_Female_Adult_07
+var Xinga SoundWave[] = /Game/Roubo/Sons/voz_motorista_m1_0|/Game/Roubo/Sons/voz_motorista_m1_1|/Game/Roubo/Sons/voz_motorista_m1_2|/Game/Roubo/Sons/voz_motorista_m1_3|/Game/Roubo/Sons/voz_motorista_m2_0|/Game/Roubo/Sons/voz_motorista_m2_1|/Game/Roubo/Sons/voz_motorista_m2_2|/Game/Roubo/Sons/voz_motorista_m2_3|/Game/Roubo/Sons/voz_motorista_f1_0|/Game/Roubo/Sons/voz_motorista_f1_1|/Game/Roubo/Sons/voz_motorista_f1_2|/Game/Roubo/Sons/voz_motorista_f1_3|/Game/Roubo/Sons/voz_motorista_f2_0|/Game/Roubo/Sons/voz_motorista_f2_1|/Game/Roubo/Sons/voz_motorista_f2_2|/Game/Roubo/Sons/voz_motorista_f2_3
 var Jogad SkeletalMesh = /Game/Pessoas/Modelos/SKM_Male_Adult_08
 comp Motorista SkeletalMeshComponent
 comp Carona SkeletalMeshComponent
@@ -91,6 +97,8 @@ fn Explode ()
 fn Alarma ()
 fn ExpulsaMotorista ()
 fn Atropela ()
+fn Bravo (freia:float)
+fn Xingar ()
 ---
 (event EventBeginPlay
   (S.Rotas (Actor|GetAllActorsWithTag :Tag "RotaCarro"))
@@ -118,6 +126,8 @@ fn Atropela ()
     (Class|AudioComponent|SetPitchMultiplier (+ 0.7 (/ ($abs G.Vel) 1500.0)) G.Motor)
     (switch int G.Modo
       (:0 (!Olha) (!Atropela)
+        (if (> G.FreiaAte ($agora)) (S.VelAlvo 0.0))
+        (if (and (> G.XingaEm 0.0) (> ($agora) G.XingaEm)) (!Xingar))
         (if (and (not G.Policia) (and (not G.Coruja) (and (> (@BP_Ladrao.Noite G.Jog) 0.5) (> ($dist self G.Jog) 11000.0)))) (S.Modo 7) (S.Vel 0.0) (!Mostra false))
         (if (> ($dist self G.Jog) 18000.0) (!Recicla))
         (if (and G.Policia (and (or (and (@BP_Ladrao.Vermelha G.Jog) (@BP_Ladrao.Modo G.Jog)) (> (@BP_Ladrao.Crime G.Jog) ($agora))) (== (@BP_Ladrao.Procurado G.Jog) 0)))
@@ -151,7 +161,7 @@ fn Atropela ()
   (return (Spline|GetLocationAtDistanceAlongSpline G.Spl (Math|Float|%(Float) (+ d G.Comp) G.Comp) "World")))
 
 (fn Move (dt)
-  (S.Vel ($reto G.Vel G.VelAlvo dt (select (< G.VelAlvo G.Vel) 1000.0 (select (== G.Modo 1) 700.0 300.0))))
+  (S.Vel ($reto G.Vel G.VelAlvo dt (select (< G.VelAlvo G.Vel) (select (> G.FreiaAte ($agora)) 1900.0 1000.0) (select (== G.Modo 1) 700.0 300.0))))
   (S.Dist (Math|Float|%(Float) (+ G.Dist (* G.Vel dt)) G.Comp))
   (S.Desvio ($reto G.Desvio G.Encosta dt 130.0))
   (bind fr (!NaCurva (+ G.Dist G.Meio)))
@@ -328,12 +338,27 @@ fn Atropela ()
   (if (> G.Vel 330.0)
     (bind q (Math|Transform|InverseTransformLocation (Transformation|GetActorTransform self) ($loc G.Jog)))
     (if (and (and (> (.x q) 0.0) (< (.x q) (+ (.x G.Ext) (+ 40.0 (* G.Vel 0.12))))) (and (< ($abs (.y q)) (+ (.y G.Ext) 25.0)) (< ($abs (.z q)) 210.0)))
-      (@BP_Ladrao!Atropelado G.Jog self G.Vel))
+      (if (== (@BP_Ladrao.CaidoAte G.Jog) 0.0) (@BP_Ladrao!Atropelado G.Jog self G.Vel) (if (== G.Modo 0) (!Bravo 5.5)))
+      ;; quase atropelou: freia, buzina e as vezes xinga
+      (elif (and (and (== G.Modo 0) (> ($agora) G.ProxSusto)) (and (and (> (.x q) 0.0) (< (.x q) (+ (.x G.Ext) (* G.Vel 0.9)))) (and (< ($abs (.y q)) (+ (.y G.Ext) 45.0)) (< ($abs (.z q)) 210.0)))) (!Bravo 1.2)))
     (if (== G.Modo 1)
       (for p (@BP_Ladrao.Pessoas G.Jog)
         (if (< ($dist p self) 420.0)
           (bind r (Math|Transform|InverseTransformLocation (Transformation|GetActorTransform self) ($loc p)))
           (if (and (> (.x r) 0.0) (< ($abs (.y r)) (+ (.y G.Ext) 20.0))) (@BP_Pedestre!Atropelado p self G.Vel)))))))
+
+;; pe no freio, buzina e, logo depois, o xingamento com a voz de quem dirige
+(fn Bravo (freia)
+  (S.FreiaAte (+ ($agora) freia)) (S.ProxSusto (+ ($agora) 9.0)) (S.VelAlvo 0.0)
+  ($snd {som:freada} ($loc)) ($snd {som:buzina} ($loc))
+  (if (and (not G.Policia) (or (> freia 2.0) (< ($rf 0.0 1.0) 0.6))) (S.XingaEm (+ ($agora) 0.9))))
+
+(fn Xingar ()
+  (S.XingaEm 0.0)
+  (bind mulher (>= (Utilities|Array|FindItem G.Fem (Class|SkeletalMeshComponent|GetSkeletalMeshAsset G.Motorista)) 0))
+  (S.TmpI (+ (select mulher 8 0) (+ (* 4 (% ($ri 0 99) 2)) ($ri 0 3))))
+  (if (< ($dist self G.Jog) 2500.0) (@BP_Ladrao=FalaAte (+ ($agora) 3.2) G.Jog))
+  ($snd (@BP_Ladrao!Vz G.Jog ($get G.Xinga G.TmpI)) (+ ($loc) ($vec 0.0 0.0 120.0))))
 
 ;; ---------------------------------------------------------------- estado do carro: guardar, nascer, estragar, explodir
 (fn Mostra (sim) ($some self (not sim)) ($col self sim))

@@ -42,7 +42,7 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Vida, estamina, cair no "limbo" | `jogador.bp`: `Ferir`, `Limbo` | `BP_Ladrao` | `nado` |
 | Nadar e se afogar | `jogador.bp`: `Agua`, `AguaEm` | `BP_Ladrao` | `nado` |
 | Agachar (C), barulho, orelha | `jogador.bp`: `Agacha`, `Furtivo`, `AchaOuvinte`, `Escutado`; quem ouve em `pessoa.bp`: `Ouve`, `Estranha` | `BP_Ladrao`, `BP_Pedestre` | `furtivo` |
-| Agachado sem arma (parado e andando) | `personagens/ue_15_agachado.py -Editor` (`POSES`) | `Roubo/Anim/Mocap/A_j_agacha*` | `agacha_pose` |
+| Agachado sem arma (animação que o usuário mandou) | `personagens/fab_do_usuario/andar_agachado.fbx`, `personagens/ue_17_monta6.py` (`agachado`) | `Roubo/Anim/V6/A6_agacha*` | `passos6` |
 | Quanto rende roubar quieto ou ser ouvido | `jogador.bp`: `Saque` | `BP_Ladrao` | `furtivo` |
 | Espaços da mochila (15, 25, 45) e quanto cada coisa ocupa | `jogador.bp`: `Mochila`, `EspNome`, `EspTam`, `Guarda`, `Conta`; tela do Tab em `hud.bp`: `Inventario` (fileiras de 5) | `BP_Ladrao`, `BP_MapaHUD` | `condominio` |
 | Dinheiro em maços de até 260 mil na mochila (saldo só aparece no notebook) | `jogador.bp`: `Macos`, `Conta`, `Guarda`; tela em `hud.bp`: `Inventario`, `Loja` | `BP_Ladrao`, `BP_MapaHUD` | `dinheiro` |
@@ -105,7 +105,7 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Quem abre guarda-chuva | `pessoa.bp`: `MexeGC`, `AbreGC`; pose: `$env:POSES='guarda'` em `personagens/ue_4_acoes.py` | `BP_Pedestre` | `chuvas` |
 | Céu: nuvens e estrelas | `mapa/ue_8_ceu.py -Editor` (`COBRE`) | `Roubo/Fx/M_Nuvens` | `chuvas` |
 | Altura de quem está sentado nos carros | `cidade/5_tetos.py` (Python comum) e `cidade/5_bancos.py -Editor` (`FOLGA`) | nível | `carro` |
-| Tom e nitidez das vozes (mulher mais aguda, homem mais grave) | `sons/2_nitidez.py`, entre `1_vozes.py` e `3_importar.py` | `Sons` | `ligacao` |
+| Vozes naturais (nunca mudar o tom da gravação pronta: fica robótico) | `sons/1_vozes.py` (`TIMBRE` muda só a voz de referência); `sons/2_nitidez.py` só limpa o grave e iguala a altura | `Sons` | `ligacao` |
 | Vozes mais altas, ouvidas de mais longe, e cidade mais baixa quando alguém fala | `sons/4_volumes.py` (`voz_`), `sons/3_importar.py` (`ALCANCE`; `$env:SO='NADA'` muda só o alcance), `jogador.bp`: `Vitais` (`Abafa`); `sons/5_clareza.py` mede a clareza com o Whisper | `Sons`, `BP_Ladrao` | `v5` |
 | Becos, portas dos fundos, casas, cofre do banco, moitas, desmanche | `roubo/3_becos.py -Editor` | nível | `loja`, `banco`, `casa` |
 
@@ -119,7 +119,10 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Árvores, palmeiras, moitas, balanço do vento | `mapa/arvores.py` e `mapa/ue_6_arvores.py -Editor` | |
 | Pés no chão e joelho na calçada | `personagens/ue_5_pes.py -Editor` | |
 | Poses e animações próprias (agachar, nadar, comer...) | `personagens/ue_4_acoes.py`: `$env:POSES='nome'` | |
-| Movimentos do jogador sem arma e com arma (parado, andar, correr, agachar) | `personagens/ue_9_mocap.py -Editor`; velocidades em `roubo/jogador.bp`: `Jogando` (SetMaxWalkSpeed) | teste `movimento` |
+| Andar, correr, agachar, mirar parado, correr armado, recarregar, morrer | arquivos do usuário em `personagens/fab_do_usuario/*.fbx`; traz com `ue_16_mov6.py -Editor` (`$env:PARTE16='u'`, `$env:SOU='nome'` só um); monta com `ue_17_monta6.py -Editor` (`$env:PARTE`: `a` monta, `d` morte, `b` liga nas tabelas, depois `c` em outra rodada); velocidades em `roubo/jogador.bp`: `vq` | teste `passos6`, `movimento` |
+| Atropelado: cai, rola e levanta (4,85 s); morre atropelado | `ue_17_monta6.py` (`QUEDA`); `jogador.bp` e `pessoa.bp`: `Atropelado`, `CaidoAte`, `EmpQ` | teste `atropela` |
+| Carro freia, buzina e o motorista xinga | `viatura.bp`: `Atropela`, `Bravo`, `Xingar`; frases em `sons/1_vozes.py` (`voz_motorista`) | teste `atropela` |
+| Armas do jogo: pistola, escopeta, fuzil de assalto (a posição 3, submetralhadora, foi retirada; jogo salvo antigo recebe o fuzil) | `jogador.bp`: `NomeArma`, `PNome`, `IdLinha`, `CarregaJogo`; `2_blueprints.py`: `ARS` | teste `passos6`, `armas6` |
 | Chuva: brilho, vento, respingo, não molhar embaixo de telhado | `mapa/ue_7_chuva.py -Editor`; quem liga e move: `roubo/mundo.bp`: `Clima`, `Telhado` | teste `chuva` |
 | Rodas dos carros do mapa depois de mudar `modelos/pronto/medidas.json` | `cidade/4_rodas.py -Editor` | teste `carro` |
 | Som de fundo (rua, gente, restaurante, loja) | `sons/2b_ambientes.py` (rode depois de `2_efeitos.py`) | depois `3_importar.py` |

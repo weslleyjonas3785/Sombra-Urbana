@@ -1,0 +1,105 @@
+{
+ "andar_agachado_Anim_mixamo_com_RB": [
+  122.3,
+  1.03,
+  34.6
+ ],
+ "andar_agachado_Anim_Take_001_RB": [
+  0.0,
+  3.33,
+  -4.9
+ ],
+ "Q_arma_F_Pistol": [
+  224.0
+ ],
+ "Q_arma_B_Pistol": [
+  158.3
+ ],
+ "Q_arma_LL_Pistol": [
+  345.2
+ ],
+ "Q_arma_RR_Pistol": [
+  345.4
+ ],
+ "Q_arma_FL_Pistol": [
+  209.6
+ ],
+ "Q_arma_FR_Pistol": [
+  209.6
+ ],
+ "Q_arma_BL_Pistol": [
+  158.5
+ ],
+ "Q_arma_BR_Pistol": [
+  158.4
+ ],
+ "Q_arma_F_Rifle": [
+  224.0
+ ],
+ "Q_arma_B_Rifle": [
+  156.8
+ ],
+ "Q_arma_LL_Rifle": [
+  341.9
+ ],
+ "Q_arma_RR_Rifle": [
+  341.9
+ ],
+ "Q_arma_FL_Rifle": [
+  207.7
+ ],
+ "Q_arma_FR_Rifle": [
+  207.7
+ ],
+ "Q_arma_BL_Rifle": [
+  157.0
+ ],
+ "Q_arma_BR_Rifle": [
+  156.9
+ ],
+ "U_andar_agachado": [
+  122.3,
+  1.03,
+  34.6
+ ],
+ "U_andar": [
+  134.3,
+  1.17,
+  -1.2
+ ],
+ "U_correr": [
+  379.2,
+  0.73,
+  31.1
+ ],
+ "U_fuzil_corre": [
+  372.3,
+  0.67,
+  36.4
+ ],
+ "U_fuzil_parado": [
+  0,
+  2.83,
+  -3.8
+ ],
+ "U_pistola_agachado": [
+  0,
+  3.8,
+  -0.2
+ ],
+ "U_pistola_corre": [
+  271.6,
+  0.73,
+  13.1
+ ],
+ "U_recarrega": [
+  0,
+  3.3,
+  -4.6
+ ],
+ "U_morre_costas": [
+  0,
+  2.97,
+  23.6
+ ]
+}

@@ -676,7 +676,7 @@ medida_mao = {}
 
 def mao():
     """fotos de perto de cada arma na mao do jogador, dos dois lados, mirando"""
-    yield from comeca(True, 1); [p.set_actor_tick_enabled(False) for p in list(g('Pessoas')) + list(g('Viaturas'))]; vai(chao(640, 212)); PC.set_control_rotation(unreal.Rotator(0, -4, 0)); yield 1; nomes = {1: 'pistola', 2: 'escopeta', 3: 'smg', 4: 'fuzil'}
+    yield from comeca(True, 1); [p.set_actor_tick_enabled(False) for p in list(g('Pessoas')) + list(g('Viaturas'))]; vai(chao(640, 212)); PC.set_control_rotation(unreal.Rotator(0, -4, 0)); yield 1; nomes = {1: 'pistola', 2: 'escopeta', 4: 'fuzil'}
     for n in nomes:
         yield from pega_arma(n); yield .5; baixa('DIR'); yield 1.2; poe_var('Procurado', 0); poe_var('Crime', -1.0); h = osso('Bip01-R-Hand'); o = J.get_actor_forward_vector(); s = J.get_actor_right_vector(); z = unreal.Vector(0, 0, 1); c0 = J.get_component_by_class(unreal.SkeletalMeshComponent); td, te_ = (c0.get_socket_transform(b, unreal.RelativeTransformSpace.RTS_WORLD) for b in ('Bip01-R-Hand', 'Bip01-L-Hand')); re_ = unreal.MathLibrary.make_relative_transform(te_, td); q_ = re_.rotation if isinstance(re_.rotation, unreal.Quat) else re_.rotation.quaternion(); medida_mao[{1: 'pistola', 2: 'escopeta', 3: 'submetralhadora', 4: 'fuzil'}[n]] = (re_.translation.to_tuple(), (q_.x, q_.y, q_.z, q_.w)); json.dump(medida_mao, open('E:/jogo da Unreal engine de roubar/Ferramentas/testes/medida_mao.json', 'w')); lon = 62 if n == 1 else 95; c = h + o * (0 if n == 1 else 14)
         for i, k in enumerate((s * lon + z * 8, s * -lon + z * 12 + o * 20)): v = foto_de(c + k, c); yield .3; yield from foto('mao_%d_%d' % (n, i)); v()
@@ -798,6 +798,75 @@ def v5():
     abertos = lambda: sum(g('GC', x) for x in todos(PED)); chama('PoeChuva', 1.0, o=M); yield 3; diz('chovendo: guarda-chuvas', abertos()); chama('PoeChuva', 0.0, o=M); yield 5; b = [x for x in todos(PED) if g('GC', x)]; diz('parou: abertos', len(b), 'estados', [g('Estado', x) for x in b][:10])
 
 
+def atropela():
+    """atropelamento: jogador cai, rola, levanta; carro freia, buzina e xinga; pedestre idem; e a morte"""
+    yield from comeca(False); chama('PoeChuva', 0.0, o=mundo())
+    def fotos(alvo, n, ts, t0):
+        for t in ts:
+            while time.time() - t0 < t: yield 0
+            c = alvo.get_actor_location(); d = alvo.get_actor_right_vector(); v_ = foto_de(c + d * 420 + V0(0, 0, 120), c + V0(0, 0, -40)); yield .1
+            diz('%s %.1fs cabeca %.0f quadril %.0f' % (n, t, osso('Bip01-Head', alvo).z - c.z + 90, osso('Bip01-Pelvis', alvo).z - c.z + 90)); yield from foto('at_%s_%d' % (n, int(t * 10))); v_()
+    def tem(c):
+        try: g('XingaEm', c); return True
+        except Exception: return False
+    c = next(x for x in sorted(todos(CAR), key=dist) if g('Modo', x) == 0 and not g('Policia', x) and g('Vel', x) > 700)
+    f = c.get_actor_forward_vector(); vm = g('Vel', c); vai(c.get_actor_location() + f * 330, 60); t0 = time.time()      # bem na frente: nao da tempo de frear
+    while time.time() - t0 < 6 and g('CaidoAte') == 0: yield 0
+    q0 = J.get_actor_location()
+    t0 = time.time(); diz('jogador atropelado', g('CaidoAte') > 0, 'carro vinha a %.0f' % vm, 'vida %.0f' % g('Vida'), 'freia por %.1f' % (g('FreiaAte', c) - g('Agora')) if tem(c) else '', 'xinga', tem(c) and g('XingaEm', c) > 0)
+    yield from fotos(J, 'jog', (.4, .9, 1.5, 2.6, 3.8, 4.6), t0); diz('carro agora a %.0f' % g('Vel', c), 'xingou', tem(c) and g('XingaEm', c) == 0)
+    while time.time() - t0 < 5.6: yield 0
+    diz('rolou %.0f cm' % (J.get_actor_location() - q0).length(), 'caido', g('CaidoAte')); a = J.get_actor_location(); yield from anda(1.2); diz('anda depois: %.0f cm' % (J.get_actor_location() - a).length())
+    for w, nome in ((False, 'homem'), (True, 'mulher')):
+        for morre in (False, True):
+            p = next(x for x in sorted(todos(PED), key=dist) if g('Mulher', x) == w and not g('Interno', x) and g('Vida', x) > 0 and g('Estado', x) == 0); vai(p.get_actor_location() + V0(700, 0, 0)); yield .3
+            if morre: p.set_editor_property('Vida', 1.0, unreal.PropertyAccessChangeNotifyMode.NEVER)
+            t0 = time.time(); chama('Atropelado', c, 900.0, o=p); yield .05; diz(nome, 'morre' if morre else 'vive', 'estado', g('Estado', p), 'vida %.0f' % g('Vida', p))
+            yield from fotos(p, nome + ('_m' if morre else ''), (.6, 1.4, 3.0) if morre else (.6, 1.4, 3.6), t0)
+            while time.time() - t0 < 5.4: yield 0
+            diz(nome, 'depois: estado', g('Estado', p))
+    poe_var('Vida', 1.0); t0 = time.time(); chama('Atropelado', c, 1200.0); yield .1; yield from fotos(J, 'jog_morte', (.8, 1.8, 2.6), t0); diz('vida', g('Vida'), 'fase', g('FasePrisao'))
+
+
+def passos6():
+    """as animacoes que o usuario mandou: parado, andando, correndo, agachado, com arma, recarregando"""
+    yield from comeca(False); vai(chao(640, 212)); PC.set_control_rotation(unreal.Rotator(0, -10, 0)); yield 1.2
+    def lado(n): c = J.get_actor_location(); v_ = foto_de(c + J.get_actor_right_vector() * 330 + J.get_actor_forward_vector() * 120 + V0(0, 0, 20), c + V0(0, 0, -10)); yield .1; yield from foto('p6_' + n); v_()
+    def move(n, tecla=None):
+        if tecla: baixa(tecla)
+        yield from anda(1.5); v = J.get_velocity(); diz(n, 'velocidade %.0f' % math.hypot(v.x, v.y)); d = J.get_actor_forward_vector(); c = J.get_actor_location(); v_ = foto_de(c + J.get_actor_right_vector() * 380 + d * 150, c + d * 60); t1 = time.time()
+        unreal.SystemLibrary.execute_console_command(W, 'shot showui'); diz('FOTO p6_' + n)
+        while time.time() - t1 < .5: J.add_movement_input(d, 1.0); yield 0
+        v_()
+        if tecla: solta(tecla)
+        yield .5
+    yield from lado('parado'); yield from move('anda'); yield from move('corre', 'SHIFT'); yield from aperta('C'); yield .7; yield from lado('agachado'); yield from move('agachado_anda'); yield from aperta('C'); yield .6
+    chama('Trapaca'); yield from aperta('G', 1.0); yield 6.4
+    for n, k in ((1, 'pistola'), (2, 'escopeta'), (4, 'fuzil')):
+        yield from pega_arma(n); yield .8; diz('arma', g('Arma')); yield from lado(k); yield from move(k + '_corre', 'SHIFT')
+        baixa('DIR'); yield .9; yield from lado(k + '_mira'); solta('DIR'); yield .3
+        q = list(g('Pente')); q[n] = 1; poe_var('Pente', q); yield from aperta('R'); yield .9; diz('recarregando', g('Recarregando')); yield from lado(k + '_recarrega'); yield 2
+        if n == 1: yield from aperta('C'); yield .7; yield from lado('pistola_agachado'); yield from aperta('C'); yield .5
+
+
+def armas6():
+    """so pistola, escopeta e fuzil: loja, internet, jogo salvo antigo com submetralhadora; e a morte com tiro"""
+    yield from comeca(False, rico=False); poe_var('Dinheiro', 200000); poe_var('Mochila', 45)
+    for loja in (2, 14):
+        poe_var('Loja', loja); chama('MudaTela', 5); yield .5; ls = [str(x) for x in g('Linhas')]; diz('loja', loja, ls); yield from foto('a6_loja%d' % loja)
+        if loja == 2:
+            for i in range(len(ls)): chama('IdLinha', i)
+            chama('Clica', 2); yield .4; diz('comprou a linha 3:', list(g('Tem')), g('Aviso')); chama('Clica', 0); yield .3; chama('Clica', 3); yield .3; diz('pistola e municao', list(g('Tem')), list(g('Reserva')))
+    chama('MudaTela', 1); yield .3
+    poe_var('Tem', [True, True, False, True, False]); poe_var('Reserva', [0, 10, 0, 50, 7]); poe_var('Pente', [0, 12, 6, 30, 30]); poe_var('Encomenda', [7]); chama('SalvaJogo', False); yield .5
+    chama('CarregaJogo'); yield 1; diz('jogo antigo: tem', list(g('Tem')), 'reserva', list(g('Reserva')), 'encomenda', list(g('Encomenda')), 'rapido', g('RapArma'))
+    vai(chao(640, 212)); yield 1; poe_var('Colete', 0.0); c = J.get_actor_location(); d = J.get_actor_right_vector(); v_ = foto_de(c + d * 420 + J.get_actor_forward_vector() * 60 + V0(0, 0, 60), c + J.get_actor_forward_vector() * 60 + V0(0, 0, -40)); chama('FerirPor', 500.0, 2); t0 = time.time()
+    for k in (.3, .9, 1.5, 2.1, 2.8, 4.2):
+        while time.time() - t0 < k: yield 0
+        yield from foto('a6_morte_%d' % (k * 10))
+    v_(); yield 6.5; diz('depois do hospital: vida %.0f fase %d tem' % (g('Vida'), g('FasePrisao')), list(g('Tem')))
+
+
 def foto_de(de, para):
     ML = unreal.MathLibrary; c = [a for a in G.get_all_actors_with_tag(W, 'CameraMenu')][0]; c.root_component.set_mobility(unreal.ComponentMobility.MOVABLE)
     c.set_actor_location(de, False, True); c.set_actor_rotation(ML.find_look_at_rotation(de, para), True); PC.set_view_target_with_blend(c, 0.0)
@@ -823,9 +892,11 @@ def assalto():
     diz('itens', list(g('ItNome')), list(g('GrNome'))); d = coisa_em(2, local(B, 9, 10.3, 2.2), 2.0); vai(local(B, 9.5, 9.0, z)); olha(local(B, 9.5, 12)); yield .8; diz('porta', g('Nome', d), g('Trancada', d)); estado('corredor'); yield from aperta('E'); yield 1; yield from espera_acao(); yield 1.6; diz('porta trancada', g('Trancada', d), 'aberta', g('Aberta', d))
     if not g('Aberta', d): yield from aperta('E')
     yield 1.6; yield from caminha([(9.5, 11.8), (9.3, 14.6), (7.0, 14.6), (6.6, 12.6)], B, z); olha(local(B, 4, 12.4)); yield .7; estado('cofre'); yield from foto('a_corredor'); yield from aperta('E'); yield 2; yield from foto('a_instala'); yield from espera_acao(30); st('broca'); vai(local(B, 7.2, 13.6, z)); olha(local(B, 4.8, 12.4, 1)); yield 1; cc = J.get_actor_location(); vai(local(B, 0, 0, z)); fc = foto_de(local(B, 7.0, 13.9, 2.7), local(B, 4.9, 12.4, 2.3)); yield .5; yield from foto('a_faiscas'); yield .7; yield from foto('a_faiscas2'); fc()
-    vai(local(B, 0, 0, z)); con('slomo 5'); t0 = time.time()
+    vai(local(B, 0, 0, z)); olha(local(B, 0, 8)); yield .3; yield from aperta('F'); yield .5; con('slomo 5'); t0 = tf = time.time(); visto = False
     while g('Furando') and time.time() - t0 < 60:
         if g('Controle', A_) < 60: [chama('Rende', 100.0, o=A_)]
+        if time.time() - tf > 2: tf = time.time(); yield from aperta('F')
+        if g('Procurado') and not visto: visto = True; diz('DENUNCIA fase %d controle %.0f quadro %.3f s aviso "%s"' % (g('Fase', A_), g('Controle', A_), unreal.GameplayStatics.get_world_delta_seconds(W), g('Aviso')), [(g('Estado', p), g('Banco', p), round(dist(p))) for p in todos(PED) if g('Estado', p) in (3, 4) and dist(p) < 90][:8], 'viaturas', [round(dist(c)) for c in todos(CAR) if g('Policia', c) and dist(c) < 90])
         yield .1
     con('slomo 1'); yield .4; st('cofre abriu'); yield from foto('a_cofre_aberto'); vai(local(B, 2.6, 14.0, z)); olha(local(B, -3, 11.5), -14); yield 1.5; yield from foto('a_dinheiro'); con('slomo 8')
     t0 = time.time()

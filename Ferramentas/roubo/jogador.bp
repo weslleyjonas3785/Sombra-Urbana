@@ -4,7 +4,7 @@
 ;; Espacos rapidos: 1 pistola  2 arma longa (RapArma)  3 comida ou agua (RapCom)  4 curativo (RapCura). Tela 11: mochila (Tab), arrastar com o mouse chama PoeRapido
 ;; Tela: 10 porta-malas aberto   9 fios da ligacao direta   Motivo: 1 preso 2 baleado 3 afogado 4 atropelado 5 explosao
 ;; Tela: 0 inicial  1 jogando  2 ajustes  3 pausa  4 bolso da vitima  5 loja  6 escurecida (preso/ferido)  7 mapa  8 creditos
-;; Arma: 0 nenhuma  1 pistola  2 escopeta  3 submetralhadora  4 fuzil       Forca: 0 nada  1 ordem de parar  2 policia atira
+;; Arma: 0 nenhuma  1 pistola  2 escopeta  3 (retirada: era a submetralhadora)  4 fuzil de assalto       Forca: 0 nada  1 ordem de parar  2 policia atira
 classe BP_Ladrao : /Game/ThirdPerson/Blueprints/BP_ThirdPersonCharacter
 teclas E=E G=G R=R Q=Q F=F M=M Bolsa=Tab Agacha=C Pausa=P Um=One Dois=Two Tres=Three Quatro=Four Cinco=Five Zero=Zero Tiro=LeftMouseButton Mira=RightMouseButton Corre=LeftShift Frente=W Tras=S Esq=A Dir=D Freio=SpaceBar Esc=Escape
 var PC PlayerController
@@ -31,7 +31,7 @@ var Tem bool[] = true|false|false|false|false
 var Pente int[] = 0|12|6|30|30
 var Reserva int[] = 0|0|0|0|0
 var CapPente int[] = 0|12|6|30|30
-var NomeArma string[] = Sem arma|Pistola|Escopeta|Submetralhadora|Fuzil
+var NomeArma string[] = Sem arma|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto
 var Dano float[] = 0|34|17|24|40
 var Cadencia float[] = 1|0.24|0.95|0.085|0.115
 var Abertura float[] = 0|0.7|4.2|1.7|1.1
@@ -70,7 +70,7 @@ var GrNome string[]
 var GrTam int[]
 var GrId int[]
 var GrQt int[]
-var Curto string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Submetralhadora|Fuzil|Munição|Colete|Bandagem|Sanduíche|Água|Energético|Livro|Bancada|-|-|-|-|-|-|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|X-bacon|Batata frita|Refrigerante|Suco|Café|Colete médio|Colete pesado
+var Curto string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Fuzil|Fuzil|Munição|Colete|Bandagem|Sanduíche|Água|Energético|Livro|Bancada|-|-|-|-|-|-|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|X-bacon|Batata frita|Refrigerante|Suco|Café|Colete médio|Colete pesado
 ;; onde a mochila esta: 0 costas 1 mao esquerda 2 no chao. Cena = virar bandido (Acao 20) ou guardar a touca (21); Furt = andando furtivo
 var MocOnde int = -1
 var PosMoc Vector[]
@@ -166,7 +166,7 @@ var Cheia bool = false
 var Jogou bool
 var CamMenu Actor
 var Qtd int[] = 0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
-var PNome string[] = Gazua (abre quase tudo, mas demora)|Furadeira (caixa, cofre pequeno e porta reforçada)|Alicate corta-aço (cadeado)|Broca gigante (cofre do banco)|Peças de metal (para a bancada)|Pistola|Escopeta|Submetralhadora|Fuzil|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico (cura tudo)|Maçarico (o mais rápido para caixas e cofres)|Chave de cofre|Algemas (prender quem se rendeu)|Hambúrguer|X-bacon|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)
+var PNome string[] = Gazua (abre quase tudo, mas demora)|Furadeira (caixa, cofre pequeno e porta reforçada)|Alicate corta-aço (cadeado)|Broca gigante (cofre do banco)|Peças de metal (para a bancada)|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico (cura tudo)|Maçarico (o mais rápido para caixas e cofres)|Chave de cofre|Algemas (prender quem se rendeu)|Hambúrguer|X-bacon|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)
 var PPreco int[] = 60|900|350|8000|40|1500|3200|4500|7000|250|1200|80|25|8|30|1800|2500|9000|14000|28000|60000|900|2600|320|1400|0|150|28|42|18|10|14|7|2400|4200
 ;; produto que a loja vende alem da faixa LojaIni a LojaFim (-1 = nenhum)
 var ExtraI int = -1
@@ -195,6 +195,10 @@ var NivelAgua float
 var PassoD float
 var SonsPasso SoundWave[] = /Game/Roubo/Sons/passo_1|/Game/Roubo/Sons/passo_2|/Game/Roubo/Sons/passo_3|/Game/Roubo/Sons/passo_4|/Game/Roubo/Sons/passo_5|/Game/Roubo/Sons/passo_6
 var CaidoAte float
+;; Apagou: a tela ja escureceu depois da morte (so depois que ele cai)
+var Apagou bool
+;; EmpQ: para onde o carro jogou o jogador; ele rola nessa direcao no comeco da queda
+var EmpQ Vector
 var TmpI int
 var ProxPapo float
 ;; FalaAte: tem alguem falando perto do jogador ate esta hora; Abafa: quanto a cidade abaixa enquanto isso
@@ -476,6 +480,7 @@ fn VoltaCarro ()
   (S.TelaQ G.Tela)
   (if (and (== G.Tela 0) (not G.Abriu)) (S.Abriu true) (!HoraMenu))
   (!LeTeclas)
+  (if (> G.CaidoAte 0.0) (S.aE false) (S.aR false) (S.aF false) (S.aUm false) (S.aDois false) (S.aTres false) (S.aQuatro false) (S.aZero false) (S.sG false) (S.sQ false))
   (if G.aEsc (S.aPausa true))
   (if G.aPausa (if (== G.TelaQ 2) (!SalvaAjustes) (!MudaTela (select G.Jogou 3 0))) (if (== G.TelaQ 8) (!MudaTela 0)))
   (!Camera DeltaSeconds)
@@ -582,7 +587,7 @@ fn VoltaCarro ()
         (:Default
           (for id (range ($get G.LojaIni G.Loja) (+ ($get G.LojaFim G.Loja) 1))
             (bind ja (!Ja id))
-            (!Linha (cat ($get G.PNome id) (select ja "   comprado" (cat "   R$ " (num ($get G.PPreco id)) (select (> (!Tenho id) 0) (cat "   tem " (num (!Tenho id))) ""))))))
+            (if (!= id 7) (!Linha (cat ($get G.PNome id) (select ja "   comprado" (cat "   R$ " (num ($get G.PPreco id)) (select (> (!Tenho id) 0) (cat "   tem " (num (!Tenho id))) "")))))))
           (!Extras G.Loja)
           (for q G.ExtraIs (!Linha (cat ($get G.PNome q) "   R$ " (num ($get G.PPreco q)) (select (> (!Tenho q) 0) (cat "   tem " (num (!Tenho q))) "")))))))
 
@@ -677,8 +682,12 @@ fn VoltaCarro ()
   (!Passos dt)
   (!Furtivo dt)
   (!Cameras dt)
-  (if (and (> G.CaidoAte 0.0) (> G.Agora G.CaidoAte))
-    (S.CaidoAte 0.0) (Input|ResetIgnoreMoveInput G.PC) (!PoeAnim))
+  ;; atropelado: 4.85 s = cai e rola (ate 1.5 s), fica no chao e levanta (animacao de personagens/ue_17_monta6.py, QUEDA)
+  (if (> G.CaidoAte 0.0)
+    (bind rola (/ (- (- G.CaidoAte G.Agora) 3.35) 1.5))
+    (if (> rola 0.0) ($go self (+ ($loc) (* G.EmpQ (* dt rola))) true))
+    (if (and (> G.Agora G.CaidoAte) (== G.FasePrisao 0))
+      (S.CaidoAte 0.0) (Input|ResetIgnoreMoveInput G.PC) (!PoeAnim)))
   ;; com a policia atras (procurado) nao da para sair do modo roubo
   (if (and (and G.sG (not G.GTrava)) (and G.Modo (and (> G.Procurado 0) (== G.Acao 0))))
     (S.GTrava true) (S.SeguraG 0.0) (S.Barra 0.0) (!Avisa "A polícia está atrás de você. Despiste antes de tirar a máscara"))
@@ -701,12 +710,12 @@ fn VoltaCarro ()
     (if G.aTres (!UsaRapido 3))
     (if G.aQuatro (!UsaRapido 4)))
   ;; mirar e atirar
-  (bind quer (and G.sMira (and G.Modo (and (> G.Arma 0) (and (not G.Rendido) (and (== G.Acao 0) (and (not G.Escondido) (and (not G.Recarregando) (not G.RodaAberta)))))))))
+  (bind quer (and (and G.sMira (== G.CaidoAte 0.0)) (and G.Modo (and (> G.Arma 0) (and (not G.Rendido) (and (== G.Acao 0) (and (not G.Escondido) (and (not G.Recarregando) (not G.RodaAberta)))))))))
   (if (!= quer G.Mirando)
     (S.Mirando quer)
     (if (and G.Agachado quer) (!PoeAnim))
     (Variables|Pawn|SetUseControllerRotationYaw G.Mirando))
-  (S.Firme (or quer (and (and (> G.Arma 0) (and G.Modo (and (not G.Rendido) (not G.Escondido)))) (and (and (not G.Nadando) (and (== G.Acao 0) (not G.Agachado))) (not (and G.sCorre (> G.Folego 4.0)))))))
+  (S.Firme (or quer (and (and (> G.Arma 0) (and (and G.Modo (== G.CaidoAte 0.0)) (and (not G.Rendido) (not G.Escondido)))) (and (and (not G.Nadando) (and (== G.Acao 0) (not G.Agachado))) (not (and G.sCorre (> G.Folego 4.0)))))))
   (Class|CharacterMovementComponent|SetOrientRotationtoMovement (not G.Firme) G.CharacterMovement)
   (Class|CharacterMovementComponent|SetUseControllerDesiredRotation G.Firme G.CharacterMovement)
   (if (and G.Mirando (and (> G.Agora G.ProxTiro) (or G.aTiro (and G.sTiro (Utilities|Array|Get(acopy) G.Auto G.Arma)))))
@@ -721,7 +730,7 @@ fn VoltaCarro ()
     (Utilities|Array|SetArrayElem G.Pente G.Arma (+ (Utilities|Array|Get(acopy) G.Pente G.Arma) (Math|Float|Truncate G.MelhorD)))
     (Utilities|Array|SetArrayElem G.Reserva G.Arma (- (Utilities|Array|Get(acopy) G.Reserva G.Arma) (Math|Float|Truncate G.MelhorD)))
     (!PoeAnim))
-  (bind vq (select G.Mirando 190.0 (select G.Agachado (select (> G.Arma 0) 200.0 165.0) (select G.Carregando 210.0 (select (and G.sCorre (> G.Folego 4.0)) 600.0 (select (> G.Arma 0) 400.0 335.0))))))
+  (bind vq (select G.Mirando 190.0 (select G.Agachado (select (> G.Arma 0) 200.0 165.0) (select G.Carregando 210.0 (select (and G.sCorre (> G.Folego 4.0)) (select (== G.Arma 0) 520.0 (select (== G.Arma 1) 420.0 480.0)) (select (> G.Arma 0) 210.0 200.0))))))
   (bind va ($tam (Transformation|GetVelocity self)))
   (S.VelQ (select (< va 15.0) ($min vq 170.0) ($min vq (Math|Interpolation|FInterpTo G.VelQ (+ vq 12.0) dt 3.2))))
   (Class|CharacterMovementComponent|SetMaxWalkSpeed G.VelQ G.CharacterMovement)
@@ -845,8 +854,7 @@ fn VoltaCarro ()
   (if (== G.Arma 0) (Components|SkeletalMesh|SetAnimInstanceClass G.Mesh {cls:/Game/Roubo/Anim/ABP_Unarmed_RB})
     (elif (== G.Arma 1) (Components|SkeletalMesh|SetAnimInstanceClass G.Mesh {cls:/Game/Roubo/Anim/ABP_TP_Pistol_RB})
       (elif (== G.Arma 2) (Components|SkeletalMesh|SetAnimInstanceClass G.Mesh {cls:/Game/Roubo/Anim/ABP_TP_Escopeta_RB})
-        (elif (== G.Arma 3) (Components|SkeletalMesh|SetAnimInstanceClass G.Mesh {cls:/Game/Roubo/Anim/ABP_TP_Smg_RB})
-        (else (Components|SkeletalMesh|SetAnimInstanceClass G.Mesh {cls:/Game/Roubo/Anim/ABP_TP_Rifle_RB})))))))
+        (else (Components|SkeletalMesh|SetAnimInstanceClass G.Mesh {cls:/Game/Roubo/Anim/ABP_TP_Rifle_RB}))))))
 
 (fn Recarrega ()
   (if (and (> G.Arma 0) (<= ($get G.Reserva G.Arma) 0)) (!Avisa "Sem munição para esta arma. A loja de armas vende."))
@@ -855,7 +863,7 @@ fn VoltaCarro ()
     (S.RecarregaAte (+ G.Agora (Utilities|Array|Get(acopy) G.TempoRecarga G.Arma)))
     (Audio|PlaySoundatLocation (Utilities|Array|Get(acopy) G.SonsRecarga G.Arma) (Transformation|GetActorLocation))
     (if (== G.Arma 1) (Components|Animation|PlayAnimation G.Mesh {obj:/Game/Roubo/Anim/MM_Pistol_Reload_RB} false)
-      (else (Components|Animation|PlayAnimation G.Mesh {obj:/Game/Roubo/Anim/MM_Rifle_Reload_RB} false)))))
+      (else ($play G.Mesh {obj:/Game/Roubo/Anim/V6/U_recarrega} false) (Components|Animation|SetPlayRate G.Mesh (/ 3.3 ($get G.TempoRecarga G.Arma)))))))
 
 (fn Atira ()
   (Utilities|Array|SetArrayElem G.Pente G.Arma (- (Utilities|Array|Get(acopy) G.Pente G.Arma) 1))
@@ -1480,7 +1488,11 @@ fn VoltaCarro ()
       (if (and (> G.Colete 0.0) (== G.ColTipo 0)) (S.ColTipo 2))
       (!PoeColete)      ;; jogo salvo antes do macarico existir
       (S.Tem (@BP_Progresso.Tem n)) (S.Pente (@BP_Progresso.Pente n)) (S.Reserva (@BP_Progresso.Reserva n))
-      (S.Casas (@BP_Progresso.Casas n)) (S.CarroMeu (@BP_Progresso.CarroMeu n)) (S.Encomenda (@BP_Progresso.Encomenda n)) (S.Tempos (@BP_Progresso.Tempos n))
+      ;; quem tinha a submetralhadora (retirada do jogo) recebe o fuzil, com a mesma municao
+      (if ($get G.Tem 3) ($set G.Tem 4 true) ($set G.Reserva 4 (+ ($get G.Reserva 4) (+ ($get G.Reserva 3) ($get G.Pente 3)))) ($set G.Tem 3 false) ($set G.Reserva 3 0))
+      (S.Casas (@BP_Progresso.Casas n)) (S.CarroMeu (@BP_Progresso.CarroMeu n)) (S.Encomenda (@BP_Progresso.Encomenda n))
+      (for k (range ($len G.Encomenda)) (if (== ($get G.Encomenda k) 7) ($set G.Encomenda k 8)))
+      (S.Tempos (@BP_Progresso.Tempos n))
       (if (== ($len G.Tempos) ($len G.Coisas))
         (for k (range ($len G.Tempos))
           (if (> ($get G.Tempos k) 0.0) (@BP_Coisa!JaRoubado ($get G.Coisas k) ($get G.Tempos k)))))
@@ -1501,7 +1513,7 @@ fn VoltaCarro ()
 ;; usadas so pelos testes: outro arquivo de jogo salvo, e tudo liberado
 (fn UsaSlot (s) (S.SlotJogo s) (S.TemSave false) (!MontaMenu))
 (fn Trapaca ()
-  (for k (range 1 5) ($set G.Tem k true) ($set G.Reserva k 90))
+  (for k (range 1 5) ($set G.Tem k (!= k 3)) ($set G.Reserva k 90))
   (for k (range 0 17) (if (or (< k 5) (> k 10)) ($set G.Qtd k 10)))
   ($set G.Qtd 23 10) ($set G.Qtd 24 10) ($set G.Qtd 26 3) (S.Mochila 45) (!PoeMoch) (!Escolhe) (!Conta)
   (S.Dinheiro 300000) (!ArrumaCasas))
@@ -1655,10 +1667,12 @@ fn VoltaCarro ()
         (if G.Revista (!Apreende))
         (!MudaTela 6))
       (if (> G.FaseT 5.5) (!Solta)))
-    (:5 (if (and (> G.FaseT 2.2) (!= G.Tela 6))
+    (:5 (if (and (> G.FaseT 2.3) (not G.Apagou)) (S.Apagou true)
+        (CameraFades|StartCameraFade (Game|GetPlayerCameraManager 0) 0.0 1.0 1.0 :bHoldWhenFinished true))
+      (if (and (> G.FaseT 3.4) (!= G.Tela 6))
         (S.Multa (select (== G.Motivo 2) 4000 800))
         (!MudaTela 6))
-      (if (> G.FaseT 8.0) (!Solta)))
+      (if (> G.FaseT 9.0) (!Solta)))
     (:Default)))
 
 (fn Ferir (d)
@@ -1682,17 +1696,19 @@ fn VoltaCarro ()
       (Variables|Pawn|SetUseControllerRotationYaw false)
       (Input|SetIgnoreMoveInput G.PC true)
       ($vis G.MalhaArma false) ($vis G.NaMao false)
-      ($play G.Mesh {obj:/Game/Roubo/Anim/MM_Death_Back_01_RB} false)
-      (CameraFades|StartCameraFade (Game|GetPlayerCameraManager 0) 0.0 1.0 2.0 :bHoldWhenFinished true))))
+      (if (== m 4) ($play G.Mesh {obj:/Game/Roubo/Anim/V6/A6_atropelado_morre} false) (else ($play G.Mesh {obj:/Game/Roubo/Anim/V6/A6_morre} false))) (S.Apagou false))))
 
 (fn Atropelado (c vel)
   (if (and (== G.CaidoAte 0.0) (and (not G.Dirigindo) (not G.Escondido)))
-    (S.CaidoAte (+ G.Agora 2.2))
+    (S.CaidoAte (+ G.Agora 4.85)) (S.Mirando false) (S.Agachado false) (S.Recarregando false)
     ($snd {som:atropela} ($loc))
-    (Character|LaunchCharacter self (+ (* ($fwd c) (* vel 0.75)) ($vec 0.0 0.0 260.0)) true true)
+    (S.EmpQ (* ($fwd c) ($clamp (* vel 0.9) 320.0 850.0)))
+    (Variables|Pawn|SetUseControllerRotationYaw false)
+    (Transformation|SetActorRotation :NewRotation ($rot 0.0 0.0 (.yaw (Transformation|GetActorRotation c))))
+    (Character|LaunchCharacter self ($vec 0.0 0.0 170.0) true true)
     (Input|SetIgnoreMoveInput G.PC true)
     (if (> G.Acao 0) (!ParaAcao))
-    ($play G.Mesh {obj:/Game/Roubo/Anim/MM_Death_Back_01_RB} false)
+    ($play G.Mesh {obj:/Game/Roubo/Anim/V6/A6_atropelado} false)
     (!FerirPor ($min 95.0 (* vel 0.05)) 4)))
 
 ;; sai da cadeia ou do hospital sem nada
@@ -1760,7 +1776,7 @@ fn VoltaCarro ()
   (bind v ($tam (Transformation|GetVelocity self)))
   (S.NivelAgua (!AguaEm eu))
   (if (not G.Nadando)
-    (S.Folego ($clamp (+ G.Folego (* dt (select (and G.sCorre (> v 450.0)) -5.0 12.0))) 0.0 100.0))
+    (S.Folego ($clamp (+ G.Folego (* dt (select (and G.sCorre (> v 320.0)) -4.0 12.0))) 0.0 100.0))
     (if (and (< (.z eu) (+ G.NivelAgua 8.0)) (== G.FasePrisao 0))
       (S.Nadando true) (S.AnimNado 0)
       ($snd {som:splash} eu)
@@ -1790,17 +1806,17 @@ fn VoltaCarro ()
   (bind v ($tam (Transformation|GetVelocity self)))
   (if (and (not G.Nadando) (Movement|IsMovingonGround G.CharacterMovement))
     (S.PassoD (+ G.PassoD (* v dt)))
-    (if (> G.PassoD (select (> v 500.0) 170.0 (select (> v 250.0) 115.0 72.0)))
+    (if (> G.PassoD (select (> v 340.0) 138.0 (select (> v 175.0) 80.0 63.0)))
       (S.PassoD 0.0)
-      ($snd ($get G.SonsPasso ($ri 0 5)) (- ($loc) ($vec 0.0 0.0 90.0)) :VolumeMultiplier (select G.Agachado 0.1 (select (> v 500.0) 0.75 (select G.Furt 0.2 0.45))) :PitchMultiplier ($rf 0.92 1.08))))
+      ($snd ($get G.SonsPasso ($ri 0 5)) (- ($loc) ($vec 0.0 0.0 90.0)) :VolumeMultiplier (select G.Agachado 0.1 (select (> v 340.0) 0.75 (select G.Furt 0.2 0.45))) :PitchMultiplier ($rf 0.92 1.08))))
   ;; agachado: parado e andando
-  (if (and G.Agachado (and (== G.Acao 0) (and (not G.Mirando) (not G.Nadando))))
+  (if (and (and G.Agachado (== G.CaidoAte 0.0)) (and (== G.Acao 0) (and (not G.Mirando) (not G.Nadando))))
     (if (!= G.AnimNado (select (> v 25.0) 5 6))
       (S.AnimNado (select (> v 25.0) 5 6))
       (if (== G.AnimNado 5)
-        (if (== G.Arma 0) ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/A_j_agacha_anda} true) (elif (== G.Arma 1) ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/M_Neutral_Crouch_Loop_F_Pistol_RB} true) (else ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/M_Neutral_Crouch_Loop_F_Rifle_RB} true))))
-        (Components|Animation|SetPlayRate G.Mesh (select (== G.Arma 0) 1.39 0.93))
-        (else (if (== G.Arma 0) ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/A_j_agacha} true) (elif (== G.Arma 1) ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/M_Neutral_Crouch_Idle_Loop_Pistol_RB} true) (else ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/M_Neutral_Crouch_Idle_Loop_Rifle_RB} true))))))))
+        (if (== G.Arma 0) ($play G.Mesh {obj:/Game/Roubo/Anim/V6/A6_agacha_anda} true) (elif (== G.Arma 1) ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/M_Neutral_Crouch_Loop_F_Pistol_RB} true) (else ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/M_Neutral_Crouch_Loop_F_Rifle_RB} true))))
+        (Components|Animation|SetPlayRate G.Mesh (select (== G.Arma 0) 1.35 0.93))
+        (else (if (== G.Arma 0) ($play G.Mesh {obj:/Game/Roubo/Anim/V6/A6_agacha} true) (elif (== G.Arma 1) ($play G.Mesh {obj:/Game/Roubo/Anim/V6/U_pistola_agachado} true) (else ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/M_Neutral_Crouch_Idle_Loop_Rifle_RB} true))))))))
   ;; caixa nos bracos: duas animacoes
   (if (and G.Carregando (== G.Acao 0))
     (Transformation|SetWorldLocationAndRotation G.NaMao (+ (+ ($loc) (* ($fwd) 38.0)) ($vec 0.0 0.0 6.0)) ($rot 0.0 0.0 (+ 90.0 (.yaw (Transformation|GetActorRotation)))))
@@ -2006,7 +2022,7 @@ fn VoltaCarro ()
   (if (> G.RelM 0.2) (S.RelM 0.0) (!AchaMoita) (!AchaOuvinte) (!Escolhe)
     (if (< G.Acao 20) (!PoeMochila 0)))
   (bind v ($tam (Transformation|GetVelocity self)))
-  (bind passo (select (< v 30.0) 0.0 (select G.Agachado 6.0 (select (> v 500.0) 62.0 (select G.Furt 14.0 28.0)))))
+  (bind passo (select (< v 30.0) 0.0 (select G.Agachado 6.0 (select (> v 340.0) 62.0 (select G.Furt 14.0 28.0)))))
   (bind obra (select (== G.Acao 3) 24.0 (select (== G.Acao 2) 17.0 (select (> G.Acao 0) 9.0 0.0))))
   (if (< (- G.Agora G.OuvidoEm) 12.0) (S.Ouvido 100.0)
     (elif G.Orelha
@@ -2099,6 +2115,8 @@ fn VoltaCarro ()
 
 (fn IdLinha (i)
   (S.TmpO (+ ($get G.LojaIni G.Loja) i))
+  ;; o produto 7 (submetralhadora) saiu das lojas de armas
+  (if (and (or (== G.Loja 2) (== G.Loja 14)) (>= G.TmpO 7)) (S.TmpO (+ G.TmpO 1)))
   (if (<= G.TmpO ($get G.LojaFim G.Loja)) (return G.TmpO)
     (else
       (S.TmpO (- G.TmpO (+ 1 ($get G.LojaFim G.Loja))))

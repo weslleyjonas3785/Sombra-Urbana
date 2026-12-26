@@ -315,7 +315,7 @@ Munição para todas as armas|Ammo for all weapons|Munición para todas las arma
 Colete à prova de balas|Bulletproof vest|Chaleco antibalas
 Livro: elétrica veicular|Book: car electrics|Libro: electricidad del automóvil
 Bancada de criação|Crafting workbench|Banco de trabajo
-Submetralhadora|Submachine gun|Subfusil
+Fuzil de assalto|Assault rifle|Fusil de asalto
 Sem arma|No weapon|Sin arma
 Pistola|Pistol|Pistola
 Escopeta|Shotgun|Escopeta
