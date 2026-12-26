@@ -140,6 +140,8 @@ SOMBRA URBANA|URBAN SHADOW|SOMBRA URBANA
 Você precisa estar no modo roubo: segure G|You need to be in robbery mode: hold G|Necesitas estar en modo robo: mantén G
 só no modo roubo: segure G|robbery mode only: hold G|solo en modo robo: mantén G
 Roubar o carro|Steal the car|Robar el coche
+Loja fechada: abre às 6h|Shop closed: opens at 6 a.m.|Tienda cerrada: abre a las 6 h
+Loja fechada à noite. Volte de dia ou entre pelos fundos, no modo roubo|Closed at night. Come back by day or use the back door in robbery mode|Cerrada de noche. Vuelve de día o entra por detrás en modo robo
 Levantar a porta de aço|Lift the steel shutter|Levantar la persiana metálica
 Continuar|Continue|Continuar
 Arrombar o caixa eletrônico|Break into the ATM|Forzar el cajero automático

@@ -33,6 +33,7 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Teclas | `roubo/jogador.bp`: linha `teclas` no topo | `BP_Ladrao` | `menu` |
 | Câmera que gira sozinha para trás do jogador | `jogador.bp`: `Camera` | `BP_Ladrao` | `camera` |
 | Modo roubo (segurar G): só a balaclava muda, a roupa fica | `jogador.bp`: `Jogando`, `BotaMascara`, `Veste`, `PoeTouca`; malha em `2_blueprints.py`: `touca(o)` | `BP_Ladrao`, `BP_Carro` | `capuz` |
+| Textura da touca (pedaço flutuando na frente do rosto = óculos ou fone da cabeça original) | `personagens/ver_touca.py -Editor` acha os soltos (`touca_solto.json`), `6_ladrao_texturas.py` (Python comum) apaga, `ue_6b_touca.py -Editor` traz | `Pessoas/Texturas/T_ladrao_head` | `risco10` |
 | Cena do G (abaixar, mochila no chão, balaclava, levantar); a mochila fica sempre nas costas | `jogador.bp`: `Cena`, `PassoCena`, `PoeMochila`; poses `vira_bandido`, `desvira` em `personagens/ue_4_acoes.py` | `BP_Ladrao` | `mochila` |
 | Roda de itens (segurar Tab usa, tocar abre a mochila; arrastar para os números 1 a 6) | `jogador.bp`: `RodaItens`, `Setor`, `UsaRoda`, `PoeRoda`, `SoltaRoda`, `EncheRoda` (casas em `Rd`); tela em `hud.bp`: `RodaIt`, `Inventario`; desenho em `roubo/roda.py`, traz com `roubo/3h_roda.py -Editor` | `BP_Ladrao`, `BP_MapaHUD` | `roda7` |
 | Placa de colete (produto 35) | `jogador.bp`: `UsaRoda`, `Conclui` (17), `PPreco` | `BP_Ladrao` | `roda7` |
@@ -47,7 +48,7 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Quanto rende roubar quieto ou ser ouvido | `jogador.bp`: `Saque` | `BP_Ladrao` | `furtivo` |
 | Espaços da mochila (15, 25, 45), quanto e em que forma cada coisa ocupa (4 = 2x2, 3 = 3x1, 2 = 2x1) | `jogador.bp`: `EspNome`, `EspTam`, `Arruma`, `TemLugar`, `Guarda`, `Conta`; tela em `hud.bp`: `Itens`, `Espacos` | `BP_Ladrao`, `BP_MapaHUD` | `itens7` |
 | Foto de cada coisa na mochila | ordem em `hud.bp`: `FoNome`; `roubo/3j_fotos.py -Editor -Video` (modelo e ângulo; `$env:SO` só alguns), depois `roubo/fotos.py <pasta Saved/fotos_itens>` e `roubo/3h_roda.py -Editor` | `Roubo/Fx/T_Fotos` | `itens7` |
-| Receptadores (2 em cada ilha), balconista que vigia a porta de dentro, vaga da concessionária | `roubo/3i_extras.py -Editor` (depois de `3_becos.py` e `3_povoar.py`) | nível, pasta `Receptadores` | `recept7`, `balcao7` |
+| Receptadores (2 em cada ilha, cada um na sua lojinha: `lojinha`), balconista que vigia a porta de dentro, vaga da concessionária | `roubo/3i_extras.py -Editor` (depois de `3_becos.py` e `3_povoar.py`) | nível, pasta `Receptadores` | `recept10`, `recept7`, `balcao7` |
 | Lojas de departamentos, lotéricas, imobiliária e desmanches novos (lugar) | `roubo/3k_lojas.py`: `NOVOS` (grava em `mapa/layout.json`); depois `3_povoar`, `3_becos`, `3b`, `3c`, `3d`, `3e`, `3f`, `3i` | nível | `loja8`, `desm8` |
 | Produtos, preços e o que cada loja vende (20 = departamentos, 21 = internet, mais caro) | `jogador.bp`: `PNome`, `PPreco`, `LjP`, `Extras`, `Preco`, `Paga` (internet = conta do banco; lojas = dinheiro vivo) | `BP_Ladrao` | `loja8` |
 | Sacar e depositar: limites, horário, contagem, atendente | `jogador.bp`: `AbreBanco`, `BcLim`, `BcFaz`, `BcTudo`, `Dias`; tela em `hud.bp`: `Caixa`, `Contagem` | `BP_Ladrao`, `BP_MapaHUD` | `banco8` |
@@ -60,6 +61,9 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Quantas viaturas e policiais vêm conforme a arma, frase ao 190, só uma pessoa liga | `jogador.bp`: `ChamaCom`, `MandaViatura`, `Perseguicao` (`Calibre`, `Frota`); `pessoa.bp`: `Ouve`, `Conta190` | `BP_Ladrao`, `BP_Pedestre` | `calibre9` |
 | Vaga de cada viatura no local (não entram uma na outra) | `viatura.bp`: `AchaVaga`, `Ocupa`, `Atender` | `BP_Carro` | `vaga9` |
 | Rendição: policiais abaixam a arma e abrem caminho, preso anda até a viatura | `policial.bp`: `Baixa`, `AbreCaminho`, `Porta`; `jogador.bp`: `EscolhePol`, `Prisao` | `BP_Policial`, `BP_Ladrao` | `vaga9`, `policia` |
+| Pulo no Espaço (agachado usa a animação do usuário) | `jogador.bp`: `Pula`; `personagens/fab_do_usuario/pular.fbx`, `ue_17_monta6.py` (`pulo`, `PARTE=p`); altura: `jump_z_velocity` em `roubo/2_blueprints.py` | `Roubo/Anim/V6/A6_pula`, `A6_pousa` | `pulo10` |
+| Porta de aço das lojas à noite (não abre pela rua) | `mundo.bp`: `Confere`; `coisa.bp`: `PorFora`; `jogador.bp`: `Procura` (`LojaF`) | `BP_Mundo`, `BP_Coisa` | `noite10` |
+| Nuvens que fecham o céu antes da chuva | `mundo.bp`: `Clima` (`Nublado`); `mapa/ue_8_ceu.py` | `BP_Mundo`, `M_Nuvens`, `MPC_Mundo` | `nuvem10` |
 | Quantidade de pessoas de dia; à noite só guardas na rua | `cidade/3_povoar.py`: `N_*`, `Coruja`; no mapa pronto: `roubo/3l_gente.py`; quem some: `pessoa.bp`: `EventTick`, `Vigia` | mapa `Ilhas`, `BP_Pedestre` | `noite9` |
 | Vozes gravadas (humanas) | texto: `sons/1_vozes.py` (`F`, `FRASES`); atuação e gravação: `sons/1b_vozes_humanas.py`; importar: `sons/3_importar.py` | `Roubo/Sons` | `ligacao`, `frases` |
 | Viatura desconfia: giroflex e sirene antes de perseguir | `viatura.bp`: `Vigia`, `ApagaAlerta` | `BP_Carro` | `sirene7` |
@@ -98,6 +102,7 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Textos em inglês e espanhol | `roubo/idiomas.py` | `BP_MapaHUD` | `menu` |
 | Fundos das lojas: corredor, salas, objetos nas mesas e caixas | paredes e móveis: `roubo/3_becos.py`: `anexo()`; objetos: `solta(` | nível, pasta `Becos` | `loja` |
 | Banco: porta dos funcionários, antessala, cofre gigante, mesa de dinheiro | `roubo/3_becos.py`: `anexo_banco`, `cofre_banco`; porta que gira em `coisa.bp` (Tipo 6) | nível, `BP_Coisa` | `banco` |
+| Parede do cofre (furo redondo do tamanho da porta, sem brechas) | `mapa/malha.py`: `parede_redonda`, `dentro_banco`; refaz só o banco com `roubo/3m_cofre.py -Editor` | `Mapa/Modelos/SM_banco` | `frestas10`, `vao10` |
 | Objetos encostados na mesa ou prateleira (rode sempre depois de mudar objetos) | `roubo/3c_assenta.py -Editor` | nível | `loja` |
 | Alarme fechado ou aberto; aviso "só no modo roubo" | `coisa.bp`: `CaixaAlarme`; `jogador.bp`: `SoNoRoubo`, `Procura`, `AchaCarro` | `BP_Coisa`, `BP_Ladrao` | `loja` |
 | Assalto ao banco: alarme, 2 minutos, reféns, busca da polícia | `roubo/assalto.bp`: `Conta` (tempos), `Rende`, `Morreu`, `Pula`; ações do jogador em `jogador.bp`: `Aborda`, `PortaBanco`, `Cerco` | `BP_Assalto`, `BP_Ladrao` | `assalto` |
@@ -108,6 +113,7 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Mira que abre ao andar e atirar | `jogador.bp`: `MiraArma`, `Atira` (`Espalha`); tela em `hud.bp`: `Jogo` | `BP_Ladrao`, `BP_MapaHUD` | `tiro` |
 | Minimapa e barras de vida, estamina, sede e fome | `hud.bp`: `Mini`, `Ponto`, `Corpo`, `Barra4`; ícones em `roubo/icones.py` | `BP_MapaHUD` | `tela` |
 | Mão esquerda na arma (onde segura, dobra dos dedos) | `personagens/ue_14_maos_arma.py -Editor` (`PEGA`); depois `testes\jogar.ps1 mao` mede e `$env:MEDIDA=1` compensa | `Roubo/Anim/A_mira_*`, `ABP_TP_*` | `mao` |
+| Mira para cima e para baixo sem soltar a mão da arma | `personagens/ue_18_mira_cima.py -Editor` (`FR` = parte do giro de cada osso); rode sempre depois de `ue_14_maos_arma.py` | `Roubo/Anim/*_AO_CU_RB`, `*_AO_CD_RB`, `ABP_TP_*` (`PitchN`) | `cima10` |
 | Tronco firme com arma; andar de lado e de costas sem virar a arma | `personagens/ue_12_mira.py -Editor`; `jogador.bp`: `Jogando` (`Firme`, `VelQ`, `Inclina`) | `BP_Ladrao` | `firme`, `pes` |
 | Policial aponta a arma para o jogador | `policial.bp`: `MiraPol` | `BP_Policial` | `punho` |
 | Algemar (até 1,5 m, com E, gasta uma algema) | `jogador.bp`: `Procura`, `Aborda`, `Conclui` (15); `pessoa.bp`: `Algema`; modelo: `personagens/ue_13_algemas.py -Editor` | `BP_Ladrao`, `BP_Pedestre` | `algemar` |
@@ -123,8 +129,9 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Cano da arma no alvo ao mirar | `jogador.bp`: `MiraArma`; giro e punho de cada arma: `YAW` em `roubo/2_blueprints.py` | `BP_Ladrao` | `pernas` |
 | Mochilas (3 tamanhos), colete e guarda-chuvas: modelos | `personagens/ue_11_objetos.py -Editor` | `Roubo/Modelos` | `tela`, `chuvas` |
 | Quem abre guarda-chuva | `pessoa.bp`: `MexeGC`, `AbreGC`; pose: `$env:POSES='guarda'` em `personagens/ue_4_acoes.py` | `BP_Pedestre` | `chuvas` |
-| Céu: nuvens e estrelas | `mapa/ue_8_ceu.py -Editor` (`COBRE`) | `Roubo/Fx/M_Nuvens` | `chuvas` |
-| Altura de quem está sentado nos carros | `cidade/5_tetos.py` (Python comum) e `cidade/5_bancos.py -Editor` (`FOLGA`) | nível | `carro` |
+| Céu: nuvens e estrelas | `mapa/ue_8_ceu.py -Editor` (`BASE`) | `Roubo/Fx/M_Nuvens` | `chuvas` |
+| Altura de quem está sentado nos carros | `cidade/5_tetos.py` (Python comum) e `cidade/5_bancos.py -Editor` (`FOLGA`): grava `PosM`, `PosC`, `PosJ`, `Quadril` em cada carro, e `viatura.bp` aplica ao começar | nível | `cabeca10`, `carro` |
+| Entrar e sair do carro (animações do usuário) | `jogador.bp`: `CenaEntrar`, `CenaSair`, `PassoCarro`, `FimCenaCarro`; `EntraCarro`/`SaiCarro` são os instantâneos (prisão, morte, venda, explosão); `personagens/fab_do_usuario/entrar_carro.fbx`, `sair_carro.fbx` (`ue_16_mov6.py`) | `Roubo/Anim/V6/U_entrar_carro`, `U_sair_carro` | `entrar10` |
 | Vozes naturais (nunca mudar o tom da gravação pronta: fica robótico) | `sons/1_vozes.py` (`TIMBRE` muda só a voz de referência); `sons/2_nitidez.py` só limpa o grave e iguala a altura | `Sons` | `ligacao` |
 | Vozes mais altas, ouvidas de mais longe, e cidade mais baixa quando alguém fala | `sons/4_volumes.py` (`voz_`), `sons/3_importar.py` (`ALCANCE`; `$env:SO='NADA'` muda só o alcance), `jogador.bp`: `Vitais` (`Abafa`); `sons/5_clareza.py` mede a clareza com o Whisper | `Sons`, `BP_Ladrao` | `v5` |
 | Becos, portas dos fundos, casas, cofre do banco, moitas, desmanche | `roubo/3_becos.py -Editor` | nível | `loja`, `banco`, `casa` |

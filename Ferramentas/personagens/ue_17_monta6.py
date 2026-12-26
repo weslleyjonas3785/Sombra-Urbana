@@ -176,7 +176,33 @@ def desenha():
     json.dump(R, open(_a + '/poses6.json', 'w'))
 
 
+def pulo():
+    """Jumping Up so tem a subida: a descida e o pouso sao ela de tras para a frente. No ar o corpo desce no modelo o que a capsula sobe (400 cm/s, 980 de gravidade)"""
+    F = fonte('U_pular'); ag = fonte('A6_agacha').quadro(0); SAI, FIM, V0, G0 = .53, .82, 400.0, 980.0; T = V0 / G0; pe = lambda p: (lambda c: min(c['Bip01-%s-Toe0' % l][0][2] for l in 'LR'))(corpo_de(p)); base = pe(F.pose(.3))
+    def desce(p, h): p = dict(p); t, q = p['Bip01-Pelvis']; p['Bip01-Pelvis'] = (som(t, gv(inv(p['Bip01'][1]), (0, 0, -h))), q); return p
+    def ar(k): p = F.pose(SAI + (FIM - SAI) * k); return desce(p, (pe(p) - base) * (1 - .3 * k))      # k 0 saindo do chao, 1 no alto; pernas encolhidas ficam 30% encolhidas
+    n1 = 9; fr = [mistura(ag, F.pose(.25 + (SAI - .25) * i / n1), suav((i + 1) / 4)) for i in range(n1)]
+    n2 = round(2 * T * 30); fr += [ar(math.sin(math.pi * i / n2)) for i in range(n2 + 1)]; grava('A6_pula', no_chao('A6_pula', fr))
+    n3 = 11; fr = [F.pose(SAI - (SAI - .3) * suav(i / 6)) if i <= 6 else mistura(F.pose(.3), ag, suav((i - 6) / (n3 - 6))) for i in range(n3 + 1)]; grava('A6_pousa', no_chao('A6_pousa', fr))
+    for n in ('A6_pula', 'A6_pousa'): X = Fonte(n); log(n, round(X.seg, 2), [(round(c['Bip01-Pelvis'][0][2]), round(min(c['Bip01-%s-Toe0' % l][0][2] for l in 'LR')), round(c['Bip01-Head'][0][2])) for c in (corpo_de(X.quadro(f)) for f in range(0, X.n + 1, 2))])
+
+
+def mede_carro():      # entrar e sair do carro (fab_do_usuario/entrar_carro.fbx e sair_carro.fbx): onde estao quadril, cabeca, pes e maos; pose para ver_poses.py
+    B = ['Bip01-Pelvis', 'Bip01-Spine', 'Bip01-Spine1', 'Bip01-Spine2', 'Bip01-Neck', 'Bip01-Head'] + ['Bip01-%s-%s' % (l, k) for l in 'LR' for k in ('Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Thigh', 'Calf', 'Foot', 'Toe0')]; R = {}
+    for n in ('U_entrar_carro', 'U_sair_carro'):
+        F = fonte(n); log(n, round(F.seg, 2), F.n); R[n] = {'seg': round(F.seg, 2), 'q': [{b: [round(v, 1) for v in c[b][0]] for b in B} for c in (corpo_de(F.quadro(round(F.n * k / 15))) for k in range(16))]}
+        for k in range(0, int(F.seg * 4) + 1): c = corpo_de(F.pose(k / 4)); log('  %.2f' % (k / 4), 'quadril', [round(v) for v in c['Bip01-Pelvis'][0]], 'cabeca', [round(v) for v in c['Bip01-Head'][0]], 'pes', [[round(v) for v in c['Bip01-%s-Foot' % l][0]] for l in 'LR'], 'maos', [[round(v) for v in c['Bip01-%s-Hand' % l][0]] for l in 'LR'])
+    json.dump(R, open(_a + '/poses6.json', 'w'))
+
+def mede_pulo():      # pulo que o usuario mandou (fab_do_usuario/pular.fbx): altura do quadril, do pe mais baixo e da cabeca
+    F = fonte('U_pular'); log('pulo', round(F.seg, 2), F.n)
+    for f in range(0, F.n + 1, 2): c = corpo_de(F.quadro(f)); log('  %.2f' % (f * F.seg / F.n), 'quadril', [round(v) for v in c['Bip01-Pelvis'][0]], 'pes', [round(c['Bip01-%s-%s' % (l, o)][0][2]) for l in 'LR' for o in ('Foot', 'Toe0')], 'cabeca', round(c['Bip01-Head'][0][2]))
+
+
 try:
+    if 'j' in PARTE: mede_pulo()
+    if 'p' in PARTE: pulo()
+    if 'k' in PARTE: mede_carro()
     if 'a' in PARTE: parte_a(); desenha()
     if 'm' in PARTE: queda('A6_atropelado', QUEDA); queda('A6_atropelado_morre', QUEDA[:3]); parte_m()
     if 'd' in PARTE: parte_d()

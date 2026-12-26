@@ -6,6 +6,9 @@ var Hora float = 9
 var Noite float
 var Chuva float
 var ChuvaAlvo float
+;; Nublado: o ceu fecha em uns 45 s ANTES de chover; so abre de novo depois que a chuva passa
+var Nublado float
+var NubAlvo float
 var ProxClima float = 300
 var ProxRaio float
 var RaioAte float
@@ -90,7 +93,7 @@ comp Nuvens StaticMeshComponent
     (!Clima DeltaSeconds))
   (Transformation|SetWorldLocation G.Nuvens (* (Camera|GetCameraLocation (Game|GetPlayerCameraManager 0)) ($vec 1.0 1.0 0.0)))
   (S.TC (+ G.TC DeltaSeconds)) (S.TL (+ G.TL DeltaSeconds)) (S.T5 (+ G.T5 DeltaSeconds))
-  (if (> G.TC 3.0) (S.TC 0.0) (!Ceu))
+  (if (> G.TC (select (== G.Nublado G.NubAlvo) 3.0 0.25)) (S.TC 0.0) (!Ceu))
   (if (> G.TL 0.4) (S.TL 0.0) (!Acende))
   (if (> G.T5 5.0) (S.T5 0.0) (!Confere)))
 
@@ -105,9 +108,9 @@ comp Nuvens StaticMeshComponent
     (Rendering|Components|Light|SetLightColor G.Sol "(R=0.5,G=0.66,B=1.0,A=1.0)")
     (else
       (Transformation|SetWorldRotation G.Sol ($rot 0.0 (* G.Alt -1.0) (+ -70.0 (* 13.846 (- G.Hora 6.0)))))
-      (Rendering|Components|Light|SetIntensity G.Sol (* (* 9.0 ($clamp (/ G.Alt 14.0) 0.02 1.0)) (- 1.0 (* 0.5 G.Chuva))))
+      (Rendering|Components|Light|SetIntensity G.Sol (* (* 9.0 ($clamp (/ G.Alt 14.0) 0.02 1.0)) (- 1.0 (* 0.5 G.Nublado))))
       (Rendering|Components|Light|SetLightColor G.Sol (Math|Color|MakeColor 1.0 (+ 0.55 (* 0.41 ($clamp (/ G.Alt 25.0) 0.0 1.0))) (+ 0.3 (* 0.58 ($clamp (/ G.Alt 25.0) 0.0 1.0))) 1.0))))
-  (Rendering|Components|ExponentialHeightFog|SetFogDensity G.Nev (+ 0.012 (* 0.008 G.Chuva)))
+  (Rendering|Components|ExponentialHeightFog|SetFogDensity G.Nev (+ 0.012 (* 0.008 G.Nublado)))
   (@BP_Ladrao=Noite G.Noite G.Jog))
 
 ;; mapa de alturas visto de cima, tirado quando a camera anda 9 m: a chuva nao atravessa telhado e o respingo sabe onde esta o chao
@@ -125,8 +128,11 @@ comp Nuvens StaticMeshComponent
 (fn Clima (dt)
   (if (> G.Agora G.ProxClima)
     (S.ChuvaAlvo (- 1.0 G.ChuvaAlvo))
-    (S.ProxClima (+ G.Agora (select (> G.ChuvaAlvo 0.5) ($rf 130.0 210.0) ($rf 300.0 600.0)))))
-  (S.Chuva ($reto G.Chuva G.ChuvaAlvo dt 0.07))
+    (S.ProxClima (+ G.Agora (select (> G.ChuvaAlvo 0.5) ($rf 180.0 260.0) ($rf 300.0 600.0)))))
+  (S.NubAlvo ($max G.ChuvaAlvo (select (> G.Chuva 0.12) 1.0 0.0)))
+  (S.Nublado ($reto G.Nublado G.NubAlvo dt 0.022))
+  (Direto|MPC :Collection {obj:/Game/Mapa/Materiais/MPC_Mundo} :ParameterName "Nublado" :ParameterValue G.Nublado)
+  (S.Chuva ($reto G.Chuva (select (> G.Nublado 0.93) G.ChuvaAlvo 0.0) dt 0.07))
   (@BP_Ladrao=Chuva G.Chuva G.Jog)
   (if (> G.Chuva 0.02)
     (!Telhado dt)
@@ -148,7 +154,7 @@ comp Nuvens StaticMeshComponent
   (bind (h teto) ($line (+ cam ($vec 0.0 0.0 20.0)) (+ cam ($vec 0.0 0.0 2500.0))))
   (S.Coberto teto)
   (Direto|MPC :Collection {obj:/Game/Mapa/Materiais/MPC_Mundo} :ParameterName "Chuva" :ParameterValue G.Chuva)
-  (Direto|MPC :Collection {obj:/Game/Mapa/Materiais/MPC_Mundo} :ParameterName "Vento" :ParameterValue (+ 1.0 (* 1.6 G.Chuva)))
+  (Direto|MPC :Collection {obj:/Game/Mapa/Materiais/MPC_Mundo} :ParameterName "Vento" :ParameterValue (+ 1.0 (+ (* 1.0 G.Chuva) (* 0.6 G.Nublado))))
   ($vol G.SomChuva ($max 0.001 (* (@BP_Ladrao.Abafa G.Jog) (* G.Chuva (select G.Coberto 0.35 1.0)))))
   ($vol G.SomVento (* (select G.Coberto 0.3 1.0) (+ 0.7 (* 0.8 G.Chuva))))
   (S.N 0)
@@ -167,7 +173,8 @@ comp Nuvens StaticMeshComponent
     (bind tp (@BP_Coisa.Tipo c))
     (if (and (and (!= tp 14) (> (@BP_Coisa.VoltaEm c) 0.0)) (and (> G.Agora (@BP_Coisa.VoltaEm c)) (> ($dist c G.Jog) 3000.0))) (@BP_Coisa!Volta c))
     (if (== tp 14)
-      (if (and (and (> G.Noite 0.5) (== (@BP_Coisa.Loja c) 0)) (> ($dist c G.Jog) 1100.0)) (@BP_Coisa=Loja 1 c) (@BP_Coisa!Volta c))
+      (bind fora (@BP_Coisa!PorFora c ($loc G.Jog)))
+      (if (and (and (> G.Noite 0.5) (not (@BP_Coisa.Ativo c))) (or (> ($dist c G.Jog) 1100.0) (and fora (> ($dist c G.Jog) 330.0)))) (@BP_Coisa=Loja 1 c) (@BP_Coisa!Volta c))
       (if (and (< G.Noite 0.5) (== (@BP_Coisa.Loja c) 1)) (@BP_Coisa=Loja 0 c) (@BP_Coisa!Some c)))
     (if (and (>= (@BP_Coisa.Local c) 0) (or (== tp 0) (or (== tp 3) (>= tp 18))))
       (if (@BP_Coisa.Ativo c)
@@ -176,7 +183,7 @@ comp Nuvens StaticMeshComponent
 
 (fn Dorme () (!PoeHora (Math|Float|%(Float) (+ G.Hora 8.0) 24.0)))
 (fn PoeHora (h) (S.Hora h) (!Ceu))
-(fn PoeChuva (c) (S.ChuvaAlvo c) (S.Chuva c) (S.ProxClima (+ G.Agora 200.0)))
+(fn PoeChuva (c) (S.ChuvaAlvo c) (S.Chuva c) (S.Nublado c) (S.NubAlvo c) (S.ProxClima (+ G.Agora 200.0)))
 
 (fn PegaJogador () (bind j (Utilities|Casting|CastToBP_Ladrao (Game|GetPlayerPawn 0)) (:then (S.Jog j))))
 (fn PegaSol (a) (bind c (Utilities|Casting|CastToDirectionalLightComponent (Actor|GetComponentbyClass a "/Script/Engine.DirectionalLightComponent")) (:then (S.Sol c))))

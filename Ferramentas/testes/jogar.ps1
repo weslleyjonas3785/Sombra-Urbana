@@ -4,6 +4,7 @@ $p=Split-Path (Split-Path $PSScriptRoot); $env:ROTEIRO=$roteiro; $env:JOGO_SAIDA
 Remove-Item "$PSScriptRoot\jogar_$roteiro.txt" -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force "$PSScriptRoot\fotos" | Out-Null
 $ini=Get-Date; $log="$p\Saved\Logs\jogar_$roteiro.log"
 $q=Start-Process 'D:\unreal\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' -ArgumentList @("`"$p\JogoDeRoubar.uproject`"",'-game','-windowed','-ResX=1280','-ResY=720',$(if($env:COM_SOM){'-log'}else{'-nosound'}),'-nosplash',"-ExecCmds=`"py $PSScriptRoot/jogar.py`"".Replace('\','/'),"-abslog=`"$log`"") -PassThru
+try{ $q.PriorityClass='BelowNormal' }catch{}
 if(-not $q.WaitForExit($limite*1000)){ $q.Kill(); 'fechado por tempo' }
 $l=@(Get-Content $env:JOGO_SAIDA -Encoding utf8); $l; $n=@($l | ? { $_ -like 'FOTO *' } | % { $_.Substring(5) }); $i=0
 Get-ChildItem "$p\Saved\Screenshots" -Recurse -Filter *.png | ? LastWriteTime -gt $ini | Sort-Object LastWriteTime | % { if($i -lt $n.Count){ Move-Item $_.FullName "$PSScriptRoot\fotos\$($n[$i]).png" -Force }; $i++ }

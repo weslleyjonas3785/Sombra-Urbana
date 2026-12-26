@@ -347,6 +347,18 @@ def loja(comida=False, fundos=False):
     return M
 
 
+def parede_redonda(M, x0, x1, xb, ya, yb, za, zb, cy, cz, r, rb, m, n=48):
+    """parede de x0 a x1 (y de ya a yb, z de za a zb) com um furo redondo (centro cy, cz, raio r) e um aro ate xb, por fora, de raio rb: fecha os cantos em volta de uma porta redonda"""
+    A = sorted({2 * math.pi * k / n for k in range(n)} | {math.atan2(z - cz, y - cy) % (2 * math.pi) for y in (ya, yb) for z in (za, zb)}); A.append(A[0] + 2 * math.pi)
+    c = lambda x, a, q: (x, cy + q * math.cos(a), cz + q * math.sin(a))
+    def b(x, a): u, v = math.cos(a), math.sin(a); k = min(((yb - cy) / u if u > 1e-9 else (ya - cy) / u if u < -1e-9 else 1e9), ((zb - cz) / v if v > 1e-9 else (za - cz) / v if v < -1e-9 else 1e9)); return c(x, a, k)
+    for a, d in zip(A, A[1:]):
+        if d - a < 1e-6: continue
+        g = (a + d) / 2; dentro = (0, -math.cos(g), -math.sin(g))
+        M.face([c(x0, a, r), b(x0, a), b(x0, d), c(x0, d, r)], m, (-1, 0, 0)); M.face([c(x1, a, r), b(x1, a), b(x1, d), c(x1, d, r)], m, (1, 0, 0))
+        M.face([c(x0, a, r), c(xb, a, r), c(xb, d, r), c(x0, d, r)], m, dentro); M.face([c(xb, a, r), c(xb, a, rb), c(xb, d, rb), c(xb, d, r)], m, (1, 0, 0)); M.face([c(x1, a, rb), c(xb, a, rb), c(xb, d, rb), c(x1, d, rb)], m, (0, math.cos(g), math.sin(g)))
+
+
 def dentro_banco(M):
     """saguao: guiches, fila, bancos de espera, caixas eletronicos e a porta do cofre ao fundo"""
     z = 1.22
@@ -374,7 +386,7 @@ def dentro_banco(M):
     # sala do cofre, atras do saguao: a porta gigante fica na parede de x=3,9 (y de 11,25 a 13,55), virada para a antessala
     M.caixa(-3.9, 13.0, z - .02, .3, 5.0, 3.4, 'concreto', fundo=True)
     for a, b in ((10.5, 11.25), (13.55, 15.5)): M.caixa(3.9, (a + b) / 2, z - .02, .4, b - a, 3.4, 'aco', fundo=True)
-    M.caixa(3.9, 12.4, z + 2.6, .4, 2.3, .78, 'aco', fundo=True)
+    M.caixa(3.9, 12.4, z + 2.6, .4, 2.3, .78, 'aco', fundo=True); parede_redonda(M, 3.7, 4.1, 4.28, 11.25, 13.55, z - .02, z + 2.6, 12.445, z + 1.265, 1.08, 1.2, 'aco')      # a porta redonda (roubo/3_becos.py, cofre_banco) encosta no aro
     M.caixa(0, 15.4, z - .02, 8.1, .3, 3.4, 'concreto', fundo=True); M.caixa(0, 13.0, z + 3.38, 8.1, 5.0, .25, 'concreto', fundo=True); M.caixa(0, 13.0, -1.6, 8.1, 5.0, 2.82, 'concreto')
     for h in (.45, 1.1, 1.75):              # prateleiras nas tres paredes, tampo a z + h + .05
         M.caixa(-3.45, 13.0, z + h, .6, 4.5, .05, 'aco', fundo=True); M.caixa(.0, 14.95, z + h, 6.3, .6, .05, 'aco', fundo=True); M.caixa(.0, 10.8, z + h, 6.3, .6, .05, 'aco', fundo=True)

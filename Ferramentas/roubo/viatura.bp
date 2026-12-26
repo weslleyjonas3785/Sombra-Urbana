@@ -66,6 +66,15 @@ var ProxSusto float
 var Fem SkeletalMesh[] = /Game/Pessoas/Modelos/SKM_Female_Adult_01|/Game/Pessoas/Modelos/SKM_Female_Adult_03|/Game/Pessoas/Modelos/SKM_Female_Adult_05|/Game/Pessoas/Modelos/SKM_Female_Adult_07
 var Xinga SoundWave[] = /Game/Roubo/Sons/voz_motorista_m1_0|/Game/Roubo/Sons/voz_motorista_m1_1|/Game/Roubo/Sons/voz_motorista_m1_2|/Game/Roubo/Sons/voz_motorista_m1_3|/Game/Roubo/Sons/voz_motorista_m2_0|/Game/Roubo/Sons/voz_motorista_m2_1|/Game/Roubo/Sons/voz_motorista_m2_2|/Game/Roubo/Sons/voz_motorista_m2_3|/Game/Roubo/Sons/voz_motorista_f1_0|/Game/Roubo/Sons/voz_motorista_f1_1|/Game/Roubo/Sons/voz_motorista_f1_2|/Game/Roubo/Sons/voz_motorista_f1_3|/Game/Roubo/Sons/voz_motorista_f2_0|/Game/Roubo/Sons/voz_motorista_f2_1|/Game/Roubo/Sons/voz_motorista_f2_2|/Game/Roubo/Sons/voz_motorista_f2_3
 var Jogad SkeletalMesh = /Game/Pessoas/Modelos/SKM_Male_Adult_08
+;; onde senta o motorista, a carona e o jogador ao volante, para a cabeca nao passar do teto (cidade/5_bancos.py mede e grava em cada carro)
+;; Quadril = onde fica o quadril do jogador sentado, para as animacoes de entrar e sair
+var Quadril Vector
+var PosM Vector
+var PosC Vector
+var PosJ Vector
+var EscM float
+var EscC float
+var EscJ float
 comp Motorista SkeletalMeshComponent
 comp Carona SkeletalMeshComponent
 comp Touca SkeletalMeshComponent pai=Motorista
@@ -117,6 +126,8 @@ fn ApagaAlerta ()
 ---
 (event EventBeginPlay
   (S.Rotas (Actor|GetAllActorsWithTag :Tag "RotaCarro"))
+  (if (> G.EscM 0.1) (Transformation|SetRelativeLocation G.Motorista G.PosM) (Transformation|SetRelativeScale3D G.Motorista ($vec G.EscM G.EscM G.EscM)))
+  (if (> G.EscC 0.1) (Transformation|SetRelativeLocation G.Carona G.PosC) (Transformation|SetRelativeScale3D G.Carona ($vec G.EscC G.EscC G.EscC)))
   (!PegaJogador)
   (for i G.Slots (Rendering|Material|SetMaterial G.Carroceria i G.Pintura))
   (S.Ext (Components|Box|GetUnscaledBoxExtent G.Caixa))
@@ -328,6 +339,7 @@ fn ApagaAlerta ()
   (Components|SkeletalMesh|SetSkeletalMeshAsset G.Motorista G.Jogad)
   ;; sentado ao volante: sem isto ele fica em pe, com a cabeca fora do teto
   ($play G.Motorista {obj:/Game/Pessoas/Animacoes/A_m_volante} false)
+  (if (> G.EscJ 0.1) (Transformation|SetRelativeLocation G.Motorista G.PosJ) (Transformation|SetRelativeScale3D G.Motorista ($vec G.EscJ G.EscJ G.EscJ)))
   ($vis G.Motorista true) ($vis G.Carona false)
   (S.MotorOn false))
 
@@ -501,4 +513,4 @@ fn ApagaAlerta ()
   (for p (@BP_Ladrao.Pessoas G.Jog)
     (if (and (not G.Achou) (and (@BP_Pedestre!Livre p) (> ($dist p G.Jog) 6000.0)))
       (S.Achou true)
-      (@BP_Pedestre!Nasce p (- ($loc) (* ($right) 190.0))))))
+      (@BP_Pedestre!Nasce p (- (- ($loc) (* ($right) 200.0)) (* ($fwd) 190.0))))))

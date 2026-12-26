@@ -64,7 +64,7 @@ Estes recursos são gratuitos e podem ser usados em jogo comercial, **desde que 
 Microsoft Rocketbox, licença MIT (modelos e animações de andar, conversar, telefonar e esperar).
 
 ## Movimentos do jogador
-- Mixamo, da Adobe (andar, correr, andar agachado, correr com pistola e com fuzil, parado com fuzil, ajoelhado com pistola, recarregar e morrer), arquivos enviados pelo dono do jogo.
+- Mixamo, da Adobe (andar, correr, andar agachado, correr com pistola e com fuzil, parado com fuzil, ajoelhado com pistola, recarregar, pular, morrer, entrar e sair do carro), arquivos enviados pelo dono do jogo.
 - Quantum Modular Character Free Sample, da Quantum Assets (parado, pular, cair, pousar e postura com arma). Licença padrão da Fab.
 - Dynamic Falling & Rolling, da DZTFIX KATSU (rolar no atropelamento). Licença padrão da Fab.
 - Getting Up 01 e 02, de Klian (levantar do chão). CC BY 4.0, https://creativecommons.org/licenses/by/4.0/

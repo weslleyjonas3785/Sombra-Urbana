@@ -2,7 +2,7 @@
 """MAPA 8 (rodar.ps1 mapa/ue_8_ceu.py -Editor): cupula de nuvens que andam com o vento, e estrelas de noite. Texturas da propria Unreal (EngineSky).
 Fica no componente Nuvens de BP_Mundo e segue a camera. No tempo bom as nuvens sao as volumetricas do nivel (VolumetricCloud); esta cupula fecha o ceu na chuva e poe as estrelas."""
 import os, traceback, unreal
-E = unreal.EditorAssetLibrary; ML = unreal.MaterialEditingLibrary; AT = unreal.AssetToolsHelpers.get_asset_tools(); MP = unreal.MaterialProperty; FX = '/Game/Roubo/Fx'; COBRE = .46
+E = unreal.EditorAssetLibrary; ML = unreal.MaterialEditingLibrary; AT = unreal.AssetToolsHelpers.get_asset_tools(); MP = unreal.MaterialProperty; FX = '/Game/Roubo/Fx'
 ST = unreal.MaterialSamplerType
 def amostra(q):
     c, s = str(q.get_editor_property('compression_settings')), q.get_editor_property('srgb')
@@ -30,15 +30,20 @@ try:
         x.set_editor_property('inputs', ls)
         for n, a in en.items(): assert ML.connect_material_expressions(a, '', x, n), n
         return x
-    MPC = E.load_asset('/Game/Mapa/Materiais/MPC_Mundo'); mp = lambda n: e('CollectionParameter', collection=MPC, parameter_name=n)
-    nu, es = E.load_asset('/Engine/EngineSky/T_Sky_Clouds_M'), E.load_asset('/Engine/EngineSky/T_Sky_Stars'); tn, te = (e('TextureObject', texture=q, sampler_type=amostra(q)) for q in (nu, es))
-    BASE = '''float3 d=normalize(W-C); float h=saturate(d.z); float2 u=d.xy/(h+0.16);
-float a=Tn.SampleLevel(TnSampler,u*0.085+T*float2(0.0011,0.0004),0).r; float b=Tn.SampleLevel(TnSampler,u*0.19+T*float2(0.0019,-0.0006)+0.37,0).r; float c=Tn.SampleLevel(TnSampler,u*0.41-T*float2(0.0013,0.0011),0).r;
-float s=a*0.6+b*0.28+c*0.2; float cob=lerp(%.2f,1.25,saturate(R)); float o=saturate(R*1.4)*smoothstep(1.02-cob,1.38-cob,s)*smoothstep(0.0,0.14,d.z);''' % COBRE
-    ent = dict(W=e('WorldPosition'), C=e('CameraPositionWS'), T=e('Time'), R=mp('Chuva'), N=mp('Noite'), Tn=tn, Te=te)
-    cor = conta(BASE + '''float som=saturate(1.15-0.55*s*o); float3 dia=lerp(float3(0.62,0.68,0.78),float3(1.15,1.13,1.1),som); dia=lerp(dia,float3(0.3,0.33,0.38)*(0.75+0.5*som),saturate(R)); float3 nt=float3(0.018,0.024,0.04)*(0.6+som);
-float3 f=lerp(dia*1.4,nt,N); float3 z=Te.SampleLevel(TeSampler,u*0.9,0).rgb; float br=pow(saturate(z.r),3)*N*(1-o)*2.2; return f*o/(max(o,0.001))*step(0.001,o)*saturate(o*50)+br*float3(0.8,0.9,1.0);''', 3, **ent)
-    opa = conta(BASE + 'float br=pow(saturate(Te.SampleLevel(TeSampler,u*0.9,0).r),3)*N*(1-o)*saturate(d.z*4); return saturate(max(o*0.94,br))+N*0.0;', 1, **ent)
+    MPC = E.load_asset('/Game/Mapa/Materiais/MPC_Mundo'); ls = list(MPC.get_editor_property('scalar_parameters'))
+    if not any(str(q.get_editor_property('parameter_name')) == 'Nublado' for q in ls): q = unreal.CollectionScalarParameter(); q.set_editor_property('parameter_name', 'Nublado'); q.set_editor_property('default_value', 0.0); MPC.set_editor_property('scalar_parameters', ls + [q]); E.save_loaded_asset(MPC, False)
+    mp = lambda n: e('CollectionParameter', collection=MPC, parameter_name=n)
+    nu, es = E.load_asset('/Engine/EngineSky/T_Sky_Clouds_M'), E.load_asset('/Engine/EngineSky/T_Sky_Stars'); te = e('TextureObject', texture=es, sampler_type=amostra(es))
+    # nuvens calculadas (ruido em 5 camadas), sem textura: nao tem emenda. R = Nublado: 0 limpo, 1 fechado de chuva
+    BASE = '''struct Nv { float ha(float2 p){ p=frac(p*float2(0.1031,0.1030)); p+=dot(p,p.yx+33.33); return frac((p.x+p.y)*p.x*7.13); }
+float no(float2 p){ float2 i=floor(p), k=p-i; k=k*k*(3-2*k); return lerp(lerp(ha(i),ha(i+float2(1,0)),k.x),lerp(ha(i+float2(0,1)),ha(i+1),k.x),k.y); }
+float fb(float2 p){ float v=0,a=0.5; for(int q=0;q<5;q++){ v+=a*no(p); p=float2(p.x*1.6+p.y*1.2,p.y*1.6-p.x*1.2)+17.3; a*=0.5; } return v; } }; Nv nv;
+float3 d=normalize(W-C); float h=saturate(d.z); float2 u=d.xy/(h+0.16); float s=0.5,g=0.5,o=0;
+if(R>0.001&&d.z>0){ float2 v=u*0.9+T*float2(0.02,0.008)+40; float2 w=float2(nv.fb(v+3.1),nv.fb(v+9.7)); s=nv.fb(v+w*0.9); g=nv.fb(u*0.45+T*float2(0.012,0.004)+w*0.6+80); float cob=lerp(0.3,1.25,saturate(R)); o=saturate(R*3)*smoothstep(1.0-cob,1.25-cob,s)*smoothstep(0.0,0.06,d.z); }'''
+    ent = dict(W=e('WorldPosition'), C=e('CameraPositionWS'), T=e('Time'), R=mp('Nublado'), N=mp('Noite'), Te=te)
+    cor = conta(BASE + '''float som=saturate((s*0.55+g*0.45-0.28)*2.4); float3 dia=lerp(float3(0.42,0.45,0.5),float3(0.95,0.96,0.98),1-som); dia=lerp(dia,lerp(float3(0.30,0.32,0.36),float3(0.085,0.095,0.115),som),smoothstep(0.1,0.85,R)); dia=lerp(dia,float3(0.27,0.29,0.32),0.6*exp(-d.z*9)); float3 nt=float3(0.018,0.024,0.04)*(1.5-som);
+float3 f=lerp(dia,nt,N); float3 z=Te.SampleLevel(TeSampler,u*0.9,0).rgb; float br=pow(saturate(z.r),3)*N*(1-o)*2.2; return f*step(0.001,o)*saturate(o*50)+br*float3(0.8,0.9,1.0);''', 3, **ent)
+    opa = conta(BASE + 'float br=pow(saturate(Te.SampleLevel(TeSampler,u*0.9,0).r),3)*N*(1-o)*saturate(d.z*4); return saturate(max(o*0.97,br))+N*0.0;', 1, **ent)
     ML.connect_material_property(cor, '', MP.MP_EMISSIVE_COLOR); ML.connect_material_property(opa, '', MP.MP_OPACITY); ML.recompile_material(m); E.save_loaded_asset(m, False); s = ML.get_statistics(m); log('ceu ok', s.num_pixel_shader_instructions, nu.get_editor_property('compression_settings'), nu.get_editor_property('srgb'), es.get_editor_property('srgb'))
 except Exception: unreal.log_error('MAPA ' + traceback.format_exc())
 if os.environ.get('MAPA_SAIR') == '1': unreal.SystemLibrary.quit_editor()

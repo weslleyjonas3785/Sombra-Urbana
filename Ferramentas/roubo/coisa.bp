@@ -58,6 +58,8 @@ fn Quebra ()
 fn CaixaAlarme (aberta:bool)
 fn Gira (dt:float)
 fn Dentro (p:Vector) -> sim:bool
+;; porta de aco: o ponto p esta do lado da rua?
+fn PorFora (p:Vector) -> sim:bool
 var FagT float
 comp Fagulha StaticMeshComponent
 comp FagLuz PointLightComponent
@@ -224,6 +226,8 @@ comp FagLuz PointLightComponent
   ($poesom G.Som {som:furadeira_loop}) ($ligasom G.Som)
   ($tick self true)
   (Utilities|IsValid G.Alarme (:"Is Valid" (@BP_Coisa!Dispara G.Alarme))))
+
+(fn PorFora (p) (return (< ($dot (Transformation|GetActorRightVector) (- p ($loc))) 0.0)))
 
 ;; o ponto p esta dentro da casa de 14 x 10 m onde este notebook fica? (Centro guarda o meio da casa)
 (fn Dentro (p)

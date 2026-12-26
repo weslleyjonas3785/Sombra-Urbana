@@ -83,7 +83,7 @@ def fase2():
     for n in SO: bps[n].escreve()
     kit.B.compile_blueprint(bps['jogador'].b); o = corpo(bps['jogador'].b, 'Male_Adult_08', 'ABP_Unarmed_RB')      # corpo do jogador (viatura.bp, Jogad, usa o mesmo)
     ca = [(i, x) for i, x in enumerate(o.mesh.get_skeletal_mesh_asset().materials) if 'body' not in str(x.material_slot_name).lower()]; poe(o, Cab=[i for i, _ in ca], CabMat=[x.material_interface for _, x in ca]); log('cabeca', [(i, str(x.material_slot_name)) for i, x in ca])
-    poe(o.character_movement, braking_deceleration_flying=500.0, max_fly_speed=210.0, max_acceleration=950.0, braking_deceleration_walking=850.0, ground_friction=5.0, rotation_rate=R(0, 0, 400))      # arranca, freia e vira sem tranco
+    poe(o.character_movement, braking_deceleration_flying=500.0, max_fly_speed=210.0, max_acceleration=950.0, jump_z_velocity=400.0, air_control=.25, braking_deceleration_walking=850.0, ground_friction=5.0, rotation_rate=R(0, 0, 400))      # arranca, freia e vira sem tranco
     ARS = ('pistola', 'pistola', 'escopeta', 'fuzil', 'fuzil'); YAW = dict(pistola=(-90.0, (0, 0, 0)), escopeta=(0.0, (-17, 0, 15)), submetralhadora=(180.0, (4, 0, 9)), fuzil=(0.0, (-13, 0, 8)))      # igual a ARMAS de 1_encaixes.py
     ar = [enc[k] for k in ARS]; so = lambda *n: [E.load_asset('/Game/Roubo/Sons/' + x) for x in n]
     lad = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'ladrao.json'))); poe(o, PosMoc=[V(*lad[k]['pos']) for k in ('costas', 'mao')], GiroMoc=[giro(lad[k]) for k in ('costas', 'mao')])

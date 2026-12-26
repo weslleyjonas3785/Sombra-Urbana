@@ -2,7 +2,7 @@
 """ROUPA DE LADRAO, texturas (fora da Unreal, com sons/ambiente/Scripts/python.exe). Pinta de preto a farda do Military_Male_01 (Rocketbox, MIT),
 apaga bandeira e insignias, faz a balaclava na cabeca e recorta oculos e fones. Sai em original/Military_Male_01/lad_*.tga; depois rode ue_6_ladrao.py.
 Coordenadas em 600 x 600 (a textura tem 2048). OLHOS: centro, meia largura e meia altura da abertura da touca."""
-import os, numpy as np
+import json, os, numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'original', 'Military_Male_01', ''); rnd = np.random.default_rng(4)
 OLHOS = (300, 163, 82, 23)
@@ -37,5 +37,8 @@ sombra = 1 - .55 * np.exp(-((d - .95) / .22) ** 2)
 touca = np.stack([malha * .98, malha, malha * 1.06], 2); pele = np.asarray(Image.open(JOGADOR).convert('RGB').resize((N, N), Image.LANCZOS), np.float32) * sombra[..., None]
 rosto = Image.new('L', (N, N), 0); ds = ImageDraw.Draw(rosto); ds.polygon([(int(x * k), int(y * k)) for x, y in ((0, 0), (600, 0), (600, 276), (545, 303), (478, 350), (440, 380), (400, 393), (185, 393), (150, 378), (95, 345), (50, 300), (0, 286))], fill=255); rosto = np.asarray(rosto, np.float32) / 255
 boca = ((xx < 118) & (yy > 352) & ~((xx > 88) & (yy < 515))) | ((xx < 206) & (yy > 513))
-fora = (rosto < .5)[..., None]; grava('head_color', np.where(fora, h, touca * (1 - abre[..., None]) + pele * abre[..., None]), np.maximum(rosto, boca))
+# oculos e fone da cabeca original (touca_solto.json, de ver_touca.py): nada deles pode ficar visivel, senao flutua um pedaco na frente do rosto
+solto = Image.new('L', (N, N), 0); ds = ImageDraw.Draw(solto); [ds.polygon([(x * k, y * k) for x, y in u], fill=255, outline=255) for c in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'touca_solto.json'))) for u in c]; solto = np.asarray(solto.filter(ImageFilter.MaxFilter(9))) > 0
+print('apagado', int((solto & np.maximum(rosto > .5, boca)).sum()), 'pontos que estavam a vista, no rosto', int((solto & (rosto > .5)).sum()))
+fora = (rosto < .5)[..., None]; grava('head_color', np.where(fora, h, touca * (1 - abre[..., None]) + pele * abre[..., None]), np.maximum(rosto, boca) * ~(solto & (rosto < .5)))
 print('texturas do ladrao ok')
