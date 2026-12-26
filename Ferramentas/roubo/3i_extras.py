@@ -46,9 +46,11 @@ cand = [(o, becos[o.nome] - l['z']) for l in L['locais'] for o in [Local(l)] if 
 for ilha in (lambda x: x < 1200, lambda x: x >= 1200):
     c = [q for q in cand if ilha(q[0].l['x'])]; par = max(((math.dist((a[0].l['x'], a[0].l['y']), (b[0].l['x'], b[0].l['y'])), i, j) for i, a in enumerate(c) for j, b in enumerate(c) if i < j)); log('ilha com', len(c), 'becos; os dois a', round(par[0]), 'm'); novos += [c[par[1]], c[par[2]]]
 for o, zb in novos:
-    p = 'Receptadores'; malha(o, A(PM + 'mesa_receptador'), -6.0, 13.3, zb, 0, 'Mesa do receptador', p); malha(o, MO('notebook'), -6.4, 13.3, zb + .85, 20, 'Mostruario', p, False); malha(o, MO('colar'), -5.6, 13.3, zb + .85, 0, 'Mostruario', p, False)
+    p = 'Receptadores'; malha(o, A(PM + 'mesa_receptador'), -6.0, 13.3, zb, 0, 'Mesa do receptador', p); malha(o, MO('colar'), -5.6, 13.3, zb + .85, 0, 'Mostruario', p, False)
     a = poe(AS.spawn_actor_from_class(CO, o.v(-6.0, 13.6, zb + 1), R(o.g), False), 'RECEPTADOR ' + o.nome, p)
-    for k, x in dict(Tipo=5, Nome='RECEPTADOR', Centro=o.v(-6.0, 13.7, zb + 1.2), SoRoubo=False, Loja=3, Alcance=260.0).items(): a.set_editor_property(k, x)
+    for k, x in dict(Tipo=5, Nome='RECEPTADOR', Centro=o.v(-5.3, 13.7, zb + 1.2), SoRoubo=False, Loja=3, Alcance=260.0).items(): a.set_editor_property(k, x)
+    a = poe(AS.spawn_actor_from_class(CO, o.v(-6.55, 13.3, zb + .85), R(o.g + 180), False), 'NOTEBOOK DO RECEPTADOR ' + o.nome, p); c = next(q for q in a.get_components_by_class(unreal.StaticMeshComponent) if q.get_name() == 'Malha'); c.set_static_mesh(MO('notebook')); a.set_actor_scale3d(unreal.Vector(1.45, 1.45, 1.45)); c.set_collision_profile_name('NoCollision')
+    for k, x in dict(Tipo=23, Nome='Notebook do receptador', Centro=o.v(-6.9, 13.7, zb + 1.1), SoRoubo=False, Alcance=230.0).items(): a.set_editor_property(k, x)
     a = poe(AS.spawn_actor_from_class(unreal.SkeletalMeshActor, o.v(-6.0, 12.5, zb), R(o.g), False), 'Receptador', p); c = a.skeletal_mesh_component; c.set_skeletal_mesh_asset(A('/Game/Pessoas/Modelos/SKM_Male_Adult_18')); c.set_editor_property('animation_mode', unreal.AnimationMode.ANIMATION_SINGLE_NODE)
     c.set_editor_property('animation_data', unreal.SingleAnimationPlayData(A('/Game/Pessoas/Animacoes/A_m_idle_waiting_01'), True, True, 0, 1)); c.set_editor_property('ld_max_draw_distance', 6000.0)
     lz = poe(AS.spawn_actor_from_class(unreal.PointLight, o.v(-6.0, 13.6, zb + 2.6), R(0), False), 'Luz do receptador', p); q = lz.point_light_component; q.set_mobility(unreal.ComponentMobility.MOVABLE)

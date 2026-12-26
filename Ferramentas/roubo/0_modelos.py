@@ -85,7 +85,38 @@ def camera():                # camera de seguranca; a lente olha para +X
     M = malha.Malha(); M.caixa(0, 0, -.07, .34, .13, .14, 'branco', fundo=True); M.caixa(.04, 0, .075, .42, .17, .02, 'branco', fundo=True); M.caixa(.18, 0, -.05, .03, .1, .1, 'escuro', fundo=True); M.caixa(.2, 0, -.022, .02, .045, .045, 'cobre', fundo=True); M.caixa(.197, .042, .03, .012, .018, .018, 'vermelho', fundo=True); M.caixa(-.1, 0, .09, .05, .05, .22, 'escuro', fundo=True); return M
 
 
-for n, m, nan in (('barras', barras(), False), ('tijolo', tijolo(), False), ('expositor', expositor(), False), ('fagulha', fagulha(), False), ('alarme_fechado', alarme(), False), ('alarme_aberto', alarme(True), False), ('papelao', papelao(), False), ('armario', armario(), False), ('armario_aberto', armario(True), False), ('camera', camera(), False), ('casa', malha.casa_nossa(), True), ('quadro', malha.quadro(), False), ('chuva', malha.cortina(), False), ('porta_casa', folha(1.0, 2.1, 'madeira'), False), ('porta_garagem', folha(3.6, 2.5, 'chapa'), False), ('porta_enrolar', enrolar(2.7, 3.0), False)):
+def chave_fenda():           # chave de fenda deitada, ponta em +X, 24 cm
+    M = malha.Malha(); M.viga((-.12, 0, .016), (-.02, 0, .016), .028, 'vermelho'); M.viga((-.115, 0, .016), (-.1, 0, .016), .032, 'escuro'); M.viga((-.02, 0, .016), (.11, 0, .016), .008, 'chapa'); M.caixa(.115, 0, .012, .014, .012, .004, 'chapa', fundo=True); return M
+
+
+def pendrive():              # 6 cm, conector em +X
+    M = malha.Malha(); M.caixa(-.01, 0, 0, .04, .02, .009, 'vermelho', fundo=True); M.caixa(-.026, 0, .001, .008, .012, .0095, 'escuro', fundo=True); M.caixa(.019, 0, .0015, .018, .013, .006, 'chapa', fundo=True); return M
+
+
+def computador():            # monitor, teclado e mouse; tela em -Y
+    M = malha.Malha(); M.caixa(0, .1, 0, .26, .18, .015, 'escuro', fundo=True); M.caixa(0, .13, .015, .05, .04, .16, 'escuro', fundo=True); M.caixa(0, .1, .12, .56, .035, .34, 'escuro', fundo=True); M.caixa(0, .081, .14, .52, .006, .3, 'azul_claro', fundo=True)
+    M.caixa(-.04, -.12, 0, .4, .13, .02, 'escuro', fundo=True)
+    for j in range(3): M.caixa(-.04, -.16 + j * .04, .02, .37, .03, .006, 'chapa', fundo=True)
+    M.caixa(.24, -.12, 0, .055, .09, .03, 'escuro', fundo=True); return M
+
+
+def bau():                   # 1,10 x .62 x .60, frente em -Y
+    M = malha.Malha(); M.caixa(0, 0, .03, 1.06, .58, .36, 'madeira', fundo=True); M.caixa(0, 0, .39, 1.1, .62, .05, 'madeira_clara', fundo=True); M.caixa(0, 0, .44, 1.08, .6, .1, 'madeira', fundo=True); M.caixa(0, 0, .54, 1.0, .5, .05, 'madeira', fundo=True)
+    for x in (-.42, 0, .42): M.caixa(x, 0, .025, .06, .625, .525, 'chapa', fundo=True)
+    M.caixa(0, -.32, .3, .13, .03, .15, 'cobre', fundo=True); M.caixa(0, -.336, .34, .025, .01, .05, 'escuro', fundo=True)
+    for q in (-1, 1): M.caixa(q * .545, 0, .24, .03, .18, .04, 'cobre', fundo=True)
+    return M
+
+
+def fantasma(nome, cor):     # materiais de escolher local: azul pode, vermelho nao pode
+    if E.does_asset_exist('/Game/Roubo/Modelos/' + nome): return
+    ml = unreal.MaterialEditingLibrary; m = unreal.AssetToolsHelpers.get_asset_tools().create_asset(nome, '/Game/Roubo/Modelos', unreal.Material, unreal.MaterialFactoryNew()); m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT); m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
+    c = ml.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -400, 0); c.set_editor_property('constant', unreal.LinearColor(*cor, 1)); o = ml.create_material_expression(m, unreal.MaterialExpressionConstant, -400, 200); o.set_editor_property('r', .55)
+    ml.connect_material_property(c, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR); ml.connect_material_property(o, '', unreal.MaterialProperty.MP_OPACITY); ml.recompile_material(m); E.save_loaded_asset(m, False)
+
+
+fantasma('M_pode', (.03, .25, 1.6)); fantasma('M_nao_pode', (1.6, .03, .02))
+for n, m, nan in (('chave_fenda', chave_fenda(), False), ('pendrive', pendrive(), False), ('computador', computador(), False), ('bau', bau(), False), ('armario_casa', armario(), False), ('barras', barras(), False), ('tijolo', tijolo(), False), ('expositor', expositor(), False), ('fagulha', fagulha(), False), ('alarme_fechado', alarme(), False), ('alarme_aberto', alarme(True), False), ('papelao', papelao(), False), ('armario', armario(), False), ('armario_aberto', armario(True), False), ('camera', camera(), False), ('casa', malha.casa_nossa(), True), ('quadro', malha.quadro(), False), ('chuva', malha.cortina(), False), ('porta_casa', folha(1.0, 2.1, 'madeira'), False), ('porta_garagem', folha(3.6, 2.5, 'chapa'), False), ('porta_enrolar', enrolar(2.7, 3.0), False)):
     malha.salvar(m, '/Game/Roubo/Modelos/SM_' + n, mat, nanite=nan, colisao=n not in ('quadro', 'chuva'))
 for arq, n in (('icone_desmanche', 'T_IconeDesmanche'), ('icone_orelha', 'T_Orelha'), ('icone_condominio', 'T_IconeCondominio'), ('icone_itens', 'T_Itens')):
     t = unreal.AssetImportTask(); t.filename, t.destination_path, t.destination_name = os.path.join(A, arq + '.png'), '/Game/Roubo/Fx', n; t.automated = t.replace_existing = True; t.save = False

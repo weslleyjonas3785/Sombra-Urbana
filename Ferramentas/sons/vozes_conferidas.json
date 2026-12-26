@@ -3643,5 +3643,59 @@
   "certeza": 0.97,
   "tentativa": 3,
   "segundos": 1.79
+ },
+ "pt/voz_caixa_m1": {
+  "texto": "Oi, tudo bom? Em que posso lhe ajudar?",
+  "whisper": "Oi, tudo bom? Em que posso lhe ajudar?",
+  "acerto": 1.0,
+  "idioma": "pt",
+  "certeza": 0.95,
+  "tentativa": 1,
+  "segundos": 2.6
+ },
+ "pt/voz_caixa_f1": {
+  "texto": "Oi, tudo bom? Em que posso lhe ajudar?",
+  "whisper": "Oi, tudo bom? Em que posso lhe ajudar?",
+  "acerto": 1.0,
+  "idioma": "pt",
+  "certeza": 0.96,
+  "tentativa": 1,
+  "segundos": 2.46
+ },
+ "en/voz_caixa_m1": {
+  "texto": "Hi there! How can I help you today?",
+  "whisper": "Hi there! How can I help you today?",
+  "acerto": 1.0,
+  "idioma": "en",
+  "certeza": 0.99,
+  "tentativa": 2,
+  "segundos": 2.16
+ },
+ "en/voz_caixa_f1": {
+  "texto": "Hi there! How can I help you today?",
+  "whisper": "Hi there, how can I help you today?",
+  "acerto": 1.0,
+  "idioma": "en",
+  "certeza": 0.99,
+  "tentativa": 1,
+  "segundos": 1.95
+ },
+ "es/voz_caixa_m1": {
+  "texto": "Hola, ¿qué tal? ¿En qué puedo ayudarle?",
+  "whisper": "¡Hala! ¿Qué tal? ¿En qué puedo ayudarle?",
+  "acerto": 0.971,
+  "idioma": "es",
+  "certeza": 1.0,
+  "tentativa": 2,
+  "segundos": 2.14
+ },
+ "es/voz_caixa_f1": {
+  "texto": "Hola, ¿qué tal? ¿En qué puedo ayudarle?",
+  "whisper": "Hola, ¿qué tal? ¿en qué puedo ayudarle?",
+  "acerto": 1.0,
+  "idioma": "es",
+  "certeza": 0.98,
+  "tentativa": 1,
+  "segundos": 2.35
  }
 }

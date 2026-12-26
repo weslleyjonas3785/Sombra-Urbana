@@ -28,7 +28,7 @@ unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(['/Game'
 L = json.load(open(os.path.join(MAPA, 'layout.json'), encoding='utf-8')); OX, OY = L['tam'][0] / 2, L['tam'][1] / 2
 V = lambda x, y, z: unreal.Vector((x - OX) * 100, (y - OY) * 100, z * 100); R = lambda yaw: unreal.Rotator(0, 0, yaw)
 A = lambda p: E.load_asset(p) or (_ for _ in ()).throw(AssertionError(p))
-VERM = {q['nome'] for q in L['bairros'] if q['cor'] == 'vermelho'}; DE24H = ('burger', 'pizza', 'bebida'); LOJA = dict(ferragem=1, armas=2, farmacia=4, pizza=5, lanche=5, burger=5, restaurante=5, mar=5, bebida=6, roupa=8)
+VERM = {q['nome'] for q in L['bairros'] if q['cor'] == 'vermelho'}; DE24H = ('burger', 'pizza', 'bebida'); LOJA = dict(ferragem=1, armas=2, farmacia=4, pizza=5, lanche=5, burger=5, restaurante=5, mar=5, bebida=6, roupa=8, depart=20, loterica=24, imob=12)
 mat = lambda n: A('/Game/Mapa/Materiais/' + {'vidro_loja': 'M_VidroLoja', 'folha_coqueiro': 'M_FolhaCoqueiro'}.get(n, 'MI_' + n)); PM = '/Game/Roubo/Modelos/SM_'; MO = lambda n: A('/Game/Modelos/%s/SM_%s' % (n, n))
 mundo = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
 
@@ -317,6 +317,7 @@ def luz(o, x, y, z, forca, raio_, cor, nome, pasta, corte=5000.0):
     for k, v in dict(intensity_units=unreal.LightUnits.CANDELAS, intensity=forca, attenuation_radius=raio_, cast_shadows=False, max_draw_distance=corte, max_distance_fade_range=800.0, light_color=unreal.Color(r=cor[0], g=cor[1], b=cor[2], a=255)).items(): c.set_editor_property(k, v)
 
 
+NOTE_ESC = 1.45      # tamanho do notebook da mesa de casa e do receptador
 GRANA, CEL, NOTE, TV, MALA, COLAR, PULS, FURA, COFRE = [MO(n) for n in ('grana', 'celular', 'notebook', 'tv', 'mala', 'colar', 'pulseira', 'furadeira', 'cofre')]
 # mercadoria exposta: (nome, malha, valor, escala)
 VENDE = dict(joia=[('Colar de perolas', COLAR, 2200, 1), ('Pulseira de ouro', PULS, 1500, 1.4), ('Colar de brilhantes', COLAR, 3600, 1), ('Pulseira de prata', PULS, 700, 1.4)], armas=[('Pistola da vitrine', A('/Game/Weapons/Pistol/Meshes/SM_Pistol'), 900, 1), ('Escopeta da vitrine', MO('escopeta2'), 1800, 1)],
@@ -346,6 +347,10 @@ for i, l in enumerate(L['locais']):
                 q = -1 if k % 2 else 1; coisa(o, 0, n, m, q * 6.25, -2.5 + 1.1 * (k // 2), 1.37, 90 * q, nome, e, Valor=v)
         if l['tema'] not in DE24H: coisa(o, 14, 'Porta de aco', A(PM + 'porta_enrolar'), 0, -5.62, .12, 0, nome, colide=True, SoRoubo=False, Loja=1, centro=(0, -4.7, 1.2), Alcance=150.0)      # fecha a noite; por dentro da para levantar
         camera(o, -6.45, 4.9, 2.75, -45, nome)
+        if l['tema'] in LOJA: coisa(o, 5, l['nome'], None, .5, 2.0, 1.2, 0, nome, centro=(.5, 2.2, 1.3), SoRoubo=False, Loja=LOJA[l['tema']], Alcance=260.0, SoPaz=l['tema'] == 'loterica')
+        if l['tema'] == 'depart':          # mostruario no balcao
+            for m, x, g in ((MO('alicate'), -1.5, 90), (A(PM + 'chave_fenda'), -1.0, 20), (A(PM + 'chave_fenda'), -.8, 35), (A(PM + 'pendrive'), -.3, 15), (A(PM + 'pendrive'), -.15, 60)): malha_em(o, m, x, 2.5, 1.25, g, 'Mostruario', nome, colide=False)
+        if l['tema'] == 'loterica': semlugar.append((nome, 'loterica nao tem porta dos fundos')); continue
         # cabe um beco atras? longe da rua e com no maximo 2 casas no caminho
         pts = [o.xy(x, y) for x in (-8, -4, 0, 4, 8) for y in (6, 9, 12, 14.5, 16.5)]
         if min(map(dist_rua, pts)) < .8: semlugar.append((nome, 'rua')); continue
@@ -377,6 +382,7 @@ for i, l in enumerate(L['locais']):
                   ('Notebook', NOTE, -1.4, 5.95, .88, 0, 1, 1000), ('Mala', MALA, -.6, 5.95, .88, 0, .7, 600), ('Caixa de mercadoria', MALA, 1.0, 7.25, .25, 0, .6, rr(300, 700)),
                   ('Tablet', NOTE, .1, 10.9, .88, 180, .8, 700), ('Relógio de luxo', PULS, .9, 10.85, .88, 0, 1.3, 1300 if luxo else 700), ('Fone de ouvido', CEL, 1.5, 10.9, .88, 10, 1, 250), ('Celular', CEL, -1.7, 9.6, .25, 0, 1, 500),
                   ('Notebook', NOTE, 4.6, 10.6, .88, 180, 1, 1200), ('Dinheiro', GRANA, 4.0, 10.5, .88, 10, 1.5, rr(200, 500)), ('Colar de brilhantes' if luxo else 'Colar de perolas', COLAR, 3.4, 11.0, .25, 0, 1, 3200 if luxo else 1400)], nome)
+        coisa(o, 22, 'Computador', A(PM + 'computador'), 5.12, 10.62, .87, 180, nome, centro=(5.0, 10.2, 1.1), Valor=rr(2000, 7000) * (2 if luxo else 1), Alcance=230.0)
         coisa(o, 3, 'Cofre', COFRE, 6.38, 6.2, .13, -90, nome, colide=True, centro=(6.0, 6.3, .6), Valor=random.randint(2500, 6000) * (2 if luxo else 1))
         camera(o, -2.35, 11.05, 2.75, -115, nome); armario(o, 3.4, 5.95, .13, 180, nome, True); armario(o, -6.45, 9.2, .13, 90, nome, False)
         for x in (3.2, 6.0): coisa(o, 4, 'Lixeira', MO('lixeira'), x, 15.6, zb, -90, nome, colide=True, Alcance=260.0, SoRoubo=False)
@@ -384,11 +390,12 @@ for i, l in enumerate(L['locais']):
         feitos.append((i, nome, zb))
     if l['tema'] == 'banco':
         z = 1.22; cofre_banco(o, nome)
+        for x in (-6, -2, 2, 6): coisa(o, 5, 'BANCO', None, x, 4.7, z, 0, nome, centro=(x, 4.9, z + 1.1), SoRoubo=False, SoPaz=True, Loja=23, Alcance=230.0)
+        coisa(o, 22, 'Computador do banco', A(PM + 'computador'), 12.95, 14.85, .76, 0, nome, centro=(12.9, 14.6, 1.0), Valor=random.randint(20000, 40000), Alcance=230.0)
         for x in (-6, -2, 2, 6): coisa(o, 0, 'Dinheiro', GRANA, x - .8, 5.15, z + 1.16, 0, nome, 2.0, Valor=random.randint(700, 1500), Alcance=260.0)
     if l['tema'] == 'museu':
         fundos_museu(o, nome); camera(o, 7.5, 5.0, 4.0, -135, nome); camera(o, -7.5, -5.0, 4.0, 45, nome)
         coisa(o, 0, 'Colar historico', COLAR, 5.0, -3.0, 2.34, 0, nome, 1.2, Valor=6000); coisa(o, 0, 'Pulseira antiga', PULS, 6.0, -3.0, 2.34, 0, nome, 1.6, Valor=3500)
-    if l['tipo'] == 'loja' and l['tema'] in LOJA: coisa(o, 5, l['nome'], None, .5, 2.0, 1.2, 0, nome, centro=(.5, 2.2, 1.3), SoRoubo=False, Loja=LOJA[l['tema']], Alcance=260.0)
     if l['tema'] == 'carro': coisa(o, 5, l['nome'], None, 0, -8.6, 1.2, 0, nome, centro=(0, -9.0, 1.3), SoRoubo=False, Loja=7, Alcance=420.0)
     if l['tema'] in ('ferragem', 'armas'):
         for k, m in enumerate([FURA, MO('alicate'), MO('lockpick')] if l['tema'] == 'ferragem' else [A('/Game/Weapons/Pistol/Meshes/SM_Pistol'), MO('mp5'), MO('ak47')]): malha_em(o, m, -1.4 + k * .9, 2.55, 1.25 if l['tema'] == 'ferragem' else 1.27, 90 * (k != 1), 'Mostruario', nome, colide=False)
@@ -426,8 +433,8 @@ def casa(p, n, nome):
     malha_em(o, MOVEIS['sofa'], -5.2, -1.9, .16, -90, 'Sofa', pa); malha_em(o, MOVEIS['mesa'], -.5, -.9, .16, 0, 'Mesa', pa); malha_em(o, MOVEIS['mesa'], -5.2, .75, .16, 0, 'Mesa da TV', pa); malha_em(o, MOVEIS['cama'], -5.7, 3.2, .16, 0, 'Cama', pa)
     for x, y in ((-2.3, -1.9), (-2.3, 3.1), (4.7, 0)): luz(o, x, y, 2.75, 15, 800, (255, 232, 200), 'Luz ' + nome, pa, 4000.0)
     if n >= 0:
-        coisa(o, 7, 'Notebook', NOTE, -.5, -.9, .86, 180, pa, centro=(0, 0, 1.0), Casa=n, SoRoubo=False, Alcance=260.0); malha_em(o, TV, -5.2, .75, .85, 180, 'TV', pa, colide=False)
-        coisa(o, 12, 'Cama', None, -5.7, 3.2, .7, 0, pa, centro=(-4.7, 3.2, .9), Casa=n, SoRoubo=False); coisa(o, 11, 'Bancada', MOVEIS['bancada'], 6.4, 3.3, .16, 180, pa, centro=(5.9, 3.3, 1.0), colide=True, Casa=n, SoRoubo=False)
+        coisa(o, 7, 'Notebook', NOTE, -.5, -.9, .86, 180, pa, NOTE_ESC, centro=(0, 0, 1.0), Casa=n, SoRoubo=False, Alcance=260.0); malha_em(o, TV, -5.2, .75, .85, 180, 'TV', pa, colide=False)
+        coisa(o, 12, 'Cama', None, -5.7, 3.2, .7, 0, pa, centro=(-4.7, 3.2, .9), Casa=n, SoRoubo=False)
         x, y = o.xy(-1.2, -8.2); h = raio(x, y, p['z'] + 2, p['z'] - 4); coisa(o, 8, 'Encomenda', MOVEIS['caixa'], -1.2, -8.2, (h[1] if h else p['z']) - p['z'], 15, pa, Casa=n, SoRoubo=False, Alcance=260.0)
         t = guarda(AS.spawn_actor_from_class(unreal.TargetPoint, o.v(4.7, -.9, .16), R(o.g - 90), False), 'Vaga %d' % n, pa); t.tags = ['Vaga%d' % n]
     else:
@@ -437,7 +444,7 @@ def casa(p, n, nome):
 
 
 velhas = [q for q in velhas if not q.get('condo')]
-if velhas: CASAS = [casa(dict(q), q['casa'], q['nome']) for q in velhas]
+if velhas: CASAS = [casa(dict(q, indice=len(L['locais']) + i - 1 if i else q['indice']), q['casa'], q['nome']) for i, q in enumerate(velhas)]
 else:
     c2 = [p for p in L['predios'] if p['tipo'] == 'casa_2' and 0 < dist_rua(Local(p).xy(4.7, -8.6)) < 6 and (round(V(p['x'], p['y'], 0).x), round(V(p['x'], p['y'], 0).y)) in por_xy]
     livre = lambda p: not any(q is not p and math.dist((p['x'], p['y']), (q['x'], q['y'])) < 26 and any(-7.6 < (x - p['x']) * math.cos(p['ang']) + (y - p['y']) * math.sin(p['ang']) < 7.6 and -10 < -(x - p['x']) * math.sin(p['ang']) + (y - p['y']) * math.cos(p['ang']) < 5.4 for x, y in cantos(q, *L['tam_predios'][q['tipo']])) for q in L['predios'] + L['locais'])
@@ -534,13 +541,16 @@ log('moitas', len(feitas))
 # ------------------------------------------------ desmanche, mundo (hora, chuva, postes, mapa), sons do lugar e chao de seguranca
 g = min((p for p in L['predios'] if p['tipo'].startswith('galpao')), key=lambda p: math.dist((p['x'], p['y']), (269, 731))); o = Local(dict(g, nome='DESMANCHE VEICULAR')); w, d = L['tam_predios'][g['tipo']]
 cand = [o.xy(x, y) for x, y in ((0, -d / 2 - 6), (0, d / 2 + 6), (w / 2 + 6, 0), (-w / 2 - 6, 0))]; dx, dy = min(cand, key=lambda p: abs(dist_rua(p) - 1.0)); h = raio(dx, dy, g['z'] + 4, g['z'] - 5)
-t = guarda(AS.spawn_actor_from_class(unreal.TargetPoint, V(dx, dy, (h[1] if h else g['z']) + .5), R(0), False), 'Desmanche', 'Jogo'); t.tags = ['Desmanche']
+t = guarda(AS.spawn_actor_from_class(unreal.TargetPoint, V(dx, dy, (h[1] if h else g['z']) + .5), R(0), False), 'Desmanche', 'Jogo'); t.tags = ['Desmanche']; DESM = [(dx, dy)]
+if L.get('desmanches'):          # patios de 3k_lojas.py; o ponto fica no portao
+    AS.destroy_actor(t); DESM = []
+    for q in L['desmanches']: o = Local(q); t = guarda(AS.spawn_actor_from_class(unreal.TargetPoint, o.v(0, -3.0, .6), R(0), False), 'Desmanche', 'Jogo'); t.tags = ['Desmanche']; DESM.append(o.xy(0, -3.0)); luz(o, 0, 2.6, 3.4, 40, 1300, (255, 225, 170), 'Luz do desmanche', 'Jogo', 8000.0)
 for a in atores:
     if a.get_actor_label() == 'Sol': a.tags = ['Sol']; a.root_component.set_mobility(unreal.ComponentMobility.MOVABLE)
     if a.get_actor_label() == 'Neblina': a.tags = ['Neblina']
     if 'ResgateDoMar' in a.get_class().get_name(): AS.destroy_actor(a)
 m = guarda(AS.spawn_actor_from_class(E.load_blueprint_class('/Game/Roubo/BP_Mundo'), unreal.Vector(0, 0, 0), R(0), False), 'Mundo', 'Jogo')
-Ls = [(('%s - %s' % (l['nome'], l['bairro'])) if l['bairro'] else l['nome'], V(l['x'], l['y'], l['z']), 2 if l['tema'] == 'casa' else 0 if l['tipo'] in ('loja', 'banco') else 1) for l in L['locais']] + [(c['nome'], V(c['x'], c['y'], c['z']), 2 if c['casa'] >= 0 else 0) for c in CASAS[1:]] + [('Condomínio Vila Serena', co.v(CW / 2, 0, 0), 4)] + [('Desmanche veicular', V(dx, dy, 0), 3), ('Delegacia de polícia', de.v(-11.5, 5.4, 0), 6), ('Serviço de reboque', de.v(13.0, 5.6, 0), 5)]
+Ls = [(('%s - %s' % (l['nome'], l['bairro'])) if l['bairro'] else l['nome'], V(l['x'], l['y'], l['z']), 2 if l['tema'] == 'casa' else 0 if l['tipo'] in ('loja', 'banco') else 1) for l in L['locais']] + [(c['nome'], V(c['x'], c['y'], c['z']), 2 if c['casa'] >= 0 else 0) for c in CASAS[1:]] + [('Condomínio Vila Serena', co.v(CW / 2, 0, 0), 4)] + [('Desmanche veicular', V(x, y, 0), 3) for x, y in DESM] + [('Delegacia de polícia', de.v(-11.5, 5.4, 0), 6), ('Serviço de reboque', de.v(13.0, 5.6, 0), 5)]
 assert all(c['indice'] == len(L['locais']) + i for i, c in enumerate(CASAS[1:]))
 for q, v in dict(Lugar=[x[0] for x in Ls], LugarPos=[x[1] for x in Ls], LugarTipo=[x[2] for x in Ls], LugarVal=[0] * len(Ls), LugarVolta=[0.0] * len(Ls), Postes=[V(x + 2.4 * math.sin(a), y - 2.4 * math.cos(a), z + 7.8) for x, y, z, a in L['postes']], Portas=[Local(l).v(0, -5.0, .15) for l in L['locais'] if l['tipo'] in ('loja', 'banco')]).items(): m.set_editor_property(q, v)
 

@@ -3,6 +3,88 @@
 Frase nova no jogo: acrescente aqui e rode 2_blueprints.py com $env:SO='hud'. Espacos nas pontas contam (use _ no lugar deles).
 As falas gravadas ficam em sons/1_vozes.py."""
 T = '''
+Fazer gazua:|Make lockpick:|Hacer ganzúa:
+2 chaves de fenda|2 screwdrivers|2 destornilladores
+Fazer broca gigante, que abre cofre de banco|Make giant drill, opens bank vaults|Hacer broca gigante, abre bóvedas de banco
+precisa: 1 furadeira|needs: 1 drill|necesita: 1 taladro
+3 chaves de fenda|3 screwdrivers|3 destornilladores
+4 alicates|4 bolt cutters|4 cizallas
+Recolher a bancada para a mochila|Pick up the workbench|Recoger el banco de trabajo
+Invadindo a conta do estabelecimento|Hacking the shop's account|Hackeando la cuenta del local
+Precisa de um pendrive. A loja de departamentos vende.|You need a flash drive. The department store sells them.|Necesitas un pendrive. Lo venden en los grandes almacenes.
+Passando o dinheiro para a sua conta|Moving the money to your account|Pasando el dinero a tu cuenta
+Traga um pendrive com dados: invada o computador de uma loja ou de um banco|Bring a flash drive with data: hack a shop's or bank's computer|Trae un pendrive con datos: hackea la computadora de una tienda o banco
+Saldo insuficiente no banco. Deposite no banco, na lotérica ou no caixa eletrônico|Not enough in the bank. Deposit at the bank, lottery shop or ATM|Saldo insuficiente. Deposita en el banco, la lotería o el cajero
+Dinheiro insuficiente na mochila. Saque no banco, na lotérica ou no caixa eletrônico|Not enough cash. Withdraw at the bank, lottery shop or ATM|Efectivo insuficiente. Retira en el banco, la lotería o el cajero
+Faltam chaves de fenda: a gazua leva 2|Not enough screwdrivers: a lockpick takes 2|Faltan destornilladores: la ganzúa lleva 2
+Você fez uma gazua|You made a lockpick|Hiciste una ganzúa
+Falta material: 1 furadeira, 3 chaves de fenda e 4 alicates|Missing material: 1 drill, 3 screwdrivers and 4 bolt cutters|Falta material: 1 taladro, 3 destornilladores y 4 cizallas
+Você montou uma broca gigante|You built a giant drill|Montaste una broca gigante
+(todas as armas)|(all weapons)|(todas las armas)
+já é seu|already yours|ya es tuyo
+já é sua|already yours|ya es tuya
+IMOBILIÁRIA|REAL ESTATE|INMOBILIARIA
+LOJA DE DEPARTAMENTOS|DEPARTMENT STORE|GRANDES ALMACENES
+LOTÉRICA|LOTTERY SHOP|LOTERÍA
+CAIXA ELETRÔNICO|ATM|CAJERO AUTOMÁTICO
+Saldo no banco:|Bank balance:|Saldo en el banco:
+Casa com garagem, cama e notebook|House with garage, bed and laptop|Casa con garaje, cama y portátil
+Entregue na garagem da sua casa|Delivered to your garage|Entregado en tu garaje
+Clique para comprar. O que é da loja de departamentos chega na porta de casa|Click to buy. Department store items arrive at your door|Haz clic para comprar. Lo de los almacenes llega a tu puerta
+E ou ESC: fecha|E or ESC: close|E o ESC: cerrar
+Oi, tudo bom? Em que posso lhe ajudar?|Hi, how are you? How can I help you?|Hola, ¿qué tal? ¿En qué puedo ayudarle?
+Na mochila:|In backpack:|En la mochila:
+No banco:|In the bank:|En el banco:
+CONFIRMAR SAQUE|CONFIRM WITHDRAWAL|CONFIRMAR RETIRO
+CONFIRMAR DEPÓSITO|CONFIRM DEPOSIT|CONFIRMAR DEPÓSITO
+SACAR|WITHDRAW|RETIRAR
+DEPOSITAR|DEPOSIT|DEPOSITAR
+TUDO|ALL|TODO
+LIMPAR|CLEAR|BORRAR
+Aqui não há limite. Atendimento das 6h às 19h|No limit here. Open from 6h to 19h|Aquí no hay límite. Atención de 6h a 19h
+Limite de depósito por dia: R$ 15.000. Ainda pode:|Daily deposit limit: R$ 15,000. Still allowed:|Límite de depósito diario: R$ 15.000. Aún puedes:
+Limite de depósito a cada 2 horas: R$ 5.000. Ainda pode:|Deposit limit every 2 hours: R$ 5,000. Still allowed:|Límite de depósito cada 2 horas: R$ 5.000. Aún puedes:
+O limite volta em|The limit resets in|El límite vuelve en
+Limite volta em|Limit resets in|Límite vuelve en
+Depósito liberado em|Deposits open in|Depósito disponible en
+Digite o valor no teclado e confirme|Type the amount and confirm|Escribe el valor y confirma
+Digite o valor primeiro|Type the amount first|Escribe el valor primero
+Você não tem esse valor no banco|You don't have that much in the bank|No tienes ese valor en el banco
+Você não tem esse valor na mochila|You don't have that much on you|No tienes ese valor en la mochila
+Passa do limite daqui. Agora dá para depositar até R$|Over the limit here. You can deposit up to R$|Supera el límite. Ahora puedes depositar hasta R$
+Você sacou R$|You withdrew R$|Retiraste R$
+Você depositou R$|You deposited R$|Depositaste R$
+O atendimento é só de dia, das 6h às 19h. À noite, use o caixa eletrônico|Service is only by day, 6h to 19h. At night, use an ATM|La atención es solo de día, de 6h a 19h. De noche, usa el cajero
+Você já tem ou já pediu isto|You already have or ordered this|Ya lo tienes o ya lo pediste
+Não coube tudo na mochila. Libere espaço e pegue o resto na calçada|Not everything fit. Free some space and get the rest on the sidewalk|No cupo todo. Libera espacio y recoge el resto en la acera
+Tire a máscara primeiro|Take the mask off first|Quítate la máscara primero
+Escolher local|Choose spot|Elegir lugar
+Clique: colocar|Click: place|Clic: colocar
+R: girar|R: rotate|R: girar
+Botão direito: cancelar|Right click: cancel|Clic derecho: cancelar
+Colocado! Chegue perto e aperte E para usar|Placed! Get close and press E to use it|¡Colocado! Acércate y pulsa E para usarlo
+Aqui não dá. Precisa ser no chão livre, dentro da sua casa|Not here. It must be free floor inside your house|Aquí no. Debe ser suelo libre dentro de tu casa
+R: recolher (vazio)|R: pick up (empty)|R: recoger (vacío)
+Tire tudo de dentro antes de recolher|Empty it before picking it up|Vacíalo antes de recogerlo
+Não cabe na mochila: precisa de 4 espaços juntos|Doesn't fit: needs 4 slots together|No cabe: necesita 4 espacios juntos
+Recolhido para a mochila|Picked up|Recogido en la mochila
+Dinheiro se guarda no banco, na lotérica ou no caixa eletrônico|Keep money at the bank, the lottery shop or an ATM|El dinero se guarda en el banco, la lotería o el cajero
+Não cabe aqui|Doesn't fit here|No cabe aquí
+Conta invadida! Leve o pendrive ao notebook do receptador|Account hacked! Take the flash drive to the fence's laptop|¡Cuenta hackeada! Lleva el pendrive al portátil del comprador
+caíram na sua conta. O pendrive está vazio de novo|landed in your account. The flash drive is empty again|entraron en tu cuenta. El pendrive está vacío otra vez
+Você leu o livro: a gazua abre tudo mais rápido|You read the book: lockpicks work faster|Leíste el libro: la ganzúa abre más rápido
+Você leu o livro: agora seus passos fazem menos barulho|You read the book: your steps are quieter now|Leíste el libro: tus pasos hacen menos ruido
+Abra a mochila (Tab) e clique nele para escolher o local|Open the backpack (Tab) and click it to choose the spot|Abre la mochila (Tab) y haz clic en él para elegir el lugar
+Usar o caixa eletrônico|Use the ATM|Usar el cajero
+Invadir o computador (pendrive)|Hack the computer (flash drive)|Hackear la computadora (pendrive)
+Colocar o pendrive no notebook|Plug the flash drive into the laptop|Conectar el pendrive al portátil
+Abrir o baú|Open the chest|Abrir el baúl
+Pendrive com dados|Flash drive with data|Pendrive con datos
+Pendrive|Flash drive|Pendrive
+Chave de fenda|Screwdriver|Destornillador
+Armário|Wardrobe|Armario
+Baú|Chest|Baúl
+Aberta para compras|Open for shopping|Abierta para compras
 Algemas (prender quem se rendeu)|Handcuffs (restrain someone who surrendered)|Esposas (inmovilizar a quien se rindió)
 Algemas|Handcuffs|Esposas
 Hambúrguer|Burger|Hamburguesa
@@ -318,6 +400,9 @@ O carro afundou!|The car sank!|¡El coche se hundió!
 O CARRO VAI EXPLODIR! Saia com E|THE CAR IS GOING TO BLOW! Get out with E|¡EL COCHE VA A EXPLOTAR! Sal con E
 Gazua (abre porta comum)|Lockpick (ordinary doors)|Ganzúa (puertas comunes)
 Furadeira (cofre pequeno e porta reforçada)|Drill (small safes and reinforced doors)|Taladro (cajas pequeñas y puertas reforzadas)
+Munição (|Ammo (|Munición (
+(tem_|(have_|(tienes_
+Abrir a caixa|Open the box|Abrir la caja
 Alicate corta-aço (cadeado)|Bolt cutter (padlocks)|Cizalla (candados)
 Broca gigante (cofre do banco)|Giant drill (bank vault)|Broca gigante (bóveda del banco)
 Peças de metal (para a bancada)|Metal parts (for the workbench)|Piezas de metal (para el banco de trabajo)

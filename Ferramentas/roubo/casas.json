@@ -17,7 +17,7 @@
   "ang": 2.8357137821849427,
   "z": 7.96723834570177,
   "casa": 1,
-  "indice": 34
+  "indice": 42
  },
  {
   "nome": "Casa do Parque",
@@ -27,7 +27,7 @@
   "ang": 3.1939525311496273,
   "z": 4.849451644089795,
   "casa": 2,
-  "indice": 35
+  "indice": 43
  },
  {
   "nome": "Casa da Praia",
@@ -37,7 +37,7 @@
   "ang": -2.924093982196223,
   "z": 4.65704480523561,
   "casa": 3,
-  "indice": 36
+  "indice": 44
  },
  {
   "nome": "Casa em Vila da Sul",
@@ -47,7 +47,7 @@
   "ang": 0.03490658503988551,
   "z": 4.63821859515585,
   "casa": -1,
-  "indice": 37
+  "indice": 45
  },
  {
   "nome": "Casa em Costa Oeste",
@@ -57,7 +57,7 @@
   "ang": 1.5882496193148397,
   "z": 5.002439048613591,
   "casa": -1,
-  "indice": 38
+  "indice": 46
  },
  {
   "nome": "Casa em Bairro do Parque",
@@ -67,7 +67,7 @@
   "ang": 6.022582915432242,
   "z": 4.538852745101333,
   "casa": -1,
-  "indice": 39
+  "indice": 47
  },
  {
   "nome": "Casa em Vila da Sul",
@@ -77,7 +77,7 @@
   "ang": -0.10272986741866949,
   "z": 4.931823831421179,
   "casa": -1,
-  "indice": 40
+  "indice": 48
  },
  {
   "nome": "Casa em Bairro do Lago",
@@ -87,7 +87,7 @@
   "ang": 3.4557519189487715,
   "z": 5.442112594581731,
   "casa": -1,
-  "indice": 41
+  "indice": 49
  },
  {
   "nome": "Casa em Baia Azul",
@@ -97,7 +97,7 @@
   "ang": 0.05235987755982748,
   "z": 5.087828340895551,
   "casa": -1,
-  "indice": 42
+  "indice": 50
  },
  {
   "nome": "Casa em Bairro Europa",
@@ -107,7 +107,7 @@
   "ang": 3.106686068549907,
   "z": 5.093074653964506,
   "casa": -1,
-  "indice": 43
+  "indice": 51
  },
  {
   "nome": "Condominio casa 1",
@@ -117,7 +117,7 @@
   "ang": 0.0,
   "z": 4.9608331990242,
   "casa": -1,
-  "indice": 44,
+  "indice": 52,
   "condo": true,
   "vazia": false
  },
@@ -129,7 +129,7 @@
   "ang": 0.0,
   "z": 4.9608331990242,
   "casa": -1,
-  "indice": 44,
+  "indice": 52,
   "condo": true,
   "vazia": true
  },
@@ -141,7 +141,7 @@
   "ang": 0.0,
   "z": 4.9608331990242,
   "casa": -1,
-  "indice": 44,
+  "indice": 52,
   "condo": true,
   "vazia": false
  },
@@ -153,7 +153,7 @@
   "ang": 0.0,
   "z": 4.9608331990242,
   "casa": -1,
-  "indice": 44,
+  "indice": 52,
   "condo": true,
   "vazia": false
  },
@@ -165,7 +165,7 @@
   "ang": 3.141592653589793,
   "z": 4.9608331990242,
   "casa": -1,
-  "indice": 44,
+  "indice": 52,
   "condo": true,
   "vazia": true
  },
@@ -177,7 +177,7 @@
   "ang": 3.141592653589793,
   "z": 4.9608331990242,
   "casa": -1,
-  "indice": 44,
+  "indice": 52,
   "condo": true,
   "vazia": false
  },
@@ -189,7 +189,7 @@
   "ang": 3.141592653589793,
   "z": 4.9608331990242,
   "casa": -1,
-  "indice": 44,
+  "indice": 52,
   "condo": true,
   "vazia": true
  },
@@ -201,7 +201,7 @@
   "ang": 3.141592653589793,
   "z": 4.9608331990242,
   "casa": -1,
-  "indice": 44,
+  "indice": 52,
   "condo": true,
   "vazia": false
  }

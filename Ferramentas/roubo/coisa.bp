@@ -2,6 +2,7 @@
 ;;       6 cofre gigante  7 notebook  8 caixa da encomenda  11 bancada  12 cama  14 porta de aco da loja (fecha a noite)  15 moita para se esconder
 ;;       16 armario (Trancada = precisa de gazua e guarda coisa boa; Valor = porcentagem)  17 camera de seguranca (Estado 0 vigiando  2 deu alarme  3 quebrada)
 ;;       20 computador do banco (um deles desliga o alarme)
+;;       22 computador de estabelecimento (pendrive)  23 notebook do receptador  24 armario e 25 bau que o jogador pos em casa (ItNomes e ItValores = o que tem dentro)
 ;;       18 caixa eletronico  19 caixa registradora (Estado 1 = ja aberto, com o dinheiro dentro)
 ;; Casa: numero da casa que se compra (-1 = nao e de casa). Local: numero em layout.json, para o valor no mapa. VoltaEm: hora em que o roubo volta (20 min)
 ;; Reforco da porta: 0 gazua  1 furadeira  2 alicate corta-aco       Loja: 1 ferragens  2 armas  3 receptador
@@ -20,6 +21,8 @@ var Loja int
 var Alarme BP_Coisa
 ;; balconista que nao deixa passar por esta porta (roubo/3i_extras.py)
 var Balc BP_Pedestre
+;; so quem esta sem mascara usa (atendentes do banco e da loterica)
+var SoPaz bool
 var Centro Vector
 var Giro float
 var Abre float = 100
@@ -104,6 +107,10 @@ comp FagLuz PointLightComponent
     (:20 (return "Procurar o alarme no computador"))
     (:6 (return "Furar o cofre gigante (broca)"))
     (:7 (return "Usar o notebook"))
+    (:22 (return "Invadir o computador (pendrive)"))
+    (:23 (return "Colocar o pendrive no notebook"))
+    (:24 (return "Abrir o armário"))
+    (:25 (return "Abrir o baú"))
     (:14 (return "Levantar a porta de aço"))
     (:8 (return "Pegar a caixa"))
     (:11 (return "Usar a bancada"))

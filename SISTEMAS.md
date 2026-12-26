@@ -48,6 +48,13 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Espaços da mochila (15, 25, 45), quanto e em que forma cada coisa ocupa (4 = 2x2, 3 = 3x1, 2 = 2x1) | `jogador.bp`: `EspNome`, `EspTam`, `Arruma`, `TemLugar`, `Guarda`, `Conta`; tela em `hud.bp`: `Itens`, `Espacos` | `BP_Ladrao`, `BP_MapaHUD` | `itens7` |
 | Foto de cada coisa na mochila | ordem em `hud.bp`: `FoNome`; `roubo/3j_fotos.py -Editor -Video` (modelo e ângulo; `$env:SO` só alguns), depois `roubo/fotos.py <pasta Saved/fotos_itens>` e `roubo/3h_roda.py -Editor` | `Roubo/Fx/T_Fotos` | `itens7` |
 | Receptadores (2 em cada ilha), balconista que vigia a porta de dentro, vaga da concessionária | `roubo/3i_extras.py -Editor` (depois de `3_becos.py` e `3_povoar.py`) | nível, pasta `Receptadores` | `recept7`, `balcao7` |
+| Lojas de departamentos, lotéricas, imobiliária e desmanches novos (lugar) | `roubo/3k_lojas.py`: `NOVOS` (grava em `mapa/layout.json`); depois `3_povoar`, `3_becos`, `3b`, `3c`, `3d`, `3e`, `3f`, `3i` | nível | `loja8`, `desm8` |
+| Produtos, preços e o que cada loja vende (20 = departamentos, 21 = internet, mais caro) | `jogador.bp`: `PNome`, `PPreco`, `LjP`, `Extras`, `Preco`, `Paga` (internet = conta do banco; lojas = dinheiro vivo) | `BP_Ladrao` | `loja8` |
+| Sacar e depositar: limites, horário, contagem, atendente | `jogador.bp`: `AbreBanco`, `BcLim`, `BcFaz`, `BcTudo`, `Dias`; tela em `hud.bp`: `Caixa`, `Contagem` | `BP_Ladrao`, `BP_MapaHUD` | `banco8` |
+| Internet com 3 abas, entrega com campainha | `jogador.bp`: `PoeAba`, `NetClica`, `NetPede`, `AbreCaixa`; tela em `hud.bp`: `Net` | `BP_Ladrao`, `BP_MapaHUD` | `casa8` |
+| Pendrive: computador de loja ou banco e notebook do receptador | `jogador.bp`: `Conclui` (18, 19), `DadosPen`, `PassaDados`; lugares em `roubo/3_becos.py` (`Computador`) e `3i_extras.py` | `BP_Ladrao`, nível | `pen8` |
+| Bancada, armário e baú: escolher local, guardar, recolher | `jogador.bp`: `Posiciona`, `Fantasma`, `CriaMovel`, `AbreMovel`, `PassaP`, `VoltaP`, `RecolheMovel`; modelos em `roubo/0_modelos.py` | `BP_Ladrao` | `casa8` |
+| Fabricar gazua e broca gigante | `jogador.bp`: `FazCompra` (18), `TenhoT`, `GastaT` | `BP_Ladrao` | `casa8` |
 | Balconista barra a porta de dentro e liga para a polícia | `jogador.bp`: `Barrado`; `pessoa.bp`: `Barra` | `BP_Ladrao`, `BP_Pedestre` | `balcao7` |
 | Viatura desconfia: giroflex e sirene antes de perseguir | `viatura.bp`: `Vigia`, `ApagaAlerta` | `BP_Carro` | `sirene7` |
 | Bala não passa por parede, muro, árvore, pedra | `jogador.bp`: `Atira`; `policial.bp`: `Atira`; `testes/solidos.py -Editor` lista o que não tem colisão | `BP_Ladrao`, `BP_Policial` | `tiros7` |

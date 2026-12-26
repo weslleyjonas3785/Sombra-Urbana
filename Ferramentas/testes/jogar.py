@@ -1066,15 +1066,15 @@ def banco8():
     yield from comeca(False, None, False); poe_var('Dinheiro', 60000); chama('Conta'); val = lambda c, v: (poe_var('BcCampo', c), [chama('Digita', int(x)) for x in str(v)])
     a = coisas8(18)[0]; ate(a); yield 1.2; estado('caixa eletronico'); yield from aperta('E'); yield .5; diz('tela', g('Tela'), 'tipo', g('BcTipo')); val(1, 6000); yield .2; yield from foto('b8_atm'); chama('BcFaz', 1); diz('6000:', g('Aviso'), g('Dinheiro'), g('Banco')); chama('BcTudo', 1); chama('BcFaz', 1); diz('TUDO:', g('Aviso'), g('Dinheiro'), g('Banco')); val(1, 10); chama('BcFaz', 1); diz('mais 10:', g('Aviso')); val(0, 700); chama('BcFaz', 0); diz('saque', g('Aviso'), g('Dinheiro'), g('Banco')); yield from aperta('Esc'); yield .6; diz('fechou, tela', g('Tela')); yield from foto('b8_contagem')
     for nome, tp in (('LOTÉRICA', 24), ('BANCO', 23)):
-        cs = [c for c in coisas8(5) if g('Loja', c) == tp]; diz(nome, len(cs)); c = cs[0]; ate(c, 120); yield 1.6; estado(nome); yield from aperta('E'); yield .6; diz('tela', g('Tela'), 'tipo', g('BcTipo')); yield from foto('b8_%d' % tp); chama('BcTudo', 1); chama('BcFaz', 1); diz(g('Aviso'), g('Dinheiro'), g('Banco')); yield from aperta('Esc'); yield .4
-    poe_var('Hora', 22.0, mundo()); yield .5; yield from aperta('E'); yield .5; diz('de noite, tela', g('Tela'), g('Aviso'))
+        cs = [c for c in coisas8(5) if g('Loja', c) == tp]; diz(nome, len(cs)); c = cs[0]; ate(c, -150); yield 1.6; estado(nome); yield from aperta('E'); yield .6; diz('tela', g('Tela'), 'tipo', g('BcTipo')); yield from foto('b8_%d' % tp); chama('BcTudo', 1); chama('BcFaz', 1); diz(g('Aviso'), g('Dinheiro'), g('Banco')); yield from aperta('Esc'); yield .4
+    mundo().set_editor_property('Hora', 22.0, unreal.PropertyAccessChangeNotifyMode.NEVER); yield .5; yield from aperta('E'); yield .5; diz('de noite, tela', g('Tela'), g('Aviso'))
 
 
 def loja8():
     """loja de departamentos: produtos e precos; imobiliaria e concessionaria com dinheiro vivo"""
     yield from comeca(False, None, False); poe_var('Dinheiro', 400000); chama('Conta')
     for lj, n in ((20, 'depart'), (12, 'imob'), (7, 'carro')):
-        cs = [c for c in coisas8(5) if g('Loja', c) == lj]; diz(n, len(cs)); c = cs[0]; ate(c, 90 if lj != 7 else 120); yield 1.6; estado(n); yield from foto('l8_%s_dentro' % n); yield from aperta('E'); yield .6; diz('tela', g('Tela')); [diz('  ', x) for x in g('Linhas')]; yield from foto('l8_' + n); yield from aperta('Esc'); yield .4
+        cs = [c for c in coisas8(5) if g('Loja', c) == lj]; diz(n, len(cs)); c = cs[0]; ate(c, -150 if lj != 7 else 120); yield 1.6; estado(n); yield from foto('l8_%s_dentro' % n); yield from aperta('E'); yield .6; diz('tela', g('Tela')); [diz('  ', x) for x in g('Linhas')]; yield from foto('l8_' + n); yield from aperta('Esc'); yield .4
     i = 0
     for l in [q for q in L['locais'] if q['tema'] in ('depart', 'loterica', 'imob')] + L.get('desmanches', []):
         ca, sa = math.cos(l['ang']), math.sin(l['ang']); p = chao(l['x'] + 13 * sa + 5 * ca, l['y'] - 13 * ca + 5 * sa); vai(p); olha(V((l['x']), l['y'], l['z'] + 2.2), -2); yield 1.4; yield from foto('l8_rua%02d' % i); i += 1; diz(l['nome'], round(l['x']), round(l['y']))
@@ -1094,8 +1094,9 @@ def casa8():
     chama('Ganha', 21) if False else None
     for id in (22, 16, 38, 39): chama('NetPede', id); diz('pedido', id, g('Aviso'), 'banco', g('Banco'))
     diz('encomenda', list(g('Encomenda'))); yield from aperta('Esc'); t0 = time.time()
-    while time.time() - t0 < 12 and 'campainha' not in g('Aviso').lower(): yield .2
-    diz('depois de %.0fs' % (time.time() - t0), g('Aviso')); cx = [c for c in coisas8(8) if g('Casa', c) == 1][0]; ate(cx, 120); yield 1.2; estado('caixa'); yield from foto('c8_caixa'); yield from aperta('E'); yield 3; diz('carregando', g('Carregando')); vai(n.get_actor_location() + n.get_actor_right_vector() * -230, 20); yield 1; yield from aperta('E'); yield 4; diz(g('Aviso'), {i: v for i, v in enumerate(g('Qtd')) if v}, 'resta', list(g('Encomenda')), 'mochila', g('Mochila'))
+    while time.time() - t0 < 12 and 'tocou' not in g('Aviso'): yield .2
+    diz('depois de %.0fs' % (time.time() - t0), g('Aviso')); cx = [c for c in coisas8(8) if g('Casa', c) == 1][0]; ate(cx, 120); yield 1.2; estado('caixa'); yield from foto('c8_caixa'); yield from aperta('E'); yield 3; diz('carregando', g('Carregando')); ate(n, 110); yield 1; estado('com a caixa'); yield from aperta('E'); yield 4; diz(g('Aviso'), {i: v for i, v in enumerate(g('Qtd')) if v}, 'resta', list(g('Encomenda')), 'mochila', g('Mochila'))
+    vai(n.get_actor_location() + n.get_actor_right_vector() * -230, 20); yield .6
     for k, id in enumerate((16, 38, 39)):
         if not g('Qtd')[id]: chama('Muda', id, 1)
         chama('Posiciona', id); base = n.get_actor_location(); ok = False
@@ -1112,18 +1113,27 @@ def casa8():
     bn = [c for c in mv if g('Tipo', c) == 11]
     if bn:
         ate(bn[0], 110); yield 1; estado('bancada'); yield from aperta('E'); yield .5; diz('tela', g('Tela')); [diz('  ', x) for x in g('Linhas')]; yield from foto('c8_bancada'); q0 = list(g('Qtd')); chama('Clica', 0); yield .3; diz(g('Aviso'), 'gazuas', q0[0], '->', g('Qtd')[0]); chama('Clica', 1); yield .3; diz(g('Aviso'), 'brocas', q0[3], '->', g('Qtd')[3], 'chaves', g('Qtd')[36]); chama('Ganha', 36); chama('Ganha', 36); chama('Clica', 1); yield .3; diz(g('Aviso'), 'brocas', g('Qtd')[3], 'chaves', g('Qtd')[36], 'alicates', g('Qtd')[2], 'furadeiras', g('Qtd')[1]); yield from aperta('Esc'); yield .3
-    chama('SalvaJogo', True); yield .5; diz('salvou', g('Aviso')); m0 = [(g('Tipo', c), list(g('ItNomes', c))) for c in g('Moveis')]; [c.destroy_actor() for c in list(g('Moveis'))]; diz('antes', m0)
-
-
-def volta8():
-    """rode depois de casa8: continua a partida salva e confere os moveis"""
-    chama('UsaSlot', 'Teste'); chama('Clica', 1); yield 3; diz('casas', list(g('Casas')), 'banco', g('Banco'), 'moveis', [(g('Tipo', c), g('Nome', c), list(g('ItNomes', c)), round(dist(c), 1)) for c in g('Moveis')], {i: v for i, v in enumerate(g('Qtd')) if v}); yield from foto('v8_volta')
+    bu = [c for c in mv if g('Tipo', c) == 25][0]; chama('MudaTela', 1); chama('Muda', 36, 3); chama('Guarda', 'Colar de ouro', 900); ate(bu, 110); yield 1; estado('bau'); yield from aperta('E'); yield .5; diz('tela', g('Tela'), g('BauTit')); chama('Clica', 1000 + 36); ids = list(g('GrId')); chama('Clica', next(x for x in ids if x >= 100) - 100); yield .3; diz('no bau', list(g('BauNome')), list(g('BauValor')), 'na mochila', list(g('ItNome'))); yield from foto('c8_bau'); yield from aperta('Esc'); yield .4
+    ve = lambda: [(g('Tipo', c), g('Nome', c), list(g('ItNomes', c)), list(g('ItValores', c)), [round(x) for x in (c.get_actor_location().x, c.get_actor_location().y, c.get_actor_location().z)]) for c in g('Moveis')]
+    chama('SalvaJogo', True); yield .5; m0, q0, b0 = ve(), list(g('Qtd')), g('Banco'); [c.destroy_actor() for c in list(g('Moveis'))]; poe_var('Moveis', []); poe_var('MvId', []); poe_var('Banco', 0); poe_var('Casas', [False] * 4); poe_var('Qtd', [0] * len(q0)); chama('CarregaJogo'); yield 1.5
+    diz('voltou igual', ve() == m0, q0 == list(g('Qtd')), b0 == g('Banco'), list(g('Casas')), ve()); yield from foto('c8_voltou')
+    ate([c for c in g('Moveis') if g('Tipo', c) == 11][0], 110); chama('MudaTela', 1); yield 1; yield from aperta('E'); yield .5; diz('recolher', [x for x in g('Linhas')][-1]); chama('Clica', len(g('Linhas')) - 1); yield .4; diz(g('Aviso'), 'bancadas', g('Qtd')[16], 'moveis', len(g('Moveis')))
 
 
 def desm8():
     """leva um carro roubado a cada desmanche"""
     yield from comeca(False, None, False); ds = G.get_all_actors_with_tag(W, 'Desmanche'); diz('desmanches', len(ds), len(g('Desmanches')))
-    for d in ds: vai(d.get_actor_location(), 40); yield .7; diz(round(d.get_actor_location().x / 100 + 1008), round(d.get_actor_location().y / 100 + 567), 'no desmanche', g('NoDesmanche')); 
+    for n_, d in enumerate(ds):
+        p = d.get_actor_location(); c = next(x for x in sorted(todos(CAR), key=dist) if g('Modo', x) == 0 and not g('Policia', x)); chama('EntraCarro', c); yield .5; c.set_actor_location(p + V0(0, 0, 20), False, True); yield 1.2; m0 = g('Dinheiro'); diz(round(p.x / 100 + 1008), round(p.y / 100 + 567), 'dirigindo', g('Dirigindo'), 'no desmanche', g('NoDesmanche'), g('Dica'), 'jogador a', [round((q - J.get_actor_location()).length()) for q in g('Desmanches')], 'carro a', round((p - g('Carro').get_actor_location()).length())); yield from foto('d8_%d' % n_); yield from aperta('E'); yield 1; diz('vendeu:', g('Aviso'), g('Dinheiro') - m0, 'dirigindo', g('Dirigindo'))
+
+def note8():
+    """fotos de perto do notebook do receptador e do notebook de casa"""
+    yield from comeca(False, None, False); poe_var('Casas', [True] * 4)
+    for nome, c in (('receptador', coisas8(23)[0]), ('receptador2', coisas8(23)[2]), ('casa', coisas8(7)[0]), ('casa2', coisas8(7)[2])):
+        ate(c, 260); yield 1; p = g('Centro', c)
+        for k, d in enumerate((V0(130, 90, 90), V0(-130, -90, 90))): v_ = foto_de(p + d, p); yield .4; yield from foto('n8_%s%d' % (nome, k)); v_()
+        perto = [(a.get_actor_label() if hasattr(a, 'get_actor_label') else a.get_name(), m.static_mesh.get_name(), [round(x) for x in (a.get_actor_location() - p).to_tuple()], round(a.get_actor_scale3d().x, 2)) for a in G.get_all_actors_of_class(W, unreal.StaticMeshActor) for m in [a.static_mesh_component] if m.static_mesh and (a.get_actor_location() - p).length() < 200]; diz(nome, g('Casa', c), perto)
+
 
 def tiro(): yield from policia(True)
 
