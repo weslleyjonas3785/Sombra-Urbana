@@ -39,6 +39,7 @@ fala('voz_policia_joelho_{v}', POL, 1.0, 'De joelhos! Devagar! Coloca a arma no 
 fala('voz_policia_fogo_{v}', POL, 1.2, 'Suspeito armado! Abrir fogo!', 'Suspect is armed! Open fire!', '¡Sospechoso armado! ¡Abran fuego!')
 fala('voz_jogador_render', 'j', .9, 'Tá bom, tá bom! Eu me rendo!', 'Okay, okay! I give up!', '¡Está bien, está bien! ¡Me rindo!')
 fala('voz_jogador_negar', 'j', 1.0, 'Eu não! Não vou me render!', "No way! I'm not giving up!", '¡Yo no! ¡No me voy a rendir!')
+fala('voz_caixa_{v}', 'm1 f1', .6, 'Oi, tudo bom? Em que posso lhe ajudar?', 'Hi there! How can I help you today?', 'Hola, ¿qué tal? ¿En qué puedo ayudarle?')      # atendente do banco e da loterica
 fala('voz_jogador_xingar', 'j', 1.1, 'Vai se foder!', 'Go fuck yourself!', '¡Vete a la mierda!')
 fala('voz_jogador_chao', 'j', 1.2, 'Todo mundo no chão! Agora! Ninguém se mexe!', 'Everybody on the ground! Now! Nobody move!', '¡Todos al suelo! ¡Ahora! ¡Que nadie se mueva!')
 fala('voz_jogador_assalto', 'j', 1.1, 'Mãos pra cima! Passa tudo!', 'Hands up! Give me everything!', '¡Manos arriba! ¡Dame todo!')

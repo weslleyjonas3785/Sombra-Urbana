@@ -57,6 +57,11 @@ var ProxBatida float
 ;; motorista bravo: FreiaAte = pe no freio ate esta hora; XingaEm = hora de xingar; Xinga = m1, m2, f1, f2 (4 frases cada, sons/1_vozes.py voz_motorista)
 var FreiaAte float
 var XingaEm float
+;; viatura que viu atitude suspeita: giroflex e sirene ligados. SuspT = ha quanto tempo ve; SuspAte = quando desiste
+var Alerta bool
+var Susp bool
+var SuspT float
+var SuspAte float
 var ProxSusto float
 var Fem SkeletalMesh[] = /Game/Pessoas/Modelos/SKM_Female_Adult_01|/Game/Pessoas/Modelos/SKM_Female_Adult_03|/Game/Pessoas/Modelos/SKM_Female_Adult_05|/Game/Pessoas/Modelos/SKM_Female_Adult_07
 var Xinga SoundWave[] = /Game/Roubo/Sons/voz_motorista_m1_0|/Game/Roubo/Sons/voz_motorista_m1_1|/Game/Roubo/Sons/voz_motorista_m1_2|/Game/Roubo/Sons/voz_motorista_m1_3|/Game/Roubo/Sons/voz_motorista_m2_0|/Game/Roubo/Sons/voz_motorista_m2_1|/Game/Roubo/Sons/voz_motorista_m2_2|/Game/Roubo/Sons/voz_motorista_m2_3|/Game/Roubo/Sons/voz_motorista_f1_0|/Game/Roubo/Sons/voz_motorista_f1_1|/Game/Roubo/Sons/voz_motorista_f1_2|/Game/Roubo/Sons/voz_motorista_f1_3|/Game/Roubo/Sons/voz_motorista_f2_0|/Game/Roubo/Sons/voz_motorista_f2_1|/Game/Roubo/Sons/voz_motorista_f2_2|/Game/Roubo/Sons/voz_motorista_f2_3
@@ -99,6 +104,8 @@ fn ExpulsaMotorista ()
 fn Atropela ()
 fn Bravo (freia:float)
 fn Xingar ()
+fn Vigia ()
+fn ApagaAlerta ()
 ---
 (event EventBeginPlay
   (S.Rotas (Actor|GetAllActorsWithTag :Tag "RotaCarro"))
@@ -116,7 +123,7 @@ fn Xingar ()
     (S.Queima (+ G.Queima DeltaSeconds))
     (if (> G.Queima 4.0) (!Explode)))
   (if (and (> G.AlarmeAte 0.0) (> ($agora) G.AlarmeAte)) (S.AlarmeAte 0.0) ($parasom G.Sirene) ($poesom G.Sirene {som:sirene_loop}))
-  (if (and (> G.Modo 0) (< G.Modo 3))
+  (if (or (and (> G.Modo 0) (< G.Modo 3)) (and G.Alerta (== G.Modo 0)))
     (S.ModoT (+ G.ModoT DeltaSeconds))
     (bind pisca (< (Math|Float|%(Float) G.ModoT 0.5) 0.25))
     (Rendering|SetVisibility G.LuzA pisca)
@@ -130,9 +137,7 @@ fn Xingar ()
         (if (and (> G.XingaEm 0.0) (> ($agora) G.XingaEm)) (!Xingar))
         (if (and (not G.Policia) (and (not G.Coruja) (and (> (@BP_Ladrao.Noite G.Jog) 0.5) (> ($dist self G.Jog) 11000.0)))) (S.Modo 7) (S.Vel 0.0) (!Mostra false))
         (if (> ($dist self G.Jog) 18000.0) (!Recicla))
-        (if (and G.Policia (and (or (and (@BP_Ladrao.Vermelha G.Jog) (@BP_Ladrao.Modo G.Jog)) (> (@BP_Ladrao.Crime G.Jog) ($agora))) (== (@BP_Ladrao.Procurado G.Jog) 0)))
-          (bind (h3 tapado) (Collision|LineTraceByChannel (+ (Transformation|GetActorLocation) (Math|Vector|MakeVector 0.0 0.0 150.0)) (+ (Transformation|GetActorLocation G.Jog) (Math|Vector|MakeVector 0.0 0.0 50.0)) :ActorsToIgnore (Utilities|Array|MakeArray G.Jog)))
-          (if (and (and (not tapado) (< (@BP_Ladrao.NoBanco G.Jog) ($agora))) (< ($dist self G.Jog) (select (@BP_Ladrao.Vermelha G.Jog) 5000.0 3000.0))) (@BP_Ladrao!ChamaPolicia G.Jog (Transformation|GetActorLocation G.Jog)))))
+        (if G.Policia (!Vigia)))
       (:1 (!Atropela)
         (S.Falta (Math|Float|%(Float) (+ (- G.DistAlvo G.Dist) G.Comp) G.Comp))
         (if (> G.Falta (* G.Comp 0.9)) (S.Falta 0.0))
@@ -148,6 +153,27 @@ fn Xingar ()
       (:6 (if (== G.Origem 0) (S.Queima (+ G.Queima 0.15)) (if (> G.Queima 40.0) (!Limpa) (!Mostra true) (S.Modo 0) (!Recicla))))
       (:7 (if (< (@BP_Ladrao.Noite G.Jog) 0.4) (!Mostra true) (S.Modo 0) (!Recicla)))
       (:Default))))
+
+;; patrulha: mascara no rosto (ou crime na area vermelha) e atitude suspeita. Liga giroflex e sirene, diminui e olha; crime ou insistir vira perseguicao
+(fn Vigia ()
+  (S.Susp false)
+  (bind crime (and (> (@BP_Ladrao.Crime G.Jog) ($agora)) (or (@BP_Ladrao.Vermelha G.Jog) (@BP_Ladrao.Modo G.Jog))))
+  (if (and (== (@BP_Ladrao.Procurado G.Jog) 0) (or crime (and (@BP_Ladrao.Modo G.Jog) (not (@BP_Ladrao.Dirigindo G.Jog)))))
+    (if (and (and (< (@BP_Ladrao.NoBanco G.Jog) ($agora)) (not (or (@BP_Ladrao.Escondido G.Jog) (@BP_Ladrao.Oculto G.Jog)))) (< ($dist self G.Jog) (select (@BP_Ladrao.Vermelha G.Jog) 5000.0 3000.0)))
+      (bind (h3 tapado) (Collision|LineTraceByChannel (+ ($loc) ($vec 0.0 0.0 150.0)) (+ ($loc G.Jog) ($vec 0.0 0.0 50.0)) :ActorsToIgnore (Utilities|Array|MakeArray G.Jog)))
+      (S.Susp (not tapado))))
+  (if G.Susp
+    (S.SuspAte (+ ($agora) 5.0)) (S.SuspT (+ G.SuspT 0.15))
+    (if (not G.Alerta)
+      (S.Alerta true) (S.ModoT 0.0)
+      (Audio|Components|Audio|Play G.Sirene)
+      (@BP_Ladrao!Avisa G.Jog "Uma viatura viu você em atitude suspeita: saia da vista dela"))
+    (if (or crime (> G.SuspT (select (@BP_Ladrao.Vermelha G.Jog) 2.5 5.0))) (@BP_Ladrao!ChamaPolicia G.Jog ($loc G.Jog)))
+    (elif (and G.Alerta (> ($agora) G.SuspAte)) (!ApagaAlerta)))
+  (if (and G.Alerta (== G.Modo 0)) (S.VelAlvo ($min G.VelAlvo 380.0))))
+
+(fn ApagaAlerta ()
+  (if G.Alerta (S.Alerta false) (S.SuspT 0.0) ($parasom G.Sirene) ($vis G.LuzA false) ($vis G.LuzB false)))
 
 (fn PegaJogador ()
   (bind j (Utilities|Casting|CastToBP_Ladrao (Game|GetPlayerPawn 0))
@@ -219,12 +245,20 @@ fn Xingar ()
 ;; ---------------------------------------------------------------- viatura
 (fn Atender (c onde)
   (S.Modo 1) (S.ModoT 0.0) (S.Encosta -90.0)
+  (if G.Alerta
+    ;; foi ela que viu: segue de onde esta; se ja passou do jogador, para ali mesmo
+    (S.Alerta false) (S.SuspT 0.0)
+    (S.DistAlvo (Math|Float|%(Float) (+ (Spline|GetDistanceAlongSplineatSplineInputKey G.Spl (Spline|FindInputKeyClosesttoWorldLocation G.Spl onde)) G.Comp) G.Comp))
+    (if (> (Math|Float|%(Float) (+ (- G.DistAlvo G.Dist) G.Comp) G.Comp) 7000.0) (S.DistAlvo (Math|Float|%(Float) (+ G.Dist 900.0) G.Comp)))
+    (S.VelAlvo 1400.0)
+    (if (not (Audio|Components|Audio|IsPlaying G.Sirene)) (Audio|Components|Audio|Play G.Sirene))
+    (else
   (S.Spl c)
   (S.Comp (Spline|GetSplineLength c))
   (S.DistAlvo (Math|Float|%(Float) (+ (- (Spline|GetDistanceAlongSplineatSplineInputKey c (Spline|FindInputKeyClosesttoWorldLocation c onde)) 800.0) G.Comp) G.Comp))
   (S.Dist (Math|Float|%(Float) (+ (- G.DistAlvo (Math|Float|Min(Float) 15000.0 (* G.Comp 0.62))) G.Comp) G.Comp))
   (S.Vel 1200.0) (S.VelAlvo 1750.0)
-  (Audio|Components|Audio|Play G.Sirene))
+  (Audio|Components|Audio|Play G.Sirene))))
 
 (fn Chega ()
   (S.Encosta 0.0)
@@ -258,6 +292,7 @@ fn Xingar ()
 
 ;; ---------------------------------------------------------------- o jogador dirige
 (fn Pega ()
+  (!ApagaAlerta)
   (S.Modo 3) (S.Encosta 0.0) (S.Desvio 0.0) (S.Vel 0.0) (S.Volante 0.0)
   (Components|SkeletalMesh|SetSkeletalMeshAsset G.Motorista G.Jogad)
   ;; sentado ao volante: sem isto ele fica em pe, com a cabeca fora do teto

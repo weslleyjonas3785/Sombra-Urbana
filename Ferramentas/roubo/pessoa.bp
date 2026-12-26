@@ -121,6 +121,13 @@ fn Esbarra ()
 fn Susto ()
 fn Estranha ()
 fn Ouve ()
+fn Barra ()
+;; Papo: so com alguem de frente, perto
+var Par bool
+;; alguem no mesmo lugar, na frente dele: quem esta atras espera e abre para o lado
+var Junto bool
+fn VeJunto ()
+fn Quieto () -> sim:bool
 ;; banco: 1 cliente  2 funcionario  3 seguranca. Estado 14: algemado de joelhos
 var Banco int
 var Assalto BP_Assalto
@@ -282,8 +289,15 @@ fn MexeGC ()
     (if (> G.Relogio 0.3) (!Passo))))
 
 ;; olha 1 m a frente: espera quem esta no caminho; de vez em quando para e mexe no celular
+(fn Quieto () (return (or (== G.Estado 1) (== G.Estado 10))))
+(fn VeJunto ()
+  (S.Junto false)
+  (if (< ($dist self G.Jog) 7000.0)
+    (bind (la tem) (Collision|SphereOverlapActors :SpherePos (+ ($loc) ($vec 0.0 0.0 95.0)) :SphereRadius 30.0 :ObjectTypes (Utilities|Array|MakeArray (Utilities|Enum|LiteralenumEObjectTypeQuery "ObjectTypeQuery3")) :ActorClassFilter {cls:/Game/Cidade/BP_Pedestre} :ActorsToIgnore (Utilities|Array|MakeArray self)))
+    (if tem (for q la (if (> ($dot ($fwd) (- ($loc q) ($loc))) -2.0) (S.Junto true))))))
+
 (fn Passo ()
-  (!Pisada)
+  (!Pisada) (!VeJunto)
   (bind ponta (+ (+ (Transformation|GetActorLocation) (Math|Vector|MakeVector 0.0 0.0 95.0)) (* (Transformation|GetActorForwardVector) 60.0)))
   (bind (hit bateu) (Collision|SphereTraceByChannel :Start ponta :End (+ ponta (* (Transformation|GetActorForwardVector) 70.0)) :Radius 20.0))
   ;; o jogador parado na frente: para antes de encostar; se ele nao sai, da meia-volta (nunca atravessa)
@@ -294,11 +308,11 @@ fn MexeGC ()
     (Components|Animation|PlayAnimation G.Corpo G.AnimPara true)
     (else
       ;; desvia para a direita de quem vier; sem espaco, para e da meia-volta
-      (S.LadoAlvo (select bateu ($min 110.0 (+ G.LadoAlvo 60.0)) ($max 0.0 (- G.LadoAlvo 12.0))))
-      (S.Preso (select bateu (+ G.Preso 0.3) 0.0))
+      (S.LadoAlvo (select (or bateu G.Junto) ($min 110.0 (+ G.LadoAlvo 60.0)) ($max 0.0 (- G.LadoAlvo 12.0))))
+      (S.Preso (select (or bateu G.Junto) (+ G.Preso 0.3) 0.0))
       (if (> G.Preso 2.6) (S.Preso 0.0) (S.LadoAlvo 0.0) (S.Sentido (* G.Sentido -1.0)))
-      (if (!= (select bateu (select (> G.Preso 0.7) 0.0 0.5) 1.0) G.Fator)
-        (S.Fator (select bateu (select (> G.Preso 0.7) 0.0 0.5) 1.0))
+      (if (!= (select (or bateu G.Junto) (select (> G.Preso 0.7) 0.0 0.5) 1.0) G.Fator)
+        (S.Fator (select (or bateu G.Junto) (select (> G.Preso 0.7) 0.0 0.5) 1.0))
         (Components|Animation|SetPlayRate G.Corpo (* G.Fator (/ G.VelBase G.VelNatural))))
       (S.TmpI (Math|Float|Truncate (Spline|GetInputKeyValueAtDistanceAlongSpline G.Spl G.Dist)))
       (S.TmpD (Math|Random|RandomFloatInRange 0.0 1.0))
@@ -367,10 +381,10 @@ fn MexeGC ()
       (S.DZ ($reto G.DZ G.DZalvo dt 140.0))
       (S.LadoEx ($reto G.LadoEx G.LadoAlvo dt 260.0))
       (if (> G.Relogio 0.28)
-        (!Pisada)
+        (!Pisada) (!VeJunto)
         (bind ponta (+ ($loc) ($vec 0.0 0.0 95.0)))
         (bind (h b) (Collision|SphereTraceByChannel :Start (+ ponta (* ($fwd) 60.0)) :End (+ ponta (* ($fwd) 260.0)) :Radius 26.0))
-        (S.LadoAlvo (select b ($min 120.0 (+ G.LadoAlvo 80.0)) 0.0)))
+        (S.LadoAlvo (select (or b G.Junto) ($min 120.0 (+ G.LadoAlvo 80.0)) 0.0)))
       (S.Dist (Math|Float|%(Float) (+ (+ G.Dist G.Comp) (* (* G.VelCorre G.Sentido) dt)) G.Comp))
       (bind lado (* (Spline|GetRightVectorAtDistanceAlongSpline G.Spl G.Dist "World") (* (+ G.Lado G.LadoEx) G.Sentido)))
       (bind dir (* (Spline|GetDirectionAtDistanceAlongSpline G.Spl G.Dist "World") ($vec G.Sentido G.Sentido 0.0)))
@@ -584,10 +598,22 @@ fn MexeGC ()
   (S.Perigo ($loc G.Jog))
   (!Foge true))
 
+(fn Barra ()
+  (!ViraPara ($loc G.Jog) 0.2)
+  (if (> ($len G.SonsBravo) 0) (!Fala ($get G.SonsBravo ($ri 0 (- ($len G.SonsBravo) 1)))))
+  (if (and (not (@BP_Ladrao.Ligando G.Jog)) (== (@BP_Ladrao.Procurado G.Jog) 0)) (!Ouve)))
+
+;; conversa: so fala quem esta parado de frente para outra pessoa tambem parada, a menos de 2,3 m
 (fn Papo ()
-  (if (and (> ($len G.SonsPapo) 0) (and (< ($dist self G.Jog) 1100.0) (and (> ($agora) ($max (@BP_Ladrao.FalaAte G.Jog) (@BP_Ladrao.ProxPapo G.Jog))) (< ($rf 0.0 1.0) 0.12))))
-    (@BP_Ladrao=ProxPapo (+ ($agora) ($rf 4.5 9.0)) G.Jog)
-    (!Fala ($get G.SonsPapo ($ri 0 (- ($len G.SonsPapo) 1))))))
+  (if (and (!= G.Estado 0) (and (> ($len G.SonsPapo) 0) (and (< ($dist self G.Jog) 1100.0) (and (> ($agora) ($max (@BP_Ladrao.FalaAte G.Jog) (@BP_Ladrao.ProxPapo G.Jog))) (< ($rf 0.0 1.0) 0.12)))))
+    (S.Par false)
+    (for q (@BP_Ladrao.Pessoas G.Jog)
+      (if (and (!= q self) (and (< ($dist q self) 230.0) (@BP_Pedestre!Quieto q)))
+        (bind ate ($norm (- ($loc q) ($loc))))
+        (if (and (> ($dot ($fwd) ate) 0.4) (< ($dot (Transformation|GetActorForwardVector q) ate) -0.4)) (S.Par true))))
+    (if G.Par
+      (@BP_Ladrao=ProxPapo (+ ($agora) ($rf 4.5 9.0)) G.Jog)
+      (!Fala ($get G.SonsPapo ($ri 0 (- ($len G.SonsPapo) 1)))))))
 
 (fn Frase (i)
   (@BP_Ladrao=ProxPapo (+ ($agora) 3.5) G.Jog)

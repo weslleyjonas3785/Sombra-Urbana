@@ -24,7 +24,7 @@ def janela():
     U.EnumWindows(f, 0); return acha[0]
 
 
-NOME = dict(TAB='Bolsa', P='Pausa', SHIFT='Corre', C='Agacha', B='Bau', W='Frente', S='Tras', A='Esq', D='Dir', ESQ='Tiro', DIR='Mira'); NOME.update(zip('012345', ('Zero', 'Um', 'Dois', 'Tres', 'Quatro', 'Cinco')))
+NOME = dict(TAB='Bolsa', P='Pausa', SHIFT='Corre', C='Agacha', B='Bau', W='Frente', S='Tras', A='Esq', D='Dir', ESQ='Tiro', DIR='Mira', Seis='Seis'); NOME.update(zip('012345', ('Zero', 'Um', 'Dois', 'Tres', 'Quatro', 'Cinco')))
 
 
 TECLAS = [q.split('=')[0] for l in open(P + 'Ferramentas/roubo/jogador.bp', encoding='utf-8') if l.startswith('teclas') for q in l.split()[1:]]
@@ -81,9 +81,14 @@ def estado(t): diz('  %-26s tela %d modo %s arma %d acao %d procurado %d forca %
 def poe_var(n, v): J.set_editor_property(n, v, unreal.PropertyAccessChangeNotifyMode.NEVER)      # sem avisar o editor: o aviso remonta o personagem e solta mochila e arma
 
 
+def usa(id):
+    """usa o produto pela roda (poe na casa 6 se nao estiver em nenhuma)"""
+    if id not in list(g('Rd')): chama('PoeRoda', id, 6); yield .1
+    chama('UsaRoda', list(g('Rd')).index(id))
+
+
 def pega_arma(n):
-    if n > 1 and g('RapArma') != n: chama('PoeRapido', list(g('GrId')).index(n + 4), 2); yield .2
-    if g('Arma') != n: yield from aperta('1' if n == 1 else '2'); yield .5
+    if g('Arma') != n: yield from usa(n + 4); yield .5
 
 
 def espera_acao(m=20):
@@ -128,7 +133,7 @@ def menu():
     yield from comeca(False, None, False); estado('partida nova: sem nada'); yield from foto('jogador_sem_mascara')
     PC.set_control_rotation(unreal.Rotator(0, -5, PC.get_control_rotation().yaw + 160)); yield .5; yield from foto('jogador_frente')
     chama('Trapaca'); baixa('G'); yield .5; yield from foto('barra_g'); solta('G'); yield 6.5; estado('depois do G'); yield from foto('mascara_frente')
-    for i in range(4): yield from pega_arma(i + 1); diz('arma', g('Arma')); yield from foto('arma_%d' % g('Arma'))
+    for i in (0, 1, 3): yield from pega_arma(i + 1); diz('arma', g('Arma')); yield from foto('arma_%d' % g('Arma'))
     baixa('DIR'); yield 1; diz('mirando', g('Mirando')); yield from foto('mirando'); solta('DIR'); yield .3
     yield from anda(1.2); yield from foto('correndo'); J.jump(); yield .35; yield from foto('pulo'); yield .8; yield from aperta('M'); yield .6; estado('mapa'); p = mundo(); diz('lugares', len(g('Lugar', p)), list(g('LugarVal', p)))
     chama('FingeMouse', 640.0, 300.0, o=PC.get_hud()); yield .2; yield from foto('mapa'); yield from aperta('M'); yield .3
@@ -149,16 +154,7 @@ def mochila():
     while time.time() - t1 < 1.8: J.add_movement_input(d, 1.0); yield 0
     diz('velocidade furtivo', round(J.get_velocity().length()), fala()); yield .5
     for k in '1234': yield from aperta(k); yield .2; diz('vazio', k, g('Aviso'))
-    chama('Trapaca'); yield .4; diz('rapidos', g('RapArma'), g('RapCom'), g('RapCura'), 'grade', list(zip(g('GrNome'), g('GrTam'), g('GrQt'))), 'usado', g('Usado')); yield from foto('slots_cheios')
-    yield from aperta('2'); yield .6; diz('tecla 2: arma', g('Arma'), 'mochila', g('MocOnde')); yield from foto('arma_longa_mochila_costas'); yield from aperta('1'); yield .5; diz('tecla 1: arma', g('Arma')); yield from aperta('1'); yield .5; diz('guardou', g('Arma'))
-    yield from aperta('TAB'); yield .5; diz('tela', g('Tela')); yield from foto('tab')
-    ids = list(g('GrId')); tam = list(g('GrTam')); M = lambda x, y: chama('FingeMouse', x / 1.5, y / 1.5, o=PC.get_hud())
-    def arrasta(id, n, nome=None):
-        ids = list(g('GrId')); c = sum(list(g('GrTam'))[:ids.index(id)]); M(980 + 67 * (c % 5) + 30, 204 + 67 * (c // 5) + 30); yield .2; baixa('ESQ'); yield .2; M(600, (456, 556, 656, 786)[n - 1]); yield .25
-        if nome: yield from foto(nome)
-        solta('ESQ'); yield .3
-    yield from arrasta(8, 2, 'arrastando'); diz('fuzil no 2:', g('RapArma')); yield from arrasta(14, 3); diz('energetico no 3:', g('RapCom')); yield from arrasta(23, 4); diz('kit no 4:', g('RapCura')); yield from arrasta(0, 4); diz('gazua no 4 recusa:', g('RapCura'), g('Aviso')); yield from foto('tab_depois'); yield from aperta('TAB'); yield .3; diz('fechou', g('Tela'))
-    yield from aperta('3'); yield 1.2; estado('bebendo'); yield from foto('bebendo'); yield 2.4; chama('Ferir', 40.0); yield .2; yield from aperta('4'); yield 1.5; estado('kit'); yield from foto('kit'); yield 4; estado('curado')
+    chama('Trapaca'); yield .4; diz('roda', list(g('Rd')), 'grade', list(zip(g('GrNome'), g('GrTam'), g('GrQt'))), 'usado', g('Usado')); yield from foto('slots_cheios')
     baixa('G'); yield 1.1; solta('G')
     for k, q in enumerate((1.2, 2.0, 3.0)):
         while g('AcaoT') < q and g('Acao') == 21: yield 0
@@ -352,7 +348,7 @@ def furtivo():
         if g('OuvidoEm') > 0: break
     diz('barulho %.0f' % g('Ouvido'), 'ouvido em', g('OuvidoEm')); v = [p for p in todos(PED) if g('Estado', p) == 4]; diz('ligando', len(v)); yield from foto('orelha_vermelha')
     if v:
-        yield from aperta('1'); yield .4; perto(v[0], 3.5); baixa('DIR'); yield .6; yield from mirar(v[0]); yield .3; diz('apontou: estado', g('Estado', v[0]), 'ligando', g('Ligando'), 'procurado', g('Procurado')); yield from foto('soltou_o_celular'); solta('DIR')
+        yield from pega_arma(1); yield .4; perto(v[0], 3.5); baixa('DIR'); yield .6; yield from mirar(v[0]); yield .3; diz('apontou: estado', g('Estado', v[0]), 'ligando', g('Ligando'), 'procurado', g('Procurado')); yield from foto('soltou_o_celular'); solta('DIR')
 
 
 def carro():
@@ -788,7 +784,7 @@ def agacha_pose():
 
 def v5():
     """o que o personagem novo tem; Tab em fileiras de 5; ESC em cada tela; quem fala perto abaixa o som da cidade"""
-    chama('UsaSlot', 'Teste'); poe_var('TemSave', False); chama('Clica', 0); yield 2.5; q = list(g('Qtd')); diz('sanduiche', q[12], 'refrigerante', q[30], 'dinheiro', g('Dinheiro'), 'espaco 3', g('RapCom'), 'outros', [i for i, v in enumerate(q) if v and i not in (12, 30)], g('Aviso')); yield from foto('v5_novo')
+    chama('UsaSlot', 'Teste'); poe_var('TemSave', False); chama('Clica', 0); yield 2.5; q = list(g('Qtd')); diz('hamburguer', q[27], 'refrigerante', q[30], 'dinheiro', g('Dinheiro'), 'roda', list(g('Rd')), 'outros', [i for i, v in enumerate(q) if v and i not in (27, 30)], g('Aviso')); yield from foto('v5_novo')
     yield from aperta('TAB'); yield .5; yield from foto('v5_tab_novo'); yield from aperta('Esc'); yield .3; diz('ESC no Tab: tela', g('Tela'))
     chama('Trapaca'); yield .3; yield from aperta('TAB'); yield .5; chama('FingeMouse', (980 + 70) / 1.5, (204 + 30) / 1.5, o=PC.get_hud()); yield .3; yield from foto('v5_tab_cheio'); yield from aperta('Esc'); yield .3
     yield from aperta('Esc'); yield .4; diz('ESC jogando: tela', g('Tela'), list(g('Linhas'))); yield from foto('v5_esc'); chama('Clica', 2); yield .4; diz('configuracoes: tela', g('Tela'), list(g('Linhas'))); yield from foto('v5_config'); yield from aperta('Esc'); yield .3; diz('ESC nas configuracoes: tela', g('Tela')); yield from aperta('Esc'); yield .3; diz('ESC na pausa: tela', g('Tela'))
@@ -859,7 +855,7 @@ def armas6():
             chama('Clica', 2); yield .4; diz('comprou a linha 3:', list(g('Tem')), g('Aviso')); chama('Clica', 0); yield .3; chama('Clica', 3); yield .3; diz('pistola e municao', list(g('Tem')), list(g('Reserva')))
     chama('MudaTela', 1); yield .3
     poe_var('Tem', [True, True, False, True, False]); poe_var('Reserva', [0, 10, 0, 50, 7]); poe_var('Pente', [0, 12, 6, 30, 30]); poe_var('Encomenda', [7]); chama('SalvaJogo', False); yield .5
-    chama('CarregaJogo'); yield 1; diz('jogo antigo: tem', list(g('Tem')), 'reserva', list(g('Reserva')), 'encomenda', list(g('Encomenda')), 'rapido', g('RapArma'))
+    chama('CarregaJogo'); yield 1; diz('jogo antigo: tem', list(g('Tem')), 'reserva', list(g('Reserva')), 'encomenda', list(g('Encomenda')), 'roda', list(g('Rd')))
     vai(chao(640, 212)); yield 1; poe_var('Colete', 0.0); c = J.get_actor_location(); d = J.get_actor_right_vector(); v_ = foto_de(c + d * 420 + J.get_actor_forward_vector() * 60 + V0(0, 0, 60), c + J.get_actor_forward_vector() * 60 + V0(0, 0, -40)); chama('FerirPor', 500.0, 2); t0 = time.time()
     for k in (.3, .9, 1.5, 2.1, 2.8, 4.2):
         while time.time() - t0 < k: yield 0
@@ -936,10 +932,198 @@ def tela():
     for i in range(3): (chama('Ganha', 20 + i) if i else None); yield .2; yield from volta('mochila%d' % i)
     for i in (1, 2, 3): chama('Ganha', (10, 33, 34)[i - 1]); yield .4; diz('colete', i, g('ColTipo')); yield from foto('t_colete%d' % i)
     for i, n in ((27, 'hamburguer'), (28, 'xbacon'), (29, 'batata'), (30, 'lata')):
-        [chama('Muda', k, -99) for k in range(12, 33)]; chama('Ganha', i); yield .3; yield from aperta('3'); yield 1.1; p = osso('Bip01-R-Hand'); q = p + J.get_actor_forward_vector() * 85 + J.get_actor_right_vector() * 45 + V0(0, 0, 12); c.set_actor_location(q, False, True); c.set_actor_rotation(ML.find_look_at_rotation(q, p), True); PC.set_view_target_with_blend(c, 0.0); diz('comendo', n, 'acao', g('Acao'), 'rap', g('RapCom'), 'fome %.0f sede %.0f' % (g('Fome'), g('Sede'))); yield .3; yield from foto('t_come_' + n); PC.set_view_target_with_blend(J, 0.0); yield from espera_acao()
+        [chama('Muda', k, -99) for k in range(12, 33)]; chama('Ganha', i); yield .3; yield from usa(i); yield 1.1; p = osso('Bip01-R-Hand'); q = p + J.get_actor_forward_vector() * 85 + J.get_actor_right_vector() * 45 + V0(0, 0, 12); c.set_actor_location(q, False, True); c.set_actor_rotation(ML.find_look_at_rotation(q, p), True); PC.set_view_target_with_blend(c, 0.0); diz('comendo', n, 'acao', g('Acao'), 'roda', list(g('Rd')), 'fome %.0f sede %.0f' % (g('Fome'), g('Sede'))); yield .3; yield from foto('t_come_' + n); PC.set_view_target_with_blend(J, 0.0); yield from espera_acao()
     yield from volta('colete'); chama('Ferir', 45.0); yield .3; yield from foto('t_colete_gasto'); [chama('Ferir', 45.0) for _ in range(3)]; yield .4; diz('colete depois dos tiros', g('ColTipo'), 'vida', g('Vida'), g('Aviso'))
     vai(local('lanche', -2.6, -2.6)); olha(local('lanche', -4.7, -1.1, 0), -22); yield 1.2; yield from foto('t_mesa'); vai(local('lanche', .7, .9)); olha(local('lanche', .7, 3), -18); yield .8; yield from foto('t_balcao')
     l = [q for q in L['locais'] if q['tema'] == 'lanche'][0]; v = min([p for p in todos(PED) if g('Interno', p) or g('Fixo', p)], key=lambda p: (p.get_actor_location() - local('lanche', 0, 3)).length()); perto(v, 1.7); olha(v); yield 1; estado('balcao'); yield from aperta('E'); yield .6; diz('cardapio', g('Tela'), list(g('Linhas'))); yield from foto('t_cardapio')
+
+# ------------------------------------------------------------------ versao 7
+TELA = lambda x, y: chama('FingeMouse', x / 1.5, y / 1.5, o=PC.get_hud())
+CASA = lambda s: (610 + 168 * math.sin(math.radians(60 * (s - 1))), 672 - 168 * math.cos(math.radians(60 * (s - 1))))
+
+
+def livre(tag='', m=60): return [a for a in todos(PED) if not a.get_editor_property('hidden') and dist(a) < m]
+
+
+def comeco7():
+    """partida nova: sem casa, 2 hamburgueres, 3 refrigerantes, R$ 1000; toque no Tab; mapa com receptadores"""
+    yield from comeca(False, None, False); q = list(g('Qtd')); diz('casas', list(g('Casas')), 'dinheiro', g('Dinheiro'), 'produtos', {i: v for i, v in enumerate(q) if v}, 'armas', list(g('Tem')), 'roda', list(g('Rd')), 'mochila', g('Mochila')); yield from foto('c7_comeco')
+    yield from aperta('TAB', .1); yield .4; diz('toque no Tab: tela', g('Tela')); yield from foto('c7_mochila'); yield from aperta('Esc'); yield .3; m = mundo(); L_ = [str(x) for x in g('Lugar', m)]; diz('lugares', len(L_), [(n, k) for n, k in zip(L_, g('LugarTipo', m)) if k == 7 or 'asa' in n])
+    yield from aperta('M'); yield .6; yield from foto('c7_mapa'); yield from aperta('M'); yield .3
+
+
+
+def ehcom7():
+    yield from comeca(True, None)
+    for i in (11, 12, 13, 27, 28, 30, 32, 35): diz(i, 'EhCom', chama('EhCom', i), 'Cabe', chama('Cabe', i))
+
+def roda7():
+    """segura Tab: roda no meio, clique usa; arrastar na mochila; placa de colete"""
+    yield from comeca(True, None); diz('roda cheia', list(g('Rd'))); baixa('TAB'); yield .5; diz('aberta', g('RodaI'), 'tela', g('Tela')); s = list(g('Rd')).index(5); an = math.radians(60 * (s - 1)); poe_var('RiX', 70 * math.sin(an)); poe_var('RiY', 70 * math.cos(an)); yield .15; diz('casa acesa', g('RiS'), 'esperada', s); yield from foto('r7_roda'); yield from aperta('ESQ'); diz('arma na mao', g('Arma'), 'fechou', not g('RodaI')); yield .2; diz('atirou sem querer?', list(g('Pente'))); solta('TAB'); yield .4; diz('tela depois', g('Tela')); yield from foto('r7_pistola')
+    yield from aperta('TAB', .1); yield .4; diz('tela', g('Tela'), 'grade', list(zip(g('GrNome'), g('GrTam'), g('GrP')))); yield from foto('r7_mochila')
+    def arrasta(de, para, n=None): TELA(*de); yield .2; baixa('ESQ'); yield .2; TELA(*para); yield .25; (yield from foto(n)) if n else None; solta('ESQ'); yield .3
+    cel = lambda c: (980 + 67 * (c % 5) + 30, 206 + 67 * (c // 5) + 30); a = list(g('Rd')); i = next(k for k, x in enumerate(g('GrId')) if x == 27) if 27 in list(g('GrId')) else None
+    if i is not None: yield from arrasta(cel(list(g('GrP'))[i]), CASA(6), 'r7_arrasta'); diz('hamburguer no 6:', a, '->', list(g('Rd')))
+    a = list(g('Rd')); yield from arrasta(CASA(1), CASA(3)); diz('troca 1 e 3:', a, '->', list(g('Rd'))); a = list(g('Rd')); yield from arrasta(CASA(2), (300, 950)); diz('tira do 2:', a, '->', list(g('Rd')), g('Aviso')); yield from aperta('Esc'); yield .3
+    chama('Ganha', 33); chama('Ganha', 35); yield .2; diz('colete', g('ColTipo'), g('Colete')); chama('Ferir', 45.0); yield .2; diz('levou tiro', g('Colete'), g('Vida')); yield from usa(35); yield 1.5; diz('acao', g('Acao'), g('Aviso')); yield from foto('r7_placa'); yield from espera_acao(); diz('colete depois da placa', g('Colete'), 'placas', list(g('Qtd'))[35]); yield from usa(35); yield .2; diz('de novo:', g('Aviso'))
+
+
+def itens7():
+    """coisas de verdade na mochila: a TV ocupa 2 x 2"""
+    yield from comeca(True, None, False); chama('Ganha', 22)
+    for n, v in (('TV', 1500), ('Notebook', 2400), ('Colar de perolas', 900), ('Micro-ondas', 500), ('Barra de ouro', 9000), ('Celular', 700), ('Mala de couro', 300), ('Tablet', 800), ('Perfume', 90)): diz(n, 'coube' if chama('Guarda', n, v) else 'NAO COUBE')
+    yield .2; T_ = list(zip(g('GrNome'), g('GrTam'), g('GrP'))); diz(T_, 'usado', g('Usado')); oc = []
+    for n, t, p in T_: oc += [p + d for d in {1: (0,), 2: (0, 1), 3: (0, 1, 2), 4: (0, 1, 5, 6)}[t]]
+    diz('casas repetidas', len(oc) - len(set(oc)), 'fora da linha', [n for n, t, p in T_ if p % 5 + {1: 1, 2: 2, 3: 3, 4: 2}[t] > 5]); yield from aperta('TAB', .1); yield .3; TELA(1010, 236); yield .2; yield from foto('i7_mochila'); yield from aperta('Esc'); n = 0
+    while chama('Guarda', 'TV', 1500) and n < 20: n += 1
+    diz('TVs a mais ate encher', n, g('Aviso'), 'usado', g('Usado'))
+
+
+def balcao7():
+    """a porta de dentro da loja: o balconista barra e liga para a policia; armado, ele deixa"""
+    yield from comeca(False, None, False); ps = [c for c in todos(COI) if g('Tipo', c) == 2 and g('Balc', c)]; diz('portas com balconista', len(ps)); d = ps[0]; b = g('Balc', d); ce = g('Centro', d); r = d.get_actor_right_vector(); q = ce - r * 110; vai(unreal.Vector(q.x, q.y, b.get_actor_location().z), 100); olha(ce, -5); yield 2.5; estado('na porta'); diz('nome', g('Nome', d)); yield from aperta('E'); yield .5; diz('aberta', g('Aberta', d), 'aviso', g('Aviso'), 'balconista estado', g('Estado', b)); yield from foto('b7_barrou'); yield from aperta('E'); yield .3; diz('insistiu: aberta', g('Aberta', d), g('Aviso')); t0 = time.time()
+    while not g('Procurado') and time.time() - t0 < 40: yield .5
+    diz('policia chamada em %.0fs' % (time.time() - t0), g('Procurado'))
+
+
+def recept7():
+    yield from comeca(False, None, False); rs = [c for c in todos(COI) if g('Nome', c) == 'RECEPTADOR']; p = [c.get_actor_location() for c in rs]; diz('receptadores', len(rs), [(round(v.x / 100 + 1008), round(v.y / 100 + 567)) for v in p]); chama('Guarda', 'Colar de ouro', 900)
+    for i, c in enumerate(rs):
+        ce = g('Centro', c); q = ce + c.get_actor_right_vector() * 170; vai(q, 20); olha(ce, -12); yield 2.2; estado('receptador %d' % i); yield from foto('rc7_%d' % i)
+        if i == 0: yield from aperta('E'); yield .5; diz('tela', g('Tela'), list(g('Linhas'))); yield from foto('rc7_loja'); yield from aperta('Esc'); yield .3
+    v = G.get_all_actors_with_tag(W, 'VagaLoja'); diz('vagas', len(v)); yield 0
+
+
+def sirene7():
+    """mascara no rosto perto da viatura: liga giroflex e sirene antes de perseguir"""
+    yield from comeca(True, None); vai(chao(640, 212)); yield 1; vs = [c for c in todos(CAR) if g('Policia', c)]; diz('viaturas', len(vs), [('%.0f m' % dist(c), g('Modo', c)) for c in vs]); c = min(vs, key=dist); f = c.get_actor_forward_vector(); q = c.get_actor_location() + f * 1300; vai(chao(q.x / 100 + 1008, q.y / 100 + 567)); olha(c, -5); t0 = time.time(); v = None
+    while time.time() - t0 < 14:
+        yield .25
+        if g('Alerta', c) and v is None: v = time.time() - t0; diz('ligou em %.1fs' % v, 'modo', g('Modo', c), 'vel', round(g('Vel', c)), 'sirene tocando', g('Sirene', c).is_playing(), g('Aviso')); olha(c, -5); yield .2; yield from foto('s7_sirene')
+        if g('Procurado'): diz('virou perseguicao em %.1fs' % (time.time() - t0)); break
+    diz('alerta', g('Alerta', c), 'procurado', g('Procurado')); yield from foto('s7_depois')
+
+
+def tiros7():
+    """tiro nao passa por parede, muro, arvore, pedra nem carro (dele e da policia)"""
+    yield from comeca(True, 1); vai(chao(640, 212)); yield 1; cls = unreal.load_class(None, POL + '.BP_Policial_C'); ML = unreal.MathLibrary; TQ = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1
+    alvos = {}
+    for a in G.get_all_actors_of_class(W, unreal.Actor):
+        for c in a.get_components_by_class(unreal.InstancedStaticMeshComponent):
+            m = c.static_mesh; n = m.get_name() if m else ''
+            for k in ('arv_', 'ped', 'Ped', 'rvore', 'ree', 'edra', 'ock', 'uro', 'erca', 'pine', 'oak', 'almeira'):
+                if k in n and c.get_instance_count(): alvos.setdefault(n, c)
+    diz('modelos de arvore, pedra e muro', len(alvos), list(alvos)[:40]); vaza = []
+    for n, c in alvos.items():
+        r = c.get_instance_transform(0, True); r = r[-1] if isinstance(r, tuple) else r; p = r.translation; b = c.static_mesh.get_bounding_box(); R_ = max(b.max.x - b.min.x, b.max.y - b.min.y) * r.scale3d.x; passou = 0
+        for an in range(0, 180, 20):
+            d = unreal.Vector(math.cos(math.radians(an)), math.sin(math.radians(an)), 0) * (R_ / 2 + 150); h = unreal.Vector(0, 0, min(110, (b.max.z + b.min.z) * .5 * r.scale3d.z if (b.max.z - b.min.z) * r.scale3d.z < 220 else 110)); x = unreal.SystemLibrary.line_trace_single(W, p - d + h, p + d + h, TQ, False, [J], unreal.DrawDebugTrace.NONE, True); passou += x is None
+        if passou > 4: vaza.append((n, passou))
+    diz('deixam o tiro passar:', vaza or 'nenhum')
+    # policial atirando com um muro no meio
+    q = J.get_actor_location(); mal = unreal.load_asset('/Engine/BasicShapes/Cube')
+    pol = chama('MandaViatura') if False else None; chama('ChamaPolicia', q); t0 = time.time()
+    while not todos(POL) and time.time() - t0 < 60: yield .5
+    ps = todos(POL); diz('policiais', len(ps))
+    if ps:
+        p = min(ps, key=dist); chama('Responde', 3); yield .5; vai(p.get_actor_location() + p.get_actor_forward_vector() * 700, 60); yield .5
+        # conta 40 tiros a descoberto e 40 atras de uma parede de verdade
+        def rajada():
+            v0 = g('Vida')
+            n = 0
+            for _ in range(40):
+                poe_var('Vida', 100.0); poe_var('Colete', 0.0); chama('Atira', o=p); n += g('Vida') < 100; yield .02
+            diz('acertos em 40:', n)
+        diz('a descoberto', '%.0f m' % dist(p)); yield from rajada(); m = [a for a in G.get_all_actors_of_class(W, unreal.StaticMeshActor) if a.static_mesh_component.static_mesh and a.static_mesh_component.static_mesh.get_name().startswith('SM_Predios')]
+        l = local('lanche', 0, 5); p.set_actor_location(local('lanche', 0, -7) + V0(0, 0, 100), False, True); vai(l); yield .3; diz('com a loja no meio', '%.0f m' % dist(p)); yield from rajada()
+
+
+def gente7():
+    """gente na calcada: conta quem esta dentro de outro durante 40 s"""
+    yield from comeca(False, None, False); vai(chao(640, 212)); yield 3; t0 = time.time(); pares = {}; tot = 0; pior = 999; n = 0
+    while time.time() - t0 < 40:
+        yield .5; ps = [p for p in todos(PED) if dist(p) < 70 and not p.get_editor_property('hidden') and not g('Interno', p)]; n += 1; tot += len(ps)
+        for i, a in enumerate(ps):
+            for b in ps[i + 1:]:
+                d = (a.get_actor_location() - b.get_actor_location()).length() / 100
+                if d < .45: pares[(a.get_name(), b.get_name())] = pares.get((a.get_name(), b.get_name()), 0) + 1
+    diz('media de gente', round(tot / n, 1), 'pares grudados', len(pares), 'por mais de 2 s:', [(k, v / 2, g('Estado', next(p for p in todos(PED) if p.get_name() == k[0]))) for k, v in pares.items() if v > 4])
+    ps = sorted([p for p in todos(PED) if not p.get_editor_property('hidden') and g('Estado', p) == 0], key=dist)[:12]
+    for p in ps:
+        z = p.get_actor_location(); r = unreal.SystemLibrary.line_trace_single(W, z + V0(0, 0, 60), z - V0(0, 0, 200), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [p], unreal.DrawDebugTrace.NONE, True); pe = min(osso('Bip01-%s-Foot' % q, p).z for q in 'LR'); diz('pe acima do chao %.0f cm' % (pe - r.to_tuple()[4].z) if r else 'sem chao')
+    if ps: perto(ps[0], 5); yield .6; yield from foto('g7_rua')
+
+
+def ate(c, d=150, alto=20):          # chega na frente de uma coisa (do lado de onde o Centro dela aponta) e olha para ela
+    ce = g('Centro', c); p = c.get_actor_location(); v = V0(ce.x - p.x, ce.y - p.y, 0); v = v.normal() if v.length() > 8 else c.get_actor_right_vector() * -1; q = ce + v * d; vai(q, alto); olha(ce, -12)
+
+
+def coisas8(tipo, nome=None): return [c for c in todos(COI) if g('Tipo', c) == tipo and (nome is None or nome in g('Nome', c))]
+
+
+def banco8():
+    """sacar e depositar: caixa eletronico (5000 e contagem), loterica (15000) e banco; de noite so o caixa eletronico"""
+    yield from comeca(False, None, False); poe_var('Dinheiro', 60000); chama('Conta'); val = lambda c, v: (poe_var('BcCampo', c), [chama('Digita', int(x)) for x in str(v)])
+    a = coisas8(18)[0]; ate(a); yield 1.2; estado('caixa eletronico'); yield from aperta('E'); yield .5; diz('tela', g('Tela'), 'tipo', g('BcTipo')); val(1, 6000); yield .2; yield from foto('b8_atm'); chama('BcFaz', 1); diz('6000:', g('Aviso'), g('Dinheiro'), g('Banco')); chama('BcTudo', 1); chama('BcFaz', 1); diz('TUDO:', g('Aviso'), g('Dinheiro'), g('Banco')); val(1, 10); chama('BcFaz', 1); diz('mais 10:', g('Aviso')); val(0, 700); chama('BcFaz', 0); diz('saque', g('Aviso'), g('Dinheiro'), g('Banco')); yield from aperta('Esc'); yield .6; diz('fechou, tela', g('Tela')); yield from foto('b8_contagem')
+    for nome, tp in (('LOTÉRICA', 24), ('BANCO', 23)):
+        cs = [c for c in coisas8(5) if g('Loja', c) == tp]; diz(nome, len(cs)); c = cs[0]; ate(c, 120); yield 1.6; estado(nome); yield from aperta('E'); yield .6; diz('tela', g('Tela'), 'tipo', g('BcTipo')); yield from foto('b8_%d' % tp); chama('BcTudo', 1); chama('BcFaz', 1); diz(g('Aviso'), g('Dinheiro'), g('Banco')); yield from aperta('Esc'); yield .4
+    poe_var('Hora', 22.0, mundo()); yield .5; yield from aperta('E'); yield .5; diz('de noite, tela', g('Tela'), g('Aviso'))
+
+
+def loja8():
+    """loja de departamentos: produtos e precos; imobiliaria e concessionaria com dinheiro vivo"""
+    yield from comeca(False, None, False); poe_var('Dinheiro', 400000); chama('Conta')
+    for lj, n in ((20, 'depart'), (12, 'imob'), (7, 'carro')):
+        cs = [c for c in coisas8(5) if g('Loja', c) == lj]; diz(n, len(cs)); c = cs[0]; ate(c, 90 if lj != 7 else 120); yield 1.6; estado(n); yield from foto('l8_%s_dentro' % n); yield from aperta('E'); yield .6; diz('tela', g('Tela')); [diz('  ', x) for x in g('Linhas')]; yield from foto('l8_' + n); yield from aperta('Esc'); yield .4
+    i = 0
+    for l in [q for q in L['locais'] if q['tema'] in ('depart', 'loterica', 'imob')] + L.get('desmanches', []):
+        ca, sa = math.cos(l['ang']), math.sin(l['ang']); p = chao(l['x'] + 13 * sa + 5 * ca, l['y'] - 13 * ca + 5 * sa); vai(p); olha(V((l['x']), l['y'], l['z'] + 2.2), -2); yield 1.4; yield from foto('l8_rua%02d' % i); i += 1; diz(l['nome'], round(l['x']), round(l['y']))
+
+
+def pen8():
+    """pendrive: invade o computador da loja e passa o dinheiro no notebook do receptador"""
+    yield from comeca(True, None, False); chama('Muda', 37, 1); c = coisas8(22)[0]; diz('computadores', len(coisas8(22)), 'valor', g('Valor', c)); ate(c, 100); yield 1.2; estado('computador'); yield from foto('p8_pc'); b0 = g('Banco'); yield from aperta('E'); yield .4; diz('acao', g('Acao'), g('BarraNome')); yield from espera_acao(30); yield .3; diz(g('Aviso'), list(g('ItNome')), list(g('ItValor')), 'pendrives', g('Qtd')[37]); chama('BotaMascara', False); yield .4
+    r = coisas8(23); diz('notebooks de receptador', len(r)); ate(r[0], 120); yield 1.2; estado('receptador'); yield from foto('p8_receptador'); yield from aperta('E'); yield .4; diz('acao', g('Acao'), g('BarraNome')); yield from espera_acao(30); yield .3; diz(g('Aviso'), 'banco', b0, '->', g('Banco'), 'pendrives', g('Qtd')[37], list(g('ItNome')))
+
+
+def casa8():
+    """internet com 3 abas, campainha e caixa, escolher local da bancada, armario e bau, fabricar com material guardado, salvar e voltar"""
+    yield from comeca(False, None, False); poe_var('Banco', 900000); poe_var('Dinheiro', 0); chama('Conta'); poe_var('TempoSolto', 0.0) if False else None
+    chama('PoeAba', 0); chama('NetClica', 1); diz('comprou casa:', g('Aviso'), list(g('Casas')), g('Banco')); n = [c for c in coisas8(7) if g('Casa', c) == 1][0]; ate(n, 120); yield 1.6; estado('notebook'); yield from foto('c8_mesa'); yield from aperta('E'); yield .5; diz('tela', g('Tela'))
+    for a in (0, 2, 1): chama('PoeAba', a); yield .3; yield from foto('c8_aba%d' % a)
+    chama('Ganha', 21) if False else None
+    for id in (22, 16, 38, 39): chama('NetPede', id); diz('pedido', id, g('Aviso'), 'banco', g('Banco'))
+    diz('encomenda', list(g('Encomenda'))); yield from aperta('Esc'); t0 = time.time()
+    while time.time() - t0 < 12 and 'campainha' not in g('Aviso').lower(): yield .2
+    diz('depois de %.0fs' % (time.time() - t0), g('Aviso')); cx = [c for c in coisas8(8) if g('Casa', c) == 1][0]; ate(cx, 120); yield 1.2; estado('caixa'); yield from foto('c8_caixa'); yield from aperta('E'); yield 3; diz('carregando', g('Carregando')); vai(n.get_actor_location() + n.get_actor_right_vector() * -230, 20); yield 1; yield from aperta('E'); yield 4; diz(g('Aviso'), {i: v for i, v in enumerate(g('Qtd')) if v}, 'resta', list(g('Encomenda')), 'mochila', g('Mochila'))
+    for k, id in enumerate((16, 38, 39)):
+        if not g('Qtd')[id]: chama('Muda', id, 1)
+        chama('Posiciona', id); base = n.get_actor_location(); ok = False
+        for an in range(0, 360, 20):
+            PC.set_control_rotation(unreal.Rotator(0, -10, an)); yield .12
+            if an == 0: yield from foto('c8_fantasma%d' % k)
+            if g('PosOk'): ok = True; yield from foto('c8_pode%d' % k); break
+        diz('lugar para', id, ok, 'angulo', an); yield from aperta('ESQ'); yield .3; diz(g('Aviso'), 'moveis', len(g('Moveis'))); vai(J.get_actor_location() + J.get_actor_forward_vector() * -40, 5)
+    yield from foto('c8_moveis'); mv = list(g('Moveis')); diz('moveis', [(g('Tipo', c), g('Nome', c)) for c in mv])
+    for id, q in ((36, 5), (1, 1), (2, 4)): chama('Muda', id, q)
+    ar = [c for c in mv if g('Tipo', c) == 24]
+    if ar:
+        chama('MudaTela', 1); ate(ar[0], 110); yield 1; estado('armario'); yield from aperta('E'); yield .5; diz('tela', g('Tela'), g('BauTit'), g('BauCabe')); [chama('Clica', 1000 + 36) for _ in range(3)]; chama('Clica', 1000 + 2); yield .3; diz('guardou', list(g('BauNome')), list(g('BauValor')), 'na mochila', g('Qtd')[36], g('Qtd')[2]); yield from foto('c8_armario'); yield from aperta('Esc'); yield .4
+    bn = [c for c in mv if g('Tipo', c) == 11]
+    if bn:
+        ate(bn[0], 110); yield 1; estado('bancada'); yield from aperta('E'); yield .5; diz('tela', g('Tela')); [diz('  ', x) for x in g('Linhas')]; yield from foto('c8_bancada'); q0 = list(g('Qtd')); chama('Clica', 0); yield .3; diz(g('Aviso'), 'gazuas', q0[0], '->', g('Qtd')[0]); chama('Clica', 1); yield .3; diz(g('Aviso'), 'brocas', q0[3], '->', g('Qtd')[3], 'chaves', g('Qtd')[36]); chama('Ganha', 36); chama('Ganha', 36); chama('Clica', 1); yield .3; diz(g('Aviso'), 'brocas', g('Qtd')[3], 'chaves', g('Qtd')[36], 'alicates', g('Qtd')[2], 'furadeiras', g('Qtd')[1]); yield from aperta('Esc'); yield .3
+    chama('SalvaJogo', True); yield .5; diz('salvou', g('Aviso')); m0 = [(g('Tipo', c), list(g('ItNomes', c))) for c in g('Moveis')]; [c.destroy_actor() for c in list(g('Moveis'))]; diz('antes', m0)
+
+
+def volta8():
+    """rode depois de casa8: continua a partida salva e confere os moveis"""
+    chama('UsaSlot', 'Teste'); chama('Clica', 1); yield 3; diz('casas', list(g('Casas')), 'banco', g('Banco'), 'moveis', [(g('Tipo', c), g('Nome', c), list(g('ItNomes', c)), round(dist(c), 1)) for c in g('Moveis')], {i: v for i, v in enumerate(g('Qtd')) if v}); yield from foto('v8_volta')
+
+
+def desm8():
+    """leva um carro roubado a cada desmanche"""
+    yield from comeca(False, None, False); ds = G.get_all_actors_with_tag(W, 'Desmanche'); diz('desmanches', len(ds), len(g('Desmanches')))
+    for d in ds: vai(d.get_actor_location(), 40); yield .7; diz(round(d.get_actor_location().x / 100 + 1008), round(d.get_actor_location().y / 100 + 567), 'no desmanche', g('NoDesmanche')); 
 
 def tiro(): yield from policia(True)
 

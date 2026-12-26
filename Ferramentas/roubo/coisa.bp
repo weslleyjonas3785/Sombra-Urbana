@@ -18,6 +18,8 @@ var Aberta bool
 var Reforco int
 var Loja int
 var Alarme BP_Coisa
+;; balconista que nao deixa passar por esta porta (roubo/3i_extras.py)
+var Balc BP_Pedestre
 var Centro Vector
 var Giro float
 var Abre float = 100

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Desenha os icones do mapa (rosto mascarado do desmanche). Rode com sons/ambiente/Scripts/python.exe"""
 import os
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 A = os.path.dirname(os.path.abspath(__file__)); S = 512
 im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
 d.ellipse((6, 6, 506, 506), fill=(200, 30, 25, 255), outline=(255, 255, 255, 255), width=16)
@@ -11,6 +11,12 @@ d.rectangle((112, 240, 400, 316), fill=(20, 20, 24, 255))                       
 for x in (190, 322): d.ellipse((x - 34, 258, x + 34, 300), fill=(255, 255, 255, 255)); d.ellipse((x - 12, 266, x + 14, 294), fill=(10, 10, 10, 255))
 d.polygon([(112, 330), (400, 330), (372, 412), (256, 452), (140, 412)], fill=(40, 42, 50, 255)); d.line([(150, 362), (362, 362)], fill=(90, 92, 100, 255), width=7); d.line([(168, 392), (344, 392)], fill=(90, 92, 100, 255), width=7)
 im.resize((128, 128), Image.LANCZOS).save(A + '/icone_desmanche.png')
+# receptador: circulo verde com um saco de dinheiro
+im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+d.ellipse((6, 6, 506, 506), fill=(24, 120, 52, 255), outline=(255, 255, 255, 255), width=16)
+d.polygon([(200, 96), (312, 96), (288, 160), (224, 160)], fill=(238, 205, 110, 255)); d.ellipse((112, 160, 400, 430), fill=(238, 205, 110, 255)); d.rounded_rectangle((206, 146, 306, 176), 10, fill=(120, 74, 30, 255))
+F_ = ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf', 130); d.text((256, 298), 'R$', font=F_, fill=(40, 60, 30, 255), anchor='mm')
+im.resize((128, 128), Image.LANCZOS).save(A + '/icone_receptador.png')
 # orelha da barra de barulho (branca; o jogo pinta de verde, amarelo ou vermelho)
 im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); W = (255, 255, 255, 255); Z = (0, 0, 0, 0)
 d.ellipse((96, 16, 416, 336), fill=W); d.polygon([(100, 200), (300, 330), (250, 470), (150, 440)], fill=W); d.ellipse((130, 340, 280, 496), fill=W); d.polygon([(410, 220), (270, 460), (200, 300)], fill=W)
@@ -78,4 +84,5 @@ el(30, 34, 50, 134, 150, R); el(30, 122, 50, 222, 150, R); pol(30, [(42, 124), (
 pol(31, [(150, 20), (62, 142), (120, 142), (98, 236), (196, 106), (134, 106)], (255, 196, 30, 255))                                                                                       # estamina
 el(32, 60, 96, 196, 232, (50, 140, 255, 255)); pol(32, [(128, 18), (186, 130), (70, 130)], (50, 140, 255, 255)); el(32, 86, 150, 116, 196, (190, 225, 255, 255))                         # sede
 O2 = (245, 120, 30, 255); cx(33, 86, 120, 104, 236, O2, 8); cx(33, 62, 24, 74, 100, O2, 5); cx(33, 89, 24, 101, 100, O2, 5); cx(33, 116, 24, 128, 100, O2, 5); cx(33, 62, 86, 128, 126, O2, 14); pol(33, [(160, 24), (196, 40), (200, 140), (178, 146), (178, 236), (160, 236)], O2)      # fome
+pol(34, [(74, 34), (182, 34), (214, 76), (214, 222), (42, 222), (42, 76)], K); pol(34, [(84, 52), (172, 52), (196, 84), (196, 204), (60, 204), (60, 84)], (70, 76, 86, 255)); cx(34, 84, 96, 172, 120, W, 4); cx(34, 116, 134, 140, 190, G, 3); cx(34, 100, 150, 156, 174, G, 3)      # placa de colete
 im.resize((768, 768), Image.LANCZOS).save(A + '/icone_itens.png')

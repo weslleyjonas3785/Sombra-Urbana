@@ -130,15 +130,25 @@ Gazuas_|Lockpicks_|Ganzúas_
 ___Furadeiras_|___Drills_|___Taladros_
 ___Alicates_|___Cutters_|___Cizallas_
 ___Brocas_|___Giant drills_|___Brocas_
-MODO ROUBO: 1 pistola, 2 arma longa, 3 comida, 4 curativo. F manda deitar no chão|ROBBERY MODE: 1 pistol, 2 long gun, 3 food, 4 healing. F orders people down|MODO ROBO: 1 pistola, 2 arma larga, 3 comida, 4 cura. F manda al suelo
+MODO ROUBO: segure Tab para escolher arma ou item. F manda deitar no chão|ROBBERY MODE: hold Tab to pick a weapon or item. F orders everyone down|MODO ROBO: mantén Tab para elegir arma u objeto. F ordena tirarse al suelo
 MODO ROUBO|ROBBERY MODE|MODO ROBO
 Recarregando...|Reloading...|Recargando...
 Bandagem|Bandage|Vendaje
-Espaço 1 vazio: falta uma pistola. A loja de armas vende.|Slot 1 is empty: you need a pistol. The gun shop sells them.|Espacio 1 vacío: falta una pistola. La armería las vende.
-Espaço 2 vazio: falta uma arma longa. A loja de armas vende.|Slot 2 is empty: you need a long gun. The gun shop sells them.|Espacio 2 vacío: falta un arma larga. La armería las vende.
 Sem bandagem nem kit médico. As farmácias vendem.|No bandage or medkit. Pharmacies sell them.|Sin vendaje ni botiquín. Las farmacias los venden.
 Não vai nesse espaço. 1 pistola, 2 arma longa, 3 comida ou água, 4 curativo|It doesn't go there. 1 pistol, 2 long gun, 3 food or water, 4 healing|No va en ese espacio. 1 pistola, 2 arma larga, 3 comida o agua, 4 cura
-Arraste uma coisa para os espaços 1 a 4      Tab ou botão direito: fecha|Drag an item to slots 1 to 4      Tab or right click: close|Arrastra algo a los espacios 1 a 4      Tab o clic derecho: cerrar
+Arraste uma coisa para um número da roda      Tab ou botão direito: fecha|Drag an item to a number on the wheel      Tab or right click: close|Arrastra algo a un número de la rueda      Tab o clic derecho: cerrar
+Na roda só vão armas, comida, bebida, curativos e placas de colete|Only weapons, food, drinks, medical items and vest plates go on the wheel|En la rueda solo van armas, comida, bebida, curas y placas de chaleco
+Clique para usar      Solte o Tab para fechar|Click to use      Release Tab to close|Clic para usar      Suelta Tab para cerrar
+Placa de colete (conserta 1 barra)|Vest plate (repairs 1 bar)|Placa de chaleco (repara 1 barra)
+Placa de colete|Vest plate|Placa de chaleco
+Placa colocada: o colete ganhou uma barra|Plate fitted: your vest gained one bar|Placa colocada: el chaleco ganó una barra
+Colocando a placa no colete|Fitting the plate into the vest|Poniendo la placa en el chaleco
+Você está sem colete. A placa só conserta o colete que está no corpo|You have no vest. Plates only repair the vest you are wearing|No llevas chaleco. La placa solo repara el chaleco puesto
+Seu colete já está inteiro|Your vest is already intact|Tu chaleco ya está entero
+ da roda está vazio. Toque no Tab e arraste algo para ele| on the wheel is empty. Tap Tab and drag something onto it| de la rueda está vacío. Toca Tab y arrastra algo ahí
+Número |Number |Número 
+SELECIONE|SELECT|SELECCIONA
+VAZIO|EMPTY|VACÍO
 Usando o kit médico|Using the medkit|Usando el botiquín
 Kit médico (cura tudo)|Medkit (full heal)|Botiquín (cura todo)
 Kit médico|Medkit|Botiquín
@@ -188,7 +198,7 @@ Colocando a máscara|Putting on the mask|Poniéndose la máscara
 Armas só no modo roubo: segure G|Weapons only in robbery mode: hold G|Armas solo en modo robo: mantén G
 Máscara guardada|Mask put away|Máscara guardada
 Você não tem essa arma. A loja de armas vende.|You don't have that weapon. The gun shop sells it.|No tienes esa arma. La armería la vende.
-Pegue uma arma primeiro (tecla 1)|Draw a weapon first (key 1)|Saca un arma primero (tecla 1)
+Pegue uma arma primeiro (segure Tab)|Draw a weapon first (hold Tab)|Saca un arma primero (mantén Tab)
 E___Roubar|E___Rob|E___Robar
 Cancelado|Canceled|Cancelado
 Desligando o alarme|Disabling the alarm|Desactivando la alarma
@@ -330,6 +340,14 @@ Jipe de luxo|Luxury SUV|Todoterreno de lujo
 LOJA DE FERRAGENS|HARDWARE STORE|FERRETERÍA
 LOJA DE ARMAS|GUN SHOP|ARMERÍA
 RECEPTADOR|FENCE|PERISTA
+Receptador|Fence|Perista
+Compra o que você roubou|Buys what you stole|Compra lo que robaste
+Casa dos Pinheiros|Pine House|Casa de los Pinos
+O carro está na frente da concessionária|The car is in front of the dealership|El coche está frente al concesionario
+O balconista não deixa você passar e está falando com a polícia|The clerk won't let you through and is talking to the police|El dependiente no te deja pasar y está hablando con la policía
+Balconista: Ei! Aí não pode entrar! Vou chamar a polícia!|Clerk: Hey! You can't go in there! I'm calling the police!|Dependiente: ¡Eh! ¡Ahí no se puede entrar! ¡Voy a llamar a la policía!
+Uma viatura viu você em atitude suspeita: saia da vista dela|A patrol car saw you acting suspiciously: get out of its sight|Una patrulla te vio en actitud sospechosa: sal de su vista
+No porta-malas só vai o que você roubou|Only stolen goods go in the trunk|En el maletero solo va lo que robaste
 FARMÁCIA E MERCADO|PHARMACY AND GROCERIES|FARMACIA Y MERCADO
 FARMÁCIA|PHARMACY|FARMACIA
 LANCHES|SNACKS|COMIDAS

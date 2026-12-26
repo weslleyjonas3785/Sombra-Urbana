@@ -22,7 +22,7 @@ var Nev ExponentialHeightFogComponent
 var Postes Vector[]
 var Luzes PointLightComponent[]
 var N int
-;; mapa: Tipo 0 da para roubar  1 so compra  2 casa a venda  3 desmanche
+;; mapa: Tipo 0 da para roubar  1 so compra  2 casa a venda  3 desmanche  4 condominio  5 reboque  6 delegacia  7 receptador
 var Lugar string[]
 var LugarPos Vector[]
 var LugarTipo int[]

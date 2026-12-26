@@ -18,6 +18,19 @@ var Clique float
 var Clicou bool
 var Sob int
 var Arr int = -1
+var ArrR int
+;; fotos dos itens em T_Fotos (8 x 8), nesta ordem: roubo/3j_fotos.py e fotos.py leem esta linha
+var FoNome string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Bandagem|Sanduíche|Água|Energético|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|X-bacon|Batata frita|Refrigerante|Suco|Café|Colete médio|Colete pesado|Placa de colete|Dinheiro|Pistola|Escopeta|Fuzil de assalto|TV|Micro-ondas|Caixa de som|Notebook|Notebook da oficina|Tablet|Tablet da farmacia|Celular|Mala|Mala de couro|Caixa de mercadoria|Bolsa de grife|Mochila impermeavel|Furadeira da vitrine|Pistola da vitrine|Escopeta da vitrine|Colar de perolas|Colar de brilhantes|Colar historico|Colar de ouro|Pulseira de ouro|Pulseira de prata|Pulseira antiga|Relógio|Relógio de luxo|Anel|Barra de ouro|Fone de ouvido|Documentos valiosos|Joias de família|Câmera fotográfica|Roupas|Perfume|Moedas
+var FoI int
+var LW int
+var LH int
+var ItN string[]
+var ItT int[]
+var ItP int[]
+var ItQ int[]
+;; direcao de cada casa da roda (1 a 6)
+var DirX float[] = 0|0|0.866|0.866|0|-0.866|-0.866
+var DirY float[] = 0|-1|-0.5|0.5|1|0.5|-0.5
 var Sl int
 var BvN string[]
 var BvV int[]
@@ -59,11 +72,14 @@ fn CaixaEq (n:int ic:int t:string sub:string x:float y:float on:bool)
 fn Ic (k:int x:float y:float t:float)
 fn IcDe (id:int) -> k:int
 fn Bau ()
+fn Foto (nome:string id:int x:float y:float w:float n:int)
+fn Itens (lado:int x0:float y0:float p:float)
 fn Espacos (lado:int x0:float n:int cabe:int cols:int)
 fn Orelha ()
 fn Olho ()
 fn Tr (t:string) -> r:string
-fn Rapido (n:int ic:int t:string sub:string on:bool)
+fn RodaIt (cx:float cy:float d:float sel:int)
+fn RodaTxt (id:int) -> t:string
 fn VidaDe (a:Actor v:float alt:float)
 fn Lugares (x0:float y0:float w:float a:float)
 fn Corpo ()
@@ -188,7 +204,7 @@ var MiR float = 11000
     (!Texto "Clique para escolher      E ou botão direito: volta" x0 (+ y0 (* G.E (+ fim 55.0))) 1.05 false "(R=0.75,G=0.75,B=0.75,A=1.0)")))
 
 
-;; mochila (Tab): equipamento e espacos rapidos na esquerda, 45 quadrados na direita; os trancados abrem com mochila maior
+;; mochila (Tab): equipamento e roda de itens na esquerda, 45 quadrados na direita; os trancados abrem com mochila maior
 (fn CaixaEq (n ic t sub x y on)
   (bind e G.E)
   (bind em (and (and (> G.MX x) (< G.MX (+ x (* e 540.0)))) (and (> G.MY y) (< G.MY (+ y (* e 92.0))))))
@@ -208,33 +224,19 @@ var MiR float = 11000
   (S.Sl 0) (S.Sob -1)
   (!Bloco 0.0 0.0 G.X G.Y "(R=0.0,G=0.0,B=0.0,A=0.6)")
   (!Texto "MOCHILA" (/ G.X 2.0) (* e 70.0) 2.2 true "(R=1.0,G=1.0,B=1.0,A=1.0)")
-  ;; lado esquerdo: o que esta com ele e os quatro espacos rapidos
+  ;; lado esquerdo: o que esta com ele e a roda de itens
   (!CaixaEq 0 15 (select (== moc 45) "Mochila grande" (select (== moc 25) "Mochila média" "Mochila pequena")) (cat (num (@BP_Ladrao.Usado G.J)) "/" (num moc)) xe (* e 190.0) true)
   (!CaixaEq 0 (select (> (@BP_Ladrao.Colete G.J) 0.0) 10 17) (select (> (@BP_Ladrao.Colete G.J) 0.0) "Colete à prova de balas" "Sem colete") (select (> (@BP_Ladrao.Colete G.J) 0.0) (cat (num ($i (@BP_Ladrao.Colete G.J))) "%") "") xe (* e 290.0) (> (@BP_Ladrao.Colete G.J) 0.0))
-  (bind p1 ($get (@BP_Ladrao.Tem G.J) 1))
-  (bind ra (@BP_Ladrao.RapArma G.J))
-  (bind rc (@BP_Ladrao.RapCom G.J))
-  (bind ru (@BP_Ladrao.RapCura G.J))
-  (!CaixaEq 1 (select p1 5 17) (select p1 "Pistola" "Pistola (vazio)") (select p1 (cat (num ($get (@BP_Ladrao.Pente G.J) 1)) "/" (num ($get (@BP_Ladrao.Reserva G.J) 1))) "") xe (* e 410.0) p1)
-  (!CaixaEq 2 (select (> ra 0) (+ ra 4) 17) (select (> ra 0) ($get (@BP_Ladrao.NomeArma G.J) ra) "Arma longa (vazio)") (select (> ra 0) (cat (num ($get (@BP_Ladrao.Pente G.J) ra)) "/" (num ($get (@BP_Ladrao.Reserva G.J) ra))) "") xe (* e 510.0) (> ra 0))
-  (!CaixaEq 3 (select (> rc 0) rc 17) (select (> rc 0) ($get (@BP_Ladrao.Curto G.J) rc) "Comida ou água (vazio)") (select (> rc 0) (cat "x" (num (@BP_Ladrao!Tenho G.J rc))) "") xe (* e 610.0) (> rc 0))
-  (!CaixaEq 4 (!IcDe (select (> ru 0) ru -1)) (select (> ru 0) ($get (@BP_Ladrao.Curto G.J) ru) "Curativo (vazio)") (select (> ru 0) (cat "x" (num (@BP_Ladrao!Tenho G.J ru))) "") xe (* e 740.0) (> ru 0))
+  (bind rx (+ xe (* e 270.0))) (bind ry (* e 672.0)) (bind rd (* e 560.0))
+  (bind mx (/ (- G.MX rx) rd)) (bind my (/ (- ry G.MY) rd))
+  (bind mr (+ (* mx mx) (* my my)))
+  (if (and (> mr 0.0335) (< mr 0.1764)) (S.Sl (@BP_Ladrao!Setor G.J mx my)))
+  (!RodaIt rx ry rd G.Sl)
   ;; lado direito: quadrados em fileiras de 5; ao lado, o nome do que esta debaixo do mouse e as ferramentas
   (!Bloco (- xd (* e 14.0)) (* e 190.0) (* e 700.0) (* e 642.0) "(R=0.01,G=0.012,B=0.018,A=0.92)")
   (for i (range 45)
     (!Bloco (+ xd (* e (* 67.0 ($f (% i 5))))) (* e (+ 204.0 (* 67.0 ($f (/ i 5))))) (* e 62.0) (* e 62.0) (select (< i moc) "(R=0.05,G=0.06,B=0.08,A=0.95)" "(R=0.02,G=0.004,B=0.004,A=0.9)")))
-  (S.Cel 0)
-  (for k (range ($len (@BP_Ladrao.GrNome G.J)))
-    (bind id ($get (@BP_Ladrao.GrId G.J) k))
-    (for q (range ($get (@BP_Ladrao.GrTam G.J) k))
-      (S.AX (+ xd (* e (* 67.0 ($f (% G.Cel 5))))))
-      (S.AY (* e (+ 204.0 (* 67.0 ($f (/ G.Cel 5))))))
-      (if (and (and (> G.MX G.AX) (< G.MX (+ G.AX (* e 67.0)))) (and (> G.MY G.AY) (< G.MY (+ G.AY (* e 67.0))))) (S.Sob k))
-      (!Bloco (+ G.AX (* e 2.0)) (+ G.AY (* e 2.0)) (* e 58.0) (* e 58.0) (select (== id 50) "(R=0.05,G=0.3,B=0.08,A=0.95)" (select (>= id 100) (select (== (% k 2) 0) "(R=0.62,G=0.25,B=0.02,A=0.95)" "(R=0.42,G=0.13,B=0.02,A=0.95)") (select (== (% k 2) 0) "(R=0.06,G=0.2,B=0.32,A=0.95)" "(R=0.05,G=0.14,B=0.25,A=0.95)"))))
-      (if (== q 0)
-        (!Ic (!IcDe id) (+ G.AX (* e 6.0)) (+ G.AY (* e 4.0)) (* e 50.0))
-        (if (< id 100) (!Texto (select (and (== id 50) (>= ($get (@BP_Ladrao.GrQt G.J) k) 1000)) (cat (num (/ ($get (@BP_Ladrao.GrQt G.J) k) 1000)) "k") (num ($get (@BP_Ladrao.GrQt G.J) k))) (+ G.AX (* e 5.0)) (+ G.AY (* e 40.0)) 0.75 false "(R=1.0,G=1.0,B=1.0,A=1.0)")))
-      (S.Cel (+ G.Cel 1))))
+  (!Itens 0 (+ xd (* e 2.0)) (* e 206.0) (* e 67.0))
   ;; nome do que esta debaixo do mouse
   (if (>= G.Sob 0)
     (!Texto (cat ($get (@BP_Ladrao.GrNome G.J) G.Sob) (select (>= ($get (@BP_Ladrao.GrId G.J) G.Sob) 50) "  R$ " "  x") (num ($get (@BP_Ladrao.GrQt G.J) G.Sob))) (+ xd (* e 356.0)) (* e 214.0) 1.25 false "(R=1.0,G=0.85,B=0.4,A=1.0)"))
@@ -243,15 +245,20 @@ var MiR float = 11000
   (!Texto (cat "Alicates " (num (@BP_Ladrao!Tenho G.J 2))) (+ xd (* e 356.0)) (* e 752.0) 1.05 false "(R=0.8,G=0.8,B=0.8,A=1.0)")
   (!Texto (cat "Brocas " (num (@BP_Ladrao!Tenho G.J 3))) (+ xd (* e 356.0)) (* e 788.0) 1.05 false "(R=0.8,G=0.8,B=0.8,A=1.0)")
   ;; arrastar
-  (if (and (@BP_Ladrao.aTiro G.J) (>= G.Sob 0)) (S.Arr G.Sob))
+  (if (@BP_Ladrao.aTiro G.J)
+    (if (>= G.Sob 0) (S.Arr G.Sob)
+      (elif (> G.Sl 0) (if (> ($get (@BP_Ladrao.Rd G.J) G.Sl) 0) (S.ArrR G.Sl)))))
+  (if (> G.ArrR 0)
+    (if (@BP_Ladrao.sTiro G.J) (!Ic (!IcDe ($get (@BP_Ladrao.Rd G.J) G.ArrR)) (- G.MX (* e 38.0)) (- G.MY (* e 38.0)) (* e 76.0))
+      (else (@BP_Ladrao!SoltaRoda G.J G.ArrR G.Sl) (S.ArrR 0))))
   (if (>= G.Arr 0)
     (if (@BP_Ladrao.sTiro G.J)
-      (if (< G.Arr ($len (@BP_Ladrao.GrId G.J))) (!Ic (!IcDe ($get (@BP_Ladrao.GrId G.J) G.Arr)) (- G.MX (* e 38.0)) (- G.MY (* e 38.0)) (* e 76.0)))
+      (if (< G.Arr ($len (@BP_Ladrao.GrId G.J))) (!Foto ($get (@BP_Ladrao.GrNome G.J) G.Arr) ($get (@BP_Ladrao.GrId G.J) G.Arr) (- G.MX (* e 45.0)) (- G.MY (* e 30.0)) (* e 90.0) ($get (@BP_Ladrao.GrTam G.J) G.Arr)))
       (else
         (if (> G.Sl 0) (@BP_Ladrao!PoeRapido G.J G.Arr G.Sl))
         (S.Arr -1))))
   (if (> (@BP_Ladrao.AvisoAte G.J) (@BP_Ladrao.Agora G.J)) (!Texto (@BP_Ladrao.Aviso G.J) (/ G.X 2.0) (* e 140.0) 1.2 true "(R=1.0,G=0.92,B=0.6,A=1.0)"))
-  (!Texto "Arraste uma coisa para os espaços 1 a 4      Tab ou botão direito: fecha" (/ G.X 2.0) (- G.Y (* e 80.0)) 1.15 true "(R=0.8,G=0.8,B=0.8,A=1.0)"))
+  (!Texto "Arraste uma coisa para um número da roda      Tab ou botão direito: fecha" (/ G.X 2.0) (- G.Y (* e 80.0)) 1.15 true "(R=0.8,G=0.8,B=0.8,A=1.0)"))
 
 ;; porta-malas aberto: mochila na esquerda, carro na direita; clicar passa a coisa para o outro lado
 (fn Bau ()
@@ -265,33 +272,46 @@ var MiR float = 11000
 
 (fn Espacos (lado x0 n cabe cols)
   (bind e G.E)
-  (if (== lado 0) (S.BvN (@BP_Ladrao.ItNome G.J)) (S.BvV (@BP_Ladrao.ItValor G.J)) (else (S.BvN (@BP_Ladrao.BauNome G.J)) (S.BvV (@BP_Ladrao.BauValor G.J))))
   (S.Sob -1)
   (!Bloco (- x0 (* e 20.0)) (* e 200.0) (* e 640.0) (* e 790.0) "(R=0.01,G=0.012,B=0.018,A=0.9)")
   (!Texto (cat (select (== lado 0) "Mochila " "Porta-malas ") (num (select (== lado 0) (@BP_Ladrao.Usado G.J) (@BP_Ladrao.UsadoBau G.J))) "/" (num cabe)) x0 (* e 215.0) 1.5 false "(R=1.0,G=0.7,B=0.2,A=1.0)")
   (for i (range n)
-    (!Bloco (+ x0 (* e (* 60.0 ($f (% i cols))))) (* e (+ 265.0 (* 60.0 ($f (/ i cols))))) (* e 54.0) (* e 54.0) (select (< i cabe) "(R=0.05,G=0.06,B=0.08,A=0.95)" "(R=0.02,G=0.004,B=0.004,A=0.9)")))
-  (S.Cel 0)
-  (for k (range ($len G.BvN))
-    (for q (range (@BP_Ladrao!Espaco G.J ($get G.BvN k)))
-      (S.AX (+ x0 (* e (* 60.0 ($f (% G.Cel cols))))))
-      (S.AY (* e (+ 265.0 (* 60.0 ($f (/ G.Cel cols))))))
-      (if (and (and (> G.MX G.AX) (< G.MX (+ G.AX (* e 60.0)))) (and (> G.MY G.AY) (< G.MY (+ G.AY (* e 60.0))))) (S.Sob k))
-      (!Bloco (+ G.AX (* e 3.0)) (+ G.AY (* e 3.0)) (* e 48.0) (* e 48.0) (select (== (% k 2) 0) "(R=1.0,G=0.42,B=0.04,A=0.95)" "(R=0.75,G=0.2,B=0.03,A=0.95)"))
-      (S.Cel (+ G.Cel 1))))
-  ;; ferramentas, comida e curativos tambem ocupam a mochila, mas ficam com o jogador
-  (if (== lado 0)
-    (for q (range G.Cel (@BP_Ladrao.Usado G.J)) (!Bloco (+ x0 (* e (+ 3.0 (* 60.0 ($f (% q cols)))))) (* e (+ 268.0 (* 60.0 ($f (/ q cols))))) (* e 48.0) (* e 48.0) "(R=0.06,G=0.2,B=0.32,A=0.95)")))
-  (for k (range ($len G.BvN))
-    (if (< k 24)
-      (S.AX (+ x0 (* e 318.0)))
-      (S.AY (* e (+ 265.0 (* 30.0 ($f k)))))
-      (if (and (and (> G.MX G.AX) (< G.MX (+ G.AX (* e 290.0)))) (and (> G.MY G.AY) (< G.MY (+ G.AY (* e 30.0))))) (S.Sob k))
-      (if (== G.Sob k) (!Bloco (- G.AX (* e 4.0)) G.AY (* e 294.0) (* e 29.0) "(R=1.0,G=0.42,B=0.02,A=0.6)"))
-      (!Texto (cat ($get G.BvN k) "  R$ " (num ($get G.BvV k))) G.AX (+ G.AY (* e 3.0)) 0.95 false "(R=1.0,G=1.0,B=1.0,A=1.0)")))
-  (if (and (>= G.Sob 0) (and (@BP_Ladrao.aTiro G.J) (not G.Clicou)))
-    (S.Clicou true)
-    (@BP_Ladrao!Clica G.J (+ G.Sob (* 100 lado)))))
+    (!Bloco (+ x0 (* e (* 60.0 ($f (% i cols))))) (* e (+ 265.0 (* 60.0 ($f (/ i cols))))) (* e 55.0) (* e 55.0) (select (< i cabe) "(R=0.05,G=0.06,B=0.08,A=0.95)" "(R=0.02,G=0.004,B=0.004,A=0.9)")))
+  (!Itens lado x0 (* e 265.0) (* e 60.0))
+  (if (>= G.Sob 0)
+    (!Texto ($get G.ItN G.Sob) (+ x0 (* e 318.0)) (* e 268.0) 1.15 false "(R=1.0,G=0.85,B=0.4,A=1.0)")
+    (!Texto (cat "R$ " (num ($get G.ItQ G.Sob))) (+ x0 (* e 318.0)) (* e 304.0) 1.15 false "(R=1.0,G=1.0,B=1.0,A=1.0)")
+    (if (and (@BP_Ladrao.aTiro G.J) (not G.Clicou))
+      (S.Clicou true)
+      (if (== lado 1) (@BP_Ladrao!Clica G.J (+ G.Sob 100))
+        (elif (>= ($get (@BP_Ladrao.GrId G.J) G.Sob) 100) (@BP_Ladrao!Clica G.J (- ($get (@BP_Ladrao.GrId G.J) G.Sob) 100))
+          (else (@BP_Ladrao!Avisa G.J "No porta-malas só vai o que você roubou")))))))
+
+;; as coisas da mochila (lado 0) ou do porta-malas (1), cada uma com a foto e a forma dela. Deixa em Sob a que esta debaixo do mouse
+(fn Itens (lado x0 y0 p)
+  (if (== lado 0) (S.ItN (@BP_Ladrao.GrNome G.J)) (S.ItT (@BP_Ladrao.GrTam G.J)) (S.ItP (@BP_Ladrao.GrP G.J)) (S.ItQ (@BP_Ladrao.GrQt G.J))
+    (else (S.ItN (@BP_Ladrao.BauNome G.J)) (S.ItT (@BP_Ladrao.BaT G.J)) (S.ItP (@BP_Ladrao.BaP G.J)) (S.ItQ (@BP_Ladrao.BauValor G.J))))
+  (bind vao (* p 0.075))
+  (if (== ($len G.ItN) ($len G.ItP))
+    (for k (range ($len G.ItN))
+      (S.Cel ($get G.ItP k))
+      (if (>= G.Cel 0)
+        (S.LW (select (== ($get G.ItT k) 3) 3 (select (== ($get G.ItT k) 1) 1 2))) (S.LH (select (== ($get G.ItT k) 4) 2 1))
+        (S.AX (+ x0 (* p ($f (% G.Cel 5))))) (S.AY (+ y0 (* p ($f (/ G.Cel 5)))))
+        (bind w (- (* p ($f G.LW)) vao)) (bind h (- (* p ($f G.LH)) vao))
+        (if (and (and (> G.MX G.AX) (< G.MX (+ G.AX w))) (and (> G.MY G.AY) (< G.MY (+ G.AY h)))) (S.Sob k))
+        (S.FoI (select (== lado 0) ($get (@BP_Ladrao.GrId G.J) (select (== lado 0) k 0)) 100))
+        (!Bloco G.AX G.AY w h (select (== G.Sob k) "(R=0.32,G=0.36,B=0.42,A=0.95)" (select (== G.FoI 50) "(R=0.05,G=0.16,B=0.08,A=0.95)" (select (>= G.FoI 100) "(R=0.17,G=0.13,B=0.08,A=0.95)" "(R=0.08,G=0.13,B=0.18,A=0.95)"))))
+        (!Foto ($get G.ItN k) G.FoI G.AX G.AY w ($get G.ItT k))
+        (if (< G.FoI 100) (!Texto (select (and (== G.FoI 50) (>= ($get G.ItQ k) 1000)) (cat (num (/ ($get G.ItQ k) 1000)) "k") (num ($get G.ItQ k))) (+ G.AX (* p 0.06)) (+ G.AY (* p 0.6)) 0.75 false "(R=1.0,G=1.0,B=1.0,A=1.0)"))))))
+
+;; foto de um item com w de largura; n = tamanho (4 = 2x2, 3 = 3x1, 2 = 2x1). Sem foto: o icone
+(fn Foto (nome id x y w n)
+  (S.TrK (Utilities|Array|FindItem G.FoNome nome))
+  (bind pr (select (== n 3) 0.3333 (select (== n 2) 0.5 1.0)))
+  (if (>= G.TrK 0)
+    (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Fotos.T_Fotos" :ScreenX x :ScreenY y :ScreenW w :ScreenH (* w pr) :TextureU (/ ($f (% G.TrK 8)) 8.0) :TextureV (/ ($f (/ G.TrK 8)) 8.0) :TextureUWidth 0.125 :TextureVHeight (* 0.125 pr) :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
+    (else (!Ic (!IcDe id) x y (* w pr)))))
 
 (fn Jogo ()
   (bind agora (@BP_Ladrao.Agora G.J))
@@ -324,16 +344,7 @@ var MiR float = 11000
   (!Alvo)
   (!Orelha)
   (if (> (@BP_Ladrao.CamT G.J) 0.01) (!Olho))
-  ;; quatro espacos rapidos (o 4, de curativo, fica afastado), vida de quem foi ferido, carro
-  (bind ar (@BP_Ladrao.Arma G.J))
-  (bind ra (@BP_Ladrao.RapArma G.J))
-  (bind rc (@BP_Ladrao.RapCom G.J))
-  (bind ru (@BP_Ladrao.RapCura G.J))
-  (bind p1 ($get (@BP_Ladrao.Tem G.J) 1))
-  (!Rapido 1 (select p1 5 17) (select p1 "Pistola" "") (select p1 (cat (num ($get (@BP_Ladrao.Pente G.J) 1)) "/" (num ($get (@BP_Ladrao.Reserva G.J) 1))) "") (== ar 1))
-  (!Rapido 2 (select (> ra 0) (+ ra 4) 17) (select (> ra 0) ($get (@BP_Ladrao.NomeArma G.J) ra) "") (select (> ra 0) (cat (num ($get (@BP_Ladrao.Pente G.J) ra)) "/" (num ($get (@BP_Ladrao.Reserva G.J) ra))) "") (> ar 1))
-  (!Rapido 3 (!IcDe (select (> rc 0) rc -1)) (select (> rc 0) ($get (@BP_Ladrao.Curto G.J) rc) "") (select (> rc 0) (cat "x" (num (@BP_Ladrao!Tenho G.J rc))) "") (or (== (@BP_Ladrao.Acao G.J) 11) (== (@BP_Ladrao.Acao G.J) 12)))
-  (!Rapido 4 (!IcDe (select (> ru 0) ru -1)) (select (> ru 0) ($get (@BP_Ladrao.Curto G.J) ru) "") (select (> ru 0) (cat "x" (num (@BP_Ladrao!Tenho G.J ru))) "") (or (== (@BP_Ladrao.Acao G.J) 10) (== (@BP_Ladrao.Acao G.J) 14)))
+  ;; vida de quem foi ferido, carro
   (for p (@BP_Ladrao.Pessoas G.J)
     (if (> (@BP_Pedestre.FerAte p) agora) (!VidaDe p (@BP_Pedestre.Vida p) 205.0)))
   (if (> (@BP_Ladrao.Procurado G.J) 0)
@@ -370,6 +381,11 @@ var MiR float = 11000
     (if (> (Math|Vector|DotProduct (- mm (Camera|GetCameraLocation gc)) (Math|Vector|GetForwardVector (Camera|GetCameraRotation gc))) 0.0)
       (!Bloco (- (.x sp) (* e 7.0)) (- (.y sp) (* e 7.0)) (* e 14.0) (* e 14.0) "(R=1.0,G=0.8,B=0.0,A=1.0)")
       (!Texto (Utilities|String|Append (Utilities|String|ToString(Integer) (Math|Float|Truncate (/ (Math|Vector|Distance(Vector) (Transformation|GetActorLocation G.J) mm) 100.0))) " m") (.x sp) (+ (.y sp) (* e 10.0)) 1.1 true "(R=1.0,G=0.8,B=0.0,A=1.0)")))
+  (if (@BP_Ladrao.RodaI G.J)
+    (!Bloco 0.0 0.0 G.X G.Y "(R=0.0,G=0.0,B=0.0,A=0.4)")
+    (!RodaIt (/ G.X 2.0) (/ G.Y 2.0) (* e 800.0) (@BP_Ladrao.RiS G.J))
+    (!Bloco (- (+ (/ G.X 2.0) (* e (* 3.0 (@BP_Ladrao.RiX G.J)))) (* e 6.0)) (- (- (/ G.Y 2.0) (* e (* 3.0 (@BP_Ladrao.RiY G.J)))) (* e 6.0)) (* e 12.0) (* e 12.0) "(R=1.0,G=1.0,B=1.0,A=1.0)")
+    (!Texto "Clique para usar      Solte o Tab para fechar" (/ G.X 2.0) (- G.Y (* e 70.0)) 1.1 true "(R=0.9,G=0.9,B=0.9,A=1.0)"))
   (!Roda))
 
 (fn Alvo ()
@@ -403,22 +419,37 @@ var MiR float = 11000
   (if (== m 1) (!Texto (select (@BP_Ladrao.Resistiu G.J) "Você resistiu: multa maior" "Você se rendeu: multa menor") (/ G.X 2.0) (+ (/ G.Y 2.0) (* G.E 65.0)) 1.2 true "(R=0.7,G=0.7,B=0.7,A=1.0)"))
   (if (and (== m 1) (@BP_Ladrao.Revista G.J)) (!Texto "Seu carro foi apreendido. Retire no serviço de reboque, ao lado da delegacia" (/ G.X 2.0) (+ (/ G.Y 2.0) (* G.E 110.0)) 1.25 true "(R=1.0,G=0.75,B=0.2,A=1.0)")))
 
-(fn Rapido (n ic t sub on)
-  (bind x (+ (/ G.X 2.0) (* G.E (+ (select (== n 4) 60.0 0.0) (- (* 172.0 ($f n)) 540.0)))))
-  (bind y (- G.Y (* G.E 108.0)))
-  (!Bloco x y (* G.E 164.0) (* G.E 78.0) (select on "(R=0.55,G=0.2,B=0.01,A=0.85)" "(R=0.0,G=0.0,B=0.0,A=0.6)"))
-  (!Bloco x (+ y (* G.E 78.0)) (* G.E 164.0) (* G.E 3.0) "(R=1.0,G=0.45,B=0.02,A=1.0)")
-  (!Ic ic (+ x (* G.E 8.0)) (+ y (* G.E 26.0)) (* G.E 50.0))
-  (!Texto (num n) (+ x (* G.E 8.0)) (+ y (* G.E 3.0)) 1.05 false "(R=1.0,G=0.6,B=0.1,A=1.0)")
-  (!Texto t (+ x (* G.E 26.0)) (+ y (* G.E 4.0)) 0.95 false "(R=1.0,G=1.0,B=1.0,A=1.0)")
-  (!Texto sub (+ x (* G.E 66.0)) (+ y (* G.E 36.0)) 1.3 false "(R=0.9,G=0.9,B=0.9,A=1.0)"))
+;; roda de itens com o meio em cx cy e largura d; sel: casa acesa (0 nenhuma). Desenho em roubo/roda.py
+(fn RodaIt (cx cy d sel)
+  (bind k (/ d (* G.E 760.0)))
+  (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Roda.T_Roda" :ScreenX (- cx (/ d 2.0)) :ScreenY (- cy (/ d 2.0)) :ScreenW d :ScreenH d :TextureU 0.0 :TextureV 0.0 :TextureUWidth 0.25 :TextureVHeight 0.5 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
+  (if (> sel 0) (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Roda.T_Roda" :ScreenX (- cx (/ d 2.0)) :ScreenY (- cy (/ d 2.0)) :ScreenW d :ScreenH d :TextureU (* 0.25 ($f (% sel 4))) :TextureV (* 0.5 ($f (/ sel 4))) :TextureUWidth 0.25 :TextureVHeight 0.5 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)"))
+  (for s (range 1 7)
+    (bind id ($get (@BP_Ladrao.Rd G.J) s))
+    (bind ux (* d ($get G.DirX s)))
+    (bind uy (* d ($get G.DirY s)))
+    (bind mao (and (> (@BP_Ladrao.Arma G.J) 0) (== id (+ 4 (@BP_Ladrao.Arma G.J)))))
+    (!Texto (num s) (+ cx (* ux 0.378)) (- (+ cy (* uy 0.378)) (* d 0.03)) (* k 2.1) true (select mao "(R=0.4,G=0.9,B=1.0,A=1.0)" "(R=1.0,G=1.0,B=1.0,A=1.0)"))
+    (if (> id 0)
+      (!Ic (!IcDe id) (- (+ cx (* ux 0.28)) (* d 0.055)) (- (+ cy (* uy 0.28)) (* d 0.055)) (* d 0.11))
+      (!Texto (!RodaTxt id) (+ cx (* ux 0.31)) (+ (+ cy (* uy 0.28)) (* d (select (< uy 0.0) 0.056 -0.086))) (* k 0.9) true "(R=0.9,G=0.93,B=0.95,A=1.0)")
+      (else (!Texto "VAZIO" (+ cx (* ux 0.28)) (- (+ cy (* uy 0.28)) (* d 0.015)) (* k 0.9) true "(R=0.6,G=0.65,B=0.68,A=1.0)"))))
+  (!Texto "SELECIONE" cx (- cy (* d 0.055)) (* k 1.35) true "(R=1.0,G=1.0,B=1.0,A=1.0)")
+  (if (> sel 0)
+    (!Texto (!RodaTxt ($get (@BP_Ladrao.Rd G.J) sel)) cx (- cy (* d 0.012)) (* k 0.95) true "(R=0.75,G=0.8,B=0.83,A=1.0)")
+    (!Texto (cat "<   " (num sel) "   >") cx (+ cy (* d 0.03)) (* k 1.3) true "(R=1.0,G=1.0,B=1.0,A=1.0)")))
 
-;; desenho k do quadro de icones (6 x 3, roubo/icones.py): 0-4 ferramentas 5-8 armas 9 coisa roubada 10 colete 11 bandagem 12-14 comida 15 mochila 16 kit 17 vazio
+;; nome e quantidade (ou balas) do que esta na roda
+(fn RodaTxt (id)
+  (if (== id 0) (return "VAZIO")
+    (elif (<= id 8) (return (cat ($get (@BP_Ladrao.Curto G.J) id) "  " (num ($get (@BP_Ladrao.Pente G.J) (- id 4))) "/" (num ($get (@BP_Ladrao.Reserva G.J) (- id 4)))))
+      (else (return (cat ($get (@BP_Ladrao.Curto G.J) id) "  x" (num ($get (@BP_Ladrao.Qtd G.J) id))))))))
+
 (fn Ic (k x y t)
   (if (!= k 17)
     (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Itens.T_Itens" :ScreenX x :ScreenY y :ScreenW t :ScreenH t :TextureU (/ ($f (% k 6)) 6.0) :TextureV (/ ($f (/ k 6)) 6.0) :TextureUWidth 0.16667 :TextureVHeight 0.16667 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")))
 
-(fn IcDe (id) (return (select (< id 0) 17 (select (>= id 100) 9 (select (== id 50) 18 (select (>= id 24) (- id 5) (select (== id 23) 16 id)))))))
+(fn IcDe (id) (return (select (< id 0) 17 (select (>= id 100) 9 (select (== id 50) 18 (select (== id 35) 34 (select (>= id 24) (- id 5) (select (== id 23) 16 id))))))))
 
 ;; barra de vida em cima da cabeca de quem levou dano
 ;; camera de seguranca vendo: circulo que enche de branco para vermelho em cima dela (ou no alto da tela, se ela estiver atras)
@@ -525,13 +556,15 @@ var MiR float = 11000
     (S.AY (+ y0 (* a (/ (+ (.y lc) %OY%) %LY%))))
     (bind tp ($get (@BP_Mundo.LugarTipo m) i))
     (if (and (< ($abs (- G.MX G.AX)) (* G.E 20.0)) (< ($abs (- G.MY G.AY)) (* G.E 20.0))) (S.Sel i))
-    (if (== tp 3)
+    (if (== tp 7)
+      (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_IconeReceptador.T_IconeReceptador" :ScreenX (- G.AX (* G.E 19.0)) :ScreenY (- G.AY (* G.E 19.0)) :ScreenW (* G.E 38.0) :ScreenH (* G.E 38.0) :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
+    (elif (== tp 3)
       (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_IconeDesmanche.T_IconeDesmanche" :ScreenX (- G.AX (* G.E 19.0)) :ScreenY (- G.AY (* G.E 19.0)) :ScreenW (* G.E 38.0) :ScreenH (* G.E 38.0) :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
       (elif (== tp 4)
         (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_IconeCondominio.T_IconeCondominio" :ScreenX (- G.AX (* G.E 40.0)) :ScreenY (- G.AY (* G.E 26.0)) :ScreenW (* G.E 80.0) :ScreenH (* G.E 52.0) :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
       (else
         (!Bloco (- G.AX (* G.E 8.0)) (- G.AY (* G.E 8.0)) (* G.E 16.0) (* G.E 16.0) "(R=0.0,G=0.0,B=0.0,A=0.9)")
-        (!Bloco (- G.AX (* G.E 5.0)) (- G.AY (* G.E 5.0)) (* G.E 10.0) (* G.E 10.0) (select (== tp 2) (Math|Color|MakeColor 0.15 0.5 1.0 1.0) (select (== tp 1) (Math|Color|MakeColor 0.1 0.9 0.2 1.0) (select (== tp 5) (Math|Color|MakeColor 1.0 0.3 0.0 1.0) (select (== tp 6) (Math|Color|MakeColor 1.0 1.0 1.0 1.0) (Math|Color|MakeColor 1.0 0.75 0.05 1.0))))))))))
+        (!Bloco (- G.AX (* G.E 5.0)) (- G.AY (* G.E 5.0)) (* G.E 10.0) (* G.E 10.0) (select (== tp 2) (Math|Color|MakeColor 0.15 0.5 1.0 1.0) (select (== tp 1) (Math|Color|MakeColor 0.1 0.9 0.2 1.0) (select (== tp 5) (Math|Color|MakeColor 1.0 0.3 0.0 1.0) (select (== tp 6) (Math|Color|MakeColor 1.0 1.0 1.0 1.0) (Math|Color|MakeColor 1.0 0.75 0.05 1.0)))))))))))
   (if (>= G.Sel 0)
     (bind lc ($get (@BP_Mundo.LugarPos m) G.Sel))
     (bind tp ($get (@BP_Mundo.LugarTipo m) G.Sel))
@@ -541,7 +574,7 @@ var MiR float = 11000
     (S.AY (+ y0 (* a (/ (+ (.y lc) %OY%) %LY%))))
     (!Bloco (- G.AX (* G.E 220.0)) (+ G.AY (* G.E 24.0)) (* G.E 440.0) (* G.E 78.0) "(R=0.0,G=0.0,B=0.0,A=0.9)")
     (!Texto ($get (@BP_Mundo.Lugar m) G.Sel) G.AX (+ G.AY (* G.E 31.0)) 1.3 true "(R=1.0,G=1.0,B=1.0,A=1.0)")
-    (!Texto (select (== tp 3) "Compra carros roubados" (select (== tp 5) "Retire aqui o carro apreendido" (select (== tp 6) "Polícia" (select (== tp 2) "Casa" (select (> vale 0) (cat "Roubo: R$ " (num ($i (* 0.8 ($f vale)))) " a R$ " (num ($i (* 1.2 ($f vale))))) (select (> volta 0.0) (cat "Já roubado. Volta em " (num (+ 1 ($i (/ volta 60.0)))) " min") "Nada para roubar aqui")))))) G.AX (+ G.AY (* G.E 66.0)) 1.1 true "(R=1.0,G=0.8,B=0.2,A=1.0)")))
+    (!Texto (select (== tp 7) "Compra o que você roubou" (select (== tp 3) "Compra carros roubados" (select (== tp 5) "Retire aqui o carro apreendido" (select (== tp 6) "Polícia" (select (== tp 2) "Casa" (select (> vale 0) (cat "Roubo: R$ " (num ($i (* 0.8 ($f vale)))) " a R$ " (num ($i (* 1.2 ($f vale))))) (select (> volta 0.0) (cat "Já roubado. Volta em " (num (+ 1 ($i (/ volta 60.0)))) " min") "Nada para roubar aqui"))))))) G.AX (+ G.AY (* G.E 66.0)) 1.1 true "(R=1.0,G=0.8,B=0.2,A=1.0)")))
 
 ;; IDIOMA: traduz o que vai para a tela (frases em idiomas.py). Frase inteira primeiro; senao troca os pedacos conhecidos. Guarda o resultado.
 (fn Tr (t)

@@ -24,6 +24,8 @@ var Tempos float[]
 var Fome float = 100
 var Sede float = 100
 var ColTipo int
+;; o que esta em cada numero da roda (Tab): casas 1 a 6
+var Rd int[]
 ;; carro que estava com o jogador (dirigindo ou o ultimo usado): modelo, 1 roubado ou 2 comprado, lugar, giro, conserto e cor
 var CarroMod string
 var CarroOrig int

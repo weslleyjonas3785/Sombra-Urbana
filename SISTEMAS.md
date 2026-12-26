@@ -34,7 +34,8 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Câmera que gira sozinha para trás do jogador | `jogador.bp`: `Camera` | `BP_Ladrao` | `camera` |
 | Modo roubo (segurar G): só a balaclava muda, a roupa fica | `jogador.bp`: `Jogando`, `BotaMascara`, `Veste`, `PoeTouca`; malha em `2_blueprints.py`: `touca(o)` | `BP_Ladrao`, `BP_Carro` | `capuz` |
 | Cena do G (abaixar, mochila no chão, balaclava, levantar); a mochila fica sempre nas costas | `jogador.bp`: `Cena`, `PassoCena`, `PoeMochila`; poses `vira_bandido`, `desvira` em `personagens/ue_4_acoes.py` | `BP_Ladrao` | `mochila` |
-| Slots 1 a 4 e arrastar no Tab | `jogador.bp`: `Escolhe`, `PoeRapido`, `UsaRapido`; tela em `hud.bp`: `Rapido`, `Inventario`; desenhos em `roubo/icones.py` | `BP_Ladrao`, `BP_MapaHUD` | `mochila` |
+| Roda de itens (segurar Tab usa, tocar abre a mochila; arrastar para os números 1 a 6) | `jogador.bp`: `RodaItens`, `Setor`, `UsaRoda`, `PoeRoda`, `SoltaRoda`, `EncheRoda` (casas em `Rd`); tela em `hud.bp`: `RodaIt`, `Inventario`; desenho em `roubo/roda.py`, traz com `roubo/3h_roda.py -Editor` | `BP_Ladrao`, `BP_MapaHUD` | `roda7` |
+| Placa de colete (produto 35) | `jogador.bp`: `UsaRoda`, `Conclui` (17), `PPreco` | `BP_Ladrao` | `roda7` |
 | Armas: tiro, dano, recarga, troca | `jogador.bp`: `Atira`, `Acertou`, `Recarrega`, `TrocaArma` | `BP_Ladrao` | `tiro` |
 | Encaixe da arma na mão | `roubo/1_encaixes.py`, `1b_pose_arma.py` | assets em `Roubo/` | `menu` |
 | Apontar, render, mandar deitar (F) | `jogador.bp`: `Aponta`, `TodosNoChao` | `BP_Ladrao` | `loja` |
@@ -44,7 +45,13 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Agachar (C), barulho, orelha | `jogador.bp`: `Agacha`, `Furtivo`, `AchaOuvinte`, `Escutado`; quem ouve em `pessoa.bp`: `Ouve`, `Estranha` | `BP_Ladrao`, `BP_Pedestre` | `furtivo` |
 | Agachado sem arma (animação que o usuário mandou) | `personagens/fab_do_usuario/andar_agachado.fbx`, `personagens/ue_17_monta6.py` (`agachado`) | `Roubo/Anim/V6/A6_agacha*` | `passos6` |
 | Quanto rende roubar quieto ou ser ouvido | `jogador.bp`: `Saque` | `BP_Ladrao` | `furtivo` |
-| Espaços da mochila (15, 25, 45) e quanto cada coisa ocupa | `jogador.bp`: `Mochila`, `EspNome`, `EspTam`, `Guarda`, `Conta`; tela do Tab em `hud.bp`: `Inventario` (fileiras de 5) | `BP_Ladrao`, `BP_MapaHUD` | `condominio` |
+| Espaços da mochila (15, 25, 45), quanto e em que forma cada coisa ocupa (4 = 2x2, 3 = 3x1, 2 = 2x1) | `jogador.bp`: `EspNome`, `EspTam`, `Arruma`, `TemLugar`, `Guarda`, `Conta`; tela em `hud.bp`: `Itens`, `Espacos` | `BP_Ladrao`, `BP_MapaHUD` | `itens7` |
+| Foto de cada coisa na mochila | ordem em `hud.bp`: `FoNome`; `roubo/3j_fotos.py -Editor -Video` (modelo e ângulo; `$env:SO` só alguns), depois `roubo/fotos.py <pasta Saved/fotos_itens>` e `roubo/3h_roda.py -Editor` | `Roubo/Fx/T_Fotos` | `itens7` |
+| Receptadores (2 em cada ilha), balconista que vigia a porta de dentro, vaga da concessionária | `roubo/3i_extras.py -Editor` (depois de `3_becos.py` e `3_povoar.py`) | nível, pasta `Receptadores` | `recept7`, `balcao7` |
+| Balconista barra a porta de dentro e liga para a polícia | `jogador.bp`: `Barrado`; `pessoa.bp`: `Barra` | `BP_Ladrao`, `BP_Pedestre` | `balcao7` |
+| Viatura desconfia: giroflex e sirene antes de perseguir | `viatura.bp`: `Vigia`, `ApagaAlerta` | `BP_Carro` | `sirene7` |
+| Bala não passa por parede, muro, árvore, pedra | `jogador.bp`: `Atira`; `policial.bp`: `Atira`; `testes/solidos.py -Editor` lista o que não tem colisão | `BP_Ladrao`, `BP_Policial` | `tiros7` |
+| Pedestre não entra em outro | `pessoa.bp`: `VeJunto`, `Passo`, `Recicla` | `BP_Pedestre` | `gente7` |
 | Dinheiro em maços de até 260 mil na mochila (saldo só aparece no notebook) | `jogador.bp`: `Macos`, `Conta`, `Guarda`; tela em `hud.bp`: `Inventario`, `Loja` | `BP_Ladrao`, `BP_MapaHUD` | `dinheiro` |
 | Onde ficam os caixas eletrônicos e as registradoras, modelos, quanto rendem | `roubo/3b_caixas.py -Editor` | nível, pasta `Caixas` | `dinheiro` |
 | Porta-malas: E atrás do carro, clique passa a coisa (60 espaços) | `jogador.bp`: `AchaCarro` (posição), `UsaBau`, `Passa`, `NoBau`; tela em `hud.bp`: `Bau`, `Espacos` | `BP_Ladrao`, `BP_MapaHUD` | `condominio` |
@@ -56,7 +63,7 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Preços, lista e nomes dos produtos | `jogador.bp`: `PNome`, `PPreco`, `LojaIni`, `LojaFim` | `BP_Ladrao` | `casa` |
 | Lojas, notebook, bancada, entrega na porta | `jogador.bp`: `MontaMenu`, `Compra`, `FazCompra`, `Entrega`, `PegaCaixa` | `BP_Ladrao` | `casa` |
 | Salvar e continuar | `jogador.bp`: `SalvaJogo`, `CarregaJogo`; dados em `progresso.bp` | `BP_Ladrao` | `casa` |
-| Efeito de bandagem, kit médico, comida e água | `jogador.bp`: `UsaRapido`, `Consome` | `BP_Ladrao` | `casa` |
+| Efeito de bandagem, kit médico, comida e água | `jogador.bp`: `UsaRoda`, `Consome` | `BP_Ladrao` | `casa` |
 | Roubar carro: destravar por fora, E entra, fios dentro, dirigir, desmanche | `jogador.bp`: `UsaCarro`, `ComecaFios`, `LigaFio`, `ErraFio`, `VendeCarro` | `BP_Ladrao` | `carro` |
 | Direção, batida, dano, explosão, atropelar | `viatura.bp`: `Dirige`, `Colide`, `Choque`, `Danifica`, `Explode`, `Atropela`, `Vale` | `BP_Carro` | `carro` |
 | Viaturas atendendo chamado, abrir caminho | `viatura.bp`: `Atender`, `Chega`, `Desembarca`, `Olha` | `BP_Carro` | `policia` |
@@ -94,7 +101,7 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Não sair do modo roubo com a polícia atrás | `jogador.bp`: `Jogando` ("com a policia atras") | `BP_Ladrao` | `trava` |
 | Celular na mão de quem liga para a polícia | `roubo/3g_fone.py` (Python comum: posição) e `2_blueprints.py`; `pessoa.bp`: `PoeFone`, `LargaTelefone` | `BP_Pedestre` | `fone`, `ligacao` |
 | Onde a partida nova começa (Bairro Europa, 3 lugares para roubar) | `roubo/3f_inicio.py -Editor` (`PERTO`, `OLHA`); `jogador.bp`: `Clica` | nível, `BP_Ladrao` | `inicio` |
-| O que o personagem novo tem (2 sanduíches, 3 refrigerantes, R$ 1.000) | `jogador.bp`: `Clica`, tela 0, caso 1 | `BP_Ladrao` | `v5` |
+| O que o personagem novo tem (sem casa, 2 hambúrgueres, 3 refrigerantes, R$ 1.000) | `jogador.bp`: `Clica`, tela 0, caso 1; `Casas` | `BP_Ladrao` | `comeco7` |
 | ESC (ou P): menu com configurações; ESC volta em todas as telas | `jogador.bp`: linha `teclas`, `EventTick` (`aEsc`), `MontaMenu` | `BP_Ladrao` | `v5` |
 | Voltar no mesmo lugar, com o carro que estava usando | `jogador.bp`: `CarroComigo`, `VoltaCarro`, `SalvaJogo`, `CarregaJogo`; `progresso.bp` | `BP_Ladrao`, `BP_Progresso` | `volta` |
 | Jogador sentado dirigindo, mãos girando o volante | pose: `$env:POSES='volante'` em `personagens/ue_4_acoes.py`; `viatura.bp`: `Pega`, `Dirige` | `BP_Carro` | `volante`, `cabecas` |

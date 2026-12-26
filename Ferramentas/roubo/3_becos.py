@@ -556,12 +556,7 @@ for r in L['rotatorias']: som(V(*r['c'], r['z'] + 3), 'amb_pessoas_loop', 60, .5
 for x, y in ((596, 860), (430, 905), (898, 985), (1868, 300), (1560, 940), (554, 40), (150, 460)): som(V(x, y, 2), 'amb_praia_loop', 110, .7)
 c = guarda(AS.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, -1600), R(0), False), 'ChaoDeSeguranca', 'Jogo'); c.static_mesh_component.set_static_mesh(A('/Engine/BasicShapes/Cube')); c.set_actor_scale3d(unreal.Vector(L['tam'][0] * 1.6, L['tam'][1] * 2.2, 2)); c.set_actor_hidden_in_game(True); c.static_mesh_component.set_editor_property('can_ever_affect_navigation', False)
 
-# ------------------------------------------------ receptador: um em cada ilha, no beco
-for i, nome, zb in [next(f for f in feitos if L['locais'][f[0]]['x'] < 900), next(f for f in feitos[::-1] if L['locais'][f[0]]['x'] > 1100)]:
-    o = Local(L['locais'][i]); malha_em(o, A(PM + 'mesa_receptador'), -6.0, 13.3, zb, 0, 'Mesa do receptador', nome); malha_em(o, NOTE, -6.4, 13.3, zb + .85, 20, 'Mostruario', nome, colide=False); malha_em(o, COLAR, -5.6, 13.3, zb + .85, 0, 'Mostruario', nome, colide=False)
-    coisa(o, 5, 'RECEPTADOR', None, -6.0, 13.6, zb + 1.0, 0, nome, centro=(-6.0, 13.7, zb + 1.2), SoRoubo=False, Loja=3, Alcance=260.0)
-    a = guarda(AS.spawn_actor_from_class(unreal.SkeletalMeshActor, o.v(-6.0, 12.5, zb), R(o.g), False), 'Receptador', nome); c = a.skeletal_mesh_component; c.set_skeletal_mesh_asset(A('/Game/Pessoas/Modelos/SKM_Male_Adult_18')); c.set_editor_property('animation_mode', unreal.AnimationMode.ANIMATION_SINGLE_NODE)
-    c.set_editor_property('animation_data', unreal.SingleAnimationPlayData(A('/Game/Pessoas/Animacoes/A_m_idle_waiting_01'), True, True, 0, 1)); c.set_editor_property('ld_max_draw_distance', 6000.0); log('receptador', nome)
+# receptadores, balconistas que barram a porta e a vaga da concessionaria: 3i_extras.py (rodar depois deste e de cidade/3_povoar.py)
 
 # ------------------------------------------------ camera da tela inicial e navegacao
 r = L['rotatorias'][0]; x, y = r['c'][0] - 62, r['c'][1] + 58
