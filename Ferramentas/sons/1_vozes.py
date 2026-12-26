@@ -24,6 +24,11 @@ def fala(nome, quem, emo, pt, en, es): F.append((nome, quem.split(), emo, {'pt':
 CIV = 'm1 m2 f1 f2'
 fala('voz_ligar_{v}_1', CIV, .85, 'Alô? Por favor, mandem uma viatura para a minha localização! Acabei de ver um cara roubando aqui!', 'Hello? Please, send a patrol car to my location! I just saw a guy robbing someone here!', '¿Hola? ¡Por favor, manden una patrulla a mi ubicación! ¡Acabo de ver a un tipo robando aquí!')
 fala('voz_ligar_{v}_2', CIV, .95, 'Alô, polícia? Tem um homem mascarado roubando uma pessoa aqui na rua! Venham rápido, por favor!', 'Hello, police? There is a masked man robbing someone here on the street! Come quickly, please!', '¿Hola, policía? ¡Hay un hombre enmascarado robando a una persona en la calle! ¡Vengan rápido, por favor!')
+# o que a testemunha diz ao 190 conforme a arma que viu: 0 mascara, 1 pistola, 2 escopeta, 3 fuzil (pessoa.bp: Conta190)
+fala('voz_liga_{v}_0', CIV, .9, 'Alô, polícia? Avistei um bandido aqui na minha localização! Venham logo!', 'Hello, police? I just spotted a robber here at my location! Come quickly!', '¿Hola, policía? ¡Acabo de ver a un ladrón aquí en mi ubicación! ¡Vengan rápido!')
+fala('voz_liga_{v}_1', CIV, .95, 'Alô, polícia? Avistei um bandido aqui na minha localização, e ele tá armado com uma pistola! Venham logo!', "Hello, police? I just spotted a robber here at my location, and he's armed with a pistol! Come quickly!", '¿Hola, policía? ¡Acabo de ver a un ladrón aquí en mi ubicación, y está armado con una pistola! ¡Vengan rápido!')
+fala('voz_liga_{v}_2', CIV, 1.0, 'Alô, polícia? Avistei um bandido aqui na minha localização, e ele tá armado com calibre grosso! Venham logo!', "Hello, police? I just spotted a robber here at my location, and he's carrying a heavy weapon! Come quickly!", '¿Hola, policía? ¡Acabo de ver a un ladrón aquí en mi ubicación, y tiene un arma de grueso calibre! ¡Vengan rápido!')
+fala('voz_liga_{v}_3', CIV, 1.05, 'Alô, polícia? Avistei um bandido aqui na minha localização, armado com fuzil! Venham logo!', "Hello, police? I just spotted a robber here at my location, armed with a rifle! Come quickly!", '¿Hola, policía? ¡Acabo de ver a un ladrón aquí en mi ubicación, armado con un fusil! ¡Vengan rápido!')
 fala('voz_atendente', 'a', .5, 'Um nove zero, qual sua emergência?', "Nine one one, what's your emergency?", 'Nueve uno uno, ¿cuál es su emergencia?')
 fala('voz_socorro_{v}_1', CIV, 1.2, 'Socorro! Socorro! Fui assaltad{o}!', 'Help! Help! I was robbed!', '¡Socorro! ¡Socorro! ¡Me robaron!')
 fala('voz_socorro_{v}_2', CIV, 1.2, 'Ai meu Deus! Alguém me ajuda! Socorro!', 'Oh my God! Somebody help me! Help!', '¡Ay, Dios mío! ¡Que alguien me ayude! ¡Socorro!')
@@ -40,6 +45,7 @@ fala('voz_policia_fogo_{v}', POL, 1.2, 'Suspeito armado! Abrir fogo!', 'Suspect 
 fala('voz_jogador_render', 'j', .9, 'Tá bom, tá bom! Eu me rendo!', 'Okay, okay! I give up!', '¡Está bien, está bien! ¡Me rindo!')
 fala('voz_jogador_negar', 'j', 1.0, 'Eu não! Não vou me render!', "No way! I'm not giving up!", '¡Yo no! ¡No me voy a rendir!')
 fala('voz_caixa_{v}', 'm1 f1', .6, 'Oi, tudo bom? Em que posso lhe ajudar?', 'Hi there! How can I help you today?', 'Hola, ¿qué tal? ¿En qué puedo ayudarle?')      # atendente do banco e da loterica
+fala('voz_balcao_{v}', CIV, .9, 'Ei! Aí não pode entrar! Vou chamar a polícia!', "Hey! You can't go in there! I'm calling the police!", '¡Eh! ¡Ahí no se puede entrar! ¡Voy a llamar a la policía!')      # balconista
 fala('voz_jogador_xingar', 'j', 1.1, 'Vai se foder!', 'Go fuck yourself!', '¡Vete a la mierda!')
 fala('voz_jogador_chao', 'j', 1.2, 'Todo mundo no chão! Agora! Ninguém se mexe!', 'Everybody on the ground! Now! Nobody move!', '¡Todos al suelo! ¡Ahora! ¡Que nadie se mueva!')
 fala('voz_jogador_assalto', 'j', 1.1, 'Mãos pra cima! Passa tudo!', 'Hands up! Give me everything!', '¡Manos arriba! ¡Dame todo!')

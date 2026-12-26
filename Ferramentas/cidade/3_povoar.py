@@ -25,7 +25,7 @@ if not globals().get('_PRONTO'):
     _h = unreal.register_slate_post_tick_callback(_depois)
     raise SystemExit
 
-N_PEDESTRES, N_CARROS, N_POLICIA, N_PM_A_PE = 104, 27, 7, 6
+N_PEDESTRES, N_CARROS, N_POLICIA, N_PM_A_PE = 45, 27, 7, 6      # de noite so os policiais a pe ficam na rua (Coruja)
 HOMENS = ['Male_Adult_01', 'Male_Adult_02', 'Male_Adult_18', 'Male_Adult_04', 'Male_Adult_10', 'Male_Adult_12', 'Male_Adult_14', 'Business_Male_01']
 MULHERES = ['Female_Adult_01', 'Female_Adult_03', 'Female_Adult_05', 'Female_Adult_07', 'Business_Female_01']
 PMS = ['Police_Male_01', 'Police_Male_03', 'Police_Male_04', 'Police_Male_05', 'Police_Male_06', 'Police_Female_01']
@@ -267,9 +267,10 @@ def jeito(a, quem):
     lista = lambda n, q: [A(o) for o in ('/Game/Roubo/Sons/voz_%s_%s%s_%d' % (n, g, v, i) for i in range(q)) if E.does_asset_exist(o)]
     fr = dict(SonsEsb=lista('esb', 6), SonsSusp=lista('susp', 5), SonsMasc=lista('masc', 4), SonsBravo=lista('bravo', 4))
     if 'Police' in quem and g == 'm': pf = lista('policia_rua', 4); fr.update(SonsEsb=pf[:3], SonsSusp=pf[1:], SonsBravo=pf[:3])
+    fr['SonsLiga'] = lista('liga', 4)      # o que diz ao 190: mascara, pistola, escopeta, fuzil
     for k, x in fr.items(): a.set_editor_property(k, x)
     if not all(fr.values()): log('FALTAM FRASES', quem, v)
-    a.set_editor_property('Coruja', 'Police' in quem or random.random() < .35)      # quem continua na rua de noite
+    a.set_editor_property('Coruja', 'Police' in quem)      # quem continua na rua de noite: so os guardas
     for k, x in dict(Mulher=g == 'f', Pm='Police' in quem, AnMaos=anim(g, 'maos_ao_alto'), AnDeita=anim(g, 'deitar'), AnMedo=anim(g, 'medo'), AnCorre=anim(g, 'run_fast_01'), AnLiga=anim(g, 'cell_phone_talk_01'), AnMorre=A('/Game/Roubo/Anim/MM_Death_Back_01_RB') if g == 'm' else anim(g, 'deitar'),
                      SomSocorro=som('socorro'), SomMedo=som('medo'), SomLiga=som('ligar'), VelCorre=584.0 if g == 'm' else 538.0).items(): a.set_editor_property(k, x)
 
@@ -381,7 +382,7 @@ def parado(l, lx, ly, lz, olha, quem, an, pasta, corte=6500.0):
 def volta(l, pts, z, nome, quantos, olha, pasta):
     ca, sa = math.cos(l['ang']), math.sin(l['ang'])
     q = [(l['x'] + x * ca - y * sa, l['y'] + x * sa + y * ca, l['z'] + z) for x, y in pts]
-    ra, s = rota(q, nome, 'RotaInterna', pasta)
+    ra, s = rota(q, nome, 'RotaInterna', pasta); quantos = quantos if l['tema'] == 'banco' else (quantos + 1) // 2      # menos gente nas lojas
     for i in range(quantos):
         a = pedestre(ra, s, *q[i * len(q) // quantos], alguem(), 'Cliente %s %d' % (l['nome'], i + 1), pasta, True, olha, 'walk_stroll_01', random.choice(('idle_look_around_01', 'documents_idle', 'idle_waiting_01')))
         fuga(a, l, z); a.set_editor_property('Lado', 0.0); a.set_editor_property('Fecha', l['tema'] not in DE24H)

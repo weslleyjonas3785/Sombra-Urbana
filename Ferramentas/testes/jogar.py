@@ -233,7 +233,7 @@ def ligacao():
     yield from comeca(False); som_ = lambda q: (lambda s: s.get_name() if s else '')(q.get_components_by_class(unreal.AudioComponent)[0].get_editor_property('sound')); vai(chao(640, 212)); yield 1
     for m in (True, False):
         p = min((q for q in todos(PED) if g('Estado', q) in (0, 1) and not g('Interno', q) and not g('Fixo', q) and not g('Pm', q) and g('Mulher', q) == m), key=dist); vai(p.get_actor_location() + p.get_actor_forward_vector() * 260, 100); olha(p, -6); yield .3; chama('Ouve', o=p); t0 = time.time(); u = None
-        while time.time() - t0 < 16:
+        while time.time() - t0 < 18:
             v = (g('Estado', p), g('LigEt', p), som_(p))
             if v != u: u = v; diz('%.1f s' % (time.time() - t0), 'estado', v[0], 'etapa', v[1], 'som', v[2], 'procurado', g('Procurado')); olha(p, -6); yield from foto('lig_%s_%d' % ('f' if m else 'm', v[1]))
             yield .05
@@ -348,7 +348,7 @@ def furtivo():
         if g('OuvidoEm') > 0: break
     diz('barulho %.0f' % g('Ouvido'), 'ouvido em', g('OuvidoEm')); v = [p for p in todos(PED) if g('Estado', p) == 4]; diz('ligando', len(v)); yield from foto('orelha_vermelha')
     if v:
-        yield from pega_arma(1); yield .4; perto(v[0], 3.5); baixa('DIR'); yield .6; yield from mirar(v[0]); yield .3; diz('apontou: estado', g('Estado', v[0]), 'ligando', g('Ligando'), 'procurado', g('Procurado')); yield from foto('soltou_o_celular'); solta('DIR')
+        yield from pega_arma(1); yield .4; c0 = v[0].get_actor_location(); livre_ = lambda k, m: unreal.SystemLibrary.line_trace_single(W, c0 + unreal.Vector(0, 0, 60), c0 + unreal.Vector(math.cos(k) * (m + .8) * 100, math.sin(k) * (m + .8) * 100, 60), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [v[0]], unreal.DrawDebugTrace.NONE, True) is None; ops = [(k * math.pi / 8, m) for m in (3.0, 2.2, 1.6) for k in range(16) if livre_(k * math.pi / 8, m)]; diz('lados livres', len(ops)); perto(v[0], ops[0][1] if ops else 1.5, ops[0][0] if ops else None); baixa('DIR'); yield .6; yield from mirar(v[0]); yield .3; diz('apontou: estado', g('Estado', v[0]), 'ligando', g('Ligando'), 'procurado', g('Procurado')); yield from foto('soltou_o_celular'); solta('DIR')
 
 
 def carro():
@@ -839,6 +839,7 @@ def passos6():
     yield from lado('parado'); yield from move('anda'); yield from move('corre', 'SHIFT'); yield from aperta('C'); yield .7; yield from lado('agachado'); yield from move('agachado_anda'); yield from aperta('C'); yield .6
     chama('Trapaca'); yield from aperta('G', 1.0); yield 6.4
     for n, k in ((1, 'pistola'), (2, 'escopeta'), (4, 'fuzil')):
+        if os.environ.get('ARMA') and nome not in os.environ['ARMA']: continue
         yield from pega_arma(n); yield .8; diz('arma', g('Arma')); yield from lado(k); yield from move(k + '_corre', 'SHIFT')
         baixa('DIR'); yield .9; yield from lado(k + '_mira'); solta('DIR'); yield .3
         q = list(g('Pente')); q[n] = 1; poe_var('Pente', q); yield from aperta('R'); yield .9; diz('recarregando', g('Recarregando')); yield from lado(k + '_recarrega'); yield 2
@@ -1133,6 +1134,85 @@ def note8():
         ate(c, 260); yield 1; p = g('Centro', c)
         for k, d in enumerate((V0(130, 90, 90), V0(-130, -90, 90))): v_ = foto_de(p + d, p); yield .4; yield from foto('n8_%s%d' % (nome, k)); v_()
         perto = [(a.get_actor_label() if hasattr(a, 'get_actor_label') else a.get_name(), m.static_mesh.get_name(), [round(x) for x in (a.get_actor_location() - p).to_tuple()], round(a.get_actor_scale3d().x, 2)) for a in G.get_all_actors_of_class(W, unreal.StaticMeshActor) for m in [a.static_mesh_component] if m.static_mesh and (a.get_actor_location() - p).length() < 200]; diz(nome, g('Casa', c), perto)
+
+
+def rua9(m=2): return sorted((q for q in todos(PED) if g('Estado', q) in (0, 1) and not g('Interno', q) and not g('Fixo', q) and not g('Pm', q) and not q.get_editor_property('hidden')), key=dist)
+
+
+def olho9():
+    """modo roubo na frente de alguem: olho enche do branco ao vermelho, a pessoa pega o celular; saindo da vista esvazia; sem mascara nao aparece; de longe demora mais"""
+    yield from comeca(False, None, False); vai(chao(640, 212)); yield 2
+    [q.set_editor_property('Pm', False) for q in todos(PED) if g('Pm', q)]; [c.set_editor_property('Policia', False) for c in todos(CAR) if g('Policia', c)]      # sem guardas por perto, so para medir as pessoas comuns
+    def frente9(p, d): vai(p.get_actor_location() + p.get_actor_forward_vector() * d, 100); olha(p, -4)
+    p = rua9()[0]; frente9(p, 500); yield 2.5; diz('sem mascara olho %.2f estado %d' % (g('Olho', p), g('Estado', p)))
+    for nome, d in (('perto', 400), ('longe', 1500)):
+        poe_var('Modo', False); chama('Despistou'); yield 1; ps = [q for q in rua9() if g('Olho', q) == 0]; p = ps[0]; frente9(p, d); yield .4; chama('BotaMascara', True); t0 = time.time(); marca = [.3, .7]; fim_ = None
+        while time.time() - t0 < 9:
+            k = g('Olho', p); olha(p, -4)
+            if marca and k >= marca[0]: marca.pop(0); diz(nome, '%.1f s olho %.2f a %.0f m estado %d' % (time.time() - t0, k, dist(p), g('Estado', p))); yield from foto('olho_%s_%d' % (nome, len(marca)))
+            q = next((q for q in todos(PED) if g('Estado', q) == 4), None)
+            if q: fim_ = q; break
+            yield .05
+        diz(nome, 'ligando em %.1f s' % (time.time() - t0) if fim_ else 'NINGUEM LIGOU', 'foi a mesma pessoa', fim_ == p, 'Ligando', g('Ligando'), 'procurado', g('Procurado'))
+        if fim_: yield 2.6; olha(fim_, -4); yield from foto('olho_%s_liga' % nome); chama('Ameaca', o=fim_); yield .5; diz('apontou a arma: estado', g('Estado', fim_), 'Ligando', g('Ligando'))
+    poe_var('Modo', False); chama('Despistou'); yield 1; p = rua9()[0]; frente9(p, 600); yield .4; chama('BotaMascara', True); t0 = time.time()
+    while g('Olho', p) < .4 and time.time() - t0 < 5: olha(p, -4); yield .05
+    a = g('Olho', p); vai(p.get_actor_location() - p.get_actor_forward_vector() * 2600, 100); yield 1.5; b = g('Olho', p); yield 3; diz('saiu da vista: olho %.2f -> %.2f -> %.2f' % (a, b, g('Olho', p)), 'estado', g('Estado', p))
+
+
+def calibre9():
+    """cada arma: a frase dita ao 190, quantas viaturas e policiais vem, e se mais alguem tenta ligar"""
+    som_ = lambda q: (lambda s: s.get_name() if s else '')(q.get_components_by_class(unreal.AudioComponent)[0].get_editor_property('sound')); yield from comeca(False, None, False)
+    for arma, nome in ((0, 'mascara'), (1, 'pistola'), (2, 'escopeta'), (4, 'fuzil')):
+        if os.environ.get('ARMA') and nome not in os.environ['ARMA']: continue
+        vai(chao(640, 212)); yield 2; p = rua9()[0]; vai(p.get_actor_location() + p.get_actor_forward_vector() * 500, 100); olha(p, -4); poe_var('Arma', arma); poe_var('Modo', True); t0 = time.time(); liga = set(); frase = ''; vs = {}; no = 0; no5 = -1; chamada = None
+        while time.time() - t0 < (60 if arma < 4 else 75):
+            yield .1; poe_var('Vida', 100.0); poe_var('Modo', True); l = [q for q in todos(PED) if g('Estado', q) == 4]; liga |= set(l); no = max(no, len(l))
+            for q in l:
+                if 'voz_liga_' in som_(q) and not frase: frase = som_(q); yield from foto('cal_' + nome)
+            if g('Procurado') and not chamada: chamada = time.time() - t0
+            for c in todos(CAR):
+                if g('Policia', c) and g('Modo', c) == 1 and c not in vs: vs[c] = (g('Modelo', c), g('Ocupantes', c), round(time.time() - t0))
+            if chamada and int(time.time() - t0) % 5 == 0 and int(time.time() - t0) != no5: no5 = int(time.time() - t0); diz('   %d s' % no5, 'procurado', g('Procurado'), 'frota', g('Frota'), 'npol', g('NPol'), 'visto ha %.0f' % (g('Agora') - g('VistoEm')), [(g('Modelo', c), g('Modo', c), round(dist(c)), round(g('Vel', c) * .036)) for c in vs])
+            if chamada and time.time() - t0 - chamada > (24 if arma < 4 else 45): break
+        diz(nome, 'frase', frase, '| ligaram ao todo', len(liga), 'ao mesmo tempo', no, '| chamada aos %.0f s' % (chamada or -1), '| viaturas', len(vs), list(vs.values()), '| policiais na rua', len(todos(POL)), 'calibre', g('Calibre')); yield from foto('cal_%s_pol' % nome)
+        poe_var('Arma', 0); poe_var('Modo', False); chama('Despistou'); vai(chao(700, 480)); yield 6; [o.destroy_actor() for o in todos(POL)]; yield 14
+
+
+def vaga9():
+    """tres viaturas (fuzil): cada uma na sua vaga; na rendicao os policiais abaixam a arma e saem do caminho ate a viatura"""
+    for volta_, (x, y) in enumerate(((640, 212), (700, 480))):
+        if os.environ.get('LUGAR', str(volta_)) != str(volta_): continue
+        if volta_ == 0 or 'LUGAR' in os.environ: yield from comeca(True, None, False)
+        else: poe_var('Modo', True)
+        vai(chao(x, y)); yield 2; poe_var('Arma', 4); chama('ChamaPolicia', J.get_actor_location()); t0 = time.time(); poe_var('Arma', 0); vs = set()
+        while time.time() - t0 < 45:
+            yield .5; poe_var('Vida', 100.0); poe_var('OrdemEm', 0.0); poe_var('Forca', 1); vs |= {c for c in todos(CAR) if g('Policia', c) and g('Modo', c) == 1}
+            if len(vs) >= 3 and all(g('Modo', c) == 2 for c in vs): break
+        par = [c for c in todos(CAR) if g('Policia', c) and g('Modo', c) == 2]; perto = [c for c in todos(CAR) if c not in par and dist(c) < 60 and not c.get_editor_property('hidden')]
+        dd = lambda a, b: (a.get_actor_location() - b.get_actor_location()).length() / 100
+        diz('lugar', volta_, 'viaturas paradas', len(par), 'em %.0f s' % (time.time() - t0), 'distancias entre elas', [round(dd(a, b), 1) for i, a in enumerate(par) for b in par[i + 1:]], 'outro carro mais perto de uma viatura', round(min([dd(a, b) for a in par for b in perto] or [99]), 1), 'policiais', len(todos(POL)))
+        if par: olha(min(par, key=dist), -6); yield .6; yield from foto('vaga_%d' % volta_); m = sum((c.get_actor_location() for c in par), V0(0, 0, 0)) / len(par); v_ = foto_de(m + V0(900, 700, 900), m); yield .5; yield from foto('vaga_alto_%d' % volta_); v_()
+        yield 2; chama('Responde', 1); t0 = time.time(); fase = -1; ini = J.get_actor_location()
+        while time.time() - t0 < 40:
+            yield .25; k = g('FasePrisao'); p = g('Policial')
+            if k != fase or (k == 3 and int(time.time() * 4) % 6 == 0):
+                novo = k != fase; fase = k; ps = todos(POL); fr = J.get_actor_forward_vector(); outros = [q for q in ps if q != p]
+                na = [q for q in outros if 0 < (lambda d: d.x * fr.x + d.y * fr.y)(q.get_actor_location() - J.get_actor_location()) < 500 and abs((lambda d: d.x * -fr.y + d.y * fr.x)(q.get_actor_location() - J.get_actor_location())) < 90] if k == 3 else []
+                diz('  %.1f s fase %d' % (time.time() - t0, k), 'poses', [g('Pose', q) for q in ps], 'na frente', len(na), 'andou %.1f m' % ((J.get_actor_location() - ini).length() / 100), 'na porta', g('NoCarroPol'), 'ate a viatura %.1f m' % (dd(J, g('Carro', p)) if p and g('Carro', p) else -1))
+                if novo and k in (1, 2, 3): yield 1.2; yield from foto('rende_%d_%d' % (volta_, k))
+            if k == 4: break
+        yield from foto('rende_%d_fim' % volta_); yield 14; diz('solto: fase', g('FasePrisao'), 'policiais', len(todos(POL)))
+
+
+def noite9():
+    """quanta gente aparece de dia e de noite (so os guardas na rua); lojas abertas de noite so com atendente"""
+    yield from comeca(False, None, False); m = mundo(); chama('PoeChuva', 0.0, o=m)
+    for nome, h, esp in (('dia', 13.0, 8), ('noite', 23.0, 14), ('dia2', 9.0, 8)):
+        chama('PoeHora', h, o=m); vai(chao(640, 212)); yield esp
+        for onde, x, y in (('rua1', 640, 212), ('rua2', 700, 480)):
+            vai(chao(x, y)); yield 7; ps = [q for q in todos(PED) if not q.get_editor_property('hidden') and g('Estado', q) != 12]; rua = [q for q in ps if not g('Interno', q) and not g('Fixo', q)]
+            diz(nome, onde, 'na rua a menos de 135 m', sum(dist(q) < 135 for q in rua), 'guardas', sum(dist(q) < 135 and g('Pm', q) for q in rua), 'na cidade toda', len(rua), 'guardas', sum(g('Pm', q) for q in rua), 'clientes', sum(g('Interno', q) for q in ps), 'atendentes', sum(g('Fixo', q) for q in ps)); yield from foto('n9_%s_%s' % (nome, onde))
 
 
 def tiro(): yield from policia(True)

@@ -142,6 +142,17 @@ var UltimoVisto Vector
 var VistoEm float
 var ChamadaEm float
 var ProxViatura float
+;; o que a testemunha contou ao 190 decide quem vem: 0 mascara = 1 carro com 2; 1 pistola = 1 picape com 3 ou 4; 2 escopeta = picape e carro; 4 fuzil = 3 viaturas com 2 a 4 cada
+var Calibre int
+;; Frota = viaturas dessa chamada que ainda vao sair
+var Frota int
+var ProxFrota float
+var QuerPicape bool
+fn ChamaCom (onde:Vector cal:int)
+;; rendicao: quem algema (Policial, o mais perto), quem olha o porta-malas (Revistador) e a viatura mais perto para levar
+var Revistador BP_Policial
+var NoCarroPol bool
+fn EscolhePol ()
 var OrdemEm float
 var RelP float
 var Vistos bool
@@ -848,7 +859,7 @@ fn VoltaCarro ()
     (!PoeAnim))
   (bind vq (select G.Mirando 190.0 (select G.Agachado (select (> G.Arma 0) 200.0 165.0) (select G.Carregando 210.0 (select (and G.sCorre (> G.Folego 4.0)) (select (== G.Arma 0) 520.0 (select (== G.Arma 1) 420.0 480.0)) (select (> G.Arma 0) 210.0 200.0))))))
   (bind va ($tam (Transformation|GetVelocity self)))
-  (S.VelQ (select (< va 15.0) ($min vq 170.0) ($min vq (Math|Interpolation|FInterpTo G.VelQ (+ vq 12.0) dt 3.2))))
+  (S.VelQ (select (< va 15.0) ($min vq (select (== G.FasePrisao 3) 135.0 170.0)) ($min vq (Math|Interpolation|FInterpTo G.VelQ (+ vq 12.0) dt 3.2))))
   (Class|CharacterMovementComponent|SetMaxWalkSpeed G.VelQ G.CharacterMovement)
   (bind ga (Transformation|GetActorRotation))
   (bind dg (Math|Rotator|Delta(Rotator) ga G.UltGiro))
@@ -1817,19 +1828,26 @@ fn VoltaCarro ()
   (Rendering|SetVisibility G.Clarao false))
 
 ;; ------------------------------------------------------------ policia
-(fn ChamaPolicia (onde)
+(fn ChamaPolicia (onde) (!ChamaCom onde G.Arma))
+
+(fn ChamaCom (onde cal)
   (S.Ligando false)
   (S.UltimoVisto onde)
   (if (== G.Procurado 0)
     (S.Procurado 1) (S.Forca 1) (S.OrdemEm 0.0) (S.Resistiu false)
     (S.VistoEm (+ G.Agora 25.0)) (S.ChamadaEm G.Agora)
     (!Avisa "A POLÍCIA FOI CHAMADA!")
+    (S.Calibre cal)
+    (S.Frota (select (>= cal 4) 3 (select (>= cal 2) 2 1)))
     (!MandaViatura)))
 
 (fn MandaViatura ()
   (S.ProxViatura (+ G.Agora (* (select (> G.BuscaAte G.Agora) 0.13 (select G.Vermelha 0.6 1.0)) (select (>= G.Forca 2) 22.0 35.0))))
   (S.TemEscolhida false)
+  (S.QuerPicape (or (== G.Calibre 1) (and (>= G.Calibre 2) (!= (% G.Frota 2) 1))))
+  (S.Frota (Math|Integer|Max(Integer) 0 (- G.Frota 1))) (S.ProxFrota (+ G.Agora 5.0))
   (for v G.Viaturas (if (and (not G.TemEscolhida) (and (@BP_Carro.Alerta v) (== (@BP_Carro.Modo v) 0))) (S.Escolhida v) (S.TemEscolhida true)))
+  (for v G.Viaturas (if (and (not G.TemEscolhida) (and (== (@BP_Carro.Modo v) 0) (== ($eq (@BP_Carro.Modelo v) "pol_ranger") G.QuerPicape))) (S.Escolhida v) (S.TemEscolhida true)))
   (for v G.Viaturas (if (and (not G.TemEscolhida) (== (@BP_Carro.Modo v) 0)) (S.Escolhida v) (S.TemEscolhida true)))
   (if G.TemEscolhida
     (S.MelhorD 999999.0)
@@ -1837,6 +1855,7 @@ fn VoltaCarro ()
       (bind d (Math|Vector|Distance(Vector) G.UltimoVisto (Spline|FindLocationClosesttoWorldLocation c G.UltimoVisto "World")))
       (if (and (< d G.MelhorD) (> (Spline|GetSplineLength c) 9000.0)) (S.MelhorD d) (S.Curva c)))
     (S.TemSirene true)
+    (@BP_Carro=Ocupantes (select (> G.BuscaAte G.Agora) ($ri 2 4) (select (>= G.Calibre 4) ($ri 2 4) (select G.QuerPicape ($ri 3 4) 2))) G.Escolhida)
     (@BP_Carro!Atender G.Escolhida G.Curva G.UltimoVisto)))
 
 (fn Perseguicao (dt)
@@ -1848,10 +1867,14 @@ fn VoltaCarro ()
     (if G.Vistos (S.VistoEm (Math|Float|Max(Float) G.VistoEm G.Agora)) (S.UltimoVisto (Transformation|GetActorLocation)))
     (if (and (not G.Rendido) (== G.Tela 1))
       (if (and (> G.Agora G.BuscaAte) (> (- G.Agora G.VistoEm) (* (select G.Vermelha 1.6 1.0) (select (or G.Escondido G.Oculto) 10.0 20.0)))) (!Despistou)
-        (elif (and (> G.Agora G.ProxViatura) (or (== G.NPol 0) (and (>= G.Forca 2) (< G.NPol (select (> G.BuscaAte G.Agora) 13 (select G.Vermelha 9 6)))))) (!MandaViatura))))))
+        ;; o resto da chamada sai em seguida; reforco so se ninguem chegou ou se o jogador resiste, e nunca com outra viatura ainda a caminho
+        (elif (and (> G.Frota 0) (> G.Agora G.ProxFrota)) (!MandaViatura)
+          (elif (and (and (> G.Agora G.ProxViatura) (or (> G.BuscaAte G.Agora) (or (not G.TemSirene) (> G.Agora (+ G.ProxViatura 30.0))))) (or (== G.NPol 0) (and (>= G.Forca 2) (< G.NPol (select (> G.BuscaAte G.Agora) 13 (select (>= G.Calibre 4) 9 (select (>= G.Calibre 2) 6 (select (== G.Calibre 1) 4 2)))))))) (!MandaViatura)))))
+    ;; atirou ou puxou arma maior durante a fuga: a policia passa a tratar como o calibre maior
+    (if (and (>= G.Forca 2) (> G.Agora G.BuscaAte)) (S.Calibre (Math|Integer|Max(Integer) G.Calibre G.Arma)))))
 
 (fn Despistou ()
-  (S.BuscaAte 0.0)
+  (S.BuscaAte 0.0) (S.Frota 0)
   (S.Procurado 0) (S.Forca 0) (S.OrdemEm 0.0) (S.Crime 0.0)
   (for o (Actor|GetAllActorsOfClass {cls:/Game/Roubo/BP_Policial}) (@BP_Policial!VaiEmbora o))
   (!Avisa "Você despistou a polícia"))
@@ -1873,7 +1896,7 @@ fn VoltaCarro ()
 
 (fn Responde (op)
   (switch int op
-    (:1 (if G.Dirigindo (!SaiCarro)) (S.Rendido true) (S.Mirando false) (S.FasePrisao 1) (S.FaseT 0.0) (S.Recarregando false)
+    (:1 (if G.Dirigindo (!SaiCarro)) (S.Rendido true) (S.Mirando false) (S.FasePrisao 1) (S.FaseT 0.0) (S.Recarregando false) (!EscolhePol)
         ($snd2 (!Vz {som:voz_jogador_render}))
         (Variables|Pawn|SetUseControllerRotationYaw false)
         (Class|CharacterMovementComponent|SetOrientRotationtoMovement true G.CharacterMovement)
@@ -1889,6 +1912,15 @@ fn VoltaCarro ()
         (for o (Actor|GetAllActorsOfClass {cls:/Game/Roubo/BP_Policial}) (@BP_Policial!Xingado o)))
     (:Default)))
 
+(fn EscolhePol ()
+  (S.NoCarroPol false) (S.MelhorD 999999.0)
+  (for o (Actor|GetAllActorsOfClass {cls:/Game/Roubo/BP_Policial})
+    (if (and (< (@BP_Policial.Estado o) 3) (< ($dist o self) G.MelhorD)) (S.MelhorD ($dist o self)) (S.Policial o)))
+  (Utilities|IsValid G.Policial
+    (:"Is Valid"
+      (S.MelhorD 4000.0)
+      (for v G.Viaturas (if (and (== (@BP_Carro.Modo v) 2) (< ($dist v self) G.MelhorD)) (S.MelhorD ($dist v self)) (@BP_Policial=Carro v G.Policial))))))
+
 (fn Ajoelha ()
   (Rendering|SetVisibility G.MalhaArma false)
   (S.Arma 0)
@@ -1898,7 +1930,10 @@ fn VoltaCarro ()
   (if (== G.FasePrisao 1)
     (S.FasePrisao 2) (S.FaseT 0.0) (S.Policial quem)
     (S.Revista (!PertoBau))
-    (if G.Revista (S.BauPos (- ($loc G.BauCarro) (* ($fwd G.BauCarro) 300.0))) (!Avisa "Os policiais vão revistar o seu porta-malas"))
+    (if G.Revista (S.BauPos (- ($loc G.BauCarro) (* ($fwd G.BauCarro) 300.0))) (!Avisa "Os policiais vão revistar o seu porta-malas")
+      (S.MelhorD 999999.0)
+      (for o (Actor|GetAllActorsOfClass {cls:/Game/Roubo/BP_Policial})
+        (if (and (and (!= o quem) (< (@BP_Policial.Estado o) 3)) (< ($vd ($loc o) G.BauPos) G.MelhorD)) (S.MelhorD ($vd ($loc o) G.BauPos)) (S.Revistador o))))
     (Audio|PlaySoundatLocation {som:algema} (Transformation|GetActorLocation))
     (Components|Animation|PlayAnimation G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_algemado} false)))
 
@@ -1913,8 +1948,12 @@ fn VoltaCarro ()
       (bind ate (@BP_Policial!Levar G.Policial dt))
       (bind dir (Math|Vector|Normalize (* (- ate eu) (Math|Vector|MakeVector 1.0 1.0 0.0))))
       (if (> (Math|Vector|Distance(Vector) (* ate (Math|Vector|MakeVector 1.0 1.0 0.0)) (* eu (Math|Vector|MakeVector 1.0 1.0 0.0))) 130.0)
-        (Transformation|SetActorLocationAndRotation :NewLocation (+ eu (* dir (* dt 135.0))) :NewRotation (Math|Rotator|MakeRotFromX dir) :bSweep true))
-      (if (> G.FaseT (select G.Revista 8.5 4.5))
+        ;; anda pelo movimento do personagem, que sobe a calcada
+        (Class|CharacterMovementComponent|SetMaxWalkSpeed 135.0 G.CharacterMovement)
+        (Pawn|Input|AddMovementInput self dir 1.0 true)
+        (else (S.NoCarroPol true)))
+      ;; anda ate a porta da viatura (no maximo 13 s)
+      (if (or (and G.NoCarroPol (> G.FaseT (select G.Revista 8.5 2.0))) (> G.FaseT 13.0))
         (CameraFades|StartCameraFade (Game|GetPlayerCameraManager 0) 0.0 1.0 1.4 :bShouldFadeAudio true :bHoldWhenFinished true)
         (S.FasePrisao 4) (S.FaseT -1.5) (S.Motivo 1)
         (Audio|PlaySoundatLocation {som:porta_carro} eu)))
@@ -2427,6 +2466,7 @@ fn VoltaCarro ()
   (S.Ligando false) (S.UltimoVisto onde)
   (S.Procurado 1) (S.Forca 2) (S.Resistiu true) (S.OrdemEm 0.0)
   (S.VistoEm (+ G.Agora 20.0)) (S.ChamadaEm G.Agora)
+  (S.Calibre 4) (S.Frota 0)
   (S.BuscaAte (+ G.Agora seg)) (S.InvadeAte (+ G.Agora 45.0))
   (!MandaViatura))
 

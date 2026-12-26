@@ -56,6 +56,12 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Bancada, armário e baú: escolher local, guardar, recolher | `jogador.bp`: `Posiciona`, `Fantasma`, `CriaMovel`, `AbreMovel`, `PassaP`, `VoltaP`, `RecolheMovel`; modelos em `roubo/0_modelos.py` | `BP_Ladrao` | `casa8` |
 | Fabricar gazua e broca gigante | `jogador.bp`: `FazCompra` (18), `TenhoT`, `GastaT` | `BP_Ladrao` | `casa8` |
 | Balconista barra a porta de dentro e liga para a polícia | `jogador.bp`: `Barrado`; `pessoa.bp`: `Barra` | `BP_Ladrao`, `BP_Pedestre` | `balcao7` |
+| Olho em cima de quem vê o modo roubo (branco → vermelho = celular) | `pessoa.bp`: `Avista` (tempo e distância); desenho em `hud.bp`: `OlhoDe`; ícone `roubo/icone_olho.png` | `BP_Pedestre`, `BP_MapaHUD` | `olho9` |
+| Quantas viaturas e policiais vêm conforme a arma, frase ao 190, só uma pessoa liga | `jogador.bp`: `ChamaCom`, `MandaViatura`, `Perseguicao` (`Calibre`, `Frota`); `pessoa.bp`: `Ouve`, `Conta190` | `BP_Ladrao`, `BP_Pedestre` | `calibre9` |
+| Vaga de cada viatura no local (não entram uma na outra) | `viatura.bp`: `AchaVaga`, `Ocupa`, `Atender` | `BP_Carro` | `vaga9` |
+| Rendição: policiais abaixam a arma e abrem caminho, preso anda até a viatura | `policial.bp`: `Baixa`, `AbreCaminho`, `Porta`; `jogador.bp`: `EscolhePol`, `Prisao` | `BP_Policial`, `BP_Ladrao` | `vaga9`, `policia` |
+| Quantidade de pessoas de dia; à noite só guardas na rua | `cidade/3_povoar.py`: `N_*`, `Coruja`; no mapa pronto: `roubo/3l_gente.py`; quem some: `pessoa.bp`: `EventTick`, `Vigia` | mapa `Ilhas`, `BP_Pedestre` | `noite9` |
+| Vozes gravadas (humanas) | texto: `sons/1_vozes.py` (`F`, `FRASES`); atuação e gravação: `sons/1b_vozes_humanas.py`; importar: `sons/3_importar.py` | `Roubo/Sons` | `ligacao`, `frases` |
 | Viatura desconfia: giroflex e sirene antes de perseguir | `viatura.bp`: `Vigia`, `ApagaAlerta` | `BP_Carro` | `sirene7` |
 | Bala não passa por parede, muro, árvore, pedra | `jogador.bp`: `Atira`; `policial.bp`: `Atira`; `testes/solidos.py -Editor` lista o que não tem colisão | `BP_Ladrao`, `BP_Policial` | `tiros7` |
 | Pedestre não entra em outro | `pessoa.bp`: `VeJunto`, `Passo`, `Recicla` | `BP_Pedestre` | `gente7` |

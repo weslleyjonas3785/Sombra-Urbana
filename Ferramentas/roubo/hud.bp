@@ -96,6 +96,7 @@ fn Itens (lado:int x0:float y0:float p:float)
 fn Espacos (lado:int x0:float n:int cabe:int cols:int)
 fn Orelha ()
 fn Olho ()
+fn OlhoDe (a:BP_Pedestre)
 fn Tr (t:string) -> r:string
 fn RodaIt (cx:float cy:float d:float sel:int)
 fn RodaTxt (id:int) -> t:string
@@ -380,6 +381,7 @@ var MiR float = 11000
   (if (> (@BP_Ladrao.CamT G.J) 0.01) (!Olho))
   ;; vida de quem foi ferido, carro
   (for p (@BP_Ladrao.Pessoas G.J)
+    (if (or (> (@BP_Pedestre.Olho p) 0.02) (and (== (@BP_Pedestre.Estado p) 4) (not (@BP_Pedestre.Ligou p)))) (!OlhoDe p))
     (if (> (@BP_Pedestre.FerAte p) agora) (!VidaDe p (@BP_Pedestre.Vida p) 205.0)))
   (if (> (@BP_Ladrao.Procurado G.J) 0)
     (for o ($todos {cls:/Game/Roubo/BP_Policial}) (if (> (@BP_Policial.FerAte o) agora) (!VidaDe o (@BP_Policial.Vida o) 115.0))))
@@ -498,6 +500,17 @@ var MiR float = 11000
     (bind a1 (- G.Dano 90.0))
     (HUD|DrawLine :StartScreenX (+ G.AX (* (* G.E 40.0) (Math|Trig|Cos(Degrees) a1))) :StartScreenY (+ G.AY (* (* G.E 40.0) (Math|Trig|Sin(Degrees) a1))) :EndScreenX (+ G.AX (* (* G.E 40.0) (Math|Trig|Cos(Degrees) (+ a1 9.6)))) :EndScreenY (+ G.AY (* (* G.E 40.0) (Math|Trig|Sin(Degrees) (+ a1 9.6)))) :LineColor (select (< ($f i) (* k 40.0)) G.Cor (Math|Color|MakeColor 0.0 0.0 0.0 0.55)) :LineThickness (* G.E 9.0)))
   (!Bloco (- G.AX (* G.E 6.0)) (- G.AY (* G.E 6.0)) (* G.E 12.0) (* G.E 12.0) G.Cor))
+
+;; olho em cima de quem viu o jogador no modo roubo: branco vai ficando vermelho; vermelho = esta ligando
+(fn OlhoDe (a)
+  (bind k (select (== (@BP_Pedestre.Estado a) 4) 1.0 (@BP_Pedestre.Olho a)))
+  (bind p (+ ($loc a) ($vec 0.0 0.0 222.0)))
+  (bind gc (Game|GetPlayerCameraManager 0))
+  (bind (sp naTela) (Camera|ProjectWorldtoScreen G.PC p))
+  (if (> ($dot (- p (Camera|GetCameraLocation gc)) (Math|Vector|GetForwardVector (Camera|GetCameraRotation gc))) 0.0)
+    (bind l (* G.E 60.0))
+    (S.Cor (Math|Color|MakeColor 1.0 ($max 0.02 (- 1.0 k)) ($max 0.02 (- 1.0 k)) 1.0))
+    (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Olho.T_Olho" :ScreenX (- (.x sp) (/ l 2.0)) :ScreenY (- (.y sp) l) :ScreenW l :ScreenH l :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor G.Cor)))
 
 (fn Orelha ()
   (if (or (@BP_Ladrao.Orelha G.J) (> (@BP_Ladrao.Ouvido G.J) 1.0))

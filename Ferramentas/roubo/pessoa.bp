@@ -122,6 +122,17 @@ fn Susto ()
 fn Estranha ()
 fn Ouve ()
 fn Barra ()
+;; olho em cima da cabeca: 0 branco .. 1 vermelho; cheio, a pessoa pega o celular e liga
+var Olho float
+var OlhoEm float
+var OlhoDt float
+var OlhoVe bool
+var OlhoD float
+;; arma que a testemunha viu na mao do jogador (numero de Arma do BP_Ladrao; 0 = so a mascara) e o que ela diz ao 190: mascara, pistola, calibre grosso, fuzil
+var ViArma int
+var SonsLiga SoundWave[]
+fn Conta190 ()
+fn Avista ()
 ;; Papo: so com alguem de frente, perto
 var Par bool
 ;; alguem no mesmo lugar, na frente dele: quem esta atras espera e abre para o lado
@@ -184,10 +195,11 @@ fn MexeGC ()
   (!Age DeltaSeconds)
   (if (> G.Relogio 0.3)
     (S.Relogio 0.0)
+    (!Avista)
     (if (or (== G.Estado 0) (or (== G.Estado 1) (or (== G.Estado 11) (== G.Estado 10)))) (!Vigia) (if (or (< G.Estado 2) (and (> G.Estado 9) (!= G.Estado 14))) (!Susto)) (if (or (< G.Estado 2) (and (> G.Estado 9) (!= G.Estado 14))) (!Esbarra) (!Papo)))
     (if (== G.Estado 12) (!Acorda))
     (if (and (!= G.Estado 12) (and (not G.Fixo) (not G.Interno)))
-      (if (and (and (not G.Coruja) (> (@BP_Ladrao.Noite G.Jog) 0.5)) (> ($dist self G.Jog) 5000.0)) (!Sumir))
+      (if (and (and (not G.Coruja) (> (@BP_Ladrao.Noite G.Jog) 0.5)) (or (> ($dist self G.Jog) 5000.0) (and (and (< G.Estado 2) (> ($dist self G.Jog) 1500.0)) (< ($dot (Math|Vector|GetForwardVector (Camera|GetCameraRotation (Game|GetPlayerCameraManager 0))) (- ($loc) ($loc G.Jog))) 0.0)))) (!Sumir))
       (if (> (Transformation|GetDistanceTo self G.Jog) 13500.0) (!Recicla)))))
 
 (fn Age (dt)
@@ -217,9 +229,9 @@ fn MexeGC ()
         (if G.Mulher ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_f_cell_phone_textmessage} true) (else ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_m_cell_phone_textmessage} true))))
       (if (and (== G.LigEt 0) (> G.T 2.3)) (S.LigEt 1) (!PoeFone 1) ($play G.Corpo G.AnLiga true) (!Fala {som:chamando}))
       (if (and (== G.LigEt 1) (> G.T 4.75)) (S.LigEt 2) ($snd {som:atende} ($loc)) (!Fala {som:voz_atendente}))
-      (if (and (== G.LigEt 2) (> G.T 7.5)) (S.LigEt 3) (S.Ligou true) (!Fala G.SomLiga))
-      (if (> G.T 13.7)
-        (@BP_Ladrao!ChamaPolicia G.Jog (Transformation|GetActorLocation))
+      (if (and (== G.LigEt 2) (> G.T 7.5)) (S.LigEt 3) (S.Ligou true) (!Conta190))
+      (if (> G.T 15.8)
+        (@BP_Ladrao!ChamaCom G.Jog (Transformation|GetActorLocation) G.ViArma)
         (!Foge false)))
     (:5 (S.T (- G.T dt))
       (if (and (< G.T 0.0) (> (Transformation|GetDistanceTo self G.Jog) 1800.0)) (!Foge true)))
@@ -326,7 +338,7 @@ fn MexeGC ()
 (fn Vigia ()
   (bind agora (Utilities|Time|GetGameTimeinSeconds))
   ;; loja fechada de noite; chuva; sirene passando perto
-  (if (and G.Fecha (and (> (@BP_Ladrao.Noite G.Jog) 0.5) (> ($dist self G.Jog) 1600.0))) (!Sumir))
+  (if (and (or G.Fecha (and G.Interno (not (or G.Coruja G.Fixo)))) (and (> (@BP_Ladrao.Noite G.Jog) 0.5) (> ($dist self G.Jog) 1600.0))) (!Sumir))
   (if (and (not (or G.Fixo G.Interno)) (< G.Estado 2)) (!MexeGC))
   (if (and (< G.Estado 2) (and (@BP_Ladrao.TemSirene G.Jog) (not (or G.Fixo G.Interno))))
     (if (and (< ($dist self (@BP_Ladrao.Escolhida G.Jog)) 2600.0) (< ($rf 0.0 1.0) 0.5))
@@ -337,13 +349,13 @@ fn MexeGC ()
     (if (< G.TmpD 4500.0)
       (bind olho (+ (Transformation|GetActorLocation) (Math|Vector|MakeVector 0.0 0.0 160.0)))
       (bind (h tapado) (Collision|LineTraceByChannel olho (+ (Transformation|GetActorLocation G.Jog) (Math|Vector|MakeVector 0.0 0.0 (select (@BP_Ladrao.Agachado G.Jog) -15.0 55.0))) :ActorsToIgnore (Utilities|Array|MakeArray G.Jog)))
-      (if (or (> (@BP_Ladrao.Barulho G.Jog) agora) (and (and (not tapado) (and (not (@BP_Ladrao.Oculto G.Jog)) (or (> G.Banco 0) (< (@BP_Ladrao.NoBanco G.Jog) agora)))) (and (< G.TmpD (select (@BP_Ladrao.Agachado G.Jog) 1500.0 2600.0)) (> ($dot (Transformation|GetActorForwardVector) (Math|Vector|Normalize (- ($loc G.Jog) ($loc)))) (select (@BP_Ladrao.Agachado G.Jog) 0.3 -0.15)))))
+      (if (or (> (@BP_Ladrao.Barulho G.Jog) agora) (and (and (and (not tapado) (or G.Pm (> G.Banco 0))) (and (not (@BP_Ladrao.Oculto G.Jog)) (or (> G.Banco 0) (< (@BP_Ladrao.NoBanco G.Jog) agora)))) (and (< G.TmpD (select (@BP_Ladrao.Agachado G.Jog) 1500.0 2600.0)) (> ($dot (Transformation|GetActorForwardVector) (Math|Vector|Normalize (- ($loc G.Jog) ($loc)))) (select (@BP_Ladrao.Agachado G.Jog) 0.3 -0.15)))))
         (S.Viu true)
         (S.Perigo ($loc G.Jog))
         (if G.Pm (!ViraPolicial)
           (elif (and (and (> G.TmpD 550.0) (not (!Refem))) (and (not (or (@BP_Ladrao.Ligando G.Jog) (and (> (@BP_Ladrao.Barulho G.Jog) agora) (< G.TmpD 1800.0)))) (== (@BP_Ladrao.Procurado G.Jog) 0)))
             (@BP_Ladrao=Ligando true G.Jog)
-            (S.Ligou false)
+            (S.Ligou false) (S.ViArma (@BP_Ladrao.Arma G.Jog))
             (!Poe 4 G.AnLiga true 0.0)
             (Audio|PlaySoundatLocation {som:digitando} (Transformation|GetActorLocation))
             (elif (and (or G.Fixo G.Interno) (< G.TmpD 1500.0))
@@ -392,7 +404,7 @@ fn MexeGC ()
       (if (< G.T 0.0)
         (S.LadoAlvo 0.0)
         (if (and G.LigaDepois (and (not (@BP_Ladrao.Ligando G.Jog)) (== (@BP_Ladrao.Procurado G.Jog) 0)))
-          (S.LigaDepois false) (S.Ligou false)
+          (S.LigaDepois false) (S.Ligou false) (S.ViArma (@BP_Ladrao.Arma G.Jog))
           (@BP_Ladrao=Ligando true G.Jog)
           (!Poe 4 G.AnLiga true 0.0)
           ($snd {som:digitando} ($loc))
@@ -423,11 +435,19 @@ fn MexeGC ()
   (S.Viu true)
   (S.Perigo ($loc G.Jog))
   (if G.Pm (!ViraPolicial)
-    (else
-      (@BP_Ladrao=Ligando true G.Jog)
-      (S.Ligou false)
-      (!Poe 4 G.AnLiga true 0.0)
-      ($snd {som:digitando} ($loc)))))
+    ;; ja tem alguem ligando ou a policia ja foi chamada: ninguem mais liga, so foge
+    (elif (or (@BP_Ladrao.Ligando G.Jog) (> (@BP_Ladrao.Procurado G.Jog) 0)) (if (not (!Refem)) (!Foge true))
+      (else
+        (S.ViArma (Math|Integer|Max(Integer) (@BP_Ladrao.Arma G.Jog) (select (> G.Olho 0.0) G.ViArma 0)))
+        (@BP_Ladrao=Ligando true G.Jog)
+        (S.Ligou false) (S.Olho 0.0)
+        (!Poe 4 G.AnLiga true 0.0)
+        ($snd {som:digitando} ($loc))))))
+
+(fn Conta190 ()
+  (if (and (== (@BP_Ladrao.Idioma G.Jog) 0) (>= ($len G.SonsLiga) 4))
+    (!Fala ($get G.SonsLiga (select (>= G.ViArma 4) 3 (select (> G.ViArma 0) (select (== G.ViArma 1) 1 2) 0))))
+    (else (!Fala G.SomLiga))))
 
 (fn Ameaca ()
   (!AvisaBanco 5.0)
@@ -600,7 +620,7 @@ fn MexeGC ()
 
 (fn Barra ()
   (!ViraPara ($loc G.Jog) 0.2)
-  (if (> ($len G.SonsBravo) 0) (!Fala ($get G.SonsBravo ($ri 0 (- ($len G.SonsBravo) 1)))))
+  (if G.Mulher (!Fala {som:voz_balcao_f1}) (else (!Fala {som:voz_balcao_m1})))
   (if (and (not (@BP_Ladrao.Ligando G.Jog)) (== (@BP_Ladrao.Procurado G.Jog) 0)) (!Ouve)))
 
 ;; conversa: so fala quem esta parado de frente para outra pessoa tambem parada, a menos de 2,3 m
@@ -636,9 +656,36 @@ fn MexeGC ()
         (S.ProxEsb (+ ($agora) 20.0))
         (!Frase 1)))))
 
-;; viu alguem de balaclava: se assusta
+;; testemunha comum: enquanto ve o jogador no modo roubo (ou cometendo crime) o olho enche, mais rapido de perto; sem ver, esvazia. Cheio = celular
+(fn Avista ()
+  (S.OlhoDt ($clamp (- ($agora) G.OlhoEm) 0.0 0.7))
+  (S.OlhoEm ($agora))
+  (S.OlhoVe false)
+  (if (and (and (not G.Pm) (== G.Banco 0)) (or (< G.Estado 2) (or (== G.Estado 10) (== G.Estado 11))))
+    (if (and (and (or (@BP_Ladrao.Modo G.Jog) (> (@BP_Ladrao.Crime G.Jog) ($agora))) (== (@BP_Ladrao.Procurado G.Jog) 0)) (and (not (or (@BP_Ladrao.Oculto G.Jog) (@BP_Ladrao.Escondido G.Jog))) (< (@BP_Ladrao.NoBanco G.Jog) ($agora))))
+      (S.OlhoD ($dist self G.Jog))
+      (if (and (< G.OlhoD (* (select (@BP_Ladrao.Agachado G.Jog) 0.5 1.0) (select (> (@BP_Ladrao.Crime G.Jog) ($agora)) 2600.0 1900.0))) (> ($dot ($fwd) ($norm (- ($loc G.Jog) ($loc)))) (select (> G.Olho 0.0) -0.2 0.1)))
+        (bind (h tapado) (Collision|LineTraceByChannel (+ ($loc) ($vec 0.0 0.0 160.0)) (+ ($loc G.Jog) ($vec 0.0 0.0 (select (@BP_Ladrao.Agachado G.Jog) -15.0 55.0))) :ActorsToIgnore ($arr G.Jog)))
+        (S.OlhoVe (not tapado))))
+    (else (S.Olho 0.0)))
+  (if G.OlhoVe
+    (S.ViArma (select (== G.Olho 0.0) (@BP_Ladrao.Arma G.Jog) (Math|Integer|Max(Integer) G.ViArma (@BP_Ladrao.Arma G.Jog))))
+    (if (and (== G.Olho 0.0) (and (< G.OlhoD 900.0) (> ($agora) (@BP_Ladrao.ProxSusto G.Jog))))
+      (@BP_Ladrao=ProxSusto (+ ($agora) 4.0) G.Jog) (!Frase 2))
+    (S.Olho ($min 1.0 (+ G.Olho (/ G.OlhoDt (+ 1.6 (/ G.OlhoD 900.0))))))
+    (S.Perigo ($loc G.Jog))
+    ;; quem estava andando para e encara
+    (if (< G.Estado 2)
+      (if (== G.Estado 0) ($play G.Corpo G.AnimPara true) (Components|Animation|SetPlayRate G.Corpo 1.0))
+      (S.Estado 1) (S.Tempo 1.2) (S.OlhaJog (+ ($agora) 0.9)))
+    (if (>= G.Olho 1.0)
+      ;; so uma pessoa liga por vez; as outras fogem
+      (!Ouve) (S.Olho 0.0))
+    (else (S.Olho ($max 0.0 (- G.Olho (/ G.OlhoDt 5.0)))))))
+
+;; policial a pe ou gente do banco viu alguem de balaclava: reage na hora
 (fn Susto ()
-  (if (and (@BP_Ladrao.Modo G.Jog) (and (not G.Viu) (and (== (@BP_Ladrao.Procurado G.Jog) 0) (not (@BP_Ladrao.Oculto G.Jog)))))
+  (if (and (and (@BP_Ladrao.Modo G.Jog) (or G.Pm (> G.Banco 0))) (and (not G.Viu) (and (== (@BP_Ladrao.Procurado G.Jog) 0) (not (@BP_Ladrao.Oculto G.Jog)))))
     (if (and (< ($dist self G.Jog) (select (@BP_Ladrao.Agachado G.Jog) 450.0 800.0)) (> ($dot ($fwd) ($norm (- ($loc G.Jog) ($loc)))) 0.25))
       (bind (h tapado) (Collision|LineTraceByChannel (+ ($loc) ($vec 0.0 0.0 160.0)) (+ ($loc G.Jog) ($vec 0.0 0.0 (select (@BP_Ladrao.Agachado G.Jog) -15.0 55.0))) :ActorsToIgnore ($arr G.Jog)))
       (if (not tapado)

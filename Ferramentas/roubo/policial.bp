@@ -50,6 +50,14 @@ var Busca Vector
 var ProxBusca float
 var GiroP Rotator
 fn MiraPol ()
+;; rendicao: Baixou = arma abaixada; Pose 0 mirando  1 parado  2 andando
+var Baixou bool
+var Pose int
+var Lat float
+var Ao float
+fn Baixa (anda:bool)
+fn Porta () -> onde:Vector
+fn AbreCaminho ()
 ---
 (event EventBeginPlay
   (S.Tom (Math|Random|RandomIntegerInRange 0 1))
@@ -69,20 +77,49 @@ fn MiraPol ()
     (if (> G.Agora G.FlashAte) (Rendering|SetVisibility G.Clarao false))
     (if (and G.Anda G.Livre) (Pawn|Input|AddMovementInput self G.Dir))
     (if (> G.Relogio 0.25) (S.Relogio 0.0) (!Pensa))
-    (if (or G.Ve (not G.Anda)) (!Encara DeltaSeconds))
+    (if (and G.Baixou (> ($tam (Transformation|GetVelocity self)) 40.0))
+      (Transformation|SetActorRotation :NewRotation (Math|Interpolation|RInterpTo (Transformation|GetActorRotation) (Math|Rotator|MakeRotator 0.0 0.0 (.yaw (Math|Rotator|MakeRotFromX (Transformation|GetVelocity self)))) DeltaSeconds 7.0))
+      (else (if (or G.Ve (not G.Anda)) (!Encara DeltaSeconds))))
     (!MiraPol)))
 
 ;; o cano da pistola aponta para o peito do jogador
 (fn MiraPol ()
   (bind mao (Transformation|GetWorldLocation G.Pistola))
   (bind dir (- (+ ($loc G.Jog) ($vec 0.0 0.0 (select (@BP_Ladrao.Agachado G.Jog) -20.0 25.0))) mao))
-  (if (and (and G.Ve (< G.Estado 3)) (and (< (@BP_Ladrao.FasePrisao G.Jog) 2) (> ($dot ($fwd) ($norm dir)) 0.55)))
+  (if (and (and (and G.Ve (not G.Baixou)) (< G.Estado 3)) (and (< (@BP_Ladrao.FasePrisao G.Jog) 2) (> ($dot ($fwd) ($norm dir)) 0.55)))
     (Transformation|SetWorldRotation G.Pistola (Math|Rotator|CombineRotators ($rot 0.0 0.0 -90.0) (Math|Rotator|MakeRotFromX dir)))
     (else (Transformation|SetRelativeRotation G.Pistola G.GiroP))))
 
 (fn Encara (dt)
   (bind r (Math|Rotator|FindLookatRotation (Transformation|GetActorLocation) (Transformation|GetActorLocation G.Jog)))
   (Transformation|SetActorRotation :NewRotation (Math|Interpolation|RInterpTo (Transformation|GetActorRotation) (Math|Rotator|MakeRotator 0.0 0.0 (.yaw r)) dt 7.0)))
+
+;; o jogador se rendeu: abaixa a arma, com o braco solto (a pistola fica apontada para o chao)
+(fn Baixa (anda)
+  (S.Baixou true)
+  (if (and anda (!= G.Pose 2)) (S.Pose 2) ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_walk_neutral} true) (Components|Animation|SetPlayRate G.Mesh 1.25))
+  (if (and (not anda) (!= G.Pose 1)) (S.Pose 1) ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_idle_look_around_01} true) (Components|Animation|SetPlayRate G.Mesh 1.0)))
+
+;; porta de tras da viatura, do lado de quem chega
+(fn Porta ()
+  (Utilities|IsValid G.Carro
+    (:"Is Valid"
+      (bind c ($loc G.Carro)) (bind dir (Transformation|GetActorRightVector G.Carro))
+      (return (+ (- c (* ($fwd G.Carro) 60.0)) (* dir (select (> ($dot (- ($loc G.Jog) c) dir) 0.0) 165.0 -165.0)))))
+    (:"Is Not Valid" (return (+ ($loc G.Jog) (* ($fwd G.Jog) 500.0))))))
+
+;; quem nao esta algemando sai da linha entre o preso e a viatura e fica de lado, com a arma abaixada
+(fn AbreCaminho ()
+  (S.Dir (- (@BP_Policial!Porta (@BP_Ladrao.Policial G.Jog)) ($loc G.Jog)))
+  (S.Dir (* G.Dir ($vec 1.0 1.0 0.0)))
+  (bind u ($norm G.Dir))
+  (bind r ($vec (* -1.0 (.y u)) (.x u) 0.0))
+  (bind v (- ($loc) ($loc G.Jog)))
+  (S.Ao ($dot v u)) (S.Lat ($dot v r))
+  (if (and (and (> G.Ao -260.0) (< G.Ao (+ ($tam G.Dir) 160.0))) (< ($abs G.Lat) 230.0))
+    (S.Busca (+ (+ ($loc G.Jog) (* u G.Ao)) (* r (select (>= G.Lat 0.0) 330.0 -330.0))))
+    (!VaiAte G.Busca 30.0 210.0) (!Baixa true)
+    (else (!Para) (!Baixa false))))
 
 ;; o outro policial, enquanto o jogador e levado: olha o porta-malas do carro dele
 (fn RevistaBau ()
@@ -92,6 +129,7 @@ fn MiraPol ()
       (elif (not G.Revistou)
         (S.Revistou true) (!Para)
         ($snd {som:porta_carro_abre} ($loc))
+        (S.Pose 3)
         ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_work_mid} true)))
     (else (!Para))))
 
@@ -111,11 +149,18 @@ fn MiraPol ()
     (S.Busca (+ (@BP_Ladrao.UltimoVisto G.Jog) ($vec ($rf -4300.0 4300.0) ($rf -4300.0 4300.0) 0.0))))
   (S.Alvo (select G.Ve ele (select G.Procura G.Busca (@BP_Ladrao.UltimoVisto G.Jog))))
   (if (< G.Estado 3)
-    (if (> (@BP_Ladrao.FasePrisao G.Jog) 1) (S.Estado 0) (if (!= (@BP_Ladrao.Policial G.Jog) self) (!RevistaBau))
+    (if (> (@BP_Ladrao.FasePrisao G.Jog) 1) (S.Estado 0)
+      (if (== (@BP_Ladrao.FasePrisao G.Jog) 5) (!Para)
+        (elif (== (@BP_Ladrao.Policial G.Jog) self) (!Baixa (== (@BP_Ladrao.FasePrisao G.Jog) 3))
+          (elif (and (@BP_Ladrao.Revista G.Jog) (== (@BP_Ladrao.Revistador G.Jog) self)) (!RevistaBau) (if (not G.Revistou) (!Baixa true))
+            (else (!AbreCaminho)))))
       (elif (@BP_Ladrao.Rendido G.Jog)
-        (S.Estado 2)
-        (if (< G.D 135.0) (!Para) (@BP_Ladrao!Algemar G.Jog self) (!Fala 8)
-          (else (!VaiAte ele 90.0 260.0)))
+        ;; so o escolhido (o mais perto) vai algemar; se ele nao chegar em 12 s, qualquer um vai
+        (if (or (== (@BP_Ladrao.Policial G.Jog) self) (> (@BP_Ladrao.FaseT G.Jog) 12.0))
+          (S.Estado 2)
+          (if (< G.D 135.0) (!Para) (!Baixa false) (@BP_Ladrao!Algemar G.Jog self) (!Fala 8)
+            (else (!VaiAte ele 90.0 260.0) (!Baixa true)))
+          (else (S.Estado 0) (!AbreCaminho)))
         (elif (>= (@BP_Ladrao.Forca G.Jog) 2)
           (S.Estado 1)
           (if (and G.Ve (< G.D 1700.0)) (!Para) (else (!VaiAte G.Alvo 250.0 (select G.Procura 330.0 520.0))))
@@ -209,6 +254,5 @@ fn MiraPol ()
   (if (> (Math|Vector|Distance(Vector) tras (Transformation|GetActorLocation)) 60.0)
     (Class|CharacterMovementComponent|SetMaxWalkSpeed 170.0 G.CharacterMovement)
     (Pawn|Input|AddMovementInput self (Math|Vector|Normalize (- tras (Transformation|GetActorLocation)))))
-  (Utilities|IsValid G.Carro
-    (:"Is Valid" (return (+ (Transformation|GetActorLocation G.Carro) (* (Transformation|GetActorRightVector G.Carro) 165.0))))
-    (:"Is Not Valid" (return (+ ele (* (Transformation|GetActorForwardVector G.Jog) 500.0))))))
+  (bind p (!Porta))
+  (return p))

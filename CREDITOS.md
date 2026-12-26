@@ -87,6 +87,7 @@ Rain, da LumioLab (malha e contas da gota). Licença padrão da Fab.
 ## Vozes
 - Chatterbox (Resemble AI), licença MIT.
 - Kokoro-82M, licença Apache 2.0 (vozes de referência).
+- Qwen3-TTS VoiceDesign em ONNX, licença Apache 2.0 (falas em português): https://huggingface.co/iNdioNicarao/Qwen3-TTS-12Hz-1.7B-VoiceDesign-ONNX
 - Conferidas com Whisper (OpenAI), licença MIT.
 
 ## Sons

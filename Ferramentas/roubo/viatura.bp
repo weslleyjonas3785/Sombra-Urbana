@@ -105,6 +105,14 @@ fn Atropela ()
 fn Bravo (freia:float)
 fn Xingar ()
 fn Vigia ()
+;; vaga de cada viatura no local: VagaP = onde vai parar; VagaN = quantas vagas para tras (7,6 m cada) por ja ter viatura
+var VagaP Vector
+var VagaN int
+var PertoV bool
+fn AchaVaga ()
+;; outra viatura pergunta: ocupa esta vaga? esta parada aqui perto?
+fn Ocupa (p:Vector) -> sim:bool
+fn Parada () -> sim:bool
 fn ApagaAlerta ()
 ---
 (event EventBeginPlay
@@ -216,7 +224,11 @@ fn ApagaAlerta ()
   (bind curva (Math|Vector|DotProduct (Transformation|GetActorForwardVector) (Spline|GetDirectionAtDistanceAlongSpline G.Spl (Math|Float|%(Float) (+ G.Dist (+ 300.0 (* G.Vel 0.8))) G.Comp) "World")))
   (S.VelAlvo (select bateu 0.0 (select (< curva 0.5) 330.0 (select (< curva 0.93) 520.0 G.VelMax))))
   ;; sirene chegando: encosta e diminui
-  (if (and (@BP_Ladrao.TemSirene G.Jog) (and (not G.Policia) (< ($dist self (@BP_Ladrao.Escolhida G.Jog)) 7000.0)))
+  ;; e continua encostado enquanto passa ao lado de uma viatura parada
+  (S.PertoV false)
+  (if (and (not G.Policia) (> (@BP_Ladrao.Procurado G.Jog) 0))
+    (for v (@BP_Ladrao.Viaturas G.Jog) (bind pa (@BP_Carro!Parada v)) (if (and pa (< ($dist self v) 1500.0)) (S.PertoV true))))
+  (if (or G.PertoV (and (@BP_Ladrao.TemSirene G.Jog) (and (not G.Policia) (< ($dist self (@BP_Ladrao.Escolhida G.Jog)) 7000.0))))
     (S.Encosta 105.0) (S.VelAlvo ($min G.VelAlvo 170.0))
     (else (S.Encosta 0.0)))
   (if (and bateu (< G.Vel 30.0))
@@ -249,6 +261,7 @@ fn ApagaAlerta ()
     ;; foi ela que viu: segue de onde esta; se ja passou do jogador, para ali mesmo
     (S.Alerta false) (S.SuspT 0.0)
     (S.DistAlvo (Math|Float|%(Float) (+ (Spline|GetDistanceAlongSplineatSplineInputKey G.Spl (Spline|FindInputKeyClosesttoWorldLocation G.Spl onde)) G.Comp) G.Comp))
+    (!AchaVaga)
     (if (> (Math|Float|%(Float) (+ (- G.DistAlvo G.Dist) G.Comp) G.Comp) 7000.0) (S.DistAlvo (Math|Float|%(Float) (+ G.Dist 900.0) G.Comp)))
     (S.VelAlvo 1400.0)
     (if (not (Audio|Components|Audio|IsPlaying G.Sirene)) (Audio|Components|Audio|Play G.Sirene))
@@ -256,9 +269,27 @@ fn ApagaAlerta ()
   (S.Spl c)
   (S.Comp (Spline|GetSplineLength c))
   (S.DistAlvo (Math|Float|%(Float) (+ (- (Spline|GetDistanceAlongSplineatSplineInputKey c (Spline|FindInputKeyClosesttoWorldLocation c onde)) 800.0) G.Comp) G.Comp))
+  (!AchaVaga)
   (S.Dist (Math|Float|%(Float) (+ (- G.DistAlvo (Math|Float|Min(Float) 15000.0 (* G.Comp 0.62))) G.Comp) G.Comp))
   (S.Vel 1200.0) (S.VelAlvo 1750.0)
   (Audio|Components|Audio|Play G.Sirene))))
+
+;; a vaga fica atras da ultima viatura que ja parou ou esta vindo para o mesmo lugar: ninguem entra dentro de ninguem nem passa por dentro para estacionar
+(fn AchaVaga ()
+  (S.VagaN 0)
+  (for k (range 8)
+    (S.VagaP (!NaCurva (- G.DistAlvo (* 760.0 ($f k)))))
+    (for v (@BP_Ladrao.Viaturas G.Jog)
+      (bind oc (@BP_Carro!Ocupa v G.VagaP))
+      (if (and (!= v self) oc)
+        (S.VagaN (+ k 1)))))
+  (S.DistAlvo (Math|Float|%(Float) (+ (- G.DistAlvo (* 760.0 ($f G.VagaN))) G.Comp) G.Comp))
+  (S.VagaP (!NaCurva G.DistAlvo)))
+
+(fn Ocupa (p)
+  (return (or (and (== G.Modo 1) (< ($vd G.VagaP p) 690.0)) (and (== G.Modo 2) (< ($vd ($loc) p) 690.0)))))
+
+(fn Parada () (return (== G.Modo 2)))
 
 (fn Chega ()
   (S.Encosta 0.0)
