@@ -596,6 +596,13 @@ fn LeMov (n:BP_Progresso)
 fn DadosPen () -> v:int
 fn PassaDados ()
 fn VendeTudo ()
+;; receptador: VSel = coisa da mochila escolhida para vender (mesma ordem de ItNome); VSoma = quanto elas valem juntas
+var VSel bool[]
+var VSoma int
+var VdN string[]
+var VdV int[]
+fn VendeSel ()
+fn SomaSel ()
 fn PertoDesm () -> sim:bool
 fn AbreCaixa ()
 fn Aborda ()
@@ -737,6 +744,7 @@ fn VoltaCarro ()
   (if (== n 0) ($vol G.SomCidade 1.0) ($poesom G.SomCidade {som:musica_menu_loop}) ($ligasom G.SomCidade))
   (if (!= n 6) (Audio|PlaySound2D {som:clique} 0.6))
   (if (== n 11) (!Escolhe) (!Conta))
+  (if (== n 5) ($clear G.VSel) (!Conta))
   (!MontaMenu))
 
 (fn MontaMenu ()
@@ -768,8 +776,8 @@ fn VoltaCarro ()
       (switch int G.Loja
         (:3 (S.Multa 0)
           (for k (range ($len G.ItValor)) (if (not ($eq ($get G.ItNome k) "Pendrive com dados")) (S.Multa (+ G.Multa ($get G.ItValor k)))))
-          (if G.TemBau (if (< ($dist G.BauCarro self) 8000.0) (for v G.BauValor (S.Multa (+ G.Multa v)))))
-          (!Linha (cat "Vender tudo da mochila e do porta-malas   R$ " (num G.Multa))))
+          (!SomaSel)
+          (!Linha (cat "Vender tudo da mochila   R$ " (num G.Multa))))
         (:12 (for i (range 4) (!Linha (cat ($get G.CasaNome i) (select ($get G.Casas i) "   é sua" (cat "   R$ " (num ($get G.CasaPreco i))))))))
         ;; bancada: conta o que esta na mochila e nos armarios e baus (TenhoT)
         (:18 (!Linha (cat "Fazer gazua:  2 chaves de fenda (tem " (num (!TenhoT 36)) ")"))
@@ -1764,12 +1772,16 @@ fn VoltaCarro ()
 
 (fn FazCompra (i)
   (switch int G.Loja
-    (:3 (if (> G.Multa 0)
-        (S.Dinheiro (+ G.Dinheiro G.Multa))
-        (!VendeTudo)
-        (if G.TemBau (if (< ($dist G.BauCarro self) 8000.0) ($clear G.BauNome) ($clear G.BauValor)))
-        (!Conta)
-        ($snd2 {som:compra})))
+    ;; 0 vende tudo da mochila  1 vende so o escolhido  100 em diante escolhe ou larga uma coisa. O porta-malas nao entra
+    (:3 (if (>= i 100)
+        (if (< (- i 100) ($len G.VSel)) (if (not ($eq ($get G.ItNome (- i 100)) "Pendrive com dados")) ($set G.VSel (- i 100) (not ($get G.VSel (- i 100))))))
+        (elif (and (== i 0) (> G.Multa 0))
+          (S.Dinheiro (+ G.Dinheiro G.Multa))
+          (!Avisa (cat "Vendido: R$ " (num G.Multa)))
+          (!VendeTudo) ($clear G.VSel)
+          (!Conta)
+          ($snd2 {som:compra})
+          (else (if (and (== i 1) (> G.VSoma 0)) (!VendeSel) (!Conta) ($snd2 {som:compra}))))))
     (:12 (if (and (< i 4) (not ($get G.Casas i)))
         (if (!Paga ($get G.CasaPreco i))
           ($set G.Casas i true) (!ArrumaCasas) (!PoeMeuCarro)
@@ -3062,6 +3074,20 @@ fn VoltaCarro ()
   (for k (range ($len G.ItNome)) (if ($eq ($get G.ItNome k) "Pendrive com dados") ($add G.TmpR ($get G.ItValor k))))
   ($clear G.ItNome) ($clear G.ItValor)
   (for v G.TmpR ($add G.ItNome "Pendrive com dados") ($add G.ItValor v)))
+
+(fn VendeSel ()
+  (S.Dinheiro (+ G.Dinheiro G.VSoma))
+  (!Avisa (cat "Vendido: R$ " (num G.VSoma)))
+  ($clear G.VdN) ($clear G.VdV)
+  (for k (range ($len G.ItNome))
+    (if (not ($get G.VSel k)) ($add G.VdN ($get G.ItNome k)) ($add G.VdV ($get G.ItValor k))))
+  (S.ItNome G.VdN) (S.ItValor G.VdV) ($clear G.VSel))
+
+;; acerta o tamanho de VSel e soma o que esta escolhido
+(fn SomaSel ()
+  (if (!= ($len G.VSel) ($len G.ItNome)) ($clear G.VSel) (for v G.ItNome ($add G.VSel false)))
+  (S.VSoma 0)
+  (for k (range ($len G.VSel)) (if ($get G.VSel k) (S.VSoma (+ G.VSoma ($get G.ItValor k))))))
 
 (fn PertoDesm ()
   (S.TmpK 0)

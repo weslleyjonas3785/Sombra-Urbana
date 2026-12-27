@@ -1254,18 +1254,51 @@ def nuvem10():
     diz('parando (chuva, ceu)', m)
 
 
-def recept10():
-    """lojinha do receptador: por fora, abre a porta, entra andando, vende e usa o notebook; e da para chegar da rua"""
-    yield from comeca(False, None, False); rs = [c for c in todos(COI) if g('Nome', c) == 'RECEPTADOR']; diz('receptadores', len(rs)); chama('Guarda', 'Colar de ouro', 900); poe_var('Modo', False)
+def recept13():
+    """casa do receptador: por fora, longe das lojas, abre a porta, entra andando, vende e usa o notebook; da para chegar da rua"""
+    yield from comeca(False, None, False); rs = [c for c in todos(COI) if g('Nome', c) == 'RECEPTADOR']; diz('receptadores', len(rs)); chama('Guarda', 'Colar de ouro', 900); poe_var('Modo', False); chama('PoeChuva', 0.0, o=todos('/Game/Roubo/BP_Mundo')[0]); [p.set_actor_tick_enabled(False) for p in g('Pessoas')]
+    lj = [c for c in todos(COI) if g('Tipo', c) == 5 and g('Loja', c) not in (3, 0)]
     for i, c in enumerate(rs):
-        f, d = c.get_actor_right_vector(), c.get_actor_forward_vector(); o = c.get_actor_location(); em = lambda x, y, z=0: o + d * (x + 7.0) * 100 + f * (y - 13.9) * 100 + unreal.Vector(0, 0, z * 100 - 100); vai(em(-.8, 13.4), 100); yield 1; olha(em(-4.5, 13.4, 1.4), 0); yield .8; yield from foto('rx%d_fora' % i)
-        po = min((q for q in todos(COI) if g('Tipo', q) == 2), key=lambda q: (g('Centro', q) - em(-4.58, 13.4, 1)).length()); vai(em(-3.3, 13.4), 100); olha(em(-4.6, 13.4, 1.2), 0); yield .8; diz(i, 'porta: dica', g('Dica')); yield from aperta('E'); yield 1.2; diz('  aberta', g('Aberta', po)); t0 = time.time()
-        while time.time() - t0 < 1.8: J.add_movement_input(d * -1, 1.0); yield 0
-        r = J.get_actor_location() - o; diz('  entrou: x %.1f y %.1f' % ((r.x * d.x + r.y * d.y) / 100 - 7, (r.x * f.x + r.y * f.y) / 100 + 13.9)); olha(em(-7.8, 13.8, 1.3), -4); yield 1; estado('dentro'); yield from foto('rx%d_dentro' % i)
-        if i == 0: yield from aperta('E'); yield .5; diz('  tela', g('Tela'), list(g('Linhas'))[:3]); yield from aperta('Esc'); yield .3
-        vai(em(-6.0, 12.45), 100); olha(em(-7.0, 12.45, .9), -20); yield .8; diz('  notebook: dica', g('Dica')); yield from foto('rx%d_note' % i)
-        n = unreal.NavigationSystemV1.find_path_to_location_synchronously(W, em(-3.6, 13.6, .9), em(0, -9, .9)); diz('  caminho ate a rua', n.is_valid() and not n.is_partial() if n else None, '%.0f m' % (n.get_path_length() / 100) if n else '')
-        livre_ = [unreal.SystemLibrary.capsule_trace_single(W, em(a, 14.0, 1.25), em(b, 14.0, 1.25), 34, 86, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [J], unreal.DrawDebugTrace.NONE, True) for a, b in ((-3.4, 8.8), (8.8, 11.5))]; diz('  beco livre ate a ponta', [h is None or h.to_tuple()[9].get_actor_label() if h is None or h.to_tuple()[9] else '?' for h in livre_])
+        d, f = c.get_actor_forward_vector(), c.get_actor_right_vector(); o = c.get_actor_location(); em = lambda x, y, z=0: o + d * (x + 3.4) * 100 + f * (y + 1.4) * 100 + unreal.Vector(0, 0, z * 100 - 115)
+        diz(i, 'balcao de loja mais perto a %.0f m' % min((q.get_actor_location() - o).length() / 100 for q in lj)); vai(em(-3.5, -9.2), 130); olha(em(-3.5, -5, 1.4), 0); yield 1.2; v_ = foto_de(em(-9, -17, 5), em(0, -2, 1.2)); yield .6; yield from foto('rk%d_fora' % i); v_()
+        n = unreal.NavigationSystemV1.find_path_to_location_synchronously(W, em(4.7, -10.5, -.4), em(-3.5, -8.0, -.4)); diz('  da rua ate a porta', n.is_valid() and not n.is_partial() if n else None)
+        po = min((q for q in todos(COI) if g('Tipo', q) == 2), key=lambda q: (g('Centro', q) - em(-3.5, -5, 1.2)).length()); vai(em(-3.5, -6.2), 130); olha(em(-3.5, -5, 1.2), 0); yield .9; diz('  porta: dica', g('Dica')); yield from aperta('E'); yield 1.2; diz('  aberta', g('Aberta', po)); t0 = time.time()
+        while time.time() - t0 < 2.2: J.add_movement_input(f, 1.0); yield 0
+        r = J.get_actor_location() - o; diz('  entrou: x %.1f y %.1f' % ((r.x * d.x + r.y * d.y) / 100 - 3.4, (r.x * f.x + r.y * f.y) / 100 - 1.4)); olha(em(-3.4, -.55, 1.4), -4); yield 1; estado('dentro'); yield from foto('rk%d_dentro' % i)
+        yield from aperta('E'); yield .5; diz('  tela', g('Tela'), g('Titulo'), list(g('Linhas'))[:3]); chama('MudaTela', 1); yield .3
+        vai(em(-5.7, -2.4), 110); olha(em(-5.7, -1.4, .9), -20); yield .8; diz('  notebook: dica', g('Dica')); v_ = foto_de(em(1.8, -4.3, 2.4), em(-4.2, -.2, 1.0)); yield .6; yield from foto('rk%d_sala' % i); v_()
+
+
+def vende13():
+    """tela do receptador: mostra a mochila, escolhe duas coisas, VENDER vende so elas; vender tudo limpa a mochila; o porta-malas do lado nao entra; pendrive com dados fica"""
+    yield from comeca(False, None, False); c = [c for c in todos(COI) if g('Nome', c) == 'RECEPTADOR'][0]; o = c.get_actor_location(); vai(o - c.get_actor_right_vector() * 100, 0); olha(o, -4); poe_var('Mochila', 45); [chama('Guarda', n, v) for n, v in (('Colar de ouro', 900), ('Celular', 610), ('Celular', 540), ('Notebook', 1200), ('TV', 900), ('Relógio', 350), ('Anel', 700), ('Pulseira de ouro', 1500), ('Mala', 700), ('Furadeira da vitrine', 500), ('Pendrive com dados', 3000), ('Colar de perolas', 2100))]
+    ca = [q for q in todos(CAR) if g('Origem', q)][0]; poe_var('TemBau', True); poe_var('BauCarro', ca); ca.set_actor_location(o + unreal.Vector(900, 900, 0), False, True); poe_var('BauNome', ['TV']); poe_var('BauValor', [5000]); yield .8
+    yield from aperta('E'); yield .6; diz('tela', g('Tela'), g('Titulo'), 'tudo vale', g('Multa'), 'coisas', len(g('ItNome')), 'sem o porta-malas', g('Multa') == sum(v for n, v in zip(g('ItNome'), g('ItValor')) if n != 'Pendrive com dados')); yield from foto('ve_abre'); H = J.get_controller().get_hud(); d0 = g('Dinheiro')
+    X, Y, E_, RX, RY, RG = (g(n, H) for n in ('X', 'Y', 'E', 'RcX', 'RcY', 'RcG')); diz('tamanho', X, Y, 'painel', RX, RY, RG)
+    def clica(x, y): chama('FingeMouse', RX + E_ * x, RY + E_ * y, o=H); yield .15; yield from aperta('Tiro', .05); yield .25
+    for k in (1, 7): yield from clica(30 + 78.75 * (k % 9) + 35, 322 + 78.75 * (k // 9) + 35)
+    diz('escolhidos', [n for n, s in zip(g('ItNome'), g('VSel')) if s], 'soma', g('VSoma')); yield from foto('ve_escolhe'); k = 10; yield from clica(30 + 78.75 * (k % 9) + 35, 322 + 78.75 * (k // 9) + 35); diz('pendrive escolhido?', g('VSel')[10]); yield from clica(380, 411 + RG); diz('vendeu escolhidos: dinheiro', d0, '->', g('Dinheiro'), 'restam', len(g('ItNome')), 'tela', g('Tela'))
+    chama('FingeMouse', RX + E_ * 300, RY + E_ * 240, o=H); yield .2; yield from foto('ve_tudo'); d1, m = g('Dinheiro'), g('Multa'); RY = g('RcY', H); yield from clica(300, 240); diz('vendeu tudo:', d1, '+', m, '->', g('Dinheiro'), 'sobrou', list(g('ItNome')), 'porta-malas', list(g('BauNome'))); yield from foto('ve_vazio'); poe_var('Idioma', 1); yield .4; yield from foto('ve_ingles'); poe_var('Idioma', 0); yield from aperta('Esc'); yield .3; diz('Esc: tela', g('Tela'))
+
+
+def falas13():
+    """voz de quem nao esta em cena: de noite, em loja fechada, ninguem escondido fala, mesmo com o jogador encostando; de dia a conversa so sai de dupla visivel"""
+    yield from comeca(False); MU = todos('/Game/Roubo/BP_Mundo')[0]; chama('PoeChuva', 0.0, o=MU); PE = list(g('Pessoas')); toca = lambda p: g('Voz', p).get_editor_property('sound') is not None; cala = lambda: [g('Voz', p).set_sound(None) for p in PE]; mudo = lambda p: g('Estado', p) == 12 or p.get_editor_property('hidden')
+    chama('PoeHora', 23.0, o=MU); poe_var('Modo', False); cs = [p for p in PE if g('Fixo', p) and g('Fecha', p)]; vai(cs[0].get_actor_location() + unreal.Vector(30000, 0, 0), 9000); yield 8
+    es = [p for p in cs if g('Estado', p) == 12]; diz('atendentes', len(cs), 'escondidos de noite', len(es)); fant = 0; n = 0; cala()
+    for p in es[:14]:
+        vai(p.get_actor_location(), 95); poe_var('Sujo', True); t0 = time.time()
+        while time.time() - t0 < 1.8: J.add_movement_input(p.get_actor_forward_vector(), 1.0); n += 1; fant += any(toca(q) and mudo(q) for q in PE if (q.get_actor_location() - J.get_actor_location()).length() < 1600); yield .1
+        chama('Fala', g('SomMedo', p), o=p); yield 0; fant += toca(p) and g('Estado', p) == 12
+    diz('noite: amostras', n, 'voz de gente escondida', fant); poe_var('Sujo', False); chama('PoeHora', 12.0, o=MU); yield 1; ouviu = tap = 0; visto = set(); cala(); du = [p for p in PE if g('Fixo', p) and not mudo(p) and any(q != p and not mudo(q) and g('Estado', q) in (1, 10) and 0 < (v := q.get_actor_location() - p.get_actor_location()).length() < 230 and p.get_actor_forward_vector().dot(v.normal()) > .4 and q.get_actor_forward_vector().dot(v.normal()) < -.4 for q in PE) and len(g('SonsPapo', p))]; diz('de frente um para o outro, de dia', len(du))
+    for p in du[:12]:
+        q0 = p.get_actor_location(); vai(q0 + p.get_actor_right_vector() * 220 + p.get_actor_forward_vector() * 70, 95); poe_var('ProxPapo', 0.0); poe_var('FalaAte', 0.0); t0 = time.time()
+        while time.time() - t0 < 4:
+            for q in PE:
+                if toca(q) and q not in visto and (q.get_actor_location() - J.get_actor_location()).length() < 1200:
+                    visto.add(q); ouviu += 1; h = unreal.SystemLibrary.line_trace_single(W, q.get_actor_location() + unreal.Vector(0, 0, 160), J.get_actor_location() + unreal.Vector(0, 0, 55), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [J, q], unreal.DrawDebugTrace.NONE, True); tap += h is not None; mudo(q) and diz('  FANTASMA', q.get_actor_label())
+            yield .1
+    diz('dia: falas ouvidas', ouviu, 'atras de parede', tap)
 
 
 def cabeca10():

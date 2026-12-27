@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""ROUBO 3i (rodar.ps1 roubo/3i_extras.py -Editor; depois de 3_becos.py e cidade/3_povoar.py, pode repetir): dois receptadores em cada ilha, os mais longe um do outro, com
-simbolo no mapa; o balconista de cada loja vigia a porta de dentro (Balc); e a vaga na frente da concessionaria para quem compra carro sem ter casa (VagaLoja)."""
+"""ROUBO 3i (rodar.ps1 roubo/3i_extras.py -Editor; depois de 3_becos.py e cidade/3_povoar.py, pode repetir): dois receptadores em cada ilha, os mais longe um do outro, cada um
+na casa dele, longe das lojas (lugares guardados em receptadores.json; apague o arquivo para sortear outros), com simbolo no mapa; o balconista de cada loja vigia a porta de dentro (Balc); e a vaga na frente da concessionaria para quem compra carro sem ter casa (VagaLoja)."""
 import json, math, os, sys, time, unreal
 if not globals().get('_PRONTO'):          # as colisoes do mapa so respondem alguns segundos depois de abrir
     unreal.EditorLoadingAndSavingUtils.load_map('/Game/Mapa/Ilhas'); _t, _arq = time.time(), os.path.abspath(__file__)
@@ -37,54 +37,90 @@ def malha(o, m, x, y, z, giro, nome, pasta, colide=True):
     return a
 
 
-def lojinha():
-    """lojinha do receptador, no canto do beco: x de -8,9 a -4,5, y de 11,62 a 15,4 (eixo da loja da frente). Porta em x = -4,5; balcao de parede a parede; prateleiras atras dele"""
-    sys.path.insert(0, os.path.join(A0, '..', 'mapa')); import malha
-    M = malha.Malha(); x0, x1, y0, y1, h, e = -8.9, -4.5, 11.62, 15.4, 2.75, .15; mx, my = (x0 + x1) / 2, (y0 + y1) / 2; p0 = 12.9
-    M.caixa(mx, my, 0, x1 - x0, y1 - y0, .02, 'madeira_clara'); M.caixa(mx, my, h, x1 - x0 + .3, y1 - y0 + .3, .14, 'telha', fundo=True); M.caixa(mx, my, h - .03, x1 - x0 - .1, y1 - y0 - .1, .03, 'branco', fundo=True)
-    for y in (y0 + e / 2, y1 - e / 2): M.caixa(mx, y, 0, x1 - x0, e, h, 'concreto', fundo=True)
-    M.caixa(x0 + e / 2, my, 0, e, y1 - y0, h, 'concreto', fundo=True)
-    M.caixa(x1 - e / 2, (y0 + p0) / 2, 0, e, p0 - y0, h, 'concreto', fundo=True); M.caixa(x1 - e / 2, (p0 + 1 + y1) / 2, 0, e, y1 - p0 - 1, h, 'concreto', fundo=True); M.caixa(x1 - e / 2, p0 + .5, 2.12, e, 1.0, h - 2.12, 'concreto', fundo=True)
-    M.caixa(x1 + .04, p0 + .5, 2.3, .08, 2.0, .38, 'escuro', fundo=True); M.caixa(x1 + .35, p0 + .5, 2.72, .9, 2.4, .06, 'cont_laranja', fundo=True)
-    M.caixa(-7.0, my, 0, .6, y1 - y0 - 2 * e, .82, 'porta', fundo=True); M.caixa(-7.0, my, .82, .72, y1 - y0 - 2 * e, .05, 'azul_claro', fundo=True)
-    for z in (.45, 1.05, 1.65): M.caixa(-8.55, my, z, .4, 3.2, .04, 'madeira_clara', fundo=True)
-    for y in (my - 1.6, my, my + 1.6): M.caixa(-8.55, y, 0, .4, .05, 2.1, 'escuro', fundo=True)
-    M.caixa(-6.0, my, h - .1, .3, 1.4, .07, 'luz', fundo=True); M.caixa(-5.0, 15.0, 0, .5, .45, .5, 'cobre', fundo=True)
-    malha.salvar(M, PM + 'loja_receptador', lambda n: A('/Game/Mapa/Materiais/MI_' + n), nanite=False)
+def moveis():
+    """balcao e prateleiras da sala do receptador, no eixo da casa (malha.casa_nossa): sala x -6,8 a 2,3 e y -4,8 a 1,1; o balcao deixa passagem para o quarto e a garagem"""
+    sys.path.insert(0, os.path.join(os.path.dirname(A0), 'mapa')); import malha
+    M = malha.Malha(); z = .15
+    M.caixa(-3.85, -1.4, z, 5.7, .6, .82, 'porta', fundo=True); M.caixa(-3.85, -1.4, z + .82, 5.8, .72, .05, 'madeira_clara', fundo=True)
+    for h in (.45, 1.05, 1.65): M.caixa(-3.9, .88, z + h, 5.0, .4, .04, 'madeira_clara', fundo=True)
+    for x in (-6.4, -3.9, -1.4): M.caixa(x, .88, z, .05, .4, 2.1, 'escuro', fundo=True)
+    malha.salvar(M, PM + 'receptador_moveis', lambda n: A('/Game/Mapa/Materiais/MI_' + n), nanite=False)
 
 
-lojinha()
+moveis()
 # ---- tira os receptadores antigos (e o que estava na mesa deles)
 mesas = [a.get_actor_location() for a in T if a.get_actor_label() == 'Mesa do receptador']
 fora = [a for a in T if a.get_actor_label().startswith(('RECEPTADOR', 'Receptador', 'Mesa do receptador')) or str(a.get_folder_path()) == 'Receptadores' or a.actor_has_tag('VagaLoja') or (a.get_actor_label().startswith('Mostruario') and any((a.get_actor_location() - m).length() < 200 for m in mesas))]
 log('tirados', len(fora)); AS.destroy_actors(fora); T = [a for a in AS.get_all_level_actors() if a]
-# ---- em cada ilha, os dois becos mais longe um do outro
 becos = {a.get_actor_label()[5:]: a.get_actor_location().z / 100 for a in T if a.get_actor_label().startswith('Beco ')}
-cand = [(o, becos[o.nome] - l['z']) for l in L['locais'] for o in [Local(l)] if l['tipo'] == 'loja' and o.nome in becos]; novos = []
-for ilha in (lambda x: x < 1200, lambda x: x >= 1200):
-    c = [q for q in cand if ilha(q[0].l['x'])]; par = max(((math.dist((a[0].l['x'], a[0].l['y']), (b[0].l['x'], b[0].l['y'])), i, j) for i, a in enumerate(c) for j, b in enumerate(c) if i < j)); log('ilha com', len(c), 'becos; os dois a', round(par[0]), 'm'); novos += [c[par[1]], c[par[2]]]
-for o, zb in novos:
-    p = 'Receptadores'; c = unreal.SystemLibrary.box_overlap_actors(W, o.v(-6.7, 13.5, zb + 1.3), unreal.Vector(210, 180, 110), [], unreal.Actor, []); log('ja estava ali', [a.get_actor_label() for a in (c or [])])
-    malha(o, A(PM + 'loja_receptador'), 0, 0, zb, 0, 'Lojinha do receptador', p); malha(o, MO('colar'), -6.95, 13.5, zb + .87, 90, 'Mostruario', p, False)
-    for n_, y, z, g, e in (('tv', 12.6, 1.09, -90, 1), ('notebook', 14.3, 1.09, -90, 1), ('mala', 12.4, .49, 90, .6), ('mala', 14.4, .49, 90, .6), ('celular', 13.9, 1.09, 0, 1), ('furadeira', 12.4, 1.69, 90, 1), ('tv', 14.4, 1.69, -90, .7)): q = malha(o, MO(n_), -8.5, y, zb + z, g, 'Mercadoria do receptador', p, False); q.set_actor_scale3d(unreal.Vector(e, e, e))
-    a = poe(AS.spawn_actor_from_class(CO, o.v(-4.58, 12.9, zb + .01), R(o.g + 90), False), 'Porta do receptador', p); c = next(q for q in a.get_components_by_class(unreal.StaticMeshComponent) if q.get_name() == 'Malha'); c.set_static_mesh(A(PM + 'porta_interna'))
-    for k, x in dict(Tipo=2, Nome='Porta', Centro=o.v(-4.58, 13.4, zb + 1.06), SoRoubo=False, Abre=100.0, Alcance=200.0).items(): a.set_editor_property(k, x)
-    a = poe(AS.spawn_actor_from_class(unreal.TextRenderActor, o.v(-4.4, 13.4, zb + 2.49), R(o.g), False), 'Placa do receptador', p); q = a.text_render
-    for k, x in dict(text='BAZAR', world_size=32.0, horizontal_alignment=unreal.HorizTextAligment.EHTA_CENTER, vertical_alignment=unreal.VerticalTextAligment.EVRTA_TEXT_CENTER, text_render_color=unreal.Color(r=255, g=190, b=70, a=255), ld_max_draw_distance=6000.0).items(): q.set_editor_property(k, x)
-    a = poe(AS.spawn_actor_from_class(CO, o.v(-7.0, 13.9, zb + 1), R(o.g), False), 'RECEPTADOR ' + o.nome, p)
-    for k, x in dict(Tipo=5, Nome='RECEPTADOR', Centro=o.v(-6.6, 13.9, zb + 1.2), SoRoubo=False, Loja=3, Alcance=260.0).items(): a.set_editor_property(k, x)
-    a = poe(AS.spawn_actor_from_class(CO, o.v(-6.98, 12.45, zb + .87), R(o.g + 90), False), 'NOTEBOOK DO RECEPTADOR ' + o.nome, p); c = next(q for q in a.get_components_by_class(unreal.StaticMeshComponent) if q.get_name() == 'Malha'); c.set_static_mesh(MO('notebook')); a.set_actor_scale3d(unreal.Vector(1.45, 1.45, 1.45)); c.set_collision_profile_name('NoCollision')
-    for k, x in dict(Tipo=23, Nome='Notebook do receptador', Centro=o.v(-6.6, 12.45, zb + 1.1), SoRoubo=False, Alcance=230.0).items(): a.set_editor_property(k, x)
-    a = poe(AS.spawn_actor_from_class(unreal.SkeletalMeshActor, o.v(-7.85, 13.7, zb + .02), R(o.g - 90), False), 'Receptador', p); c = a.skeletal_mesh_component; c.set_skeletal_mesh_asset(A('/Game/Pessoas/Modelos/SKM_Male_Adult_18')); c.set_editor_property('animation_mode', unreal.AnimationMode.ANIMATION_SINGLE_NODE)
+cand = [(o, becos[o.nome] - l['z']) for l in L['locais'] for o in [Local(l)] if l['tipo'] == 'loja' and o.nome in becos]
+# ---- a casa de cada um: troca uma casa comum, longe das lojas, por uma em que se entra
+SEGS = [(a, b, r['larg'] / 2) for r in L['ruas'] for a, b in zip(r['p'], r['p'][1:])]
+
+
+def dist_rua(p):
+    m = 99
+    for a, b, l in SEGS: dx, dy = b[0] - a[0], b[1] - a[1]; t = max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / max(1e-6, dx * dx + dy * dy))); m = min(m, math.dist(p, (a[0] + dx * t, a[1] + dy * t)) - l)
+    return m
+
+
+def cantos(p, w, d): c, s = math.cos(p['ang']), math.sin(p['ang']); return [(p['x'] + a * c - b * s, p['y'] + a * s + b * c) for a in (-w / 2, 0, w / 2) for b in (-d / 2, 0, d / 2)]
+def no_eixo(p, x, y): c, s = math.cos(p['ang']), math.sin(p['ang']); return (x - p['x']) * c + (y - p['y']) * s, -(x - p['x']) * s + (y - p['y']) * c
+
+
+chave = lambda p: (round((p['x'] - OX) * 100), round((p['y'] - OY) * 100)); por_xy = {(round(a.get_actor_location().x), round(a.get_actor_location().y)): a for a in T if isinstance(a, unreal.StaticMeshActor) and not str(a.get_folder_path()).startswith('Becos')}
+CASAS = json.load(open(os.path.join(A0, 'casas.json'), encoding='utf-8')); ARQ = os.path.join(A0, 'receptadores.json'); COM = [(q['x'], q['y']) for q in L['locais'] if q['tema'] != 'casa'] + [(q['x'], q['y']) for q in L.get('desmanches', [])]
+loja = lambda p: min(math.dist((p['x'], p['y']), q) for q in COM)
+
+
+def serve(p):
+    if p['tipo'] != 'casa_2' or 'nome' in p or chave(p) not in por_xy or min(math.dist((p['x'], p['y']), (q['x'], q['y'])) for q in CASAS) < 45: return False
+    o = Local(dict(p, nome='')); xy = lambda x, y: (p['x'] + x * o.ca - y * o.sa, p['y'] + x * o.sa + y * o.ca)
+    if not 0 < dist_rua(xy(4.7, -8.6)) < 6: return False
+    if any(q is not p and math.dist((p['x'], p['y']), (q['x'], q['y'])) < 26 and any(-7.6 < a < 7.6 and -10 < b < 5.4 for a, b in (no_eixo(p, *c) for c in cantos(q, *L['tam_predios'][q['tipo']]))) for q in L['predios'] + L['locais']): return False
+    ig = [por_xy[chave(p)]]; b = unreal.SystemLibrary.box_trace_single(W, o.v(-3.5, -7.2, 1.6), o.v(-3.5, -9.6, 1.6), unreal.Vector(70, 30, 80), R(o.g), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, ig, unreal.DrawDebugTrace.NONE, True)
+    return b is None
+
+
+if os.path.exists(ARQ): novos = json.load(open(ARQ, encoding='utf-8'))
+else:
+    boas = [p for p in L['predios'] if serve(p)]; novos = []; log('casas que servem', len(boas))
+    for ilha in (lambda x: x < 1200, lambda x: x >= 1200):
+        for lim in (110, 95, 80, 65, 50):
+            c = [p for p in boas if ilha(p['x']) and loja(p) >= lim]; pares = [(math.dist((a['x'], a['y']), (b['x'], b['y'])), i, j) for i, a in enumerate(c) for j, b in enumerate(c) if i < j]
+            if pares and max(pares)[0] > 300: break
+        m_ = max(pares); novos += [c[m_[1]], c[m_[2]]]; log('ilha com', len(c), 'casas a mais de', lim, 'm de loja; as duas a', round(m_[0]), 'm')
+    json.dump(novos, open(ARQ, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+novos = [Local(dict(p, nome='receptador %d' % (i + 1))) for i, p in enumerate(novos)]
+
+
+def coisa(o, tipo, nome, m, x, y, z, giro, centro, esc=1.0, colide=False, rot=None, **k):
+    a = poe(AS.spawn_actor_from_class(CO, o.v(x, y, z), R(o.g + giro), False), rot or nome, 'Receptadores'); c = next(q for q in a.get_components_by_class(unreal.StaticMeshComponent) if q.get_name() == 'Malha'); a.set_actor_scale3d(unreal.Vector(esc, esc, esc))
+    if m: c.set_static_mesh(m)
+    if not colide: c.set_collision_profile_name('NoCollision')
+    for q, w in dict(Tipo=tipo, Nome=nome, Centro=o.v(*centro), SoRoubo=False, **k).items(): a.set_editor_property(q, w)
+
+
+for o in novos:
+    p = 'Receptadores'; k = chave(o.l)
+    if k in por_xy: AS.destroy_actor(por_xy.pop(k))
+    malha(o, A(PM + 'casa'), 0, 0, 0, 0, 'Casa do receptador', p); malha(o, A(PM + 'receptador_moveis'), 0, 0, 0, 0, 'Balcao do receptador', p)
+    coisa(o, 2, 'Porta', A(PM + 'porta_casa'), -4, -4.9, .16, 0, (-3.5, -5.0, 1.2), colide=True, rot='Porta do receptador', Abre=100.0); coisa(o, 2, 'Porta', A(PM + 'porta_garagem'), 2.9, -4.95, .16, 0, (4.7, -5.0, 1.2), colide=True, rot='Garagem do receptador', Abre=-100.0, Alcance=300.0)
+    coisa(o, 5, 'RECEPTADOR', None, -3.4, -1.4, 1.15, 0, (-3.4, -1.7, 1.3), rot='RECEPTADOR ' + o.l['nome'], Loja=3, Alcance=260.0); coisa(o, 23, 'Notebook do receptador', MO('notebook'), -5.7, -1.4, 1.03, 180, (-5.7, -1.7, 1.25), esc=1.45, rot='NOTEBOOK DO RECEPTADOR ' + o.l['nome'], Alcance=230.0)
+    for n_, x, y, z, g, e in (('tv', -5.6, .85, 1.25, 180, 1), ('notebook', -2.2, .85, 1.25, 180, 1), ('mala', -5.8, .85, .65, 0, .6), ('mala', -2.0, .85, .65, 0, .6), ('celular', -3.2, .85, 1.25, 0, 1), ('furadeira', -5.8, .85, 1.85, 0, 1), ('tv', -2.6, .85, 1.85, 180, .7), ('colar', -4.6, -1.4, 1.03, 0, 1), ('tv', 6.2, 4.2, .16, 180, 1), ('mala', 3.2, 4.3, .16, 0, 1), ('mala', 3.3, 3.5, .16, 40, .9)):
+        q = malha(o, MO(n_), x, y, z, g, 'Mercadoria do receptador', p, False); q.set_actor_scale3d(unreal.Vector(e, e, e))
+    for n_, x, y, z, g in (('sofa', .6, -4.1, .16, -90), ('cama', -5.7, 3.2, .16, 0), ('caixa', 5.9, 2.6, .16, 10), ('caixa', 4.9, 4.2, .16, -8)): malha(o, MO(n_), x, y, z, g, 'Movel do receptador', p)
+    a = poe(AS.spawn_actor_from_class(unreal.SkeletalMeshActor, o.v(-3.4, -.55, .17), R(o.g + 180), False), 'Receptador', p); c = a.skeletal_mesh_component; c.set_skeletal_mesh_asset(A('/Game/Pessoas/Modelos/SKM_Male_Adult_18')); c.set_editor_property('animation_mode', unreal.AnimationMode.ANIMATION_SINGLE_NODE)
     c.set_editor_property('animation_data', unreal.SingleAnimationPlayData(A('/Game/Pessoas/Animacoes/A_m_idle_waiting_01'), True, True, 0, 1)); c.set_editor_property('ld_max_draw_distance', 6000.0)
-    lz = poe(AS.spawn_actor_from_class(unreal.PointLight, o.v(-5.9, 13.5, zb + 2.3), R(0), False), 'Luz do receptador', p); q = lz.point_light_component; q.set_mobility(unreal.ComponentMobility.MOVABLE)
-    for k, x in dict(intensity_units=unreal.LightUnits.CANDELAS, intensity=9.0, attenuation_radius=520.0, cast_shadows=False, max_draw_distance=5000.0, max_distance_fade_range=1000.0, light_color=unreal.Color(r=255, g=200, b=130, a=255)).items(): q.set_editor_property(k, x)
-    log('receptador', o.nome, round(o.l['x']), round(o.l['y']))
+    for x, y in ((-2.3, -1.9), (-2.3, 3.1), (4.7, 0)):
+        q = poe(AS.spawn_actor_from_class(unreal.PointLight, o.v(x, y, 2.75), R(0), False), 'Luz do receptador', p).point_light_component; q.set_mobility(unreal.ComponentMobility.MOVABLE)
+        for k, v in dict(intensity_units=unreal.LightUnits.CANDELAS, intensity=15.0, attenuation_radius=800.0, cast_shadows=False, max_draw_distance=4000.0, max_distance_fade_range=800.0, light_color=unreal.Color(r=255, g=232, b=200, a=255)).items(): q.set_editor_property(k, v)
+    log(o.l['nome'], o.l['bairro'], round(o.l['x']), round(o.l['y']), 'loja mais perto a', round(loja(o.l)), 'm')
 # ---- mapa: simbolo dos receptadores e o nome da casa que agora se compra
 m = next(a for a in T if a.get_actor_label() == 'Mundo'); q = {k: list(m.get_editor_property(k)) for k in ('Lugar', 'LugarPos', 'LugarTipo', 'LugarVal', 'LugarVolta')}
 f = [i for i, t in enumerate(q['LugarTipo']) if t != 7]; q = {k: [v[i] for i in f] for k, v in q.items()}
 q['Lugar'] = ['Casa dos Pinheiros' if str(n).startswith('MINHA CASA') else str(n) for n in q['Lugar']]
-for o, zb in novos: [q[k].append(x) for k, x in dict(Lugar='Receptador', LugarPos=o.v(-5.0, 13.5, 0), LugarTipo=7, LugarVal=0, LugarVolta=0.0).items()]
+for o in novos: [q[k].append(x) for k, x in dict(Lugar='Receptador', LugarPos=o.v(-3.5, -7.5, 0), LugarTipo=7, LugarVal=0, LugarVolta=0.0).items()]
 for k, v in q.items(): m.set_editor_property(k, v)
 log('lugares no mapa', len(q['Lugar']), q['Lugar'][2], q['Lugar'][-4:])
 # ---- balconista mais perto da porta de dentro

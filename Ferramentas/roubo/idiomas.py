@@ -3,6 +3,14 @@
 Frase nova no jogo: acrescente aqui e rode 2_blueprints.py com $env:SO='hud'. Espacos nas pontas contam (use _ no lugar deles).
 As falas gravadas ficam em sons/1_vozes.py."""
 T = '''
+Vender tudo da mochila|Sell everything in the backpack|Vender todo lo de la mochila
+MERCADO NEGRO|BLACK MARKET|MERCADO NEGRO
+VENDAS|SALES|VENTAS
+VENDER___R$_|SELL___R$_|VENDER___R$_
+Vendido: R$_|Sold: R$_|Vendido: R$_
+Clique nas coisas para escolher o que vender|Click items to choose what to sell|Haz clic en las cosas para elegir qué vender
+Você não trouxe nada na mochila para vender|You brought nothing in your backpack to sell|No trajiste nada en la mochila para vender
+ESC ou botão direito: volta|ESC or right click: back|ESC o clic derecho: volver
 Falar com o agente|Talk to the officer|Hablar con el agente
 DELEGACIA DE POLÍCIA|POLICE STATION|COMISARÍA
 Pagar a multa   R$_|Pay the fine   R$_|Pagar la multa   R$_
@@ -201,7 +209,6 @@ PAUSA|PAUSED|PAUSA
 Salvar jogo|Save game|Guardar partida
 Salvar e ir para a tela inicial|Save and go to the title screen|Guardar e ir a la pantalla inicial
 BOLSO DA VÍTIMA|VICTIM'S POCKETS|BOLSILLO DE LA VÍCTIMA
-Vender tudo da mochila e do porta-malas___R$_|Sell everything in backpack and trunk___R$_|Vender todo de la mochila y el maletero___R$_
 Ferramentas e brocas|Tools and drills|Herramientas y brocas
 Armas, munição e colete|Weapons, ammo and vest|Armas, munición y chaleco
 Livros e bancada|Books and workbench|Libros y banco de trabajo

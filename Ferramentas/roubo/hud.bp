@@ -93,6 +93,15 @@ fn Fios ()
 fn Inicio (tela:int)
 fn Botao (t:string x:float y:float w:float on:bool)
 fn Loja ()
+;; tela do receptador: pecas de T_Recept (roubo/recept_tela.py). RcL = fileiras de 9 quadrados; RcS = coisa debaixo do mouse
+var RcX float
+var RcY float
+var RcG float
+var RcL int
+var RcS int
+fn Recept ()
+fn Peca (u:float v:float x:float y:float w:float h:float hh:float)
+fn SobreR (x:float y:float w:float h:float) -> sim:bool
 fn Inventario ()
 fn CaixaEq (n:int ic:int t:string sub:string x:float y:float on:bool)
 fn Ic (k:int x:float y:float t:float)
@@ -177,7 +186,7 @@ var MiR float = 11000
   (bind tela (@BP_Ladrao.Tela G.J))
   (bind bolso (or (== tela 4) (== tela 5)))
   (S.Clicou false)
-  (if bolso (!Loja) (else (!Inicio tela))))
+  (if (and (== tela 5) (== (@BP_Ladrao.Loja G.J) 3)) (!Recept) (elif bolso (!Loja) (else (!Inicio tela)))))
 
 ;; tela inicial, ajustes, pausa e creditos no estilo da arte: cena viva, titulo dourado, botoes com borda (materiais em menu/ue_2_menu.py)
 (fn Inicio (tela)
@@ -213,6 +222,59 @@ var MiR float = 11000
   (if on (HUD|DrawTexture :Texture {obj:/Game/Roubo/Menu/T_MenuBotaoOn} :ScreenX x :ScreenY y :ScreenW w :ScreenH (* G.E 70.0) :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
     (else (HUD|DrawTexture :Texture {obj:/Game/Roubo/Menu/T_MenuBotao} :ScreenX x :ScreenY y :ScreenW w :ScreenH (* G.E 70.0) :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")))
   (!Texto t (+ x (* G.E 30.0)) (+ y (* G.E 14.0)) 1.75 false (select on "(R=1.0,G=0.86,B=0.6,A=1.0)" "(R=0.85,G=0.88,B=0.92,A=1.0)")))
+
+;; receptador: compra so o que esta na mochila. Clica nas coisas para escolher e em VENDER, ou no cartao para vender tudo
+(fn Recept ()
+  (bind e G.E)
+  (bind n ($len (@BP_Ladrao.ItNome G.J)))
+  (S.RcL (Math|Integer|Max(Integer) 2 (Math|Integer|Min(Integer) 5 (/ (+ n 8) 9))))
+  (S.RcG (* 78.75 ($f G.RcL)))
+  (S.RcX (- (/ G.X 2.0) (* e 380.0))) (S.RcY (- (/ G.Y 2.0) (* e (/ (+ 498.0 G.RcG) 2.0))))
+  (!Peca 0.0 0.0 0.0 0.0 760.0 320.0 320.0)
+  (!Peca 0.0 648.0 0.0 320.0 760.0 8.0 G.RcG)
+  (!Peca 0.0 672.0 0.0 (+ 320.0 G.RcG) 760.0 178.0 178.0)
+  (!Texto (@BP_Ladrao.Titulo G.J) (+ G.RcX (* e 110.0)) (+ G.RcY (* e 20.0)) 2.1 false "(R=1.0,G=1.0,B=1.0,A=1.0)")
+  (!Texto "Dealer / Fence" (+ G.RcX (* e 111.0)) (+ G.RcY (* e 64.0)) 1.1 false "(R=0.45,G=0.48,B=0.54,A=1.0)")
+  (!Texto "MERCADO NEGRO" (+ G.RcX (* e 111.0)) (+ G.RcY (* e 149.0)) 0.95 true "(R=0.8,G=0.82,B=0.86,A=1.0)")
+  (!Texto "VENDAS" (+ G.RcX (* e 250.0)) (+ G.RcY (* e 149.0)) 0.95 false "(R=1.0,G=0.42,B=0.05,A=1.0)")
+  ;; vender tudo
+  (bind sc (!SobreR 30.0 196.0 700.0 96.0))
+  (!Peca 0.0 (select sc 1276.0 1036.0) 20.0 186.0 720.0 116.0 116.0)
+  (!Texto "Vender tudo da mochila" (+ G.RcX (* e 54.0)) (+ G.RcY (* e 209.0)) 1.4 false "(R=1.0,G=1.0,B=1.0,A=1.0)")
+  (!Texto (cat "Mochila " (num (@BP_Ladrao.Usado G.J)) "/" (num (@BP_Ladrao.Mochila G.J))) (+ G.RcX (* e 82.0)) (+ G.RcY (* e 250.0)) 1.05 false "(R=0.45,G=0.48,B=0.54,A=1.0)")
+  (!Texto (cat "R$ " (num (@BP_Ladrao.Multa G.J))) (+ G.RcX (* e 654.0)) (+ G.RcY (* e 232.0)) 1.3 true "(R=1.0,G=1.0,B=1.0,A=1.0)")
+  (if (and sc (and (@BP_Ladrao.aTiro G.J) (not G.Clicou))) (S.Clicou true) (@BP_Ladrao!Clica G.J 0))
+  ;; as coisas roubadas, uma em cada quadrado
+  (S.RcS -1)
+  (for k (range (* G.RcL 9))
+    (S.AX (+ 30.0 (* 78.75 ($f (% k 9))))) (S.AY (+ 322.0 (* 78.75 ($f (/ k 9)))))
+    (S.TemMat (and (< k ($len (@BP_Ladrao.ItNome G.J))) (!SobreR G.AX G.AY 70.0 70.0)))
+    (if G.TemMat (S.RcS k))
+    (S.BarY 0.0) (if (< k ($len (@BP_Ladrao.VSel G.J))) (if ($get (@BP_Ladrao.VSel G.J) k) (S.BarY 320.0)))
+    (!Peca 1540.0 (select (> G.BarY 0.0) 320.0 (select G.TemMat 160.0 0.0)) (- G.AX 3.0) (- G.AY 3.0) 76.0 76.0 76.0)
+    (if (< k ($len (@BP_Ladrao.ItNome G.J)))
+      (S.ArrR (+ k (- ($len (@BP_Ladrao.GrTam G.J)) ($len (@BP_Ladrao.ItNome G.J)))))
+      (S.LW (select (>= G.ArrR 0) ($get (@BP_Ladrao.GrTam G.J) (Math|Integer|Max(Integer) G.ArrR 0)) 1))
+      (!Foto ($get (@BP_Ladrao.ItNome G.J) k) 100 (+ G.RcX (* e (+ G.AX 8.0))) (+ G.RcY (* e (+ G.AY (select (== G.LW 3) 17.0 (select (== G.LW 2) 12.0 2.0))))) (* e 54.0) G.LW)
+      (!Texto (num ($get (@BP_Ladrao.ItValor G.J) k)) (+ G.RcX (* e (+ G.AX 35.0))) (+ G.RcY (* e (+ G.AY 50.0))) 0.68 true "(R=1.0,G=0.86,B=0.6,A=1.0)")))
+  (if (>= G.RcS 0)
+    (!Texto ($get (@BP_Ladrao.ItNome G.J) G.RcS) (+ G.RcX (* e 32.0)) (+ G.RcY (* e (+ 328.0 G.RcG))) 1.1 false "(R=1.0,G=1.0,B=1.0,A=1.0)")
+    (!Texto (cat "R$ " (num ($get (@BP_Ladrao.ItValor G.J) G.RcS))) (+ G.RcX (* e 670.0)) (+ G.RcY (* e (+ 328.0 G.RcG))) 1.1 true "(R=1.0,G=0.7,B=0.25,A=1.0)")
+    (if (and (@BP_Ladrao.aTiro G.J) (not G.Clicou)) (S.Clicou true) (@BP_Ladrao!Clica G.J (+ 100 G.RcS)))
+    (else (!Texto (select (> ($len (@BP_Ladrao.ItNome G.J)) 0) "Clique nas coisas para escolher o que vender" "Você não trouxe nada na mochila para vender") (+ G.RcX (* e 380.0)) (+ G.RcY (* e (+ 328.0 G.RcG))) 1.05 true "(R=0.45,G=0.48,B=0.54,A=1.0)")))
+  ;; botao de baixo
+  (bind sb (!SobreR 30.0 (+ 380.0 G.RcG) 700.0 62.0))
+  (!Peca 0.0 (select (> (@BP_Ladrao.VSoma G.J) 0) 1516.0 1688.0) 20.0 (+ 370.0 G.RcG) 720.0 82.0 82.0)
+  (if (and sb (> (@BP_Ladrao.VSoma G.J) 0)) (!Bloco (+ G.RcX (* e 34.0)) (+ G.RcY (* e (+ 384.0 G.RcG))) (* e 692.0) (* e 54.0) "(R=1.0,G=0.8,B=0.4,A=0.22)"))
+  (!Texto (cat "VENDER   R$ " (num (@BP_Ladrao.VSoma G.J))) (+ G.RcX (* e 380.0)) (+ G.RcY (* e (+ 397.0 G.RcG))) 1.55 true (select (> (@BP_Ladrao.VSoma G.J) 0) "(R=1.0,G=1.0,B=1.0,A=1.0)" "(R=0.45,G=0.48,B=0.54,A=1.0)"))
+  (if (and sb (and (@BP_Ladrao.aTiro G.J) (not G.Clicou))) (S.Clicou true) (@BP_Ladrao!Clica G.J 1))
+  (!Texto "ESC ou botão direito: volta" (+ G.RcX (* e 380.0)) (+ G.RcY (* e (+ 456.0 G.RcG))) 0.95 true "(R=0.45,G=0.48,B=0.54,A=1.0)"))
+
+;; pedaco de T_Recept (u v em pontos; w h em unidades, o desenho esta em dobro) em x y do painel; hh = altura na tela
+(fn Peca (u v x y w h hh)
+  (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Recept.T_Recept" :ScreenX (+ G.RcX (* G.E x)) :ScreenY (+ G.RcY (* G.E y)) :ScreenW (* G.E w) :ScreenH (* G.E hh) :TextureU (/ u 2048.0) :TextureV (/ v 2048.0) :TextureUWidth (/ w 1024.0) :TextureVHeight (/ h 1024.0) :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)"))
+(fn SobreR (x y w h)
+  (return (and (and (> G.MX (+ G.RcX (* G.E x))) (< G.MX (+ G.RcX (* G.E (+ x w))))) (and (> G.MY (+ G.RcY (* G.E y))) (< G.MY (+ G.RcY (* G.E (+ y h))))))))
 
 ;; bolso da vitima e lojas
 (fn Loja ()
