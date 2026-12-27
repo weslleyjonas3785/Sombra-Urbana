@@ -41,11 +41,15 @@ def modelos():
     lad = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'ladrao.json'))); malha(m['Costas'], '/Game/Roubo/Modelos/SM_mochila_p', lad['costas']); malha(m['ColeteM'], '/Game/Roubo/Modelos/SM_colete_corpo', lad['costas'], False); malha(m['Alicate'], lad['alicate']['malha'], lad['alicate'], False); malha(m['MalhaArma'], enc['pistola']['malha'], enc['pistola'], False)
     luz(m['Clarao'], (255, 190, 90), 40.0, 900.0); poe(m['Clarao'], relative_location=V(30, 0, 8)); poe(m['SomAcao'], auto_activate=False); poe(m['SomCidade'], auto_activate=False, volume_multiplier=1.0); malha(m['NaMao'], '/Game/Modelos/caixa/SM_caixa', None, False)
     malha(m['Algemas'], '/Game/Roubo/Modelos/SM_algemas_m', None, False)
+    ct = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'cartucho.json'))); malha(m['Cartucho'], '/Engine/BasicShapes/Cylinder', None, False); poe(m['Cartucho'], relative_location=V(*ct['pos']), relative_rotation=giro(ct), relative_scale3d=V(.021, .021, .066)); m['Cartucho'].set_material(0, E.load_asset('/Game/Modelos/Base/MI_Cartucho'))
     m = bps['policial'].modelo
     malha(m['Pistola'], enc['pistola']['malha'], enc['pistola']); luz(m['Clarao'], (255, 190, 90), 40.0, 900.0); poe(m['Voz'], auto_activate=False)
     m = bps['pessoa'].modelo; poe(m['Voz'], auto_activate=False, relative_location=V(0, 0, 160)); malha(m['Guarda'], None, None, False); malha(m['Algemas'], None, None, False); malha(m['Fone'], '/Game/Modelos/celular/SM_celular', None, False); poe(m['Guarda'], ld_max_draw_distance=9000.0)
     poe(bps['assalto'].modelo['Som'], auto_activate=False)
     m = bps['viatura'].modelo; touca(m['Touca'])
+    for i in range(4): malha(m['Porta%d' % (i + 1)], None, None, False)
+    for n in ('Mala1', 'Mala2'): malha(m[n], None, None, False)
+    malha(m['Faisca'], '/Game/Roubo/Modelos/SM_fagulha', None, False); poe(m['Faisca'], cast_shadow=False, ld_max_draw_distance=9000.0); luz(m['FaLuz'], (255, 170, 70), 25.0, 450.0)
     for n in ('Motorista', 'Carona'):
         poe(m[n], relative_rotation=R(0, 0, -90), animation_mode=unreal.AnimationMode.ANIMATION_SINGLE_NODE, ld_max_draw_distance=4500.0, visibility_based_anim_tick_option=unreal.VisibilityBasedAnimTickOption.ONLY_TICK_POSE_WHEN_RENDERED, enable_update_rate_optimizations=True, cast_shadow=False); m[n].set_collision_profile_name('NoCollision')
     poe(m['Motor'], auto_activate=False, volume_multiplier=1.0); m['Motor'].set_sound(E.load_asset('/Game/Roubo/Sons/motor_loop')); poe(m['Sirene'], auto_activate=False); m['Sirene'].set_sound(E.load_asset('/Game/Roubo/Sons/sirene_loop'))

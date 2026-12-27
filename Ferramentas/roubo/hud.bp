@@ -47,6 +47,7 @@ var CaI int
 var TrT string
 var MatMenu MaterialInstanceDynamic
 var MBarras MaterialInstanceDynamic[]
+var SetaG float
 var TemMat bool
 var TrK int
 var Vermelhas bool[] = %VERM%
@@ -105,6 +106,7 @@ fn Lugares (x0:float y0:float w:float a:float)
 fn Corpo ()
 fn Barra4 (ic:int v:float linha:float cor:LinearColor)
 fn Mini ()
+fn Seta (x:float y:float t:float)
 fn Ponto (p:Vector cor:LinearColor t:float preso:bool)
 fn Assalto ()
 fn Conta (s:float) -> t:string
@@ -450,10 +452,10 @@ var MiR float = 11000
 (fn Preso ()
   (bind m (@BP_Ladrao.Motivo G.J))
   (!Bloco 0.0 0.0 G.X G.Y "(R=0.0,G=0.0,B=0.0,A=1.0)")
-  (!Texto (select (== m 1) "VOCÊ FOI PRESO" (select (== m 2) "VOCÊ FOI BALEADO" (select (== m 3) "VOCÊ SE AFOGOU" (select (== m 4) "VOCÊ FOI ATROPELADO" "VOCÊ EXPLODIU")))) (/ G.X 2.0) (- (/ G.Y 2.0) (* G.E 90.0)) 4.0 true "(R=0.9,G=0.05,B=0.04,A=1.0)")
+  (!Texto (select (== m 1) "VOCÊ FOI PRESO" (select (== m 2) "VOCÊ FOI BALEADO" (select (== m 3) "VOCÊ SE AFOGOU" (select (== m 4) "VOCÊ FOI ATROPELADO" (select (== m 7) "VOCÊ MORREU NA BATIDA" (select (== m 6) "VOCÊ CAIU DO CARRO" "VOCÊ EXPLODIU")))))) (/ G.X 2.0) (- (/ G.Y 2.0) (* G.E 90.0)) 4.0 true "(R=0.9,G=0.05,B=0.04,A=1.0)")
   (!Texto (cat (select (== m 1) "Multa: R$ " (select (== m 2) "Hospital e multa: R$ " "Hospital: R$ ")) (num (@BP_Ladrao.Multa G.J))) (/ G.X 2.0) (+ (/ G.Y 2.0) (* G.E 20.0)) 1.6 true "(R=1.0,G=1.0,B=1.0,A=1.0)")
   (if (== m 1) (!Texto (select (@BP_Ladrao.Resistiu G.J) "Você resistiu: multa maior" "Você se rendeu: multa menor") (/ G.X 2.0) (+ (/ G.Y 2.0) (* G.E 65.0)) 1.2 true "(R=0.7,G=0.7,B=0.7,A=1.0)"))
-  (if (and (== m 1) (@BP_Ladrao.Revista G.J)) (!Texto "Seu carro foi apreendido. Retire no serviço de reboque, ao lado da delegacia" (/ G.X 2.0) (+ (/ G.Y 2.0) (* G.E 110.0)) 1.25 true "(R=1.0,G=0.75,B=0.2,A=1.0)")))
+  (if (> (@BP_Ladrao.Levou G.J) 0) (!Texto (select (== (@BP_Ladrao.Levou G.J) 1) "Seu carro foi apreendido. Retire no serviço de reboque, ao lado da delegacia" "O carro era roubado: a polícia devolveu ao dono, e o que estava dentro foi confiscado") (/ G.X 2.0) (+ (/ G.Y 2.0) (* G.E 110.0)) 1.25 true "(R=1.0,G=0.75,B=0.2,A=1.0)")))
 
 ;; roda de itens com o meio em cx cy e largura d; sel: casa acesa (0 nenhuma). Desenho em roubo/roda.py
 (fn RodaIt (cx cy d sel)
@@ -570,10 +572,6 @@ var MiR float = 11000
   (bind loc (Transformation|GetActorLocation G.J))
   (bind px (+ x0 (* w (/ (+ (.x loc) %OX%) %LX%))))
   (bind py (+ y0 (* a (/ (+ (.y loc) %OY%) %LY%))))
-  (bind ls (Math|Vector|GetForwardVector (Pawn|GetControlRotation G.PC)))
-  (HUD|DrawLine :StartScreenX px :StartScreenY py :EndScreenX (+ px (* (.x ls) (* G.E 34.0))) :EndScreenY (+ py (* (.y ls) (* G.E 34.0))) :LineColor "(R=1.0,G=0.1,B=0.1,A=1.0)" :LineThickness (* G.E 5.0))
-  (!Bloco (- px (* G.E 11.0)) (- py (* G.E 11.0)) (* G.E 22.0) (* G.E 22.0) "(R=1.0,G=1.0,B=1.0,A=1.0)")
-  (!Bloco (- px (* G.E 8.0)) (- py (* G.E 8.0)) (* G.E 16.0) (* G.E 16.0) "(R=1.0,G=0.05,B=0.05,A=1.0)")
   (if (@BP_Ladrao.TemMarca G.J)
     (bind mm (@BP_Ladrao.Marca G.J))
     (bind qx (+ x0 (* w (/ (+ (.x mm) %OX%) %LX%))))
@@ -591,6 +589,7 @@ var MiR float = 11000
       (Audio|PlaySound2D {som:bip})
       (S.Clique 0.0)
       (else (S.Clique agora))))
+  (!Seta px py (* G.E 52.0))
   (!Texto "Dois cliques: marcar      Botão direito na marca: apagar      M: fechar" (/ G.X 2.0) (- G.Y (* G.E 46.0)) 1.15 true "(R=1.0,G=1.0,B=1.0,A=1.0)"))
 
 ;; cada lugar e um ponto; com a seta em cima aparece o nome e quanto pode render
@@ -697,13 +696,16 @@ var MiR float = 11000
   (if (@BP_Ladrao.TemMarca G.J) (!Ponto (@BP_Ladrao.Marca G.J) "(R=1.0,G=0.78,B=0.0,A=1.0)" 12.0 true))
   (bind cx (+ G.MiX (/ G.MiT 2.0)))
   (bind cy (+ G.MiY (/ G.MiT 2.0)))
-  (bind ls (Math|Vector|GetForwardVector (Pawn|GetControlRotation G.PC)))
-  (HUD|DrawLine :StartScreenX cx :StartScreenY cy :EndScreenX (+ cx (* (.x ls) (* e 20.0))) :EndScreenY (+ cy (* (.y ls) (* e 20.0))) :LineColor "(R=1.0,G=1.0,B=1.0,A=1.0)" :LineThickness (* e 4.0))
-  (!Bloco (- cx (* e 7.0)) (- cy (* e 7.0)) (* e 14.0) (* e 14.0) "(R=1.0,G=1.0,B=1.0,A=1.0)")
-  (!Bloco (- cx (* e 5.0)) (- cy (* e 5.0)) (* e 10.0) (* e 10.0) "(R=1.0,G=0.42,B=0.02,A=1.0)")
+  (!Seta cx cy (* e 46.0))
   (if (> (@BP_Ladrao.BuscaAte G.J) ag)
     (!Bloco G.MiX G.MiY G.MiT (* e 30.0) "(R=0.5,G=0.02,B=0.02,A=0.85)")
     (!Texto (cat "Polícia procurando " (!Conta (- (@BP_Ladrao.BuscaAte G.J) ag))) cx (+ G.MiY (* e 4.0)) 1.0 true "(R=1.0,G=1.0,B=1.0,A=1.0)")))
+
+;; seta de GPS: o lugar do jogador e para onde ele (ou o carro que dirige) esta virado. Desenho em roubo/seta.py
+(fn Seta (x y t)
+  (S.SetaG (.yaw (Transformation|GetActorRotation G.J)))
+  (if (@BP_Ladrao.Dirigindo G.J) (S.SetaG (.yaw (Transformation|GetActorRotation (@BP_Ladrao.Carro G.J)))))
+  (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Seta.T_Seta" :ScreenX (- x (/ t 2.0)) :ScreenY (- y (/ t 2.0)) :ScreenW t :ScreenH t :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)" :Rotation G.SetaG :RotPivot "(X=0.5,Y=0.5)"))
 
 ;; ponto do mundo no minimapa; preso = fica na borda quando esta longe
 (fn Ponto (p cor t preso)

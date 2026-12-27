@@ -85,7 +85,8 @@ def queda(nome, partes, fim=True):
     lev = fonte('Levanta_Costas_RB'); pf = corpo_de(lev.pose(6.4))['Bip01-Pelvis'][0]; deita = corpo_de(lev.pose(1.4))['Bip01-Pelvis'][0]; X0 = (deita[0] - pf[0], deita[1] - pf[1])
     def junta(k, u):      # pose no espaco do corpo, com o quadril no lugar
         n, a, b, d, e = partes[k]; F = fonte(n); p = dict(F.pose(a + (b - a) * u / d)); t, q = corpo_de(p)['Bip01-Pelvis']
-        if n.startswith('Levanta'): t = (t[0] - pf[0] + pe0[0], t[1] - pf[1] + pe0[1], t[2])
+        if n == 'U_pula_carro': x = u / d; t = (pe0[0], pe0[1], 82 - 30 * x + 32 * math.sin(math.pi * min(1, x)))      # sai da altura do banco e cai
+        elif n.startswith('Levanta'): t = (t[0] - pf[0] + pe0[0], t[1] - pf[1] + pe0[1], t[2])
         else: t = (pe0[0], pe0[1], t[2])
         p['Bip01'] = bip; p['Bip01-Pelvis'] = (gv(inv(bip[1]), men(t, bip[0])), mul(inv(bip[1]), q)); return p
     for k, (n, a, b, d, e) in enumerate(partes):
@@ -95,6 +96,36 @@ def queda(nome, partes, fim=True):
             if e and u < e: p = mistura(junta(k - 1, partes[k - 1][3] + u), p, suav(u / e))
             fr.append(p)
     fr.append(junta(len(partes) - 1, partes[-1][3])); grava(nome, no_chao(nome, fr))
+
+
+# pular do carro andando: animacoes do usuario (Jumping Out Of A Plane = pula; Soccer Tackle = no chao e levanta) com o rolar no meio. 3,2 s: igual a PulaCarro em roubo/jogador.bp
+PULA = [('U_pula_carro', .8, 1.42, .5, 0), ('RM_Roll_front_RB', .12, .95, .62, .16), ('RM_Roll_front_RB', .25, .74, .42, .14), ('U_carrinho_levanta', .92, 2.27, 1.4, .24), ('A_MM_Idle_RB', 0, .3, .3, .28)]
+
+
+def parte_f():
+    """pulo do carro e andar ferido (fab_do_usuario/andar_ferido.fbx, menos de 30% de vida): BS_Ferido_RB e ABP_Ferido_RB sao copias das tabelas de andar sem arma"""
+    queda('A6_pula_carro', PULA); queda('A6_pula_carro_morre', PULA[:3] + [('Levanta_Costas_RB', 1.4, 2.0, .8, .28)])
+    F = fonte('U_andar_ferido'); alt = lambda f: (lambda c: max(c['Bip01-L-Foot'][0][2], c['Bip01-R-Foot'][0][2]))(corpo_de(F.quadro(f))); grava('A6_ferido_anda', [F.quadro(f) for f in range(F.n + 1)]); p = F.quadro(min(range(F.n), key=alt)); fr = []
+    for i in range(76): g = math.radians(2.6 * math.sin(2 * math.pi * i / 75)) / 2; q = dict(p); t, r = q['Bip01-Spine2']; q['Bip01-Spine2'] = (t, mul(r, (0, 0, math.sin(g), math.cos(g)))); fr.append(q)
+    grava('A6_ferido', fr); R0 = '/Game/Roubo/Anim/'
+    for a, b in (('BS_Idle_Walk_Run_RB', 'BS_Ferido_RB'), ('ABP_Unarmed_RB', 'ABP_Ferido_RB')):
+        if E.does_asset_exist(R0 + b): E.delete_asset(R0 + b)
+        E.duplicate_asset(R0 + a, R0 + b)
+    bs = E.load_asset(R0 + 'BS_Ferido_RB'); L = []; v = VEL['U_andar_ferido'][0]
+    for x in (-180, 0, 180):
+        for y in (0, 135, 600): q = unreal.BlendSample(); q.set_editor_property('animation', E.load_asset(D6 + ('/A6_ferido_anda' if y else '/A6_ferido'))); q.set_editor_property('sample_value', unreal.Vector(x, y, 0)); q.set_editor_property('rate_scale', round(min(y, 200) / v, 3) if y else 1.0); L.append(q)
+    bs.set_editor_property('sample_data', L); E.save_loaded_asset(bs, False); bp = E.load_asset(R0 + 'ABP_Ferido_RB'); tr = []
+    for cl, k, de in ((unreal.AnimGraphNode_BlendSpacePlayer, 'blend_space', 'BS_Idle_Walk_Run_RB'), (unreal.AnimGraphNode_SequencePlayer, 'sequence', 'A_MM_Idle_RB')):
+        for q in unreal.ObjectIterator(cl):
+            if not q.get_path_name().startswith(R0 + 'ABP_Ferido_RB.'): continue
+            n = q.get_editor_property('node'); a = n.get_editor_property(k)
+            if a and a.get_name() == de: n.set_editor_property(k, bs if k == 'blend_space' else E.load_asset(D6 + '/A6_ferido')); q.set_editor_property('node', n); tr.append(de)
+    unreal.BlueprintEditorLibrary.compile_blueprint(bp); E.save_loaded_asset(bp, False); log('ferido troca', tr); recalcula(('BS_Ferido_RB',))
+
+
+def recalcula(nomes):      # obriga a Unreal a refazer os triangulos da tabela ao abrir; depois rode com PARTE=c
+    import struct; marca = struct.pack('<4I', 0x697DD581, 0xE64F41AB, 0xAA4A51EC, 0xBEB7B628); pasta = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir())
+    for n in nomes: p = pasta + 'Roubo/Anim/' + n + '.uasset'; b = bytearray(open(p, 'rb').read()); i = b.find(marca); assert i > 0; b[i + 16:i + 20] = struct.pack('<i', 47); open(p, 'wb').write(b)
 
 
 def agachado():      # andar: captura do usuario; parado: o momento dela com os dois pes no chao, respirando
@@ -131,7 +162,7 @@ def parte_a():
     log('corpo', corpo.skeleton.get_path_name())
 
 
-TAB = ('BS_Idle_Walk_Run_RB', 'BS_Pistola_RB', 'BS_Fuzil_RB')
+TAB = ('BS_Idle_Walk_Run_RB', 'BS_Pistola_RB', 'BS_Fuzil_RB', 'BS_Ferido_RB')
 
 
 def parte_m():
@@ -164,9 +195,7 @@ def parte_b():
             tr.append(nome + ('->' + novo if novo else ''))
             if novo: k.set_editor_property('sequence', E.load_asset(D6 + '/' + novo)); q.set_editor_property('node', k)
         unreal.BlueprintEditorLibrary.compile_blueprint(bp); E.save_loaded_asset(bp, False); log(abp, tr)
-    import struct; marca = struct.pack('<4I', 0x697DD581, 0xE64F41AB, 0xAA4A51EC, 0xBEB7B628); pasta = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir())
-    for n in TAB:      # igual ao ue_9: obriga a recalcular os triangulos ao abrir
-        p = pasta + 'Roubo/Anim/' + n + '.uasset'; b = bytearray(open(p, 'rb').read()); i = b.find(marca); assert i > 0; b[i + 16:i + 20] = struct.pack('<i', 47); open(p, 'wb').write(b)
+    recalcula(TAB[:3])
 
 
 def desenha():
@@ -199,7 +228,15 @@ def mede_pulo():      # pulo que o usuario mandou (fab_do_usuario/pular.fbx): al
     for f in range(0, F.n + 1, 2): c = corpo_de(F.quadro(f)); log('  %.2f' % (f * F.seg / F.n), 'quadril', [round(v) for v in c['Bip01-Pelvis'][0]], 'pes', [round(c['Bip01-%s-%s' % (l, o)][0][2]) for l in 'LR' for o in ('Foot', 'Toe0')], 'cabeca', round(c['Bip01-Head'][0][2]))
 
 
+def mede_nova():      # animacoes novas do usuario: lugar do quadril, da cabeca, das maos e dos pes a cada 0,1 s
+    for n in ('U_pula_carro', 'U_carrinho_levanta', 'U_andar_ferido'):
+        F = fonte(n); log(n, round(F.seg, 2), F.n, VEL.get(n))
+        for k in range(0, int(F.seg * 10) + 1, 1 if F.seg < 3 else 2): c = corpo_de(F.pose(k / 10)); log('  %.1f' % (k / 10), 'quadril', [round(v) for v in c['Bip01-Pelvis'][0]], 'cabeca', [round(v) for v in c['Bip01-Head'][0]], 'pes', [[round(v) for v in c['Bip01-%s-Foot' % l][0]] for l in 'LR'], 'maos', [round(c['Bip01-%s-Hand' % l][0][2]) for l in 'LR'])
+
+
 try:
+    if 'n' in PARTE: mede_nova()
+    if 'f' in PARTE: parte_f()
     if 'j' in PARTE: mede_pulo()
     if 'p' in PARTE: pulo()
     if 'k' in PARTE: mede_carro()

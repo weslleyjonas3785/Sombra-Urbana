@@ -112,6 +112,7 @@ fn Sumir ()
 fn Acorda ()
 fn Abriga ()
 fn VoltaCalcada ()
+fn Esquece ()
 fn Atropelado (c:BP_Carro vel:float)
 fn Nasce (onde:Vector)
 fn Papo ()
@@ -425,6 +426,11 @@ fn MexeGC ()
     (Audio|Components|Audio|Stop G.Voz)
     (bind solta (Utilities|Casting|CastToBP_Coisa (Game|SpawnActorfromClass {cls:/Game/Roubo/BP_Coisa} (Math|Transform|MakeTransform (+ (+ ($loc) ($vec 0.0 0.0 2.0)) (* (Transformation|GetActorForwardVector) 45.0)) ($rot 0.0 0.0 40.0)) "AlwaysSpawn"))
       (:then (@BP_Coisa!Vira solta {obj:/Game/Modelos/celular/SM_celular})))))
+
+;; o jogador saiu da cadeia ou do hospital: quem tinha visto o crime esquece e nao liga mais
+(fn Esquece ()
+  (S.Olho 0.0) (S.LigaDepois false)
+  (if (== G.Estado 4) (!Foge false)))
 
 ;; ouviu barulho: primeiro estranha e olha; com a orelha cheia, liga para a policia
 (fn Estranha ()

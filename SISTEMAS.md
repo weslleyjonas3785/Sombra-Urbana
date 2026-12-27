@@ -38,6 +38,7 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Roda de itens (segurar Tab usa, tocar abre a mochila; arrastar para os números 1 a 6) | `jogador.bp`: `RodaItens`, `Setor`, `UsaRoda`, `PoeRoda`, `SoltaRoda`, `EncheRoda` (casas em `Rd`); tela em `hud.bp`: `RodaIt`, `Inventario`; desenho em `roubo/roda.py`, traz com `roubo/3h_roda.py -Editor` | `BP_Ladrao`, `BP_MapaHUD` | `roda7` |
 | Placa de colete (produto 35) | `jogador.bp`: `UsaRoda`, `Conclui` (17), `PPreco` | `BP_Ladrao` | `roda7` |
 | Armas: tiro, dano, recarga, troca | `jogador.bp`: `Atira`, `Acertou`, `Recarrega`, `TrocaArma` | `BP_Ladrao` | `tiro` |
+| Recarga da escopeta, cartucho por cartucho | movimentos e tempos em `personagens/ue_19_escopeta.py -Editor`; `jogador.bp`: `Cartuchos`; sons `recarga_cartucho`, `recarga_bomba` em `sons/2_efeitos.py` | `U_escopeta_*` em `Roubo/Anim/V6` | `escopeta11` |
 | Encaixe da arma na mão | `roubo/1_encaixes.py`, `1b_pose_arma.py` | assets em `Roubo/` | `menu` |
 | Apontar, render, mandar deitar (F) | `jogador.bp`: `Aponta`, `TodosNoChao` | `BP_Ladrao` | `loja` |
 | Roda de respostas à polícia (segurar Q), prisão, multa | `jogador.bp`: `Roda`, `Responde`, `Ajoelha`, `Algemar`, `Prisao` | `BP_Ladrao` | `policia` |
@@ -72,7 +73,8 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Dinheiro em maços de até 260 mil na mochila (saldo só aparece no notebook) | `jogador.bp`: `Macos`, `Conta`, `Guarda`; tela em `hud.bp`: `Inventario`, `Loja` | `BP_Ladrao`, `BP_MapaHUD` | `dinheiro` |
 | Onde ficam os caixas eletrônicos e as registradoras, modelos, quanto rendem | `roubo/3b_caixas.py -Editor` | nível, pasta `Caixas` | `dinheiro` |
 | Porta-malas: E atrás do carro, clique passa a coisa (60 espaços) | `jogador.bp`: `AchaCarro` (posição), `UsaBau`, `Passa`, `NoBau`; tela em `hud.bp`: `Bau`, `Espacos` | `BP_Ladrao`, `BP_MapaHUD` | `condominio` |
-| Carro apreendido na prisão, conta e retirada | `jogador.bp`: `Algemar` (`Revista`), `Apreende`, `PagaConta`, `Retira`; policial que revista em `policial.bp`: `RevistaBau` | `BP_Ladrao`, `BP_Policial` | `reboque` |
+| Tampa do porta-malas (levanta; caçamba baixa; van abre as duas portas) | contorno em `modelos/5_portas.py`: `MALA` (ver: `5_portas_ver.py saida.png 0 <carros> t`), depois `ue_5_portas.py` e `cidade/6_portas.py`; `viatura.bp`: `Mala`, `MexePortas`; espera e fechar em `jogador.bp`: `MalaT`, `FechaMala` | `SM_<carro>_porta_M` ou `VE`/`VD` | `mala11` (`$env:SO_CARRO`) |
+| Carro apreendido: polícia viu mexendo nele, ou morreu dentro. Comprado vai ao reboque; roubado volta ao dono; o que havia dentro some | `jogador.bp`: `MarcaCarro` (viram), `VeCarro` (largado longe), `Confisca` (leva; `Levou` 1 reboque, 2 dono), `PagaConta`, `Retira`; revista em `Algemar` e `policial.bp`: `RevistaBau`; texto em `hud.bp` | `BP_Ladrao`, `BP_Policial` | `apreende11` (`$env:CASO` preso, morto, roubado, naovisto, largado, despista), `reboque` |
 | Delegacia e serviço de reboque (lugar, prédios, vagas) | `roubo/3_becos.py`: `DELEGACIA`, `patio()`, `delegacia()` | nível, pasta `Becos/Delegacia` | `reboque` |
 | O que se perde ao morrer ou ser preso | `jogador.bp`: `Solta` | `BP_Ladrao` | `condominio`, `policia` |
 | Condomínio (lugar, muro, casas) | `roubo/3_becos.py`: `SITIO`, `condominio()`; móveis e objetos das casas em `casa()` | nível, pasta `Becos/Condominio` | `condominio` |
@@ -102,6 +104,8 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Textos em inglês e espanhol | `roubo/idiomas.py` | `BP_MapaHUD` | `menu` |
 | Fundos das lojas: corredor, salas, objetos nas mesas e caixas | paredes e móveis: `roubo/3_becos.py`: `anexo()`; objetos: `solta(` | nível, pasta `Becos` | `loja` |
 | Banco: porta dos funcionários, antessala, cofre gigante, mesa de dinheiro | `roubo/3_becos.py`: `anexo_banco`, `cofre_banco`; porta que gira em `coisa.bp` (Tipo 6) | nível, `BP_Coisa` | `banco` |
+| Hospital: recepção até o balcão, dívida, bandagem e kit médico | `mapa/malha.py`: `hospital`, `dentro_hospital`; `roubo/3n_hospital.py -Editor`; `jogador.bp`: loja 26 em `MontaLoja`/`FazCompra`, `Divida`, `Solta` | pasta `Hospital` do mapa, `Mapa/Modelos/SM_hospital` | `hospital11` |
+| Preso para ao chegar na viatura | `jogador.bp`: `Prisao` (fase 3), `PresoAnda`, `PresoT`; animação: `personagens/ue_4_acoes.py` com `$env:POSES='algema'` | `A_m_algemado_para` | `preso11` |
 | Parede do cofre (furo redondo do tamanho da porta, sem brechas) | `mapa/malha.py`: `parede_redonda`, `dentro_banco`; refaz só o banco com `roubo/3m_cofre.py -Editor` | `Mapa/Modelos/SM_banco` | `frestas10`, `vao10` |
 | Objetos encostados na mesa ou prateleira (rode sempre depois de mudar objetos) | `roubo/3c_assenta.py -Editor` | nível | `loja` |
 | Alarme fechado ou aberto; aviso "só no modo roubo" | `coisa.bp`: `CaixaAlarme`; `jogador.bp`: `SoNoRoubo`, `Procura`, `AchaCarro` | `BP_Coisa`, `BP_Ladrao` | `loja` |
@@ -112,14 +116,14 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Lanches nas mesas e na mão, cores das barras da tela | `roubo/3e_lanches.py -Editor` (`CORES`, `junta`); mão em `roubo/pega.json` + `pega.py` | `Roubo/Modelos`, `Roubo/Fx/MI_barra_*`, nível pasta `Lanches` | `tela` |
 | Mira que abre ao andar e atirar | `jogador.bp`: `MiraArma`, `Atira` (`Espalha`); tela em `hud.bp`: `Jogo` | `BP_Ladrao`, `BP_MapaHUD` | `tiro` |
 | Minimapa e barras de vida, estamina, sede e fome | `hud.bp`: `Mini`, `Ponto`, `Corpo`, `Barra4`; ícones em `roubo/icones.py` | `BP_MapaHUD` | `tela` |
-| Mão esquerda na arma (onde segura, dobra dos dedos) | `personagens/ue_14_maos_arma.py -Editor` (`PEGA`); depois `testes\jogar.ps1 mao` mede e `$env:MEDIDA=1` compensa | `Roubo/Anim/A_mira_*`, `ABP_TP_*` | `mao` |
+| Braço e mão esquerda na arma (onde segura, cotovelo, dedos) | `personagens/ue_14_maos_arma.py -Editor` (`PEGA`); depois `testes\jogar.ps1 braco_mede` e rode de novo com `$env:MEDIDA=1`; por fim `ue_19_escopeta.py` | `Roubo/Anim/A_mira_*`, `ABP_TP_*` | `braco11`, `mao` |
 | Mira para cima e para baixo sem soltar a mão da arma | `personagens/ue_18_mira_cima.py -Editor` (`FR` = parte do giro de cada osso); rode sempre depois de `ue_14_maos_arma.py` | `Roubo/Anim/*_AO_CU_RB`, `*_AO_CD_RB`, `ABP_TP_*` (`PitchN`) | `cima10` |
 | Tronco firme com arma; andar de lado e de costas sem virar a arma | `personagens/ue_12_mira.py -Editor`; `jogador.bp`: `Jogando` (`Firme`, `VelQ`, `Inclina`) | `BP_Ladrao` | `firme`, `pes` |
 | Policial aponta a arma para o jogador | `policial.bp`: `MiraPol` | `BP_Policial` | `punho` |
 | Algemar (até 1,5 m, com E, gasta uma algema) | `jogador.bp`: `Procura`, `Aborda`, `Conclui` (15); `pessoa.bp`: `Algema`; modelo: `personagens/ue_13_algemas.py -Editor` | `BP_Ladrao`, `BP_Pedestre` | `algemar` |
 | Não sair do modo roubo com a polícia atrás | `jogador.bp`: `Jogando` ("com a policia atras") | `BP_Ladrao` | `trava` |
 | Celular na mão de quem liga para a polícia | `roubo/3g_fone.py` (Python comum: posição) e `2_blueprints.py`; `pessoa.bp`: `PoeFone`, `LargaTelefone` | `BP_Pedestre` | `fone`, `ligacao` |
-| Onde a partida nova começa (Bairro Europa, 3 lugares para roubar) | `roubo/3f_inicio.py -Editor` (`PERTO`, `OLHA`); `jogador.bp`: `Clica` | nível, `BP_Ladrao` | `inicio` |
+| Onde a partida nova começa (dentro da casa inicial, que já é do jogador) | `roubo/3f_inicio.py -Editor` (`DENTRO`); `jogador.bp`: `Clica` | nível, `BP_Ladrao` | `inicio` |
 | O que o personagem novo tem (sem casa, 2 hambúrgueres, 3 refrigerantes, R$ 1.000) | `jogador.bp`: `Clica`, tela 0, caso 1; `Casas` | `BP_Ladrao` | `comeco7` |
 | ESC (ou P): menu com configurações; ESC volta em todas as telas | `jogador.bp`: linha `teclas`, `EventTick` (`aEsc`), `MontaMenu` | `BP_Ladrao` | `v5` |
 | Voltar no mesmo lugar, com o carro que estava usando | `jogador.bp`: `CarroComigo`, `VoltaCarro`, `SalvaJogo`, `CarregaJogo`; `progresso.bp` | `BP_Ladrao`, `BP_Progresso` | `volta` |
@@ -131,6 +135,17 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Quem abre guarda-chuva | `pessoa.bp`: `MexeGC`, `AbreGC`; pose: `$env:POSES='guarda'` em `personagens/ue_4_acoes.py` | `BP_Pedestre` | `chuvas` |
 | Céu: nuvens e estrelas | `mapa/ue_8_ceu.py -Editor` (`BASE`) | `Roubo/Fx/M_Nuvens` | `chuvas` |
 | Altura de quem está sentado nos carros | `cidade/5_tetos.py` (Python comum) e `cidade/5_bancos.py -Editor` (`FOLGA`): grava `PosM`, `PosC`, `PosJ`, `Quadril` em cada carro, e `viatura.bp` aplica ao começar | nível | `cabeca10`, `carro` |
+| Portas dos carros (abrem ao entrar e sair; 4 portas, menos picape78 e van) | contorno em `modelos/5_portas.py`: `LINHA` (Python comum; ver com `5_portas_ver.py saida.png`), depois `modelos/ue_5_portas.py -Editor` e `cidade/6_portas.py -Editor` (rodar de novo depois de `3_povoar.py`); `viatura.bp`: `Porta`, `MexePortas`, `MontaPortas`; hora de abrir e fechar em `jogador.bp`: `PassoCarro`, `CenaSair`, `EntraCarro` | `Modelos/<carro>/SM_<carro>_aberto`, `_porta_FE/FD/TE/TD` | `portas11` (`$env:SO_CARRO` so alguns) |
+| Batida forte machuca e mata quem dirige | `viatura.bp`: `Pancada`; morte sentado em `jogador.bp`: `FerirPor` motivo 7 | `BP_Carro`, `BP_Ladrao` | `batida11` |
+| Tiro no pneu fura e destrói (só o aro; carro arria, puxa e fica lento) | roda destruída em `modelos/ue_6_aros.py`, depois `cidade/6_portas.py`; `viatura.bp`: `PneuTiro`, `Fura`, `PoePneus`; mira em `jogador.bp`: `AchaPneu`; som `pneu_fura` | `SM_<carro>_aro` | `furos11` |
+| Quantos tiros o carro aguenta | `jogador.bp`: `DanoCarro` (por arma, vida 100) | `BP_Ladrao` | `tirocarro11` |
+| Pneus retos; so os da frente viram | `viatura.bp`: `GiraRodas` (angulo sempre do zero), `Dobrado` em `Dirige` (jogador) e `Move` (transito) | `BP_Carro` | `pneus11` |
+| Pneu furado andando: mais lento, puxa para o lado do pneu que falta, faíscas (jogador e trânsito) | `viatura.bp`: `Fura`, `PoePneus` (`Puxa`), `Faiscas`, `Move` (desvio) | `BP_Carro`, `SM_fagulha` | `estrago11` |
+| Carro mostra o estrago (amassado, risco, vidro trincado, fuligem) conforme `VidaC` | materiais em `modelos/ue_7_estrago.py -Editor` (rode depois de `ue_3_materiais`); `viatura.bp`: `Estrago`, `Batidos`, `Dados` | `M_ModeloBatido`, `M_ModeloVidroBatido` | `estrago11` |
+| Pular do carro andando (mais de 9 km/h): pula, rola, levanta; dano pela velocidade; o carro segue sozinho | `jogador.bp`: `PulaCarro`, `QuedaF`; `viatura.bp`: `Solta`, `Solto`; movimento em `personagens/ue_17_monta6.py` (`PULA`, `PARTE=f`) | `A6_pula_carro` | `pula11` |
+| Menos de 30 de vida: manca e não corre até a bandagem (+20) ou o kit (+60) | `jogador.bp`: `Manco` em `EventTick`, `PoeAnim`, `Conclui` (10 e 14); movimento em `ue_17_monta6.py`: `parte_f` (`PARTE=f`, depois `PARTE=c`) | `ABP_Ferido_RB`, `BS_Ferido_RB` | `ferido11` |
+| Seta de GPS no mapa e no minimapa | `hud.bp`: `Seta`; desenho em `roubo/seta.py`, traz com `roubo/3h_roda.py -Editor` | `T_Seta` | `pula11` |
+| Resolução, nitidez e cores | resolução por qualidade: `jogador.bp`: `AplicaAjustes`; nitidez e texturas: `Config/DefaultEngine.ini` (`SystemSettings`); cores: `mapa/ue_9_imagem.py -Editor` (rode depois de `ue_4_nivel.py`) | mapa `Ilhas` | `imagem11` |
 | Entrar e sair do carro (animações do usuário) | `jogador.bp`: `CenaEntrar`, `CenaSair`, `PassoCarro`, `FimCenaCarro`; `EntraCarro`/`SaiCarro` são os instantâneos (prisão, morte, venda, explosão); `personagens/fab_do_usuario/entrar_carro.fbx`, `sair_carro.fbx` (`ue_16_mov6.py`) | `Roubo/Anim/V6/U_entrar_carro`, `U_sair_carro` | `entrar10` |
 | Vozes naturais (nunca mudar o tom da gravação pronta: fica robótico) | `sons/1_vozes.py` (`TIMBRE` muda só a voz de referência); `sons/2_nitidez.py` só limpa o grave e iguala a altura | `Sons` | `ligacao` |
 | Vozes mais altas, ouvidas de mais longe, e cidade mais baixa quando alguém fala | `sons/4_volumes.py` (`voz_`), `sons/3_importar.py` (`ALCANCE`; `$env:SO='NADA'` muda só o alcance), `jogador.bp`: `Vitais` (`Abafa`); `sons/5_clareza.py` mede a clareza com o Whisper | `Sons`, `BP_Ladrao` | `v5` |
@@ -143,6 +158,7 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Uma fala (texto, emoção, voz) | `sons/1_vozes.py`: tabela de falas. Apague o `.wav` da fala antes | `sons\ambiente\Scripts\python.exe sons\1_vozes.py pt,en,es`, depois `sons\3_importar.py -Editor` |
 | Efeitos (passos, tiros, sirene, vento...) | `sons/2_efeitos.py` | o script e depois `3_importar.py` |
 | Volume dos sons | `sons/4_volumes.py -Editor`; volume geral em `jogador.bp`: `SomGeral` | teste `som` com `$env:COM_SOM=1` |
+| Nenhuma árvore atravessa telhado ou parede | `cidade/7_arvores.py -Editor` (rodar por último, depois de `3_becos.py`; `SO_MEDE=1` só conta) | `testes/arvores.json` |
 | Árvores, palmeiras, moitas, balanço do vento | `mapa/arvores.py` e `mapa/ue_6_arvores.py -Editor` | |
 | Pés no chão e joelho na calçada | `personagens/ue_5_pes.py -Editor` | |
 | Poses e animações próprias (agachar, nadar, comer...) | `personagens/ue_4_acoes.py`: `$env:POSES='nome'` | |

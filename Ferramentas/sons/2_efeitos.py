@@ -29,6 +29,7 @@ def soma(dur, *partes):
     for t, x, g in partes: i = int(t * SR); m = min(len(x), len(y) - i); y[i:i + m] += x[:m] * g
     return y
 def grava(n, x, pico=.89, rms=None):
+    if os.environ.get('SO') and n not in os.environ['SO'].split(','): return      # $env:SO='nome' grava so um
     p = np.abs(x).max() + 1e-9; x = x / p * pico
     if rms:
         x = x / (np.sqrt((x ** 2).mean()) + 1e-9) * rms; x = np.tanh(x * 1.1) / 1.1
@@ -47,9 +48,18 @@ grava('tiro_pistola', tiro(le('0437'), 85, 1.4)); grava('tiro_fuzil', tiro(tom(l
 fe, tr, mt, ch = le('0191'), le('1540'), le('0773'), le('0378')
 clique = [ataque(fe, t, .16) for t in (1.05, 1.35, 2.3, 3.4)] + [ataque(tr, t, .2) for t in (.85, 1.2, 1.55)]
 metal = ataque(mt, 3.2, .25)
-grava('recarga_pistola', soma(1.7, (.1, clique[0], .7), (.62, clique[4], .9), (.7, metal, .35), (1.25, clique[2], .8), (1.36, clique[5], 1)))
-grava('recarga_fuzil', soma(2.2, (.15, clique[1], .8), (.25, metal, .4), (.95, clique[4], 1), (1.05, metal, .4), (1.65, clique[3], .9), (1.82, clique[6], 1)))
+# recarga: gravacoes reais (OpenGameArt, CC0: SpringySpringo, BMacZero, zer0_sol) postas no tempo em que a mao faz cada gesto na animacao
+def leR(n, a, b):
+    x, sr = sf.read(A + '/original/recarga/' + n, always_2d=True); x = x.mean(1)[int(a * sr):int(b * sr)]
+    return bordas(norm(resample_poly(x, SR, sr) if sr != SR else x), .003, .04)
+SH = 'shotgun/ShotgunSounds/'
+grava('recarga_pistola', soma(1.85, (.1, leR('reload.wav', .08, .4), .75), (.96, leR('reload.wav', .57, .9), .9), (1.38, leR('reload.wav', 1.02, 1.4), 1)))
+grava('recarga_fuzil', soma(2.2, (.32, leR('assaultriflereload1_0.wav', .25, .7), .8), (.86, leR('assaultriflereload1_0.wav', 1.02, 1.18), 1), (1.28, leR('assaultriflereload1_0.wav', 1.18, 1.5), 1)))
 grava('recarga_escopeta', soma(2.3, *[(.1 + i * .38, clique[4 + i % 3], .8) for i in range(4)], (1.75, clique[3], 1), (1.95, clique[5], 1)))
+grava('recarga_cartucho', soma(.72, (.22, leR(SH + 'Subsequent Shells.mp3', .64, .82), .25), (.27, leR(SH + 'Subsequent Shells.mp3', .87, 1.2), 1)), .7)      # o cartucho entra em .54 s
+grava('recarga_bomba', soma(.75, (.16, leR(SH + 'Rack.mp3', .6, 1.02), 1)), .85)
+t = np.arange(int(1.3 * SR)) / SR      # pneu furado: estouro e ar escapando
+grava('pneu_fura', bordas(np.tanh(rng.normal(size=len(t)) * np.exp(-t * 60) * 1.6 + np.sin(2 * np.pi * 70 * t * np.exp(-t * 4)) * np.exp(-t * 18) * 1.3) + filtro(rng.normal(size=len(t)), 'bandpass', [2200, 7500]) * .5 * np.exp(-t * 2.6) * np.minimum(1, t / .03), .0005, .3), .85)
 grava('sem_bala', clique[2], .5); grava('sacar', soma(.6, (0, clique[0], .5), (.2, clique[5], .8)), .6)
 t = np.arange(int(.35 * SR)) / SR
 grava('impacto', bordas(np.tanh((rng.normal(size=len(t)) * np.exp(-t * 55) + np.sin(2 * np.pi * 95 * t) * np.exp(-t * 30)) * 1.2)), .7)
@@ -116,7 +126,14 @@ grava('batida', bordas(np.tanh((np.pad(norm(ataque(le('0378'), 3, .8)), (0, SR))
 vid = filtro(rng.normal(size=SR), 'highpass', 3500) * np.exp(-np.arange(SR) / SR * 7) * (rng.random(SR) > .6); grava('vidro', bordas(vid, .001, .2), .6)
 grava('atropela', bordas(np.tanh((filtro(rng.normal(size=SR // 2), 'lowpass', 260) * np.exp(-np.arange(SR // 2) / SR * 14) * 6 + np.sin(2 * np.pi * 70 * np.arange(SR // 2) / SR) * np.exp(-np.arange(SR // 2) / SR * 18))), .001, .1), .9)
 grava('campainha', bordas(le('0160'), .005, .3), .7); grava('mordida', bordas(le('1113', 0, 2.6), .01, .3), .7); grava('gole', bordas(le('3247', 1, 4), .02, .3), .8)
-grava('bandagem', bordas(le('0298', 0, 3.4), .02, .3), .7); grava('splash', bordas(le('1519'), .002, .3), .8); grava('bracada', bordas(le('1529'), .002, .3), .6)
+# esparadrapo: tres puxadas do rolo, o rasgo, e de novo (5 s; a bandagem usa 3 s, o kit medico os 5)
+def esparadrapo():
+    f = le('0298'); f = f / np.abs(f).max(); f = np.tanh(f * 6) / 1.0; f = filtro(f, 'highpass', 350); z = np.zeros(int(5.0 * SR))
+    def poe(em, de, dura, k, v): x = bordas(tom(f[int(de * SR):int((de + dura * k) * SR)], k), .015, .05); i = int(em * SR); x = x[:len(z) - i]; z[i:i + len(x)] += x * v
+    for em in (.1, 2.75): poe(em, .3, .75, 1.0, .75); poe(em + .95, 1.3, .6, 1.12, .9); poe(em + 1.7, 1.5, .22, 1.9, 1.35)
+    return z
+grava('bandagem', esparadrapo(), .85);
+grava('splash', bordas(le('1519'), .002, .3), .8); grava('bracada', bordas(le('1529'), .002, .3), .6)
 grava('trovao_1', bordas(le('3113'), .01, .8), .9); grava('trovao_2', bordas(le('3114'), .01, .8), .9)
 grava('amb_chuva_loop', laco(le('1289', 5, 45, True), 2), rms=.12); grava('amb_vento_loop', laco(le('0904', 10, 45, True), 2), rms=.06)
 grava('amb_pessoas_loop', laco(le('2969', 10, 60, True), 2), rms=.07); grava('amb_cidade_loop', laco(le('2722', 20, 65, True), 2), rms=.14); grava('amb_menu_loop', laco(le('0680', 2, 34, True), 2), rms=.13)

@@ -252,13 +252,16 @@ if os.environ.get('POSES') == 'volante':
             q.append(posar(s, 0, m, tronco=-6))
         grava('volante', s, q, g)
     POSES = {}
+if os.environ.get('POSES') == 'algema':      # em pe, algemado, respirando (preso parado ao lado da viatura)
+    for g in 'mf': b = E.load_asset(AN + g + '_idle_neutral_01'); grava('algemado_para', b, [posar(b, f, TRAS, tronco=10) for f in range(0, min(151, AL.get_num_frames(b)))], g)
+    POSES = {}
 if os.environ.get('POSES') == 'agacha':
     for g in 'mf':
         w = E.load_asset(AN + g + '_walk_neutral'); grava('agacha_anda', w, [agachado(w, f, 30) for f in range(AL.get_num_frames(w) + 1)], g)
         b = E.load_asset(AN + g + '_idle_neutral_01'); grava('agacha', b, [agachado(b, f, 36, 6) for f in range(0, min(121, AL.get_num_frames(b)))], g)
     POSES = {}
 for g in 'mf':
-    if os.environ.get('POSES') in ('agacha', 'bandido', 'guarda', 'volante'): break
+    if os.environ.get('POSES') in ('agacha', 'algema', 'bandido', 'guarda', 'volante'): break
     b = E.load_asset(AN + g + '_idle_neutral_01')
     for nome, ks in POSES.items():
         if os.environ.get('SOPOSE') and nome not in os.environ['SOPOSE'].split(','): continue

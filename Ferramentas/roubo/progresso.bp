@@ -2,6 +2,7 @@
 classe BP_Progresso : SaveGame
 var Dinheiro int
 var Banco int
+var Divida int
 var Vida float = 100
 var Colete float
 var Hora float = 9

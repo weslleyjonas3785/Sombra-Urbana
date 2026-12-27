@@ -3,7 +3,7 @@
 import os, sys, unreal
 A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(A, '..', 'mapa')); import malha
 E = unreal.EditorAssetLibrary; unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(['/Game'], True)
-for arq, n in (('roda', 'T_Roda'), ('icone_itens', 'T_Itens'), ('fotos', 'T_Fotos'), ('icone_receptador', 'T_IconeReceptador')):
+for arq, n in (('roda', 'T_Roda'), ('icone_itens', 'T_Itens'), ('fotos', 'T_Fotos'), ('icone_receptador', 'T_IconeReceptador'), ('seta', 'T_Seta')):
     t = unreal.AssetImportTask(); t.filename, t.destination_path, t.destination_name = os.path.join(A, arq + '.png'), '/Game/Roubo/Fx', n; t.automated = t.replace_existing = True; t.save = False
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t]); x = E.load_asset('/Game/Roubo/Fx/' + n); x.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_BC7 if n in ('T_Roda', 'T_Fotos') else unreal.TextureCompressionSettings.TC_EDITOR_ICON)
     x.set_editor_property('mip_gen_settings', unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS); x.set_editor_property('never_stream', True); E.save_loaded_asset(x, False); unreal.log('MAPA %s %d x %d' % (n, x.blueprint_get_size_x(), x.blueprint_get_size_y()))

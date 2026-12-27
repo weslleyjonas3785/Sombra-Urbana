@@ -203,7 +203,7 @@ Furadeira___10 peças|Drill___10 parts|Taladro___10 piezas
 Broca gigante___40 peças|Giant drill___40 parts|Broca gigante___40 piezas
 ___comprado|___owned|___comprado
 ___tem_|___you have_|___tienes_
-Você tem comida, bebida e R$ 1.000. Há 3 lugares para roubar aqui perto.   M: mapa   G: modo roubo   ESC: menu|You have food, drinks and R$ 1,000. There are 3 places to rob nearby.   M: map   G: robbery mode   ESC: menu|Tienes comida, bebida y R$ 1.000. Hay 3 lugares para robar cerca.   M: mapa   G: modo robo   ESC: menú
+Você está na sua casa, com comida, bebida e R$ 1.000. Há lugares para roubar aqui perto.   M: mapa   G: modo roubo   ESC: menu|You are at home with food, drinks and R$ 1,000. There are places to rob nearby.   M: map   G: robbery mode   ESC: menu|Estás en tu casa, con comida, bebida y R$ 1.000. Hay lugares para robar cerca.   M: mapa   G: modo robo   ESC: menú
 Bem-vindo de volta.   M: mapa   G: modo roubo   ESC: menu|Welcome back.   M: map   G: robbery mode   ESC: menu|Bienvenido de nuevo.   M: mapa   G: modo robo   ESC: menú
 Clique ou 1 a 5: pega um______E: pega tudo______botão direito: sai|Click or 1 to 5: take one______E: take all______right button: close|Clic o 1 a 5: toma uno______E: toma todo______botón derecho: salir
 Seu dinheiro: R$_|Your money: R$_|Tu dinero: R$_
@@ -264,6 +264,8 @@ VOCÊ FOI PRESO|YOU WERE ARRESTED|FUISTE ARRESTADO
 VOCÊ FOI BALEADO|YOU WERE SHOT|TE DISPARARON
 VOCÊ SE AFOGOU|YOU DROWNED|TE AHOGASTE
 VOCÊ FOI ATROPELADO|YOU WERE RUN OVER|TE ATROPELARON
+VOCÊ MORREU NA BATIDA|YOU DIED IN THE CRASH|MORISTE EN EL CHOQUE
+VOCÊ CAIU DO CARRO|YOU FELL OUT OF THE CAR|TE CAÍSTE DEL COCHE
 VOCÊ EXPLODIU|YOU BLEW UP|EXPLOTASTE
 Multa: R$_|Fine: R$_|Multa: R$_
 Hospital e multa: R$_|Hospital and fine: R$_|Hospital y multa: R$_
@@ -342,6 +344,11 @@ Conta paga! Seu carro está no pátio, do lado de fora.|Bill paid! Your car is i
 Os policiais vão revistar o seu porta-malas|The officers will search your trunk|Los policías van a registrar tu maletero
 Seu carro foi apreendido. Retire no serviço de reboque, ao lado da delegacia|Your car was impounded. Pick it up at the towing service next to the police station|Tu coche fue incautado. Retíralo en el servicio de grúa, junto a la comisaría
 ___Seu carro está no serviço de reboque, ao lado.|___Your car is at the towing service next door.|___Tu coche está en el servicio de grúa, al lado.
+O carro era roubado: a polícia devolveu ao dono, e o que estava dentro foi confiscado|The car was stolen: the police returned it to its owner and seized what was inside|El coche era robado: la policía lo devolvió a su dueño y confiscó lo que había dentro
+___O carro roubado foi devolvido ao dono.|___The stolen car was returned to its owner.|___El coche robado fue devuelto a su dueño.
+A polícia viu o carro! Se pegarem você, ele será apreendido|The police saw the car! If they catch you, it will be impounded|¡La policía vio el coche! Si te atrapan, será incautado
+A polícia apreendeu o seu carro. Pague no serviço de reboque para pegar de volta|The police impounded your car. Pay at the towing service to get it back|La policía incautó tu coche. Paga en el servicio de grúa para recuperarlo
+A polícia achou o carro roubado e devolveu ao dono|The police found the stolen car and returned it to its owner|La policía encontró el coche robado y lo devolvió a su dueño
 Delegacia de polícia|Police station|Comisaría
 Serviço de reboque|Towing service|Servicio de grúa
 Retire aqui o carro apreendido|Pick up impounded cars here|Retira aquí el coche incautado
@@ -379,10 +386,16 @@ Escondido na lixeira. E para sair.|Hidden in the dumpster. E to leave.|Escondido
 A POLÍCIA FOI CHAMADA!|THE POLICE WERE CALLED!|¡LLAMARON A LA POLICÍA!
 Você despistou a polícia|You lost the police|Despistaste a la policía
 Você saiu sem nada. Multa: R$_|You left with nothing. Fine: R$_|Saliste sin nada. Multa: R$_
-Você teve alta, mas perdeu tudo. Hospital: R$_|You were discharged. Hospital: R$_|Te dieron el alta. Hospital: R$_
+Você teve alta, mas perdeu tudo. Pague na recepção do hospital: R$_|You were discharged but lost everything. Pay at the hospital front desk: R$_|Te dieron el alta, pero lo perdiste todo. Paga en la recepción del hospital: R$_
+RECEPÇÃO DO HOSPITAL|HOSPITAL FRONT DESK|RECEPCIÓN DEL HOSPITAL
+Pagar a dívida do hospital___R$_|Pay the hospital debt___R$_|Pagar la deuda del hospital___R$_
+Você não deve nada ao hospital|You owe the hospital nothing|No le debes nada al hospital
+Dívida do hospital paga|Hospital debt paid|Deuda del hospital pagada
+Falar com a recepcionista|Talk to the receptionist|Hablar con la recepcionista
 Você não tem arma. A loja de armas vende.|You have no weapon. The gun shop sells them.|No tienes arma. La armería las vende.
 Sem bandagem. As farmácias vendem.|No bandages. Pharmacies sell them.|Sin vendajes. Las farmacias los venden.
 Sua vida já está cheia|Your health is already full|Tu vida ya está llena
+Você está muito ferido e não consegue correr. Use bandagem ou kit médico|You are badly hurt and cannot run. Use a bandage or medkit|Estás muy herido y no puedes correr. Usa vendaje o botiquín
 Passando a bandagem|Applying the bandage|Poniéndose el vendaje
 Comendo|Eating|Comiendo
 Bebendo|Drinking|Bebiendo

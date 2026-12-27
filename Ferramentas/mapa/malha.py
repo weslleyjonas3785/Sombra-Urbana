@@ -191,7 +191,7 @@ def casa_nossa():
     for y in (-2.2, 3.0): M.janela(-7, y, 1.1, 1.6, 1.3, 'W')
     for x in (-4.5, .4): M.janela(x, 5, 1.1, 1.5, 1.3, 'N')
     M.caixa(-3.5, -5.6, -1.4, 1.8, 1.2, 1.45, 'concreto'); M.caixa(-3.5, -6.45, -1.4, 1.8, .5, 1.3, 'concreto')
-    M.telhado2(-3.5, -5.6, 2.75, 2.2, 1.6, .5, 'telha', 'branco', .15)
+    M.telhado2(-3.5, -5.72, 2.75, 2.2, 1.2, .5, 'telha', 'branco', .15)      # termina antes da parede (y -5): nao aparece na sala
     for q in (-1, 1): M.caixa(-3.5 + q * .95, -6.2, -.4, .14, .14, 3.15, 'branco')
     M.face([(2.9, -5.1, .15), (6.5, -5.1, .15), (6.5, -8.6, -.75), (2.9, -8.6, -.75)], 'concreto', (0, -.2, 1))
     for x, q in ((2.9, -1), (6.5, 1)): M.face([(x, -5.1, .15), (x, -8.6, -.75), (x, -8.6, -1.5), (x, -5.1, -1.5)], 'concreto', (q, 0, 0))
@@ -470,15 +470,42 @@ def banco(museu=False):
     return M
 
 
+def dentro_hospital(M):
+    """recepcao: porta aberta na frente, bancos dos lados e o balcao com vidro (y -1,2), que fecha a passagem de parede a parede"""
+    z = .15; M.caixa(0, -2.6, z, 8.4, 8.2, .015, 'piso_loja')
+    for q in (-1, 1):      # vidros da frente, um de cada lado da porta de 2,4 m
+        M.caixa(q * 2.55, -6.6, z + .06, 2.7, .05, 2.6, 'vidro_loja', fundo=True); M.caixa(q * 1.2, -6.6, z, .08, .1, 2.7, 'chapa'); M.caixa(q * 2.55, -6.6, z, 2.7, .1, .06, 'chapa')
+        for k in range(3):      # cadeiras de espera encostadas na parede
+            y = -4.9 + k * .75; M.caixa(q * 3.75, y, z + .42, .5, .62, .06, 'azul_claro', fundo=True); M.caixa(q * 4.02, y, z + .5, .06, .62, .5, 'azul_claro', fundo=True)
+        M.caixa(q * 3.75, -4.15, z + .34, .08, 2.1, .08, 'chapa', fundo=True)
+        for y in (-5.0, -3.3): M.caixa(q * 3.75, y, z, .3, .06, .36, 'chapa')
+        M.cilindro(q * 3.65, -5.8, z, .2, .4, 'branco', 14); M.cilindro(q * 3.65, -5.8, z + .4, .28, .55, 'folha', 9, .08)
+    M.caixa(0, -6.6, z + 2.66, 8.0, .12, .6, 'azul_claro', fundo=True)
+    M.caixa(0, -1.2, z, 8.4, .7, 1.05, 'branco'); M.caixa(0, -1.55, z + .3, 8.4, .02, .16, 'vermelho', fundo=True); M.caixa(0, -1.2, z + 1.05, 8.4, .84, .05, 'madeira_clara', fundo=True)
+    for q in (-1, 1): M.caixa(q * 2.475, -1.2, z + 1.1, 3.45, .04, 2.15, 'vidro_loja', fundo=True); M.caixa(q * .75, -1.2, z + 1.1, .05, .07, 2.15, 'chapa')
+    M.caixa(0, -1.2, z + 1.72, 1.5, .04, 1.53, 'vidro_loja', fundo=True)
+    M.caixa(1.1, -.98, z + 1.1, .5, .05, .36, 'escuro', fundo=True); M.caixa(1.1, -.98, z + 1.1, .12, .16, .03, 'escuro')      # monitor da recepcionista
+    for zz in (.5, 1.0, 1.5, 2.0): M.caixa(-2.6, 1.3, z + zz, 2.2, .36, .04, 'madeira_clara', fundo=True)      # remedios
+    for x in (-3.7, -1.5): M.caixa(x, 1.3, z, .05, .36, 2.3, 'branco')
+    for i, zz in enumerate((.54, 1.04, 1.54)):
+        for k in range(7): M.caixa(-3.5 + k * .3, 1.28, z + zz, .22, .2, .22 + .05 * ((k + i) % 3), ('branco', 'azul_claro', 'vermelho')[(k + 2 * i) % 3])
+    M.caixa(2.4, 1.46, z, 1.0, .06, 2.1, 'porta', fundo=True); M.caixa(2.05, 1.41, z + 1.0, .1, .06, .04, 'chapa', fundo=True)
+    M.caixa(.3, 1.46, z + 1.95, .8, .05, .24, 'vermelho', fundo=True); M.caixa(.3, 1.46, z + 1.67, .24, .055, .8, 'vermelho', fundo=True)
+    for x, y in ((-2.2, -4.2), (2.2, -4.2), (0, .3)): M.caixa(x, y, 3.33, 1.6, .5, .07, 'luz', fundo=True)
+
+
 def hospital():
     M = Malha()
     M.caixa(0, 2, -1.6, 36.3, 15.3, 1.75, 'concreto')
-    M.caixa(0, 2, .15, 36, 15, 13.2, 'branco')
+    # recepcao aberta no meio do terreo (x -4,2 a 4,2; y -6,8 a 1,5; z ,15 a 3,4); o resto do predio e fechado
+    for q in (-1, 1): M.caixa(q * 11.1, 2, .15, 13.8, 15, 3.25, 'branco')
+    M.caixa(0, 5.5, .15, 8.4, 8, 3.25, 'branco'); M.caixa(0, 2, 3.4, 36, 15, 9.95, 'branco', fundo=True)
     M.v = [(a, b - 2, c) for a, b, c in M.v]
     M.fachada(36, 15, .3, 3.3, 4, 2.2, 1.5, 3.0, mold='chapa', pula=lambda L, k, o: L == 'S' and abs(o) < 4.6)
     M.v = [(a, b + 2, c) for a, b, c in M.v]
-    M.caixa(0, -6, .15, 8.4, 1.6, 15.6, 'azul_claro')
-    M.caixa(0, -6.85, .15, 5, .1, 3, 'vidro')
+    M.caixa(0, -6, 3.4, 8.4, 1.6, 12.35, 'azul_claro', fundo=True); M.caixa(0, -7.0, -1.6, 8.4, 3.2, 1.75, 'concreto')
+    for q in (-1, 1): M.caixa(q * 4.05, -6, .15, .3, 1.6, 3.25, 'azul_claro', fundo=True)
+    dentro_hospital(M)
     M.caixa(0, -6.86, 10.6, 1.0, .16, 3.6, 'vermelho', fundo=True)
     M.caixa(0, -6.86, 11.9, 3.6, .16, 1.0, 'vermelho', fundo=True)
     M.caixa(0, -8.2, 3.5, 12, 3.4, .35, 'vermelho', fundo=True)
