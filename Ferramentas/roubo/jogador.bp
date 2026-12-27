@@ -86,7 +86,7 @@ var GrNome string[]
 var GrTam int[]
 var GrId int[]
 var GrQt int[]
-var Curto string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Fuzil|Fuzil|Munição|Colete|Bandagem|Sanduíche|Água|Energético|Livro: elétrica|Bancada|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média|Mochila grande|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|X-bacon|Batata frita|Refrigerante|Suco|Café|Colete médio|Colete pesado|Placa de colete|Chave de fenda|Pendrive|Armário|Baú|Livro: chaveiro|Livro: passos leves
+var Curto string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Fuzil|Fuzil|Munição|Colete|Bandagem|Sanduíche|Água|Energético|Livro: elétrica|Bancada|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média|Mochila grande|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|X-bacon|Batata frita|Refrigerante|Suco|Café|Colete médio|Colete pesado|Placa de colete|Chave de fenda|Pendrive|Armário|Baú|Livro: chaveiro|Livro: passos leves|Munição para pistola|Cartucho de escopeta|Munição para fuzil
 ;; onde a mochila esta: 0 costas 1 mao esquerda 2 no chao. Cena = virar bandido (Acao 20) ou guardar a touca (21); Furt = andando furtivo
 var MocOnde int = -1
 var PosMoc Vector[]
@@ -233,11 +233,47 @@ var Qualidade int = 2
 var Cheia bool = false
 var Jogou bool
 var CamMenu Actor
-var Qtd int[] = 0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
-var PNome string[] = Gazua (abre quase tudo, mas demora)|Furadeira (caixa, cofre pequeno e porta reforçada)|Alicate (corta cadeado)|Broca gigante (cofre do banco)|Peças de metal (para a bancada)|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico (+60% de vida)|Maçarico (o mais rápido para caixas e cofres)|Chave de cofre|Algemas (prender quem se rendeu)|Hambúrguer|X-bacon|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda|Pendrive (invadir computador)|Armário de armazenamento (45 espaços)|Baú de armazenamento (30 espaços)|Livro: chaveiro (gazua mais rápida)|Livro: passos leves (menos barulho)
-var PPreco int[] = 60|900|120|8000|40|1500|3200|4500|7000|250|1200|80|25|8|30|1800|2500|9000|14000|28000|60000|900|2600|320|1400|0|150|28|42|18|10|14|7|2400|4200|450|25|180|1400|750|1200|900
+var Qtd int[] = 0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
+var PNome string[] = Gazua (abre quase tudo, mas demora)|Furadeira (caixa, cofre pequeno e porta reforçada)|Alicate (corta cadeado)|Broca gigante (cofre do banco)|Peças de metal (para a bancada)|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico (+60% de vida)|Maçarico (o mais rápido para caixas e cofres)|Chave de cofre|Algemas (prender quem se rendeu)|Hambúrguer|X-bacon|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda|Pendrive (invadir computador)|Armário de armazenamento (45 espaços)|Baú de armazenamento (30 espaços)|Livro: chaveiro (gazua mais rápida)|Livro: passos leves (menos barulho)|Munição para pistola|Cartucho de escopeta|Munição para fuzil
+var PPreco int[] = 60|900|120|8000|40|1500|3200|4500|7000|250|1200|80|25|8|30|1800|2500|9000|14000|28000|60000|900|2600|320|1400|0|150|28|42|18|10|14|7|2400|4200|450|25|180|1400|750|1200|900|250|400|600
 ;; o que cada loja vende, na ordem da tela: loja * 100 + produto. 20 = loja de departamentos, 21 = internet (aba do meio)
-var LjP int[] = 100|101|102|136|103|124|126|205|206|208|209|210|233|234|235|411|423|527|528|529|530|531|532|512|513|613|614|717|718|719|720|821|822|2015|2040|2041|2002|2036|2001|2037|2016|2038|2039|2115|2140|2141|2100|2101|2102|2136|2137|2103|2124|2126|2116|2138|2139|2121|2122|2105|2106|2108|2109|2110|2133|2134|2135|2111|2123|2112|2113|2611|2623
+var LjP int[] = 100|101|102|136|103|124|126|205|206|208|242|243|244|210|233|234|235|411|423|527|528|529|530|531|532|512|513|613|614|717|718|719|720|821|822|2015|2040|2041|2002|2036|2001|2037|2016|2038|2039|2115|2140|2141|2100|2101|2102|2136|2137|2103|2124|2126|2116|2138|2139|2121|2122|2105|2106|2108|2142|2143|2144|2110|2133|2134|2135|2111|2123|2112|2113|2611|2623
+;; tela das lojas (hud.bp, LojaT): uma linha por produto. LjSel = linha escolhida; LjFoto = casa em roubo/loja_tela.py; LjAcao vazio = nada a comprar
+var PCur string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|X-bacon|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda|Pendrive|Armário (45 espaços)|Baú (30 espaços)|Livro: chaveiro|Livro: passos leves|Munição para pistola|Cartucho de escopeta|Munição para fuzil
+var PDesA string[] = Abre portas, armários e cofres,|Para caixas eletrônicos, cofres|Corta cadeados em segundos.|A única que fura o cofre|Servem para criar ferramentas|Uma arma básica, confiável|Muito forte de perto,|Tiro rápido e muito dano,|Tiro rápido e muito dano,|Dois pentes para cada arma.|Protege pouco: aguenta|Cura 20% da vida.|Mata um pouco da fome.|Mata a sede.|Mata um pouco da sede|Ensina a fazer ligação|Móvel para criar gazua|Simples e econômico.|Forte e boa para carga.|Baixo e muito rápido.|Grande, forte e confortável.|Leva mais coisas|A maior de todas:|Cura 60% da vida.|O mais rápido para abrir|Abre um cofre pequeno.|Prendem quem se rendeu.|Mata metade da fome.|O que mais mata a fome.|Mata um pouco da fome.|Mata bem a sede.|Mata a sede e um pouco|Mata um pouco da sede.|Protege bem: aguenta|A maior proteção|Conserta uma barra|Com duas você faz|Invade computadores e leva|Guarda suas coisas em casa.|Guarda suas coisas em casa.|Depois de ler, a gazua|Depois de ler, seus passos|Dois pentes: 24 balas|12 cartuchos vermelhos|Dois pentes: 60 balas
+var PDesB string[] = mas demora mais.|pequenos e portas reforçadas.|-|enorme do banco.|na bancada.|para situações de emergência.|fraca de longe.|até de longe.|até de longe.|-|alguns tiros.|-|-|-|e da fome.|direta em carros.|e broca gigante.|-|-|-|-|que a pequena.|cabe até uma TV.|-|caixas e cofres.|-|Cada uma serve uma vez.|-|-|-|-|da fome.|-|o dobro do leve.|que existe.|do seu colete.|uma gazua na bancada.|o dinheiro da conta da loja.|-|-|abre tudo mais rápido.|fazem menos barulho.|de pistola.|para a escopeta.|de fuzil.
+var LjNome string[]
+var LjVal string[]
+var LjFoto int[]
+var LjD1 string[]
+var LjD2 string[]
+var LjAcao string[]
+var LjTem int[]
+var LjSel int
+var LjK int
+fn LinhaL (n:string v:string f:int d1:string d2:string a:string)
+fn LinhaP (id:int)
+fn FazVenda (i:int)
+fn FazCasa (i:int)
+fn FazBanca (i:int)
+fn FazDivida ()
+fn FazLoja (id:int)
+fn Escolhe5 (i:int)
+;; musica do modo roubo: sobe em 1,5 s e some em uns 5 s
+comp SomAdr AudioComponent
+var AdrV float
+fn Musica (dt:float)
+;; porta proibida: PrF 0 nada  1 loja (o atendente manda sair)  2 banco (o seguranca manda voltar); PrV e PrC = lado de dentro e meio da porta
+var PrF int
+var PrT float
+var PrG BP_Pedestre
+var PrP BP_Coisa
+var PrV Vector
+var PrC Vector
+var PrD bool
+var PrL float
+fn Proibe (f:int g:BP_Pedestre)
+fn Proibido (dt:float)
 var LojaNome string[] = -|LOJA DE FERRAGENS|LOJA DE ARMAS|RECEPTADOR|FARMÁCIA|O QUE VAI QUERER?|LOJA DE BEBIDAS|CONCESSIONÁRIA|ROUPAS E MOCHILAS|MOCHILAS PELA INTERNET|NOTEBOOK|BANCO PELA INTERNET|CASAS À VENDA|FERRAMENTAS PELA INTERNET|ARMAS PELA INTERNET|LIVROS E BANCADA|FARMÁCIA E MERCADO|CARROS PELA INTERNET|BANCADA DE CRIAÇÃO|SERVIÇO DE REBOQUE|LOJA DE DEPARTAMENTOS|INTERNET|-|BANCO|LOTÉRICA|CAIXA ELETRÔNICO|RECEPÇÃO DO HOSPITAL|DELEGACIA DE POLÍCIA
 var CasaNome string[] = Casa dos Pinheiros|Casa do Lago|Casa do Parque|Casa da Praia
 var CasaPreco int[] = 25000|35000|60000|90000
@@ -693,17 +729,18 @@ fn VoltaCarro ()
   (if (and (== G.TelaQ 10) (and G.NoMovel G.aR)) (!RecolheMovel))
   (if (and G.Jogou (> G.Agora 1.0)) (!Dias))
   (if (and (>= G.TelaQ 2) (<= G.TelaQ 5))
-    (if G.aUm (!Clica 0))
-    (if G.aDois (!Clica 1))
-    (if G.aTres (!Clica 2))
-    (if G.aQuatro (!Clica 3))
-    (if G.aCinco (!Clica 4)))
+    (if G.aUm (if (and (== G.TelaQ 5) (!= G.Loja 3)) (!Escolhe5 0) (else (!Clica 0))))
+    (if G.aDois (if (and (== G.TelaQ 5) (!= G.Loja 3)) (!Escolhe5 1) (else (!Clica 1))))
+    (if G.aTres (if (and (== G.TelaQ 5) (!= G.Loja 3)) (!Escolhe5 2) (else (!Clica 2))))
+    (if G.aQuatro (if (and (== G.TelaQ 5) (!= G.Loja 3)) (!Escolhe5 3) (else (!Clica 3))))
+    (if G.aCinco (if (and (== G.TelaQ 5) (!= G.Loja 3)) (!Escolhe5 4) (else (!Clica 4)))))
   (if (> G.FasePrisao 0) (!Prisao DeltaSeconds))
   (if (> G.MalaT 0.0)
     (S.MalaT (- G.MalaT DeltaSeconds))
     (if (<= G.MalaT 0.0)
       (if (and (and (== G.Tela 1) (== G.FasePrisao 0)) (and (== G.CaidoAte 0.0) (not G.Dirigindo))) (!MudaTela 10) (else (!FechaMala)))))
-  (if (and G.Jogou (and (== G.TelaQ 1) (== G.FasePrisao 0))) (!Vitais DeltaSeconds))
+  (if (and G.Jogou (and (== G.TelaQ 1) (== G.FasePrisao 0))) (!Vitais DeltaSeconds) (if (> G.PrF 0) (!Proibido DeltaSeconds)))
+  (!Musica DeltaSeconds)
   (if (> G.Procurado 0) (S.SujoAte (+ G.Agora 480.0)) (!Perseguicao DeltaSeconds))
   (S.Sujo (or (< G.Agora G.SujoAte) (> ($len G.ApCarros) 0)))
   (if (== G.TelaQ 9)
@@ -744,7 +781,7 @@ fn VoltaCarro ()
   (if (== n 0) ($vol G.SomCidade 1.0) ($poesom G.SomCidade {som:musica_menu_loop}) ($ligasom G.SomCidade))
   (if (!= n 6) (Audio|PlaySound2D {som:clique} 0.6))
   (if (== n 11) (!Escolhe) (!Conta))
-  (if (== n 5) ($clear G.VSel) (!Conta))
+  (if (== n 5) ($clear G.VSel) (S.LjSel 0) (!Conta))
   (!MontaMenu))
 
 (fn MontaMenu ()
@@ -773,27 +810,41 @@ fn VoltaCarro ()
 ;; linhas de cada loja
 (fn MontaLoja ()
   (S.Titulo ($get G.LojaNome G.Loja))
+  ($clear G.LjNome) ($clear G.LjVal) ($clear G.LjFoto) ($clear G.LjD1) ($clear G.LjD2) ($clear G.LjAcao) ($clear G.LjTem)
       (switch int G.Loja
         (:3 (S.Multa 0)
           (for k (range ($len G.ItValor)) (if (not ($eq ($get G.ItNome k) "Pendrive com dados")) (S.Multa (+ G.Multa ($get G.ItValor k)))))
           (!SomaSel)
           (!Linha (cat "Vender tudo da mochila   R$ " (num G.Multa))))
-        (:12 (for i (range 4) (!Linha (cat ($get G.CasaNome i) (select ($get G.Casas i) "   é sua" (cat "   R$ " (num ($get G.CasaPreco i))))))))
+        (:12 (for i (range 4) (!LinhaL ($get G.CasaNome i) (select ($get G.Casas i) "é sua" (cat "R$ " (num ($get G.CasaPreco i)))) 45 "Casa com garagem," "cama e notebook." (select ($get G.Casas i) "" "Comprar"))))
         ;; bancada: conta o que esta na mochila e nos armarios e baus (TenhoT)
-        (:18 (!Linha (cat "Fazer gazua:  2 chaves de fenda (tem " (num (!TenhoT 36)) ")"))
-             (!Linha "Fazer broca gigante, que abre cofre de banco")
-             (!Linha (cat "   precisa: 1 furadeira (tem " (num (!TenhoT 1)) "), 3 chaves de fenda (" (num (!TenhoT 36)) "), 4 alicates (" (num (!TenhoT 2)) ")"))
-             (!Linha "Recolher a bancada para a mochila"))
+        (:18 (!LinhaL "Fazer gazua" "" 0 "Precisa de 2 chaves de fenda" (cat "tem " (num (!TenhoT 36))) "Fazer")
+             (!LinhaL "Fazer broca gigante" "" 3 "1 furadeira, 3 chaves e 4 alicates" (cat "tem " (num (!TenhoT 1)) ", " (num (!TenhoT 36)) ", " (num (!TenhoT 2))) "Fazer")
+             (!LinhaL "Recolher a bancada" "" 16 "Guarda a bancada na mochila" "" "Recolher"))
         (:19 (for i (range ($len G.ApCarros))
-            (!Linha (cat (select (== (@BP_Carro.Origem ($get G.ApCarros i)) 2) ($get G.PNome (+ 16 (@BP_Carro.Numero ($get G.ApCarros i)))) "Carro apreendido") "   R$ " (num ($get G.ApValor i)))))
-          (if (== ($len G.ApCarros) 0) (!Linha "Nenhum carro seu está aqui")))
-        (:27 (!Linha (select (> G.DividaM 0) (cat "Pagar a multa   R$ " (num G.DividaM)) "Você não tem multa para pagar")))
-        (:26 (!Linha (select (> G.Divida 0) (cat "Pagar a dívida do hospital   R$ " (num G.Divida)) "Você não deve nada ao hospital"))
+            (!LinhaL (select (== (@BP_Carro.Origem ($get G.ApCarros i)) 2) ($get G.PNome (+ 16 (@BP_Carro.Numero ($get G.ApCarros i)))) "Carro apreendido") (cat "R$ " (num ($get G.ApValor i))) (select (== (@BP_Carro.Origem ($get G.ApCarros i)) 2) (+ 16 (@BP_Carro.Numero ($get G.ApCarros i))) 48) "Pague para levar o carro" "de volta." "Pagar"))
+          (if (== ($len G.ApCarros) 0) (!LinhaL "Nenhum carro seu está aqui" "" 48 "" "" "")))
+        (:27 (!LinhaL (select (> G.DividaM 0) "Pagar a multa" "Você não tem multa para pagar") (select (> G.DividaM 0) (cat "R$ " (num G.DividaM)) "") 47 "" "" (select (> G.DividaM 0) "Pagar" "")))
+        (:26 (!LinhaL (select (> G.Divida 0) "Pagar a dívida do hospital" "Você não deve nada ao hospital") (select (> G.Divida 0) (cat "R$ " (num G.Divida)) "") 46 "" "" (select (> G.Divida 0) "Pagar" ""))
           (!Extras 26)
-          (for w G.ExtraIs (!Linha (cat ($get G.PNome w) (cat "   R$ " (num (!Preco w))) (select (> (!Tenho w) 0) (cat "   tem " (num (!Tenho w))) "")))))
+          (for w G.ExtraIs (!LinhaP w)))
         (:Default
           (!Extras G.Loja)
-          (for q G.ExtraIs (!Linha (cat ($get G.PNome q) (select (!Ja q) "   comprado" (cat "   R$ " (num (!Preco q)) (select (and (> (!Tenho q) 0) (< q 40)) (cat "   tem " (num (!Tenho q))) "")))))))))
+          (for q G.ExtraIs (!LinhaP q)))))
+
+;; Linhas guarda o texto inteiro (testes e receptador); os LjXxx, cada pedaco para a tela
+(fn LinhaL (n v f d1 d2 a)
+  (!Linha (cat n "   " v))
+  ($add G.LjNome n) ($add G.LjVal v) ($add G.LjFoto f) ($add G.LjD1 d1) ($add G.LjD2 d2) ($add G.LjAcao a) ($add G.LjTem 0))
+
+(fn LinhaP (id)
+  (bind ja (!Ja id))
+  (bind d2 ($get G.PDesB id))
+  (!LinhaL ($get G.PCur id) (select ja "comprado" (cat "R$ " (num (!Preco id)))) id ($get G.PDesA id) (select ($eq d2 "-") "" d2) (select ja "" "Comprar"))
+  (if (< id 40) ($set G.LjTem (- ($len G.LjTem) 1) (!Tenho id))))
+
+;; teclas 1 a 5 numa loja: so escolhem a linha
+(fn Escolhe5 (i) (if (< i ($len G.LjNome)) (S.LjSel i) ($snd2 {som:clique})))
 
 (fn Linha (t) ($add G.Linhas t))
 
@@ -1326,13 +1377,14 @@ fn VoltaCarro ()
     (:1 (if (!= (@BP_Coisa.Estado G.AlvoCoisa) 1) (!Trabalha 1 4.5 "Desligando o alarme" {som:gazua_loop})))
     (:2 (if (and (>= (@BP_Coisa.Casa G.AlvoCoisa) 0) (not ($get G.Casas ($i ($max 0.0 ($f (@BP_Coisa.Casa G.AlvoCoisa)))))))
         (S.NaPorta true) (S.Net false) (S.Loja 12) (!MudaTela 5)
+        (elif (and (not G.Modo) (== (@BP_Coisa.Reforco G.AlvoCoisa) 3)) (if (not (!Barrado)) (!Avisa "Só funcionários podem entrar aqui"))
         (elif (@BP_Coisa.Trancada G.AlvoCoisa)
           (if (== (@BP_Coisa.Reforco G.AlvoCoisa) 0)
             (if (> (!Tenho 0) 0) (!Trabalha 2 5.0 "Arrombando a porta" {som:gazua_loop}) (!MostraFerr 0) (else (!Avisa "Você precisa de uma gazua. A loja de ferragens vende.")))
             (elif (== (@BP_Coisa.Reforco G.AlvoCoisa) 1)
               (if (> (!Tenho 1) 0) (!Trabalha 2 10.0 "Furando a fechadura" {som:furadeira_loop}) (!MostraFerr 1) (else (!Avisa "Porta reforçada: precisa de uma furadeira.")))
               (elif (== (@BP_Coisa.Reforco G.AlvoCoisa) 2) (if (> (!Tenho 2) 0) (!Trabalha 2 2.5 "Cortando o cadeado" {som:gazua_loop}) (!MostraFerr 2) (else (!Avisa "Cadeado: precisa de um alicate corta-aço."))) (else (!PortaBanco)))))
-          (else (if (not (!Barrado)) (@BP_Coisa!Alterna G.AlvoCoisa))))))
+          (else (if (not (!Barrado)) (@BP_Coisa!Alterna G.AlvoCoisa)))))))
     (:3 (if (== (@BP_Coisa.Estado G.AlvoCoisa) 1) (!Coleta)
         (else (!Arromba 6.0 "Abrindo o cofre"))))
     (:18 (if (not G.Modo) (!AbreBanco 25) (elif (== (@BP_Coisa.Estado G.AlvoCoisa) 1) (!Coleta) (else (!Arromba 7.0 "Arrombando o caixa eletrônico")))))
@@ -1488,7 +1540,7 @@ fn VoltaCarro ()
 (fn Conclui ()
   (switch int G.Acao
     (:13 ($vis G.NaMao true) (S.AnimNado 0))
-    (:1 (@BP_Coisa!Desliga G.AlvoCoisa) (!Avisa "Alarme desligado. Agora a porta."))
+    (:1 (@BP_Coisa!Desliga G.AlvoCoisa) (for c G.Cams (@BP_Coisa!CalaSe c G.AlvoCoisa)) (!Avisa "Alarme e câmeras desligados. Agora a porta."))
     ;; so gasta a algema se a pessoa ainda esta rendida e ao alcance da mao
     (:15 (if (and (== (@BP_Pedestre.Estado G.AlvoPessoa) 2) (< ($dist G.AlvoPessoa self) 210.0))
         (!Muda 26 -1) (@BP_Pedestre!Algema G.AlvoPessoa) ($snd {som:algema} ($loc))
@@ -1601,12 +1653,38 @@ fn VoltaCarro ()
   (Utilities|IsValid (@BP_Coisa.Balc G.AlvoCoisa)
     (:"Is Valid"
       (bind g (@BP_Coisa.Balc G.AlvoCoisa)) (bind es (@BP_Pedestre.Estado g))
-      (if (and (and (not (@BP_Coisa.Aberta G.AlvoCoisa)) (< ($dist g self) 1200.0)) (and (or (or (< es 2) (== es 4)) (== es 10)) (< ($dot (Transformation|GetActorRightVector G.AlvoCoisa) (- ($loc) (@BP_Coisa.Centro G.AlvoCoisa))) 0.0)))
-        (S.TmpB true) ($snd2 {som:bip_erro})
-        (if (== es 4) (!Avisa "O balconista não deixa você passar e está falando com a polícia")
-          (else
-            (!Avisa "Balconista: Ei! Aí não pode entrar! Vou chamar a polícia!")
-            (@BP_Pedestre!Barra g)))))))
+      (if (== (@BP_Pedestre.Banco g) 3)
+        ;; banco: o seguranca manda voltar; quem insiste fica na mira dele
+        (if (and (and (not G.Modo) (or (< es 2) (== es 10))) (< ($dot (Transformation|GetActorRightVector G.AlvoCoisa) (- ($loc) (@BP_Coisa.Centro G.AlvoCoisa))) 0.0)) (S.TmpB true) ($snd2 {som:bip_erro}) (!Proibe 2 g))
+        (elif (and (and (not (@BP_Coisa.Aberta G.AlvoCoisa)) (< ($dist g self) 1200.0)) (and (or (or (< es 2) (== es 4)) (== es 10)) (< ($dot (Transformation|GetActorRightVector G.AlvoCoisa) (- ($loc) (@BP_Coisa.Centro G.AlvoCoisa))) 0.0)))
+          (if (== es 4) (S.TmpB true) ($snd2 {som:bip_erro}) (!Avisa "O balconista não deixa você passar e está falando com a polícia")
+            ;; de mascara: nem abre. De cara limpa: abre, e ele manda sair
+            (elif G.Modo (S.TmpB true) ($snd2 {som:bip_erro}) (!Avisa "Balconista: Ei! Aí não pode entrar! Vou chamar a polícia!") (@BP_Pedestre!Barra g)
+              (else (!Proibe 1 g)))))))))
+
+(fn Proibe (f g)
+  (if (!= G.PrF f)
+    (S.PrF f) (S.PrT (select (== f 1) 7.0 6.0)) (S.PrG g) (S.PrP G.AlvoCoisa)
+    (S.PrV (Transformation|GetActorRightVector G.AlvoCoisa)) (S.PrC (@BP_Coisa.Centro G.AlvoCoisa))
+    (@BP_Pedestre!Manda g f)
+    (!Avisa (select (== f 1) "Balconista: Ei! Sai daí agora, senão eu vou chamar a polícia!" "Segurança: Ei, você! Área restrita! Volta agora!"))))
+
+;; o tempo so corre com o jogador la dentro (loja) ou parado na porta (banco)
+(fn Proibido (dt)
+  (Utilities|IsValid G.PrG
+    (:"Is Not Valid" (S.PrF 0))
+    (:"Is Valid"
+      (bind ep (@BP_Pedestre.Estado G.PrG))
+      (S.PrD (> ($dot G.PrV (- ($loc) G.PrC)) 0.0)) (S.PrL ($vd ($loc) G.PrC))
+      (if (or (or G.Modo G.Rendido) (and (> ep 1) (!= ep 10))) (S.PrF 0)
+        (elif (== G.PrF 1)
+          (if G.PrD (S.PrT (- G.PrT dt))
+            (if (<= G.PrT 0.0) (S.PrF 0) (!Avisa "Balconista: Ei! Aí não pode entrar! Vou chamar a polícia!") (@BP_Pedestre!Barra G.PrG))
+            (elif (not (@BP_Coisa.Aberta G.PrP)) (S.PrF 0)
+              (else (if (> G.PrL 330.0) (@BP_Coisa!Alterna G.PrP) (S.PrF 0)))))
+          (elif (> G.PrL 450.0) (S.PrF 0)
+            (else (S.PrT (- G.PrT dt))
+              (if (<= G.PrT 0.0) (S.PrF 0) (@BP_Pedestre!ViraPolicial G.PrG)))))))))
 
 ;; poe no porta-malas, se couber
 (fn NoBau (nome valor)
@@ -1727,7 +1805,7 @@ fn VoltaCarro ()
 (fn Ja (id)
   (if (and (>= id 5) (<= id 8)) (return ($get G.Tem (- id 4)))
     (elif (and (>= id 21) (<= id 22)) (return (>= G.Mochila (select (== id 21) 25 45)))
-      (elif (or (== id 15) (>= id 40)) (return (> ($get G.Qtd id) 0))
+      (elif (or (== id 15) (or (== id 40) (== id 41))) (return (> ($get G.Qtd id) 0))
         (else (return (and (and (> id 16) (< id 21)) (== G.CarroMeu (- id 16)))))))))
 
 ;; cofre ou armario: leva tudo o que couber
@@ -1772,45 +1850,52 @@ fn VoltaCarro ()
 
 (fn FazCompra (i)
   (switch int G.Loja
-    ;; 0 vende tudo da mochila  1 vende so o escolhido  100 em diante escolhe ou larga uma coisa. O porta-malas nao entra
-    (:3 (if (>= i 100)
-        (if (< (- i 100) ($len G.VSel)) (if (not ($eq ($get G.ItNome (- i 100)) "Pendrive com dados")) ($set G.VSel (- i 100) (not ($get G.VSel (- i 100))))))
-        (elif (and (== i 0) (> G.Multa 0))
-          (S.Dinheiro (+ G.Dinheiro G.Multa))
-          (!Avisa (cat "Vendido: R$ " (num G.Multa)))
-          (!VendeTudo) ($clear G.VSel)
-          (!Conta)
-          ($snd2 {som:compra})
-          (else (if (and (== i 1) (> G.VSoma 0)) (!VendeSel) (!Conta) ($snd2 {som:compra}))))))
-    (:12 (if (and (< i 4) (not ($get G.Casas i)))
-        (if (!Paga ($get G.CasaPreco i))
-          ($set G.Casas i true) (!ArrumaCasas) (!PoeMeuCarro)
-          (!Avisa (cat ($get G.CasaNome i) " é sua! Ela aparece em azul no mapa.")))))
-    (:18 (if (== i 0)
-          (if (< (!TenhoT 36) 2) ($snd2 {som:bip_erro}) (!Avisa "Faltam chaves de fenda: a gazua leva 2")
-            (else (!GastaT 36 2) (!Muda 0 1) ($snd2 {som:corta}) (!Avisa "Você fez uma gazua"))))
-        (if (or (== i 1) (== i 2))
-          (if (or (< (!TenhoT 1) 1) (or (< (!TenhoT 36) 3) (< (!TenhoT 2) 4))) ($snd2 {som:bip_erro}) (!Avisa "Falta material: 1 furadeira, 3 chaves de fenda e 4 alicates")
-            (else (!GastaT 1 1) (!GastaT 36 3) (!GastaT 2 4) (!Muda 3 1) ($snd2 {som:corta}) (!Avisa "Você montou uma broca gigante"))))
-        (if (== i 3) (S.Mov G.AlvoCoisa) (!RecolheMovel)))
+    (:3 (!FazVenda i))
+    (:12 (!FazCasa i))
+    (:18 (!FazBanca i))
     (:19 (if (< i ($len G.ApCarros)) (if (!PagaConta ($get G.ApValor i)) (!Retira i))))
     (:27 (if (> G.DividaM 0) (if (!PagaConta G.DividaM) (S.DividaM 0) (!Avisa "Multa paga"))
         (else (!Avisa "Você não tem multa para pagar"))))
-    (:26 (if (== i 0)
-        (if (> G.Divida 0) (if (!PagaConta G.Divida) (S.Divida 0) (!Avisa "Dívida do hospital paga"))
-          (else (!Avisa "Você não deve nada ao hospital"))))
-      (if (> i 0)
-        (!Extras 26)
-        (bind ih (!IdLinha (- i 1)))
-        (if (>= ih 0)
-          (if (not (!TemLugar 0 (!Pesa ih))) ($snd2 {som:bip_erro}) (!Avisa "Não cabe na mochila")
-            (else (if (!Paga (!Preco ih)) (!Ganha ih)))))))
-    (:Default
-      (!Extras G.Loja)
-      (bind id (!IdLinha i))
-      (if (>= id 0)
-        (if (not (!TemLugar 0 (!Pesa id))) ($snd2 {som:bip_erro}) (!Avisa "Não cabe na mochila")
-          (elif (not (!Ja id)) (if (!Paga (!Preco id)) (!Ganha id))))))))
+    (:26 (if (== i 0) (!FazDivida)
+        (else (!Extras 26) (!FazLoja (!IdLinha (- i 1))))))
+    (:Default (!Extras G.Loja) (!FazLoja (!IdLinha i)))))
+
+;; receptador: 0 vende tudo da mochila  1 vende so o escolhido  100 em diante escolhe ou larga uma coisa. O porta-malas nao entra
+(fn FazVenda (i)
+  (if (>= i 100)
+    (if (< (- i 100) ($len G.VSel)) (if (not ($eq ($get G.ItNome (- i 100)) "Pendrive com dados")) ($set G.VSel (- i 100) (not ($get G.VSel (- i 100))))))
+    (elif (and (== i 0) (> G.Multa 0))
+      (S.Dinheiro (+ G.Dinheiro G.Multa))
+      (!Avisa (cat "Vendido: R$ " (num G.Multa)))
+      (!VendeTudo) ($clear G.VSel)
+      (!Conta)
+      ($snd2 {som:compra})
+      (else (if (and (== i 1) (> G.VSoma 0)) (!VendeSel) (!Conta) ($snd2 {som:compra}))))))
+
+(fn FazCasa (i)
+  (if (and (< i 4) (not ($get G.Casas i)))
+    (if (!Paga ($get G.CasaPreco i))
+      ($set G.Casas i true) (!ArrumaCasas) (!PoeMeuCarro)
+      (!Avisa (cat ($get G.CasaNome i) " é sua! Ela aparece em azul no mapa.")))))
+
+(fn FazBanca (i)
+  (if (== i 0)
+    (if (< (!TenhoT 36) 2) ($snd2 {som:bip_erro}) (!Avisa "Faltam chaves de fenda: a gazua leva 2")
+      (else (!GastaT 36 2) (!Muda 0 1) ($snd2 {som:corta}) (!Avisa "Você fez uma gazua")))
+    (elif (== i 1)
+      (if (or (< (!TenhoT 1) 1) (or (< (!TenhoT 36) 3) (< (!TenhoT 2) 4))) ($snd2 {som:bip_erro}) (!Avisa "Falta material: 1 furadeira, 3 chaves de fenda e 4 alicates")
+        (else (!GastaT 1 1) (!GastaT 36 3) (!GastaT 2 4) (!Muda 3 1) ($snd2 {som:corta}) (!Avisa "Você montou uma broca gigante")))
+      (else (if (== i 2) (S.Mov G.AlvoCoisa) (!RecolheMovel))))))
+
+(fn FazDivida ()
+  (if (> G.Divida 0) (if (!PagaConta G.Divida) (S.Divida 0) (!Avisa "Dívida do hospital paga"))
+    (else (!Avisa "Você não deve nada ao hospital"))))
+
+;; compra um produto numa loja comum
+(fn FazLoja (id)
+  (if (and (>= id 0) (not (!Ja id)))
+    (if (not (!TemLugar 0 (!Pesa id))) ($snd2 {som:bip_erro}) (!Avisa "Não cabe na mochila")
+      (else (if (!Paga (!Preco id)) (!Ganha id))))))
 
 ;; ------------------------------------------------------------ produtos, entregas, casas e jogo salvo
 (fn Tenho (id) (return ($get G.Qtd id)))
@@ -1824,6 +1909,10 @@ fn VoltaCarro ()
   (if (and (>= id 5) (<= id 8))
     ($set G.Tem (- id 4) true) (!PoeNovo id) (!Conta)
     ($set G.Reserva (- id 4) (+ ($get G.Reserva (- id 4)) (* 2 ($get G.CapPente (- id 4)))))
+    (elif (>= id 42)
+      (S.LjK (select (== id 42) 1 (select (== id 43) 2 4)))
+      ($set G.Reserva G.LjK (+ ($get G.Reserva G.LjK) (* 2 ($get G.CapPente G.LjK))))
+      (!Avisa (cat "Munição guardada: +" (num (* 2 ($get G.CapPente G.LjK)))))
     (elif (== id 9)
       (for k (range 1 5) ($set G.Reserva k (+ ($get G.Reserva k) (* 2 ($get G.CapPente k)))))
       (elif (or (== id 10) (or (== id 33) (== id 34))) (S.ColTipo (select (== id 10) 1 (- id 31))) (S.Colete (* 50.0 ($f G.ColTipo))) (!PoeColete)
@@ -1833,7 +1922,7 @@ fn VoltaCarro ()
             (if (== id 15) (!Avisa "Você leu o livro: agora sabe fazer ligação direta em carros"))
             (if (or (== id 16) (or (== id 38) (== id 39))) (!Avisa "Abra a mochila (Tab) e clique nele para escolher o local"))
             (if (== id 40) (!Avisa "Você leu o livro: a gazua abre tudo mais rápido"))
-            (if (== id 41) (!Avisa "Você leu o livro: agora seus passos fazem menos barulho")))))))))
+            (if (== id 41) (!Avisa "Você leu o livro: agora seus passos fazem menos barulho"))))))))))
 
 ;; a caixa aparece na calcada da casa propria mais perto do jogador
 (fn Entrega ()
@@ -1932,7 +2021,7 @@ fn VoltaCarro ()
       (S.Dinheiro (@BP_Progresso.Dinheiro n)) (S.Banco (@BP_Progresso.Banco n)) (S.Divida (@BP_Progresso.Divida n)) (S.DividaM (@BP_Progresso.DividaM n)) (S.Vida ($max 20.0 (@BP_Progresso.Vida n))) (S.Colete (@BP_Progresso.Colete n))
       (@BP_Mundo=Hora (@BP_Progresso.Hora n) G.Mundo) (@BP_Mundo=DiaS (@BP_Progresso.DiaS n) G.Mundo) (@BP_Mundo!PoeChuva G.Mundo (@BP_Progresso.Chuva n))
       (S.ItNome (@BP_Progresso.ItNome n)) (S.ItValor (@BP_Progresso.ItValor n)) (S.Qtd (@BP_Progresso.Qtd n)) (S.Mochila (@BP_Progresso.Mochila n)) (!PoeMoch)
-      (for k (range 42) (if (<= ($len G.Qtd) k) ($add G.Qtd 0)))
+      (for k (range 45) (if (<= ($len G.Qtd) k) ($add G.Qtd 0)))
       (S.Fome (@BP_Progresso.Fome n)) (S.Sede (@BP_Progresso.Sede n)) (S.ColTipo (@BP_Progresso.ColTipo n))
       (if (and (> G.Colete 0.0) (== G.ColTipo 0)) (S.ColTipo 2))
       (!PoeColete)      ;; jogo salvo antes do macarico existir
@@ -2710,6 +2799,15 @@ fn VoltaCarro ()
       (elif (and (not (or G.Nadando G.Dirigindo)) (< ($abs (.z (Transformation|GetVelocity self))) 5.0))
         (if (> (.z ($loc)) 60.0) (S.Seguro ($loc)))))))
 
+;; ------------------------------------------------------------ musica de adrenalina: toca com a mascara; ao tirar, vai baixando ate parar
+(fn Musica (dt)
+  (bind liga (and G.Modo (and G.Jogou (and (> G.Tela 0) (== G.FasePrisao 0)))))
+  (if (and liga (<= G.AdrV 0.0)) ($poesom G.SomAdr {som:musica_adrenalina_loop}) ($vol G.SomAdr 0.01) ($ligasom G.SomAdr))
+  (if (or liga (> G.AdrV 0.0))
+    (S.AdrV ($clamp (+ G.AdrV (* dt (select liga 0.66 -0.2))) 0.0 1.0))
+    ($vol G.SomAdr ($max 0.01 (* (* G.AdrV G.AdrV) G.Abafa)))
+    (if (<= G.AdrV 0.0) ($parasom G.SomAdr))))
+
 ;; ------------------------------------------------------------ fome, sede e colete
 (fn Vitais (dt)
   (S.Abafa (Math|Interpolation|FInterpTo G.Abafa (select (< G.Agora G.FalaAte) 0.35 1.0) dt 5.0)) ($vol G.SomCidade G.Abafa)
@@ -2740,7 +2838,7 @@ fn VoltaCarro ()
 
 ;; na internet, armas, municao, coletes, placas e mochilas custam 30% a mais que na loja
 (fn Preco (id)
-  (return (select (and G.Net (or (or (and (>= id 5) (<= id 10)) (or (== id 21) (== id 22))) (and (>= id 33) (<= id 35)))) (/ (* ($get G.PPreco id) 13) 10) ($get G.PPreco id))))
+  (return (select (and G.Net (or (or (and (>= id 5) (<= id 10)) (or (== id 21) (== id 22))) (or (>= id 42) (and (>= id 33) (<= id 35))))) (/ (* ($get G.PPreco id) 13) 10) ($get G.PPreco id))))
 
 ;; espacos novos que o produto ocupa na mochila
 (fn Pesa (id)
@@ -2833,7 +2931,7 @@ fn VoltaCarro ()
 ;; pedido: a campainha toca (Entrega) e a caixa fica na calcada
 (fn NetPede (id)
   (S.TmpK (Utilities|Array|FindItem G.Encomenda id))
-  (if (or (!Ja id) (and (>= G.TmpK 0) (or (and (>= id 5) (<= id 8)) (or (== id 15) (or (>= id 40) (== id 21))))))
+  (if (or (!Ja id) (and (>= G.TmpK 0) (or (and (>= id 5) (<= id 8)) (or (== id 15) (or (or (== id 40) (== id 41)) (== id 21))))))
     ($snd2 {som:bip_erro}) (!Avisa "Você já tem ou já pediu isto")
     (elif (!Paga (!Preco id))
       ($add G.Encomenda id) (S.EncT 7.0)

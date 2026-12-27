@@ -43,8 +43,8 @@ try:
             a = AS.spawn_actor_from_class(unreal.StaticMeshActor, V((l['x'] + x * ca - y * sa - OX) * 100, (l['y'] + x * sa + y * ca - OY) * 100, (l['z'] + z) * 100), unreal.Rotator(0, 0, g + giro), False); c = a.static_mesh_component
             c.set_static_mesh(m); c.set_collision_profile_name('NoCollision'); a.set_actor_scale3d(V(s, s, s)); c.set_editor_property('ld_max_draw_distance', 2600.0); a.set_folder_path('Lanches/%s %s' % (l['nome'], l['bairro'])); a.set_actor_label('Lanche'); n += 1
         for x, y in malha.MESAS:
-            for q in (-1, 1): poe(M, x + q * .22, y, .12 + .772, 0 if q < 0 else 180)
-        for x in (-1.3, .7, 2.7, 4.3): poe(BA, x, 2.45, 1.241, 90, .2)
+            for q in (-1, 1): poe(M, x + q * .2, y - .1, .12 + .747, 0 if q < 0 else 180)
+        for x in (-1.3, .7, 2.75, 3.55): poe(BA, x, 2.45, 1.241, 90, .2)
     log('lanches postos', n, 'salvo', LE.save_current_level())
 except Exception: unreal.log_error('MAPA ' + traceback.format_exc())
 if os.environ.get('MAPA_SAIR') == '1': unreal.SystemLibrary.quit_editor()

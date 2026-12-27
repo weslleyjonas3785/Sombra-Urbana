@@ -93,8 +93,17 @@ Rain, da LumioLab (malha e contas da gota). Licença padrão da Fab.
 ## Sons
 Joseph SARDIN - BigSoundBank.com. Os demais efeitos foram feitos pelos scripts em `Ferramentas/sons`.
 
+## Interior das lojas e segurança (Fab, grátis)
+- Neighborhood Market Kit - Realistic, de Gridwright, licença padrão da Fab: https://www.fab.com/listings/3b43168e-9116-4c94-87ae-c6d5331f9336
+- Bakery Interior, de Atlas Kits, licença padrão da Fab: https://www.fab.com/listings/b3ae3a87-9477-464a-b59b-3a41b1b6b7e5
+- 1950s Diner Interior, de Atlas Kits, licença padrão da Fab: https://www.fab.com/listings/49db1321-75ba-4025-a739-0e1077025b42
+- CCTV Camera, de Extrud, licença padrão da Fab: https://www.fab.com/listings/9583cc9d-ac6c-4efd-b249-2c56703bcd75
+- Burglar /security alarm, de Sousinho Games, licença padrão da Fab: https://www.fab.com/listings/60ae724b-efe5-4c0c-8881-3c763b362573
+- Keypad Door Lock, de plaggy, CC BY 4.0 (tamanho mudado): https://www.fab.com/listings/0addf94d-c016-4679-abfb-5a5a3142fba9
+- Security Door, de Tiko, CC BY 4.0 (tamanho e texturas mudados): https://www.fab.com/listings/efc39fe9-f463-4348-af71-30de2a4382fb
+
 ## Música
-Lights at Night, de Tsorthan Grove (OpenGameArt), CC0. Toca na tela inicial.
+Lights at Night, de Tsorthan Grove (OpenGameArt), CC0. Toca na tela inicial. "Chase", de Wolfgang_ (OpenGameArt), CC0. Toca no modo roubo.
 
 ## Outros
 - Animações, armas e efeitos dos modelos de projeto da Unreal Engine (Epic Games).

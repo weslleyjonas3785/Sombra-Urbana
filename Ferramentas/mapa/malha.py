@@ -278,7 +278,7 @@ def sobrado():
 
 # mesas das lojas de comida (x, y no local da loja). As cadeiras ficam a CADEIRA metros para cada lado em x.
 # Usado tambem por Ferramentas/cidade/3_povoar.py para sentar os clientes.
-MESAS = [(-4.7, -3.6), (-4.7, -1.1), (-4.7, 1.4), (4.7, -3.6), (4.7, -1.1)]
+MESAS = [(-5.4, -3.6), (-5.4, -1.1), (-5.4, 1.4), (5.4, -3.6), (5.4, -1.1)]
 CADEIRA = .74
 
 
@@ -299,7 +299,10 @@ def mesa(M, x, y, z):
         M.cilindro(x + q * .2, y + .24, z + .76, .032, .13, 'vermelho', 10, .038)
 
 
-def loja(comida=False, fundos=False):
+def telhado(M, w, d, h): M.caixa(-w * .25, 1.5, h + .35, 1.6, 1.3, 1.0, 'chapa'); return M      # ar-condicionado em cima; teto e luzes de dentro: roubo/3p_lojas.py
+
+
+def loja(comida=False, fundos=False, moveis=False):
     """loja com interior: da para entrar"""
     M = Malha()
     w, d, h = 14.0, 11.0, 4.4
@@ -326,8 +329,10 @@ def loja(comida=False, fundos=False):
     M.caixa(0, -d / 2 - 1.5, 2.8, w - .6, .05, .26, 'toldo')
     M.caixa(0, -d / 2 - .1, 3.75, w * .86, .25, 1.35, 'placa', fundo=True)
     # interior
-    M.caixa(1.5, 2.6, .12, 7.0, .8, 1.05, 'porta')
-    M.caixa(1.5, 2.55, 1.17, 7.3, 1.0, .07, 'branco')
+    M.caixa(1.5, 2.64, .12, 7.0, .7, .1, 'escuro'); M.caixa(1.5, 2.6, .22, 7.0, .8, .95, 'porta', fundo=True)      # balcao: corpo 'porta' e tampo 'marmore' trocam de material por loja
+    for i in range(7): M.caixa(-1.5 + i, 2.185, .32, .9, .03, .76, 'porta', fundo=True)
+    M.caixa(1.5, 2.55, 1.17, 7.3, 1.0, .07, 'marmore', fundo=True)
+    if not moveis: return telhado(M, w, d, h)
     if comida:
         for x, y in MESAS: mesa(M, x, y, .12)
     else:

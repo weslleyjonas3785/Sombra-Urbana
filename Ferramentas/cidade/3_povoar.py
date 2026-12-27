@@ -423,7 +423,7 @@ for l in L['locais']:
         troca_malha(a, '/Game/Mapa/Modelos/SM_loja' + ('_fundos' if a.actor_has_tag('Fundos') else ''))
         P(1.5, 3.7, .12, -90, alguem(), 'idle_neutral_01')
         if random.random() < .7: P(1.5, 1.75, .12, 90, alguem(), 'gestic_talk_neutral_01')
-        volta(l, [(5.2, -2.4), (5.2, -.6), (5.2, 1.0), (0, 1.1), (-5.2, 1.0), (-5.2, -.6), (-5.2, -2.4), (0, -2.9)], .12, 'RotaInterna ' + l['nome'], 2, -1.0, pasta)
+        volta(l, [(4.6, -3.4), (4.6, -.8), (4.6, 1.2), (0, 1.3), (-4.6, 1.2), (-4.6, -.8), (-4.6, -3.4), (0, -3.6)], .12, 'RotaInterna ' + l['nome'], 2, -1.0, pasta)
         feitos[l['tema']] += 2
     elif l['tema'] == 'banco':
         z = 1.22

@@ -227,6 +227,8 @@ class BP:
                 nome = f.split()[1]; g = B.get_graph(s.b, nome)
                 if memo.get(nome) == h(f): continue
                 t0 = time.time()
+                if memo.get(nome):         # apaga os nos da versao antiga (sem isto eles ficam soltos na funcao e cada compilacao demora mais)
+                    [B.delete_node(x) for x in B.find_nodes(g, '') if x.get_class().get_name() not in ('K2Node_FunctionEntry', 'K2Node_FunctionResult')]
                 try: traduz(g, s.macros(g, f)); n = len(B.find_nodes(g, '')); tot += n; memo[nome] = h(f); log('  %s.%s %d nos %.1fs' % (s.nome, nome, n, time.time() - t0))
                 except Exception as e: erros.append('%s: %s' % (nome, str(e.__context__ or e)[:700]))
         if ev and memo.get('ev') != h(''.join(ev)):

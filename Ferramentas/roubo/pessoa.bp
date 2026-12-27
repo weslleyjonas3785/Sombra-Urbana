@@ -123,6 +123,12 @@ fn Susto ()
 fn Estranha ()
 fn Ouve ()
 fn Barra ()
+;; f: 1 atendente manda sair  2 seguranca manda voltar
+fn Manda (f:int)
+;; seguranca que virou policial (ViraPolicial): volta ao posto quando tudo acaba
+var Virou bool
+var PosV Vector
+var GirV Rotator
 ;; olho em cima da cabeca: 0 branco .. 1 vermelho; cheio, a pessoa pega o celular e liga
 var Olho float
 var OlhoEm float
@@ -199,6 +205,8 @@ fn MexeGC ()
     (!Avista)
     (if (or (== G.Estado 0) (or (== G.Estado 1) (or (== G.Estado 11) (== G.Estado 10)))) (!Vigia) (if (or (< G.Estado 2) (and (> G.Estado 9) (and (!= G.Estado 14) (!= G.Estado 12)))) (!Susto)) (if (or (< G.Estado 2) (and (> G.Estado 9) (and (!= G.Estado 14) (!= G.Estado 12)))) (!Esbarra) (!Papo)))
     (if (== G.Estado 12) (!Acorda))
+    (if (and G.Virou (and (== G.Banco 3) (and (and (== (@BP_Ladrao.Procurado G.Jog) 0) (== (@BP_Ladrao.FasePrisao G.Jog) 0)) (> ($dist self G.Jog) 6000.0))))
+      (S.Virou false) (!Refaz G.PosV G.GirV) (!Ganha "Pistola do segurança" 900))
     (if (and (!= G.Estado 12) (and (not G.Fixo) (not G.Interno)))
       (if (and (and (not G.Coruja) (> (@BP_Ladrao.Noite G.Jog) 0.5)) (or (> ($dist self G.Jog) 5000.0) (and (and (< G.Estado 2) (> ($dist self G.Jog) 1500.0)) (< ($dot (Math|Vector|GetForwardVector (Camera|GetCameraRotation (Game|GetPlayerCameraManager 0))) (- ($loc) ($loc G.Jog))) 0.0)))) (!Sumir))
       (if (> (Transformation|GetDistanceTo self G.Jog) 13500.0) (!Recicla)))))
@@ -499,13 +507,14 @@ fn MexeGC ()
 
 ;; policial a pe que ve o crime vira policial de verdade
 (fn ViraPolicial ()
+  (S.PosV ($loc)) (S.GirV (Transformation|GetActorRotation)) (S.Virou true)
   (S.Pm false)
   (S.Roubado true)
   (S.Estado 6)
   (Rendering|SetActorHiddenInGame self true)
   (Collision|SetActorEnableCollision self false)
   (bind o (Utilities|Casting|CastToBP_Policial (Game|SpawnActorfromClass {cls:/Game/Roubo/BP_Policial} (Math|Transform|MakeTransform (+ (Transformation|GetActorLocation) (Math|Vector|MakeVector 0.0 0.0 100.0)) (Transformation|GetActorRotation)) "AlwaysSpawn"))
-    (:then (Components|SkeletalMesh|SetSkeletalMeshAsset (Class|Character|GetMesh o) (Class|SkeletalMeshComponent|GetSkeletalMeshAsset G.Corpo))
+    (:then (@BP_Policial=Ordena (== G.Banco 3) o) (Components|SkeletalMesh|SetSkeletalMeshAsset (Class|Character|GetMesh o) (Class|SkeletalMeshComponent|GetSkeletalMeshAsset G.Corpo))
       (@BP_Ladrao!ChamaPolicia G.Jog (Transformation|GetActorLocation G.Jog)))))
 
 ;; quem ficou longe do jogador reaparece em outra calcada, fora da vista
@@ -626,6 +635,11 @@ fn MexeGC ()
     (if (< ($dist r self) G.TmpD) (S.TmpD ($dist r self)) (!PegaCurva r)))
   (S.Perigo ($loc G.Jog))
   (!Foge true))
+
+(fn Manda (f)
+  (!ViraPara ($loc G.Jog) 0.2) (S.OlhaJog (+ ($agora) 7.0))
+  (if (== f 2) (!Fala {som:voz_policia_volta_m1})
+    (elif G.Mulher (!Fala {som:voz_sai_f1}) (else (!Fala {som:voz_sai_m1})))))
 
 (fn Barra ()
   (!ViraPara ($loc G.Jog) 0.2)

@@ -26,3 +26,4 @@ for n, f in malha.MODELOS.items():
     b = sm.get_bounding_box()
     unreal.log('MAPA modelo %-15s tri %5d  slots %2d  x %.1f..%.1f y %.1f..%.1f z %.1f..%.1f' % (n, sm.get_num_triangles(0), len(sm.static_materials), b.min.x / 100, b.max.x / 100, b.min.y / 100, b.max.y / 100, b.min.z / 100, b.max.z / 100))
 unreal.log('MAPA modelos ok %.1fs' % (time.time() - t0))
+if os.environ.get('MAPA_SAIR') == '1': unreal.SystemLibrary.quit_editor()

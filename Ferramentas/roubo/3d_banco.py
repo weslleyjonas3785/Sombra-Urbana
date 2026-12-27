@@ -13,7 +13,7 @@ for l in [q for q in L['locais'] if q['tema'] == 'banco']:
 
     def local(a): p = a.get_actor_location(); dx, dy = p.x / 100 + OX - l['x'], p.y / 100 + OY - l['y']; return dx * ca + dy * sa, -dx * sa + dy * ca, p.z / 100 - l['z']
     def poe(a, n): a.set_actor_label(n); a.set_folder_path('Assalto/' + l['nome']); return a
-    conta = {1: 0, 2: 0, 3: 0}; some = []
+    conta = {1: 0, 2: 0, 3: 0}; some = []; portas = []; guarda = None
     for a in al:
         k = a.get_class().get_name(); x, y, z = local(a)
         if abs(x) > 16 or not -11 < y < 17: continue
@@ -22,13 +22,14 @@ for l in [q for q in L['locais'] if q['tema'] == 'banco']:
             if 'Police' in m or ('Security' in m and y > 0): some.append(a); continue
             if y < -5.6: continue
             q = 3 if 'Security' in m else 2 if y > 5.3 else 1; a.modify(); a.set_editor_property('Banco', q); conta[q] += 1
-            if q == 3: a.set_actor_location_and_rotation(mundo(2.5, -3.9, Z), unreal.Rotator(0, 0, g - 110), False, False)      # do lado da porta, olhando quem entra
+            if q == 3: guarda = a; a.set_actor_location_and_rotation(mundo(2.5, -3.9, Z), unreal.Rotator(0, 0, g - 110), False, False)      # do lado da porta, olhando quem entra
         elif k.startswith('BP_Coisa'):
             n = str(a.get_editor_property('Nome'))
             if n.startswith('Alarme do banco'): some.append(a)
-            elif n in ('Porta da antessala', 'Porta do corredor'): a.modify(); [a.set_editor_property(p, v) for p, v in dict(Nome='Porta do corredor', Trancada=True, Reforco=3, SoRoubo=True).items()]; log('porta do corredor em', round(x, 1), round(y, 1))
+            elif n in ('Porta da antessala', 'Porta do corredor'): a.modify(); [a.set_editor_property(p, v) for p, v in dict(Nome='Porta do corredor', Trancada=True, Reforco=3, SoRoubo=False).items()]; portas.append(a); log('porta do corredor em', round(x, 1), round(y, 1))
+            elif n == 'Porta dos funcionarios': a.modify(); portas.append(a); log('porta dos funcionarios em', round(x, 1), round(y, 1))
             elif a.get_editor_property('Tipo') == 6: a.modify(); a.set_editor_property('Alarme', None); [c.set_editor_property('visible', c.get_name() not in ('Fagulha', 'FagLuz')) for c in ()]
-    AS.destroy_actors(some)
+    AS.destroy_actors(some); [p.set_editor_property('Balc', guarda) for p in portas]      # quem insiste na porta do corredor fica na mira do seguranca
     for i, x in enumerate((-5.3, -1.3, 2.7, 6.7)):
         c = poe(AS.spawn_actor_from_class(CO, mundo(x, 5.75, Z + 1.0), unreal.Rotator(0, 0, g), False), 'Computador %d' % (i + 1))
         for p, v in dict(Tipo=20, Nome='Computador do banco', Centro=mundo(x, 5.95, Z + 1.25), Alcance=190.0, SoRoubo=True).items(): c.set_editor_property(p, v)

@@ -1,6 +1,6 @@
 ;; COISAS que o E usa. Tipo: 0 objeto para roubar  1 alarme  2 porta  3 cofre  4 lixeira  5 balcao de loja  9 enfeite (arma largada)
 ;;       6 cofre gigante  7 notebook  8 caixa da encomenda  11 bancada  12 cama  14 porta de aco da loja (fecha a noite)  15 moita para se esconder
-;;       16 armario (Trancada = precisa de gazua e guarda coisa boa; Valor = porcentagem)  17 camera de seguranca (Estado 0 vigiando  2 deu alarme  3 quebrada)
+;;       16 armario (Trancada = precisa de gazua e guarda coisa boa; Valor = porcentagem)  17 camera de seguranca (Estado 0 vigiando  2 deu alarme  3 quebrada  4 desligada)
 ;;       20 computador do banco (um deles desliga o alarme)
 ;;       22 computador de estabelecimento (pendrive)  23 notebook do receptador  24 armario e 25 bau que o jogador pos em casa (ItNomes e ItValores = o que tem dentro)
 ;;       18 caixa eletronico  19 caixa registradora (Estado 1 = ja aberto, com o dinheiro dentro)
@@ -49,6 +49,9 @@ fn Vira (m:StaticMesh)
 fn Volta ()
 fn Demora ()
 fn JaRoubado (falta:float)
+;; camera: apaga junto com a caixa de alarme da loja (Alarme) ou com o computador do banco. Estado 4 = apagada
+fn Cala ()
+fn CalaSe (caixa:BP_Coisa)
 fn Fura ()
 fn Enche ()
 fn Mexe (DeltaSeconds:float)
@@ -181,7 +184,7 @@ comp FagLuz PointLightComponent
 
 ;; camera: vira devagar de um lado para o outro; tiro quebra (volta depois de 20 minutos)
 (fn Gira (dt)
-  (if (!= G.Estado 3) (Transformation|SetRelativeRotation G.Malha ($rot 0.0 -12.0 (* 32.0 (Math|Trig|Sin(Radians) (* 0.55 (+ ($agora) G.T0))))))))
+  (if (< G.Estado 3) (Transformation|SetRelativeRotation G.Malha ($rot 0.0 -12.0 (* 32.0 (Math|Trig|Sin(Radians) (* 0.55 (+ ($agora) G.T0))))))))
 
 (fn CaixaAlarme (aberta)
   (if (== G.Tipo 1) (if aberta (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_alarme_aberto}) (else (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_alarme_fechado})))))
@@ -213,7 +216,14 @@ comp FagLuz PointLightComponent
   (if (== G.Tipo 19) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_registradora}))
   ($some self false) ($col self true) ($tick self true))
 
+(fn Cala ()
+  (if (and (== G.Tipo 17) (!= G.Estado 3))
+    (!Demora) (S.Estado 4) ($parasom G.Som)
+    (Transformation|SetRelativeRotation G.Malha ($rot 0.0 -35.0 0.0))))
+(fn CalaSe (caixa) (if (== G.Alarme caixa) (!Cala)))
+
 (fn JaRoubado (falta)
+  (if (== G.Tipo 17) (!Cala))
   (if (== G.Tipo 0) (!Some) (elif (or (== G.Tipo 1) (or (== G.Tipo 3) (or (== G.Tipo 16) (>= G.Tipo 18)))) (S.Estado 1) (S.Ativo false) (!CaixaAlarme true) (elif (== G.Tipo 2) (S.Trancada false) (elif (== G.Tipo 6) (S.Ativo false) (S.Aberta true) ($tick self true)))))
   (S.VoltaEm (+ ($agora) falta)))
 

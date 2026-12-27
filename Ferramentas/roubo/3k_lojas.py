@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """ROUBO 3k (rodar.ps1 roubo/3k_lojas.py -Editor): poe no mapa os lugares de NOVOS (4 lojas de departamentos, 3 lotericas, 1 imobiliaria, 3 desmanches) no lugar de casas comuns de frente para a rua.
 Escreve cada lugar em mapa/layout.json (locais; os desmanches em 'desmanches') e troca o predio no nivel. Lugar que ja esta no layout nao e mexido.
-Depois rode, nesta ordem: cidade/3_povoar.py, roubo/3_becos.py, 3b_caixas, 3c_assenta, 3d_banco, 3e_lanches, 3f_inicio, 3i_extras (gente, fundos, caixas, placas e mapa saem do layout)."""
+Depois rode, nesta ordem: cidade/3_povoar.py, roubo/3_becos.py, 3p_lojas, 3b_caixas, 3c_assenta, 3d_banco, 3e_lanches, 3f_inicio, 3i_extras (gente, fundos, caixas, placas e mapa saem do layout)."""
 import json, math, os, sys, time, unreal
 A0 = os.path.dirname(os.path.abspath(__file__)); MAPA = os.path.join(os.path.dirname(A0), 'mapa'); sys.path.insert(0, MAPA)
 import malha

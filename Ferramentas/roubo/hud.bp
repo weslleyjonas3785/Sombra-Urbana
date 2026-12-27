@@ -93,6 +93,24 @@ fn Fios ()
 fn Inicio (tela:int)
 fn Botao (t:string x:float y:float w:float on:bool)
 fn Loja ()
+;; tela das lojas (LojaT), no desenho que o usuario mandou: medidas da imagem dele, LjU = tamanho de um ponto; fotos em T_LojaFotos (roubo/loja_tela.py)
+var LjX float
+var LjY float
+var LjU float
+var LjH float
+var LjA bool
+var LjI int
+var LjYy float
+var LjR float
+var LjE float
+var LjC LinearColor
+fn LojaT ()
+fn Lb (x:float y:float w:float h:float cor:LinearColor)
+fn Lt (t:string x:float y:float s:float meio:bool cor:LinearColor)
+fn Lg (t:string x:float y:float s:float cor:LinearColor)
+fn Lm (x:float y:float w:float h:float borda:LinearColor cor:LinearColor)
+fn Ls (x:float y:float w:float h:float) -> sim:bool
+fn FotoL (k:int x:float y:float w:float)
 ;; tela do receptador: pecas de T_Recept (roubo/recept_tela.py). RcL = fileiras de 9 quadrados; RcS = coisa debaixo do mouse
 var RcX float
 var RcY float
@@ -186,7 +204,7 @@ var MiR float = 11000
   (bind tela (@BP_Ladrao.Tela G.J))
   (bind bolso (or (== tela 4) (== tela 5)))
   (S.Clicou false)
-  (if (and (== tela 5) (== (@BP_Ladrao.Loja G.J) 3)) (!Recept) (elif bolso (!Loja) (else (!Inicio tela)))))
+  (if (and (== tela 5) (== (@BP_Ladrao.Loja G.J) 3)) (!Recept) (elif (== tela 5) (!LojaT) (elif bolso (!Loja) (else (!Inicio tela))))))
 
 ;; tela inicial, ajustes, pausa e creditos no estilo da arte: cena viva, titulo dourado, botoes com borda (materiais em menu/ue_2_menu.py)
 (fn Inicio (tela)
@@ -296,11 +314,89 @@ var MiR float = 11000
     (if (and dentro (and (@BP_Ladrao.aTiro G.J) (not G.Clicou)))
       (S.Clicou true)
       (@BP_Ladrao!Clica G.J i)))
-  (if (== tela 4) (!Texto "Clique: pega um    Shift + clique: pega na hora    E: pega tudo    botão direito: sai" x0 (+ y0 (* G.E 440.0)) 1.05 false "(R=0.75,G=0.75,B=0.75,A=1.0)"))
-  (if (== tela 5)
-    ;; o saldo so aparece no notebook (lojas 9 a 17)
-    (if (and (>= (@BP_Ladrao.Loja G.J) 9) (<= (@BP_Ladrao.Loja G.J) 17)) (!Texto (cat "Dinheiro na mochila: R$ " (num (@BP_Ladrao.Dinheiro G.J)) "      No banco: R$ " (num (@BP_Ladrao.Banco G.J))) x0 (+ y0 (* G.E fim)) 1.4 false "(R=0.3,G=1.0,B=0.35,A=1.0)"))
-    (!Texto "Clique para escolher      E ou botão direito: volta" x0 (+ y0 (* G.E (+ fim 55.0))) 1.05 false "(R=0.75,G=0.75,B=0.75,A=1.0)")))
+  (if (== tela 4) (!Texto "Clique: pega um    Shift + clique: pega na hora    E: pega tudo    botão direito: sai" x0 (+ y0 (* G.E 440.0)) 1.05 false "(R=0.75,G=0.75,B=0.75,A=1.0)")))
+
+;; pecas da tela das lojas, em pontos do painel
+(fn Lb (x y w h cor) (!Bloco (+ G.LjX (* G.LjU x)) (+ G.LjY (* G.LjU y)) (* G.LjU w) (* G.LjU h) cor))
+(fn Lt (t x y s meio cor) (!Texto t (+ G.LjX (* G.LjU x)) (+ G.LjY (* G.LjU y)) (* 1.39 s) meio cor))
+(fn Lg (t x y s cor) (!Lt t x y s false cor) (!Lt t (+ x 1.6) y s false cor))
+(fn Lm (x y w h borda cor)
+  (!Painel (+ G.LjX (* G.LjU x)) (+ G.LjY (* G.LjU y)) (* G.LjU w) (* G.LjU h) (* G.LjU 10.0) borda)
+  (!Painel (+ G.LjX (* G.LjU (+ x 2.5))) (+ G.LjY (* G.LjU (+ y 2.5))) (* G.LjU (- w 5.0)) (* G.LjU (- h 5.0)) (* G.LjU 9.0) cor))
+(fn Ls (x y w h)
+  (return (and (and (> G.MX (+ G.LjX (* G.LjU x))) (< G.MX (+ G.LjX (* G.LjU (+ x w))))) (and (> G.MY (+ G.LjY (* G.LjU y))) (< G.MY (+ G.LjY (* G.LjU (+ y h))))))))
+(fn FotoL (k x y w)
+  (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_LojaFotos.T_LojaFotos" :ScreenX x :ScreenY y :ScreenW w :ScreenH (* w 0.5625) :TextureU (* 0.125 ($f (% k 8))) :TextureV (* 0.140625 ($f (/ k 8))) :TextureUWidth 0.125 :TextureVHeight 0.140625 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)"))
+
+;; loja: clicar numa linha escolhe; o botao da direita compra
+(fn LojaT ()
+  (bind n ($len (@BP_Ladrao.LjNome G.J)))
+  (S.LjA (== (@BP_Ladrao.Loja G.J) 2))
+  (S.LjU (* G.E 0.93)) (S.LjH (select G.LjA 1080.0 884.0))
+  (S.LjX (- (/ G.X 2.0) (* G.LjU 677.5))) (S.LjY (- (/ G.Y 2.0) (* G.LjU (/ G.LjH 2.0))))
+  (S.LjI (Math|Integer|Max(Integer) 0 (Math|Integer|Min(Integer) (@BP_Ladrao.LjSel G.J) (- n 1))))
+  (!Lb 0.0 0.0 1355.0 G.LjH "(R=0.0105,G=0.0108,B=0.0118,A=0.97)")
+  (!Lb 0.0 92.0 1355.0 3.0 "(R=0.004,G=0.004,B=0.005,A=1.0)")
+  (!Lg (@BP_Ladrao.Titulo G.J) 43.0 9.0 2.75 "(R=0.68,G=0.68,B=0.68,A=1.0)")
+  (!Lb 43.0 90.0 172.0 6.0 "(R=1.0,G=0.445,B=0.003,A=1.0)")
+  (!Lb 804.0 106.0 3.0 692.0 "(R=0.09,G=0.09,B=0.095,A=1.0)")
+  ;; linhas: na loja de armas, tres tamanhos como na imagem; nas outras, todas iguais
+  (S.LjYy 118.0)
+  (for i (range n)
+    (S.LjR (select G.LjA (select (< i 3) 76.0 (select (< i 6) 58.0 50.0)) ($min 76.0 (/ (- 684.0 (* 8.0 ($f n))) ($f ($max 1 n))))))
+    (bind em (!Ls 29.0 G.LjYy 745.0 G.LjR))
+    (if (== i G.LjI)
+      (!Lb 28.0 (- G.LjYy 1.0) 747.0 (+ G.LjR 2.0) "(R=1.0,G=0.445,B=0.003,A=1.0)")
+      (!Lb 32.0 (+ G.LjYy 3.0) 739.0 (- G.LjR 6.0) "(R=0.085,G=0.05,B=0.011,A=1.0)")
+      (else (!Lb 29.0 G.LjYy 745.0 G.LjR (select em "(R=0.055,G=0.056,B=0.064,A=1.0)" "(R=0.03,G=0.031,B=0.036,A=1.0)"))))
+    (S.Sl ($get (@BP_Ladrao.LjFoto G.J) i))
+    (S.LjE (select (and (>= G.Sl 6) (<= G.Sl 8)) 176.0 (* 1.68 G.LjR)))
+    (!FotoL G.Sl (+ G.LjX (* G.LjU (- 126.0 (/ G.LjE 2.0)))) (+ G.LjY (* G.LjU (- (+ G.LjYy (/ G.LjR 2.0)) (* 0.28125 G.LjE)))) (* G.LjU G.LjE))
+    (S.LjE (- (+ G.LjYy (/ G.LjR 2.0)) 19.0))
+    (!Lt ($get (@BP_Ladrao.LjNome G.J) i) 228.0 G.LjE (* 1.22 ($min 1.0 (/ 31.0 ($f ($max 1 (Utilities|String|Len ($get (@BP_Ladrao.LjNome G.J) i))))))) false "(R=0.82,G=0.82,B=0.82,A=1.0)")
+    (!Lt ($get (@BP_Ladrao.LjVal G.J) i) 632.0 G.LjE 1.25 false "(R=0.82,G=0.82,B=0.82,A=1.0)")
+    (if (and em (and (@BP_Ladrao.aTiro G.J) (not G.Clicou))) (S.Clicou true) (@BP_Ladrao!Escolhe5 G.J i))
+    (S.LjYy (+ G.LjYy (+ G.LjR (select G.LjA (select (== i 2) 20.0 (select (== i 5) 16.0 (select (< i 2) 8.0 3.0))) 8.0)))))
+  ;; quadro da direita
+  (!Lm 827.0 112.0 497.0 278.0 "(R=0.034,G=0.034,B=0.038,A=1.0)" "(R=0.0075,G=0.0075,B=0.0085,A=1.0)")
+  (if (> n 0)
+    (!FotoL ($get (@BP_Ladrao.LjFoto G.J) G.LjI) (+ G.LjX (* G.LjU 853.0)) (+ G.LjY (* G.LjU 125.0)) (* G.LjU 445.0))
+    (!Lg ($get (@BP_Ladrao.LjNome G.J) G.LjI) 837.0 402.0 (* 1.7 ($min 1.0 (/ 23.0 ($f ($max 1 (Utilities|String|Len ($get (@BP_Ladrao.LjNome G.J) G.LjI))))))) "(R=1.0,G=1.0,B=1.0,A=1.0)")
+    (!Lt ($get (@BP_Ladrao.LjD1 G.J) G.LjI) 837.0 458.0 1.15 false "(R=0.4,G=0.4,B=0.4,A=1.0)")
+    (!Lt ($get (@BP_Ladrao.LjD2 G.J) G.LjI) 837.0 488.0 1.15 false "(R=0.4,G=0.4,B=0.4,A=1.0)")
+    (if (> ($get (@BP_Ladrao.LjTem G.J) G.LjI) 0) (!Lt (cat "Você tem: " (num ($get (@BP_Ladrao.LjTem G.J) G.LjI))) 837.0 526.0 1.05 false "(R=0.68,G=0.68,B=0.68,A=1.0)"))
+    (!Lb 838.0 572.0 484.0 3.0 "(R=0.09,G=0.09,B=0.095,A=1.0)")
+    (!Lt ($get (@BP_Ladrao.LjVal G.J) G.LjI) 1080.0 588.0 2.1 true "(R=1.0,G=0.445,B=0.003,A=1.0)")
+    (bind ac ($get (@BP_Ladrao.LjAcao G.J) G.LjI)) (bind pode (not ($eq ac "")))
+    (bind sb (and pode (!Ls 886.0 673.0 394.0 88.0)))
+    (if pode
+      (S.LjC (select sb (Math|Color|MakeColor 0.45 0.2 0.01 1.0) (Math|Color|MakeColor 0.048 0.049 0.056 1.0)))
+      (!Lm 886.0 673.0 394.0 88.0 "(R=0.12,G=0.12,B=0.13,A=1.0)" G.LjC)
+      (if ($eq ac "Comprar")
+        (!FotoL 50 (+ G.LjX (* G.LjU 942.0)) (+ G.LjY (* G.LjU 686.0)) (* G.LjU 108.0))
+        (!Lt ac 1052.0 691.0 1.7 false "(R=0.86,G=0.86,B=0.86,A=1.0)")
+        (else (!Lt ac 1083.0 691.0 1.7 true "(R=0.86,G=0.86,B=0.86,A=1.0)")))
+      (if (and sb (and (@BP_Ladrao.aTiro G.J) (not G.Clicou))) (S.Clicou true) (@BP_Ladrao!Clica G.J G.LjI))))
+  ;; caixa das municoes, so na loja de armas (linhas 3, 4 e 5)
+  (if G.LjA
+    (!Lm 17.0 821.0 1322.0 190.0 "(R=0.034,G=0.034,B=0.038,A=1.0)" "(R=0.0075,G=0.0075,B=0.0085,A=1.0)")
+    (!Lg "MUNIÇÕES" 35.0 824.0 1.5 "(R=0.85,G=0.85,B=0.85,A=1.0)")
+    (for m (range 3)
+      (S.LjE (+ 30.0 (* 436.0 ($f m))))
+      (bind sm (!Ls G.LjE 872.0 420.0 130.0))
+      (if (or sm (== G.LjI (+ m 3))) (!Lb G.LjE 872.0 416.0 130.0 (select (== G.LjI (+ m 3)) "(R=0.085,G=0.05,B=0.011,A=0.8)" "(R=0.03,G=0.031,B=0.036,A=1.0)")))
+      (if (> m 0) (!Lb (- G.LjE 12.0) 855.0 3.0 134.0 "(R=0.09,G=0.09,B=0.095,A=1.0)"))
+      (!FotoL ($get (@BP_Ladrao.LjFoto G.J) (+ m 3)) (+ G.LjX (* G.LjU (- G.LjE 26.0))) (+ G.LjY (* G.LjU 880.0)) (* G.LjU 200.0))
+      (!Lt ($get (@BP_Ladrao.LjNome G.J) (+ m 3)) (+ G.LjE 148.0) 886.0 1.15 false "(R=0.82,G=0.82,B=0.82,A=1.0)")
+      (!Lt ($get (@BP_Ladrao.LjVal G.J) (+ m 3)) (+ G.LjE 152.0) 926.0 1.25 false "(R=0.82,G=0.82,B=0.82,A=1.0)")
+      (if (and sm (and (@BP_Ladrao.aTiro G.J) (not G.Clicou))) (S.Clicou true) (@BP_Ladrao!Escolhe5 G.J (+ m 3)))))
+  ;; rodape: o aviso (sem dinheiro, nao cabe) entra no lugar da dica
+  (if (> (@BP_Ladrao.AvisoAte G.J) (@BP_Ladrao.Agora G.J)) (!Lt (@BP_Ladrao.Aviso G.J) 31.0 (- G.LjH 52.0) (* 1.05 ($min 1.0 (/ 95.0 ($f ($max 1 (Utilities|String|Len (@BP_Ladrao.Aviso G.J))))))) false "(R=1.0,G=0.7,B=0.25,A=1.0)")
+    (else
+      (!Lt "Clique para comprar" 31.0 (- G.LjH 54.0) 1.05 false "(R=0.6,G=0.6,B=0.6,A=1.0)")
+      (!Lt "|" 262.0 (- G.LjH 54.0) 1.05 false "(R=0.6,G=0.6,B=0.6,A=1.0)")
+      (!Lt "Pressione ESC para sair" 290.0 (- G.LjH 54.0) 1.05 false "(R=0.6,G=0.6,B=0.6,A=1.0)")
+      (!Lt (cat "Na mochila: R$ " (num (@BP_Ladrao.Dinheiro G.J))) 1010.0 (- G.LjH 54.0) 1.05 false "(R=0.3,G=0.75,B=0.35,A=1.0)"))))
 
 
 ;; mochila (Tab): equipamento e roda de itens na esquerda, 45 quadrados na direita; os trancados abrem com mochila maior
@@ -882,15 +978,16 @@ var MiR float = 11000
     (for i (range ($len (@BP_Ladrao.ExtraIs G.J)))
       (bind id ($get (@BP_Ladrao.ExtraIs G.J) i))
       (S.NtX (+ x0 (* e (+ 20.0 (* 372.0 ($f (% i 4)))))))
-      (S.NtY (* e (+ 192.0 (* 104.0 ($f (/ i 4))))))
-      (!Cartao i G.NtX G.NtY (* e 364.0) (* e 97.0))
+      (S.NtY (* e (+ 188.0 (* 92.0 ($f (/ i 4))))))
+      (!Cartao i G.NtX G.NtY (* e 364.0) (* e 86.0))
       (bind ja (@BP_Ladrao!Ja G.J id))
       (bind pr (@BP_Ladrao!Preco G.J id))
-      (!Foto (select (== id 8) "Fuzil de assalto" ($get (@BP_Ladrao.Curto G.J) id)) id (+ G.NtX (* e 8.0)) (+ G.NtY (* e (select (and (>= id 5) (<= id 8)) 28.0 9.0))) (* e 80.0) (select (== id 5) 2 (select (or (== id 6) (== id 8)) 3 1)))
-      (!Texto (select (== id 9) "Munição (todas as armas)" (select (== id 10) "Colete leve" (select (== id 38) "Armário (45 espaços)" (select (== id 39) "Baú (30 espaços)" ($get (@BP_Ladrao.Curto G.J) id))))) (+ G.NtX (* e 98.0)) (+ G.NtY (* e 10.0)) 0.98 false "(R=1.0,G=1.0,B=1.0,A=1.0)")
-      (if ja (!Texto "já é seu" (+ G.NtX (* e 98.0)) (+ G.NtY (* e 50.0)) 1.1 false "(R=0.6,G=0.65,B=0.7,A=1.0)")
-        (else (!Texto (cat "R$ " (num pr)) (+ G.NtX (* e 98.0)) (+ G.NtY (* e 48.0)) 1.25 false "(R=0.35,G=1.0,B=0.45,A=1.0)")))
-      (if (and (> ($get (@BP_Ladrao.Qtd G.J) id) 0) (< id 40)) (!Texto (cat "tem " (num ($get (@BP_Ladrao.Qtd G.J) id))) (+ G.NtX (* e 268.0)) (+ G.NtY (* e 54.0)) 0.95 false "(R=0.8,G=0.8,B=0.8,A=1.0)")))
+      (if (>= id 42) (!FotoL id (- G.NtX (* e 14.0)) (+ G.NtY (* e 8.0)) (* e 124.0))
+        (else (!Foto (select (== id 8) "Fuzil de assalto" ($get (@BP_Ladrao.Curto G.J) id)) id (+ G.NtX (* e 8.0)) (+ G.NtY (* e (select (and (>= id 5) (<= id 8)) 26.0 6.0))) (* e 74.0) (select (== id 5) 2 (select (or (== id 6) (== id 8)) 3 1)))))
+      (!Texto (select (== id 10) "Colete leve" (select (== id 38) "Armário (45 espaços)" (select (== id 39) "Baú (30 espaços)" ($get (@BP_Ladrao.Curto G.J) id)))) (+ G.NtX (* e 98.0)) (+ G.NtY (* e 10.0)) 0.98 false "(R=1.0,G=1.0,B=1.0,A=1.0)")
+      (if ja (!Texto "já é seu" (+ G.NtX (* e 98.0)) (+ G.NtY (* e 45.0)) 1.1 false "(R=0.6,G=0.65,B=0.7,A=1.0)")
+        (else (!Texto (cat "R$ " (num pr)) (+ G.NtX (* e 98.0)) (+ G.NtY (* e 43.0)) 1.25 false "(R=0.35,G=1.0,B=0.45,A=1.0)")))
+      (if (and (> ($get (@BP_Ladrao.Qtd G.J) id) 0) (< id 40)) (!Texto (cat "tem " (num ($get (@BP_Ladrao.Qtd G.J) id))) (+ G.NtX (* e 268.0)) (+ G.NtY (* e 48.0)) 0.95 false "(R=0.8,G=0.8,B=0.8,A=1.0)")))
     (else
       (for i (range 4)
         (S.NtX (+ x0 (* e (+ 20.0 (* 745.0 ($f (% i 2)))))))

@@ -39,7 +39,7 @@ def touca(o):
 def modelos():
     m = bps['jogador'].modelo; touca(m['Touca'])
     lad = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'ladrao.json'))); malha(m['Costas'], '/Game/Roubo/Modelos/SM_mochila_p', lad['costas']); malha(m['ColeteM'], '/Game/Roubo/Modelos/SM_colete_corpo', lad['costas'], False); malha(m['Alicate'], lad['alicate']['malha'], lad['alicate'], False); malha(m['MalhaArma'], enc['pistola']['malha'], enc['pistola'], False)
-    luz(m['Clarao'], (255, 190, 90), 40.0, 900.0); poe(m['Clarao'], relative_location=V(30, 0, 8)); poe(m['SomAcao'], auto_activate=False); poe(m['SomCidade'], auto_activate=False, volume_multiplier=1.0); malha(m['NaMao'], '/Game/Modelos/caixa/SM_caixa', None, False)
+    luz(m['Clarao'], (255, 190, 90), 40.0, 900.0); poe(m['Clarao'], relative_location=V(30, 0, 8)); poe(m['SomAcao'], auto_activate=False); poe(m['SomCidade'], auto_activate=False, volume_multiplier=1.0); poe(m['SomAdr'], auto_activate=False); malha(m['NaMao'], '/Game/Modelos/caixa/SM_caixa', None, False)
     malha(m['Algemas'], '/Game/Roubo/Modelos/SM_algemas_m', None, False)
     ct = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'cartucho.json'))); malha(m['Cartucho'], '/Engine/BasicShapes/Cylinder', None, False); poe(m['Cartucho'], relative_location=V(*ct['pos']), relative_rotation=giro(ct), relative_scale3d=V(.021, .021, .066)); m['Cartucho'].set_material(0, E.load_asset('/Game/Modelos/Base/MI_Cartucho'))
     m = bps['policial'].modelo

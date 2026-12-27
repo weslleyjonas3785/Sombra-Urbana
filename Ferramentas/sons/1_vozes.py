@@ -46,6 +46,9 @@ fala('voz_jogador_render', 'j', .9, 'Tá bom, tá bom! Eu me rendo!', 'Okay, oka
 fala('voz_jogador_negar', 'j', 1.0, 'Eu não! Não vou me render!', "No way! I'm not giving up!", '¡Yo no! ¡No me voy a rendir!')
 fala('voz_caixa_{v}', 'm1 f1', .6, 'Oi, tudo bom? Em que posso lhe ajudar?', 'Hi there! How can I help you today?', 'Hola, ¿qué tal? ¿En qué puedo ayudarle?')      # atendente do banco e da loterica
 fala('voz_balcao_{v}', CIV, .9, 'Ei! Aí não pode entrar! Vou chamar a polícia!', "Hey! You can't go in there! I'm calling the police!", '¡Eh! ¡Ahí no se puede entrar! ¡Voy a llamar a la policía!')      # balconista
+# porta proibida: o atendente manda sair (jogador.bp, Barra2); o seguranca manda voltar
+fala('voz_sai_{v}', 'm1 f1', .85, 'Ei! Sai daí agora, senão eu vou chamar a polícia!', "Hey! Get out of there now, or I'm calling the police!", '¡Eh! ¡Sal de ahí ahora, o llamo a la policía!')
+fala('voz_policia_volta_{v}', POL, 1.0, 'Ei, você! Área restrita! Volta agora!', 'Hey, you! Restricted area! Go back now!', '¡Eh, tú! ¡Zona restringida! ¡Regresa ahora!')
 fala('voz_jogador_xingar', 'j', 1.1, 'Vai se foder!', 'Go fuck yourself!', '¡Vete a la mierda!')
 fala('voz_jogador_chao', 'j', 1.2, 'Todo mundo no chão! Agora! Ninguém se mexe!', 'Everybody on the ground! Now! Nobody move!', '¡Todos al suelo! ¡Ahora! ¡Que nadie se mueva!')
 fala('voz_jogador_assalto', 'j', 1.1, 'Mãos pra cima! Passa tudo!', 'Hands up! Give me everything!', '¡Manos arriba! ¡Dame todo!')

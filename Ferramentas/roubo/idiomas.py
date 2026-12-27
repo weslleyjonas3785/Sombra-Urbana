@@ -3,6 +3,104 @@
 Frase nova no jogo: acrescente aqui e rode 2_blueprints.py com $env:SO='hud'. Espacos nas pontas contam (use _ no lugar deles).
 As falas gravadas ficam em sons/1_vozes.py."""
 T = '''
+Munição para pistola|Pistol ammo|Munición de pistola
+Cartucho de escopeta|Shotgun shells|Cartuchos de escopeta
+Munição para fuzil|Rifle ammo|Munición de fusil
+Munição guardada: +|Ammo stored: +|Munición guardada: +
+MUNIÇÕES|AMMO|MUNICIONES
+Clique para comprar|Click to buy|Clic para comprar
+Pressione ESC para sair|Press ESC to leave|Pulsa ESC para salir
+Comprar|Buy|Comprar
+Pagar|Pay|Pagar
+Fazer|Make|Hacer
+Recolher|Pick up|Recoger
+Você tem:_|You have:_|Tienes:_
+comprado|owned|comprado
+é sua|yours|es tuya
+Fazer gazua|Make lockpick|Hacer ganzúa
+Fazer broca gigante|Make giant drill|Hacer broca gigante
+Recolher a bancada|Pick up the workbench|Recoger el banco
+Guarda a bancada na mochila|Puts it in your backpack|Lo guarda en la mochila
+Precisa de 2 chaves de fenda|Needs 2 screwdrivers|Necesita 2 destornilladores
+1 furadeira, 3 chaves e 4 alicates|1 drill, 3 drivers and 4 cutters|1 taladro, 3 llaves y 4 cizallas
+Pagar a multa|Pay the fine|Pagar la multa
+Pagar a dívida do hospital|Pay the hospital debt|Pagar la deuda del hospital
+Pague para levar o carro|Pay to take your car|Paga para llevarte el coche
+de volta.|back.|de vuelta.
+Casa com garagem,|House with garage,|Casa con garaje,
+cama e notebook.|bed and laptop.|cama y portátil.
+Balconista: Ei! Sai daí agora, senão eu vou chamar a polícia!|Clerk: Hey! Get out of there now, or I'm calling the police!|Dependiente: ¡Eh! ¡Sal de ahí ahora, o llamo a la policía!
+Segurança: Ei, você! Área restrita! Volta agora!|Guard: Hey, you! Restricted area! Go back now!|Guardia: ¡Eh, tú! ¡Zona restringida! ¡Regresa ahora!
+DE JOELHOS!  Segure Q para responder|ON YOUR KNEES!  Hold Q to answer|¡DE RODILLAS!  Mantén Q para responder
+Só funcionários podem entrar aqui|Staff only|Solo empleados
+Abre portas, armários e cofres,|Opens doors, cabinets and safes,|Abre puertas, armarios y cajas,
+mas demora mais.|but takes longer.|pero tarda más.
+Para caixas eletrônicos, cofres|For ATMs, small safes|Para cajeros, cajas pequeñas
+pequenos e portas reforçadas.|and reinforced doors.|y puertas reforzadas.
+Corta cadeados em segundos.|Cuts padlocks in seconds.|Corta candados en segundos.
+A única que fura o cofre|The only one that drills|La única que perfora
+enorme do banco.|the huge bank vault.|la enorme bóveda del banco.
+Servem para criar ferramentas|Used to craft tools|Sirven para crear herramientas
+na bancada.|at the workbench.|en el banco de trabajo.
+Uma arma básica, confiável|A basic, reliable weapon|Un arma básica, fiable
+para situações de emergência.|for emergencies.|para emergencias.
+Muito forte de perto,|Very strong up close,|Muy fuerte de cerca,
+fraca de longe.|weak at a distance.|débil de lejos.
+Tiro rápido e muito dano,|Fast fire and high damage,|Disparo rápido y mucho daño,
+até de longe.|even at a distance.|incluso de lejos.
+Dois pentes para cada arma.|Two magazines per weapon.|Dos cargadores por arma.
+Protege pouco: aguenta|Light protection: takes|Protege poco: aguanta
+alguns tiros.|a few shots.|algunos tiros.
+Cura 20% da vida.|Heals 20% health.|Cura 20% de la vida.
+Mata um pouco da fome.|Eases some hunger.|Quita un poco el hambre.
+Mata a sede.|Quenches thirst.|Quita la sed.
+Mata um pouco da sede|Eases some thirst|Quita un poco la sed
+e da fome.|and hunger.|y el hambre.
+Ensina a fazer ligação|Teaches you to|Enseña a puentear
+direta em carros.|hotwire cars.|coches.
+Móvel para criar gazua|Furniture to craft lockpicks|Mueble para crear ganzúas
+e broca gigante.|and giant drills.|y brocas gigantes.
+Simples e econômico.|Simple and economical.|Simple y económico.
+Forte e boa para carga.|Strong, good for cargo.|Fuerte y buena para carga.
+Baixo e muito rápido.|Low and very fast.|Bajo y muy rápido.
+Grande, forte e confortável.|Big, strong and comfortable.|Grande, fuerte y cómodo.
+Leva mais coisas|Carries more|Lleva más cosas
+que a pequena.|than the small one.|que la pequeña.
+A maior de todas:|The biggest one:|La mayor de todas:
+cabe até uma TV.|even a TV fits.|cabe hasta una TV.
+Cura 60% da vida.|Heals 60% health.|Cura 60% de la vida.
+O mais rápido para abrir|The fastest way to open|El más rápido para abrir
+caixas e cofres.|ATMs and safes.|cajeros y cajas.
+Abre um cofre pequeno.|Opens a small safe.|Abre una caja pequeña.
+Prendem quem se rendeu.|Restrain whoever surrendered.|Sujetan a quien se rindió.
+Cada uma serve uma vez.|Each works once.|Cada una sirve una vez.
+Mata metade da fome.|Eases half your hunger.|Quita la mitad del hambre.
+O que mais mata a fome.|The most filling food.|Lo que más quita el hambre.
+Mata bem a sede.|Quenches thirst well.|Quita bien la sed.
+Mata a sede e um pouco|Quenches thirst and eases|Quita la sed y un poco
+da fome.|hunger a little.|el hambre.
+Mata um pouco da sede.|Eases some thirst.|Quita un poco la sed.
+Protege bem: aguenta|Good protection: takes|Protege bien: aguanta
+o dobro do leve.|twice the light one.|el doble del ligero.
+A maior proteção|The best protection|La mayor protección
+que existe.|there is.|que existe.
+Conserta uma barra|Repairs one bar|Repara una barra
+do seu colete.|of your vest.|de tu chaleco.
+Com duas você faz|With two you make|Con dos haces
+uma gazua na bancada.|a lockpick at the workbench.|una ganzúa en el banco.
+Invade computadores e leva|Hacks computers and takes|Invade computadoras y lleva
+o dinheiro da conta da loja.|the shop's account money.|el dinero de la tienda.
+Guarda suas coisas em casa.|Stores your things at home.|Guarda tus cosas en casa.
+Depois de ler, a gazua|After reading, the lockpick|Tras leerlo, la ganzúa
+abre tudo mais rápido.|opens everything faster.|abre todo más rápido.
+Depois de ler, seus passos|After reading, your steps|Tras leerlo, tus pasos
+fazem menos barulho.|make less noise.|hacen menos ruido.
+Dois pentes: 24 balas|Two magazines: 24 pistol|Dos cargadores: 24 balas
+de pistola.|rounds.|de pistola.
+12 cartuchos vermelhos|12 red shells|12 cartuchos rojos
+para a escopeta.|for the shotgun.|para la escopeta.
+Dois pentes: 60 balas|Two magazines: 60 rifle|Dos cargadores: 60 balas
+de fuzil.|rounds.|de fusil.
 Vender tudo da mochila|Sell everything in the backpack|Vender todo lo de la mochila
 MERCADO NEGRO|BLACK MARKET|MERCADO NEGRO
 VENDAS|SALES|VENTAS
@@ -323,7 +421,7 @@ Montando a broca gigante|Setting up the giant drill|Montando la broca gigante
 Cofre gigante: precisa de uma broca gigante.|Giant vault: you need a giant drill.|Bóveda gigante: necesitas una broca gigante.
 Tire a máscara para pegar a caixa|Take off the mask to pick up the box|Quítate la máscara para tomar la caja
 Você dormiu e o jogo foi salvo|You slept and the game was saved|Dormiste y la partida se guardó
-Alarme desligado. Agora a porta.|Alarm disabled. Now the door.|Alarma desactivada. Ahora la puerta.
+Alarme e câmeras desligados. Agora a porta.|Alarm and cameras disabled. Now the door.|Alarma y cámaras desactivadas. Ahora la puerta.
 A porta deste carro emperrou|This car's door is stuck|La puerta de este coche está atascada
 A broca está furando. Defenda a posição!|The drill is running. Hold your position!|La broca está perforando. ¡Defiende la posición!
 O cofre abriu! A broca quebrou.|The vault is open! The drill broke.|¡La bóveda se abrió! La broca se rompió.

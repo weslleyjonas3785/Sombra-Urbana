@@ -48,6 +48,8 @@ fn Levar (dt:float) -> onde:Vector
 ;; 0 guarda de bairro  1 normal  2 forte: aguenta mais e acerta mais forte
 var TipoP int = 1
 fn Tipo (t:int)
+;; seguranca do banco: ja chega mandando ajoelhar
+var Ordena bool
 var Procura bool
 var Busca Vector
 var ProxBusca float
@@ -177,8 +179,8 @@ fn AbreCaminho ()
               (!Para)
               (if (== (@BP_Ladrao.OrdemEm G.Jog) 0.0)
                 (@BP_Ladrao=OrdemEm G.Agora G.Jog)
-                (@BP_Ladrao!Avisa G.Jog "MÃOS AO ALTO!  Segure Q para responder")
-                (!Fala 0)
+                (@BP_Ladrao!Avisa G.Jog (select G.Ordena "DE JOELHOS!  Segure Q para responder" "MÃOS AO ALTO!  Segure Q para responder"))
+                (!Fala (select G.Ordena 2 0))
                 (elif (> (- G.Agora (@BP_Ladrao.OrdemEm G.Jog)) (select (@BP_Ladrao.Vermelha G.Jog) 7.0 12.0))
                   (@BP_Ladrao=Forca 2 G.Jog) (@BP_Ladrao=Resistiu true G.Jog)
                   (!Fala 4)
