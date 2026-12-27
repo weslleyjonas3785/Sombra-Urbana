@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """CIDADE 8b (rodar.ps1 cidade/8_semaforos.py -Editor): poe os semaforos nos cruzamentos de semaforos.json (8_semaforos_plano.py), diz ao BP_Mundo onde cada rota para e grava farois e lanternas em cada carro (modelos/8_farois.py).
-Ciclo de 28 s: verde 11, amarelo 2, vermelho 15. A fase e so conta de tempo: hora do jogo + SinFase. A mesma conta esta no material M_Sinal e em viatura.bp (Sinal). Rode de novo depois de 3_povoar.py ou 3_becos.py."""
+Ciclo de 28 s: verde 11, amarelo 2, vermelho 15. A fase e so conta de tempo: hora do jogo + SinFase. A mesma conta esta no material M_Sinal e em viatura.bp (Sinal). Rode de novo depois de 3_povoar.py ou 3_becos.py. SO_MAT=1 so cria os materiais (antes da primeira compilacao)."""
 import json, math, os, sys, time, unreal
 if not globals().get('_PRONTO'):      # espera 4 s: logo depois de abrir o mapa ainda nao ha colisao
     unreal.EditorLoadingAndSavingUtils.load_map('/Game/Mapa/Ilhas'); _t, _arq = time.time(), os.path.abspath(__file__)
@@ -49,6 +49,7 @@ def brilho(cor):
 
 
 ms = material('M_Sinal', lente); material('M_FarolB', brilho((14, 12.6, 10))); material('M_FarolV', brilho((5, .05, .03)))
+if os.environ.get('SO_MAT') == '1': log('materiais ok'); raise SystemExit
 
 
 def inst(n, **k):
@@ -87,11 +88,11 @@ for i, c in enumerate(C):
     c['off'] = 7 * (i % 4)
     for b in c['bracos']:
         a = math.radians(b['g']); f = (c['off'] + 14 * b['grupo']) % 28; ok = None
-        for ao, la in ((11, .7), (12, .7), (11, 1.2), (13, .7), (12, 1.3), (10, 1.0), (14, 1.0), (13, 1.8), (11, 2.2)):
+        for ao, la in ((11, .7), (12, .7), (11, 1.2), (13, .7), (12, 1.3), (10, 1.0), (14, 1.0), (13, 1.8), (11, 2.2), (9, 1.2), (15, .8), (16, 1.2), (12, 2.8), (9, 2.4), (18, 1.0), (8, 2.0), (14, 2.6), (20, 1.2), (10, 3.2)):
             y = -(b['larg'] / 2 + la); x, yy = c['p'][0] + ao * math.cos(a) - y * math.sin(a), c['p'][1] + ao * math.sin(a) + y * math.cos(a); h = raio(x, yy)
             if not h or not h[0].startswith(('Calc', 'Passeio', 'Terreno')) or any(math.dist((x, yy), p[:2]) < 1.3 for p in L['postes']) or any(math.dist((x, yy), p) < 1.6 for p in plantas): continue
             ok = (x, yy, h[1]); break
-        if not ok: sem += 1; continue
+        if not ok: sem += 1; log('  sem lugar', [round(v) for v in c['p']], round(b['g']), 'chao', h and h[0], 'parada nele', sum(q['braco'] == c['bracos'].index(b) for q in c['paradas'])); continue
         TR[f].append(unreal.Transform(V(*ok), R(b['g']), unreal.Vector(1, 1, 1))); onde.append([round(v, 2) for v in ok] + [round(b['g'], 1), f])
 SO = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
 for f, tr in TR.items():

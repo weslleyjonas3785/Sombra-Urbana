@@ -3,6 +3,8 @@
 classe BP_Mundo : Actor
 var Jog BP_Ladrao
 var Hora float = 9
+;; dia da semana: 0 segunda ... 6 domingo (conta sem parar)
+var DiaS int
 var Noite float
 var Chuva float
 var ChuvaAlvo float
@@ -32,6 +34,10 @@ var LugarTipo int[]
 var LugarVal int[]
 var LugarVolta float[]
 var Portas Vector[]
+;; semaforos (cidade/8_semaforos.py): rota, distancia nela e fase de cada parada
+var SinRota Actor[]
+var SinDist float[]
+var SinFase float[]
 comp Riscos StaticMeshComponent
 comp Respingo StaticMeshComponent
 comp Teto SceneCaptureComponent2D
@@ -89,7 +95,7 @@ comp Nuvens StaticMeshComponent
   (S.Agora ($agora))
   (if (> (@BP_Ladrao.Tela G.Jog) 0)
     (S.Hora (+ G.Hora (* DeltaSeconds (select (and (> G.Hora 6.0) (< G.Hora 19.0)) 0.0054 0.0092))))
-    (if (>= G.Hora 24.0) (S.Hora (- G.Hora 24.0)))
+    (if (>= G.Hora 24.0) (S.Hora (- G.Hora 24.0)) (S.DiaS (+ G.DiaS 1)))
     (!Clima DeltaSeconds))
   (Transformation|SetWorldLocation G.Nuvens (* (Camera|GetCameraLocation (Game|GetPlayerCameraManager 0)) ($vec 1.0 1.0 0.0)))
   (S.TC (+ G.TC DeltaSeconds)) (S.TL (+ G.TL DeltaSeconds)) (S.T5 (+ G.T5 DeltaSeconds))
@@ -181,7 +187,7 @@ comp Nuvens StaticMeshComponent
         ($set G.LugarVal (@BP_Coisa.Local c) (+ ($get G.LugarVal (@BP_Coisa.Local c)) (@BP_Coisa.Valor c)))
         (else ($set G.LugarVolta (@BP_Coisa.Local c) ($max ($get G.LugarVolta (@BP_Coisa.Local c)) (@BP_Coisa.VoltaEm c))))))))
 
-(fn Dorme () (!PoeHora (Math|Float|%(Float) (+ G.Hora 8.0) 24.0)))
+(fn Dorme () (if (>= G.Hora 16.0) (S.DiaS (+ G.DiaS 1))) (!PoeHora (Math|Float|%(Float) (+ G.Hora 8.0) 24.0)))
 (fn PoeHora (h) (S.Hora h) (!Ceu))
 (fn PoeChuva (c) (S.ChuvaAlvo c) (S.Chuva c) (S.Nublado c) (S.NubAlvo c) (S.ProxClima (+ G.Agora 200.0)))
 

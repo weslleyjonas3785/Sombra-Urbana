@@ -1605,6 +1605,81 @@ def pula11():
     poe_var('Vida', 10.0); chama('Estaciona', unreal.Transform(q + unreal.Vector(-3000, 0, 5), unreal.Rotator(0, 0, 0)), o=c); c.set_editor_property('Ligado', True); chama('EntraCarro', c); yield .5; c.set_editor_property('Vel', 1700.0); yield .1; yield from aperta('E'); yield 1; diz('com vida 10: vida %.0f fase %s motivo %s' % (g('Vida'), g('FasePrisao'), g('Motivo'))); yield 5; yield from foto('pula_morte')
 
 
+def sinal12():
+    """de dia os carros param no vermelho e andam no verde; com tiro furam o sinal. Fotos do cruzamento"""
+    yield from comeca(False); P = [q for q in json.load(open('E:/jogo da Unreal engine de roubar/Ferramentas/cidade/semaforos.json'))]; IN = J.get_actor_location(); MU = todos('/Game/Roubo/BP_Mundo')[0]; chama('PoeHora', 11.0, o=MU); chama('PoeChuva', 0.0, o=MU)
+    ag = lambda: unreal.GameplayStatics.get_time_seconds(W); fase = lambda f: (ag() + f) % 28; SR, SD, SF = g('SinRota', MU), g('SinDist', MU), g('SinFase', MU); diz('paradas no mundo', len(SR)); mundo_xy = lambda p: unreal.Vector((p[0] - 1008) * 100, 0, 0); L_ = json.load(open('E:/jogo da Unreal engine de roubar/Ferramentas/mapa/layout.json', encoding='utf-8'))['tam']; wx = lambda p: ((p[0] - L_[0] / 2) * 100, (p[1] - L_[1] / 2) * 100)
+    c0 = min(P, key=lambda c: math.dist(wx(c['p']), (IN.x, IN.y))); x, y = wx(c0['p']); b = math.radians(c0['bracos'][0]['g'] + 45); vai(chao(c0['p'][0] + 13 * math.cos(b), c0['p'][1] + 13 * math.sin(b))); yield 1.0
+    [p.set_actor_tick_enabled(False) for p in g('Pessoas')]; cs = [c for c in todos(CAR) if not g('Origem', c)]; ant = {}; furou = passou = paradas = 0; buz = 0
+    for et, dur in (('calmo', 50), ('tumulto', 22)):
+        furou = passou = 0; parado = set(); t0 = time.time()
+        while time.time() - t0 < dur:
+            if et == 'tumulto': poe_var('Barulho', ag() + 2)
+            for i, c in enumerate(cs):
+                if g('Modo', c): continue
+                r = g('Rota', c); d = g('Dist', c) + g('Ext', c).x; k = (i, r.get_name()); a = ant.get(k); ant[k] = d
+                if a is None or not 0 <= d - a < 600: ant['n%d' % i] = (time.time(), d); continue
+                for q in range(len(SR)):
+                    if SR[q] == r:
+                        if a < SD[q] <= d: passou += 1; f = fase(SF[q]); medo = g('MedoAte', c) > ag() or g('Alerta', c); furou += f > 13.6 and (et != 'calmo' or not medo); (f > 13.6 and et == 'calmo' and not medo) and diz('   furou', c.get_actor_label(), 'fase %.1f' % f, 'vel', round(g('Vel', c)), 'surgiu ha %.1f s e %.0f m, a %.0f m do jogador' % (time.time() - ant['n%d' % i][0], (d - ant['n%d' % i][1]) / 100, (c.get_actor_location() - J.get_actor_location()).length() / 100))
+                        if 0 <= SD[q] - d < 250 and g('Vel', c) < 20: parado.add((i, q))
+            if et == 'calmo' and int(time.time() - t0) in (6, 20, 34) and not ant.get(int(time.time() - t0)): ant[int(time.time() - t0)] = 1; e_ = unreal.Vector(x, y, J.get_actor_location().z + 200); v_ = foto_de(J.get_actor_location() + unreal.Vector(900 * math.cos(b), 900 * math.sin(b), 350), e_); yield .1; yield from foto('si_%d' % int(time.time() - t0)); v_()
+            yield 0
+        diz(et, 'procurado', g('Procurado'), ': passaram', passou, 'com sinal fechado', furou, 'pararam no vermelho', len(parado))
+
+
+def poste12():
+    """um semaforo visto pelo motorista nas tres cores: a foto tem de bater com a fase calculada"""
+    yield from comeca(False); MU = todos('/Game/Roubo/BP_Mundo')[0]; chama('PoeHora', 11.0, o=MU); chama('PoeChuva', 0.0, o=MU); [p.set_actor_tick_enabled(False) for p in g('Pessoas')]; ag = lambda: unreal.GameplayStatics.get_time_seconds(W)
+    PS = json.load(open('E:/jogo da Unreal engine de roubar/Ferramentas/testes/semaforos_postes.json')); a = min(PS, key=lambda q: math.dist(q[:2], (775, 217))); vai(chao(a[0] + 9, a[1] + 9)); yield 1
+    r = math.radians(a[3]); p = V(a[0] - 0, a[1], a[2] * 100 + 380) + unreal.Vector(-math.sin(r) * 200, math.cos(r) * 200, 0); de = p + unreal.Vector(math.cos(r) * 1100, math.sin(r) * 1100, -150)
+    for n, x in (('verde', 5), ('amarelo', 11.6), ('vermelho', 20)):
+        while abs((ag() + a[4]) % 28 - x) > .3: yield 0
+        v_ = foto_de(de, p); yield .1; diz(n, 'fase %.1f' % ((ag() + a[4]) % 28)); yield from foto('po_' + n); v_()
+    chama('PoeHora', 22.0, o=MU); yield 4; v_ = foto_de(de + unreal.Vector(math.cos(r) * 900, math.sin(r) * 900, 0), p); yield .3; diz('noite fase %.1f' % ((ag() + a[4]) % 28)); yield from foto('po_noite'); v_()
+
+
+def noite12():
+    """de noite: quantos carros na rua, farois acesos nos que andam e apagados de dia; farol do carro do jogador. Fotos"""
+    yield from comeca(True, 1); MU = todos('/Game/Roubo/BP_Mundo')[0]; q = chao(700, 222); cs = [c for c in todos(CAR) if not g('Origem', c)]; [p.set_actor_tick_enabled(False) for p in g('Pessoas')]
+    def conta(n): a = [c for c in cs if g('Modo', c) < 3 and not c.get_editor_property('hidden')]; diz(n, 'carros comuns na rua', sum(not g('Policia', c) for c in a), 'viaturas', sum(g('Policia', c) for c in a), 'com farol', sum(g('Farol', c).is_visible() for c in a), 'de', len(a), 'quadros %.0f' % (1 / unreal.GameplayStatics.get_world_delta_seconds(W)))
+    chama('PoeHora', 12.0, o=MU); chama('PoeChuva', 0.0, o=MU); yield 5; conta('dia:'); chama('PoeHora', 22.0, o=MU); yield 12; conta('noite, 12 s:'); yield from foto('no_rua'); perto = sorted((c for c in cs if g('Modo', c) == 0 and not c.get_editor_property('hidden')), key=lambda c: c.get_distance_to(J))[:3]
+    for i, c in enumerate(perto):
+        c.set_actor_tick_enabled(False); f, r = c.get_actor_forward_vector(), c.get_actor_right_vector(); p = c.get_actor_location() + unreal.Vector(0, 0, 80); v_ = foto_de(p + f * 700 + r * 330 + unreal.Vector(0, 0, 90), p + f * 100); yield .15; yield from foto('no_frente_%d' % i); v_(); v_ = foto_de(p - f * 800 + r * 350 + unreal.Vector(0, 0, 160), p + f * 200); yield .15; yield from foto('no_tras_%d' % i); v_(); c.set_actor_tick_enabled(True); diz('  ', g('Modelo', c))
+    c = next(c for c in todos(CAR) if g('Origem', c) and g('Modelo', c) == 'sedan2010'); c.set_editor_property('Ligado', True); chama('Estaciona', unreal.Transform(q + unreal.Vector(0, 0, 5), unreal.Rotator(0, 0, 0)), o=c); chama('EntraCarro', c); yield 1.0; diz('carro do jogador, farol', g('Farol', c).is_visible()); yield from foto('no_jogador'); chama('SaiCarro'); yield .6; diz('saiu, farol', g('Farol', c).is_visible()); chama('PoeHora', 12.0, o=MU); yield 14; conta('dia de novo:')
+
+
+def delegacia12():
+    """preso: a multa vira divida; entra na delegacia, fala com o agente, paga sem e com dinheiro; a divida fica no jogo salvo. Fotos"""
+    yield from comeca(True); poe_var('Banco', 0); poe_var('Procurado', 1); poe_var('Multa', 500); poe_var('Motivo', 1); chama('Solta'); yield 2; diz('saiu: multa', g('DividaM'), 'divida do hospital', g('Divida'), g('Aviso')); [p.set_actor_tick_enabled(False) for p in g('Pessoas')]
+    c = next(a for a in todos('/Game/Roubo/BP_Coisa') if g('Loja', a) == 27); f = c.get_actor_forward_vector(); f = unreal.Vector(-f.y, f.x, 0); p0 = c.get_actor_location(); at = lambda d: p0 - f * d; fundo = lambda: ((J.get_actor_location() - p0).x * f.x + (J.get_actor_location() - p0).y * f.y) / 100
+    diz('nasceu a %.1f m do balcao' % -fundo()); olha(p0, 0); yield 1; yield from foto('de_frente'); yield from anda(7); yield .5; diz('andou ate %.2f m do balcao' % -fundo()); yield from foto('de_dentro')
+    for _ in range(3): J.jump(); yield from anda(.9)
+    diz('pulando no balcao: %.2f m' % -fundo()); vai(p0 - f * 75, 0); olha(p0 + f * 100, 0); yield .8; estado('balcao'); yield from aperta('E'); yield .5; diz('tela', g('Tela'), 'loja', g('Loja'), g('Titulo'), list(g('Linhas'))); yield from foto('de_tela')
+    poe_var('Dinheiro', 0); chama('Clica', 0); yield .3; diz('sem dinheiro: multa', g('DividaM'), g('Aviso')); poe_var('Dinheiro', 2000); chama('Clica', 0); yield .3; diz('pagou: multa', g('DividaM'), 'dinheiro', g('Dinheiro'), g('Aviso')); chama('Clica', 0); yield .3; diz('de novo', g('Aviso'), g('Dinheiro'))
+    chama('MudaTela', 1); yield .3; poe_var('DividaM', 777); chama('SalvaJogo', False); poe_var('DividaM', 0); yield .3; chama('CarregaJogo'); yield .5; diz('multa depois de salvar e carregar', g('DividaM')); vai(at(75), 0); v_ = foto_de(at(480) + unreal.Vector(0, 0, 90), p0 + f * 60); yield .8; yield from foto('de_agente'); v_()
+
+
+def policias12():
+    """as tres policias: que farda, quantos e quanta vida vem com mascara, pistola, escopeta e fuzil; nenhuma outra farda na cidade"""
+    yield from comeca(True); MU = todos('/Game/Roubo/BP_Mundo')[0]; chama('PoeHora', 12.0, o=MU); chama('PoeChuva', 0.0, o=MU); nm = lambda c: str(c.get_skeletal_mesh_asset().get_name()) if c.get_skeletal_mesh_asset() else '-'; from collections import Counter
+    diz('viaturas', Counter(g('Modelo', c) for c in g('Viaturas'))); diz('fardas na cidade', Counter(nm(s) for a in G.get_all_actors_of_class(W, unreal.Actor) for s in a.get_components_by_class(unreal.SkeletalMeshComponent) if 'Police' in nm(s)))
+    vai(chao(700, 222)); yield .5
+    for cal, n in ((0, 'mascara'), (1, 'pistola'), (2, 'escopeta'), (4, 'fuzil')):
+        poe_var('Procurado', 0); poe_var('Vida', 100.0); chama('ChamaPolicia', J.get_actor_location()) if cal < 0 else None; poe_var('Calibre', cal); poe_var('Frota', {0: 1, 1: 1, 2: 2, 4: 3}[cal]); poe_var('Procurado', 1); poe_var('UltimoVisto', J.get_actor_location()); chama('MandaViatura'); v = g('Escolhida'); v.call_method('Chega', ()); yield .8
+        ps = [p for p in todos(POL) if g('Carro', p) == v]; diz(n, g('Modelo', v), len(ps), Counter(nm(p.get_component_by_class(unreal.SkeletalMeshComponent)) for p in ps), 'vida', {g('Vida', p) for p in ps}, 'sentado', nm(next(s for s in v.get_components_by_class(unreal.SkeletalMeshComponent) if s.get_name() == 'Motorista')))
+        c = v.get_actor_location(); fr = v.get_actor_forward_vector(); [p.set_actor_tick_enabled(False) for p in ps]; v_ = foto_de(c + fr * 750 + v.get_actor_right_vector() * 330 + unreal.Vector(0, 0, 230), c + unreal.Vector(0, 0, 60)); yield .8; yield from foto('po3_' + n); v_(); [p.destroy_actor() for p in ps]
+
+
+def tela12():
+    """fotos da tela do jogo: em casa, com fuzil no modo roubo, colete e aviso, dirigindo, de noite em area perigosa; confere o dia da semana"""
+    yield from comeca(False); MU = todos('/Game/Roubo/BP_Mundo')[0]; [p.set_actor_tick_enabled(False) for p in g('Pessoas')]; chama('PoeHora', 12.0, o=MU); chama('PoeChuva', 0.0, o=MU); yield 1; yield from foto('te_casa')
+    poe_var('ColTipo', 2); poe_var('Colete', 70.0); poe_var('Sede', 14.0); poe_var('Fome', 47.0); chama('BotaMascara', True); yield 1; yield from pega_arma(4); chama('Avisa', 'MODO ROUBO: segure Tab para escolher arma ou item. F manda deitar no chão'); yield .5; yield from foto('te_fuzil')
+    yield from pega_arma(2); vai(chao(700, 222)); yield 1; yield from foto('te_escopeta'); yield from pega_arma(1); yield .4; poe_var('Procurado', 1); poe_var('Ligando', True); yield .15; yield from foto('te_procurado'); poe_var('Procurado', 0); poe_var('Ligando', False)
+    c = next(c for c in todos(CAR) if g('Origem', c) and g('Modelo', c) == 'sedan2010'); chama('Estaciona', unreal.Transform(chao(700, 222) + unreal.Vector(0, 0, 5), unreal.Rotator(0, 0, 0)), o=c); chama('EntraCarro', c); yield 1.5; yield from foto('te_carro'); chama('SaiCarro'); yield 1
+    d0 = g('DiaS', MU); chama('PoeHora', 23.995, o=MU); yield 3; diz('dia', d0, '->', g('DiaS', MU), 'hora %.2f' % g('Hora', MU)); chama('PoeHora', 22.0, o=MU); d1 = g('DiaS', MU); chama('Dorme', o=MU); diz('dormiu 22h:', d1, '->', g('DiaS', MU), g('Hora', MU)); chama('SalvaJogo', False); d2 = g('DiaS', MU); MU.set_editor_property('DiaS', 0); chama('CarregaJogo'); diz('salvo', d2, 'carregado', g('DiaS', MU)); chama('PoeHora', 22.0, o=MU); yield 2; yield from foto('te_noite')
+
+
 def senta11():
     """entra e sai do mesmo carro de todos os jeitos, so com as teclas, e mede a cabeca do motorista (em pe passa de 140). No fim, mexe em Vel por fora para ver se e isso que o poe em pe"""
     yield from comeca(True, 1); [p.set_actor_tick_enabled(False) for p in list(g('Pessoas')) + [v for v in g('Viaturas') if g('Policia', v)]]; q = chao(700, 222); IT = unreal.MathLibrary.inverse_transform_location

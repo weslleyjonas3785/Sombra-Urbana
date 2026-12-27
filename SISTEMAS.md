@@ -159,6 +159,11 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Efeitos (passos, tiros, sirene, vento...) | `sons/2_efeitos.py` | o script e depois `3_importar.py` |
 | Volume dos sons | `sons/4_volumes.py -Editor`; volume geral em `jogador.bp`: `SomGeral` | teste `som` com `$env:COM_SOM=1` |
 | Nenhuma árvore atravessa telhado ou parede | `cidade/7_arvores.py -Editor` (rodar por último, depois de `3_becos.py`; `SO_MEDE=1` só conta) | `testes/arvores.json` |
+| Semáforos e carros que respeitam o sinal (furam com tiro, crime ou polícia por perto) | `cidade/8_semaforos_plano.py` (fora da Unreal) e `cidade/8_semaforos.py -Editor` (rodar depois de `3_povoar.py`, `3_becos.py` e `3o_delegacia.py`); `viatura.bp`: `PegaSinais`, `Sinal` | pasta `Semaforos` do mapa, `Mapa/Sinais`, `BP_Mundo`: `SinRota`, `SinDist`, `SinFase` | `sinal12`, `poste12` |
+| Farol e lanterna à noite ou na chuva; à noite só 1 em 3 carros comuns | `modelos/8_farois.py` (posições); `viatura.bp`: `PoeFarol`, `Coruja` | `BP_Carro`, `Mapa/Sinais/M_FarolB`, `M_FarolV` | `noite12` |
+| Tela do jogo: barras com porcentagem, bússola, hora e dia da semana, bairro, arma, modo roubo, caixa de avisos | `hud.bp`: `Corpo`, `BarraV`, `Bussola`, `Relogio`, `Mao`, `Mini`, `Dizer`, `Painel`; ícones: `roubo/hud_icones.py` + `3h_roda.py`; dia: `mundo.bp`: `DiaS` | `BP_MapaHUD`, `Roubo/Fx/T_Hud` | `tela12` |
+| Delegacia: recepção, agente, multa que vira dívida | `mapa/malha.py`: `delegacia`; `roubo/3o_delegacia.py -Editor`; `jogador.bp`: loja 27, `DividaM`, `Solta` | pasta `Delegacia dentro` do mapa | `delegacia12` |
+| Três polícias: guarda de bairro, normal e forte (escopeta ou fuzil) | `viatura.bp`: `Farda3`, `Fardas`; `policial.bp`: `Tipo`; `jogador.bp`: `MandaViatura`; troca no mapa: `roubo/3o_delegacia.py` | `BP_Carro`, `BP_Policial` | `policias12` |
 | Árvores, palmeiras, moitas, balanço do vento | `mapa/arvores.py` e `mapa/ue_6_arvores.py -Editor` | |
 | Pés no chão e joelho na calçada | `personagens/ue_5_pes.py -Editor` | |
 | Poses e animações próprias (agachar, nadar, comer...) | `personagens/ue_4_acoes.py`: `$env:POSES='nome'` | |

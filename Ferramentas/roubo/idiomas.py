@@ -3,6 +3,21 @@
 Frase nova no jogo: acrescente aqui e rode 2_blueprints.py com $env:SO='hud'. Espacos nas pontas contam (use _ no lugar deles).
 As falas gravadas ficam em sons/1_vozes.py."""
 T = '''
+Falar com o agente|Talk to the officer|Hablar con el agente
+DELEGACIA DE POLÍCIA|POLICE STATION|COMISARÍA
+Pagar a multa   R$_|Pay the fine   R$_|Pagar la multa   R$_
+Você não tem multa para pagar|You have no fine to pay|No tienes ninguna multa que pagar
+Multa paga|Fine paid|Multa pagada
+Você saiu sem nada. Pague a multa ao agente, dentro da delegacia: R$_|You left with nothing. Pay the fine to the officer inside the police station: R$_|Saliste sin nada. Paga la multa al agente, dentro de la comisaría: R$_
+(Área perigosa)|(Dangerous area)|(Zona peligrosa)
+(Área tranquila)|(Quiet area)|(Zona tranquila)
+Segunda-feira|Monday|Lunes
+Terça-feira|Tuesday|Martes
+Quarta-feira|Wednesday|Miércoles
+Quinta-feira|Thursday|Jueves
+Sexta-feira|Friday|Viernes
+Sábado|Saturday|Sábado
+Domingo|Sunday|Domingo
 Fazer gazua:|Make lockpick:|Hacer ganzúa:
 2 chaves de fenda|2 screwdrivers|2 destornilladores
 Fazer broca gigante, que abre cofre de banco|Make giant drill, opens bank vaults|Hacer broca gigante, abre bóvedas de banco
@@ -234,7 +249,7 @@ Número |Number |Número
 SELECIONE|SELECT|SELECCIONA
 VAZIO|EMPTY|VACÍO
 Usando o kit médico|Using the medkit|Usando el botiquín
-Kit médico (cura tudo)|Medkit (full heal)|Botiquín (cura todo)
+Kit médico (+60% de vida)|First aid kit (+60% health)|Botiquín (+60% de vida)
 Kit médico|Medkit|Botiquín
 MOCHILA|BACKPACK|MOCHILA
 Mochila pequena|Small backpack|Mochila pequeña

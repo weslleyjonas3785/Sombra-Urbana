@@ -177,20 +177,7 @@ def patio():
     M.caixa(2.0, 9.2, 0, 5.8, .15, 2.4, 'chapa', fundo=True); return M
 
 
-def delegacia():             # 20 x 12, dois andares, frente em -y
-    M = malha.Malha(); M.caixa(0, 0, 0, 20, 12, 7.0, 'branco'); M.caixa(0, 0, 0, 20.12, 12.12, .7, 'concreto', fundo=True); M.caixa(0, 0, 3.45, 20.16, 12.16, .45, 'azul_claro', fundo=True); M.caixa(0, 0, 7.0, 20.5, 12.5, .35, 'concreto', fundo=True)
-    for z in (1.1, 4.5):
-        for x in (-8, -5.4, 5.4, 8): M.caixa(x, -6.03, z, 1.7, .08, 1.5, 'vidro', fundo=True); M.caixa(x, -6.08, z - .1, 1.9, .16, .1, 'concreto', fundo=True)
-        for q in (-1, 1):
-            for y in (-3.6, 0, 3.6): M.caixa(q * 10.03, y, z, .08, 1.7, 1.5, 'vidro', fundo=True)
-    for x in (-1.6, 1.6): M.caixa(x, -6.03, 4.5, 2.2, .08, 1.5, 'vidro', fundo=True)
-    for q in (-1, 1): M.caixa(q * .82, -6.05, .1, 1.55, .1, 2.5, 'vidro', fundo=True); M.caixa(q * .12, -6.14, 1.1, .05, .08, .7, 'chapa', fundo=True); M.caixa(q * 2.7, -8.0, 0, .4, .4, 3.0, 'branco')
-    M.caixa(0, -7.2, 3.0, 6.4, 2.6, .3, 'azul_claro', fundo=True); M.caixa(0, -7.2, 0, 6.4, 2.6, .1, 'concreto'); M.caixa(0, -6.2, 5.0 + 1.35, 13.0, .3, 1.0, 'azul_claro', fundo=True)
-    for q in (-1, 1): M.caixa(q * 2.7, -8.3, 2.55, .3, .2, .3, 'luz', fundo=True)
-    M.cilindro(-7.5, 2, 7.3, .06, 5.0, 'chapa', 8); M.cilindro(6.5, 3, 7.3, 1.1, .8, 'chapa', 14); return M
-
-
-for n, m, nan in (('patio_policia', patio(), False), ('delegacia', delegacia(), False), ('microondas', microondas(), False), ('cozinha', cozinha(), False), ('condominio', condominio(), False), ('anexo', anexo(), False), ('anexo_museu', anexo_banco(), False), ('anexo_banco', anexo_banco(True), False), ('beco', beco(), False), ('porta_fundos', porta(1.0, 2.1, 'chapa'), False), ('porta_interna', porta(1.0, 2.1, 'porta'), False), ('porta_cofre', porta(2.4, 2.62, 'chapa', True), False), ('mesa_receptador', pano(), False)):
+for n, m, nan in (('patio_policia', patio(), False), ('delegacia', malha.delegacia(), False), ('microondas', microondas(), False), ('cozinha', cozinha(), False), ('condominio', condominio(), False), ('anexo', anexo(), False), ('anexo_museu', anexo_banco(), False), ('anexo_banco', anexo_banco(True), False), ('beco', beco(), False), ('porta_fundos', porta(1.0, 2.1, 'chapa'), False), ('porta_interna', porta(1.0, 2.1, 'porta'), False), ('porta_cofre', porta(2.4, 2.62, 'chapa', True), False), ('mesa_receptador', pano(), False)):
     malha.salvar(m, PM + n, mat, nanite=nan)
 _troca = dict(toldo='cont_laranja', placa='escuro', parede='concreto'); malha.salvar(malha.loja(), PM + 'reboque', lambda n: mat(_troca.get(n, n)), nanite=False)
 for _n in ('banco', 'museu', 'loja_fundos', 'loja_comida_fundos'): _m = malha.MODELOS[_n](); malha.salvar(_m, '/Game/Mapa/Modelos/SM_' + _n, mat, nanite='vidro_loja' not in _m.mats)

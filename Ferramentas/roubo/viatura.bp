@@ -26,7 +26,10 @@ var DistAlvo float
 var Falta float
 var ModoT float
 var Ocupantes int = 2
-var Elenco SkeletalMesh[] = /Game/Pessoas/Modelos/SKM_Police_Male_01|/Game/Pessoas/Modelos/SKM_Police_Male_02|/Game/Pessoas/Modelos/SKM_Police_Male_03|/Game/Pessoas/Modelos/SKM_Police_Male_04|/Game/Pessoas/Modelos/SKM_Police_Male_05|/Game/Pessoas/Modelos/SKM_Police_Male_06|/Game/Pessoas/Modelos/SKM_Police_Female_01
+;; as tres policias: 0 guarda de bairro (pol_crown)  1 normal (pol_charger)  2 forte, so com escopeta ou fuzil na mao do jogador (pol_ranger)
+var Farda3 SkeletalMesh[] = /Game/Pessoas/Modelos/SKM_Police_Male_01|/Game/Pessoas/Modelos/SKM_Police_Male_03|/Game/Pessoas/Modelos/SKM_Police_Male_02
+var TipoP int
+fn Fardas ()
 var Sorte int
 var Parado float
 var Slots int[]
@@ -122,6 +125,23 @@ var ArrT float
 var MidN MaterialInstanceDynamic
 var MidE bool
 ;; MaeA, MaeV: os materiais-mae da lataria e do vidro (comparar direto com o literal nao funciona)
+;; semaforo (cidade/8_semaforos.py): ParD = distancia de cada parada na rota atual, ParF = fase dela; NoSinal = parado ou chegando num sinal fechado; MedoAte = tumulto por perto, fura o sinal
+var RotaS Actor
+var ParD float[]
+var ParF float[]
+var FalS float
+var FaseS float
+var NoSinal bool
+var MedoAte float
+var FarolOn bool
+fn PegaSinais ()
+fn Sinal ()
+fn PoeFarol ()
+comp Farol SpotLightComponent
+comp Fa1 StaticMeshComponent
+comp Fa2 StaticMeshComponent
+comp La1 StaticMeshComponent
+comp La2 StaticMeshComponent
 var MaeA MaterialInterface
 var MaeV MaterialInterface
 fn PneuTiro (de:Vector ate:Vector lim:float) -> furou:bool
@@ -223,12 +243,13 @@ fn ApagaAlerta ()
     (Rendering|SetVisibility G.LuzB (not pisca)))
   (if (> G.Relogio 0.15)
     (S.Relogio 0.0)
+    (!PoeFarol)
     (Class|AudioComponent|SetPitchMultiplier (+ 0.7 (/ ($abs G.Vel) 1500.0)) G.Motor)
     (switch int G.Modo
       (:0 (!Olha) (!Atropela)
         (if (> G.FreiaAte ($agora)) (S.VelAlvo 0.0))
         (if (and (> G.XingaEm 0.0) (> ($agora) G.XingaEm)) (!Xingar))
-        (if (and (not G.Policia) (and (not G.Coruja) (and (> (@BP_Ladrao.Noite G.Jog) 0.5) (> ($dist self G.Jog) 11000.0)))) (S.Modo 7) (S.Vel 0.0) (!Mostra false))
+        (if (and (not G.Policia) (and (not G.Coruja) (and (> (@BP_Ladrao.Noite G.Jog) 0.5) (> ($dist self G.Jog) 8000.0)))) (S.Modo 7) (S.Vel 0.0) (!Mostra false))
         (if (> ($dist self G.Jog) 18000.0) (!Recicla))
         (if G.Policia (!Vigia)))
       (:1 (!Atropela)
@@ -485,12 +506,47 @@ fn ApagaAlerta ()
   (if (or G.PertoV (and (@BP_Ladrao.TemSirene G.Jog) (and (not G.Policia) (< ($dist self (@BP_Ladrao.Escolhida G.Jog)) 7000.0))))
     (S.Encosta 105.0) (S.VelAlvo ($min G.VelAlvo 170.0))
     (else (S.Encosta 0.0)))
-  (if (and bateu (< G.Vel 30.0))
+  (!Sinal)
+  ;; na fila do sinal ninguem buzina
+  (if (and (and bateu (not G.NoSinal)) (< G.Vel 30.0))
     (S.Parado (+ G.Parado 0.15))
     (if (and (> G.Parado 2.5) (< (Transformation|GetDistanceTo self G.Jog) 1100.0))
       (S.Parado -4.0)
       (Audio|PlaySoundatLocation {som:buzina} (Transformation|GetActorLocation)))
     (else (S.Parado 0.0))))
+
+;; paradas da rota em que o carro esta agora
+(fn PegaSinais ()
+  (S.RotaS G.Rota) ($clear G.ParD) ($clear G.ParF)
+  (bind mu (@BP_Ladrao.Mundo G.Jog))
+  (for k (range ($len (@BP_Mundo.SinRota mu)))
+    (if (== ($get (@BP_Mundo.SinRota mu) k) G.Rota)
+      ($add G.ParD ($get (@BP_Mundo.SinDist mu) k)) ($add G.ParF ($get (@BP_Mundo.SinFase mu) k)))))
+
+;; ciclo de 28 s: 0 a 11 verde, 11 a 13 amarelo, o resto vermelho (a mesma conta do material M_Sinal)
+;; com tiro, crime ou policia atras do jogador por perto ninguem respeita sinal: todos aceleram para sair dali
+(fn Sinal ()
+  (if (!= G.RotaS G.Rota) (!PegaSinais))
+  (S.NoSinal false)
+  (if (and (or (> (@BP_Ladrao.Procurado G.Jog) 0) (> (@BP_Ladrao.Barulho G.Jog) ($agora))) (< ($dist self G.Jog) 9000.0)) (S.MedoAte (+ ($agora) 12.0)))
+  (if (or G.Alerta (> G.MedoAte ($agora)))
+    (if (not G.Policia) (S.VelAlvo (* G.VelAlvo 1.2)))
+    (else
+      (for k (range ($len G.ParD))
+        (S.FalS (Math|Float|%(Float) (+ (- ($get G.ParD k) (+ G.Dist (.x G.Ext))) G.Comp) G.Comp))
+        (if (< G.FalS 4500.0)
+          (S.FaseS (Math|Float|%(Float) (+ ($agora) ($get G.ParF k)) 28.0))
+          (if (or (> G.FaseS 13.0) (and (> G.FaseS 11.0) (> G.FalS (/ (* G.Vel G.Vel) 1700.0))))
+            (S.NoSinal true)
+            (S.VelAlvo ($min G.VelAlvo (select (< G.FalS 110.0) 0.0 (Math|Float|Sqrt (* 1400.0 ($max 0.0 (- G.FalS 100.0)))))))))))))
+
+;; farol e lanterna: de noite ou na chuva, em quem anda no transito e no carro que o jogador dirige
+(fn PoeFarol ()
+  (bind quer (and (and (or (> (@BP_Ladrao.Noite G.Jog) 0.35) (> (@BP_Ladrao.Chuva G.Jog) 0.5)) (or (< G.Modo 3) (and (== G.Modo 3) G.Ligado))) (and (> G.VidaC 0.0) (< ($dist self G.Jog) 12000.0))))
+  (if (and quer (not G.FarolOn))
+    (S.FarolOn true) ($vis G.Farol true) ($vis G.Fa1 true) ($vis G.Fa2 true) ($vis G.La1 true) ($vis G.La2 true)
+    (elif (and G.FarolOn (not quer))
+      (S.FarolOn false) ($vis G.Farol false) ($vis G.Fa1 false) ($vis G.Fa2 false) ($vis G.La1 false) ($vis G.La2 false))))
 
 (fn Recicla ()
   (if (> G.NFuros 0) (for w (range 4) ($set G.Furos w false)) (!PoePneus))
@@ -511,6 +567,7 @@ fn ApagaAlerta ()
 
 ;; ---------------------------------------------------------------- viatura
 (fn Atender (c onde)
+  (!Fardas)
   (S.Modo 1) (S.ModoT 0.0) (S.Encosta -90.0)
   (if G.Alerta
     ;; foi ela que viu: segue de onde esta; se ja passou do jogador, para ali mesmo
@@ -558,16 +615,22 @@ fn ApagaAlerta ()
   (Audio|PlaySoundatLocation {som:porta_carro_abre} (Transformation|GetActorLocation))
   (Rendering|SetVisibility G.Motorista false)
   (Rendering|SetVisibility G.Carona false)
-  (S.Sorte (Math|Random|RandomIntegerInRange 0 6))
   (for k (range G.Ocupantes) (!Sai k)))
+
+;; quem vem nesta viatura; quem esta sentado veste a mesma farda de quem vai descer
+(fn Fardas ()
+  (S.TipoP (select ($eq G.Modelo "pol_crown") 0 (select (and ($eq G.Modelo "pol_ranger") (>= (@BP_Ladrao.Calibre G.Jog) 2)) 2 1)))
+  (Components|SkeletalMesh|SetSkeletalMeshAsset G.Motorista ($get G.Farda3 G.TipoP))
+  (Components|SkeletalMesh|SetSkeletalMeshAsset G.Carona ($get G.Farda3 G.TipoP))
+  ($play G.Motorista {obj:/Game/Pessoas/Animacoes/A_m_dirigindo} true) ($play G.Carona {obj:/Game/Pessoas/Animacoes/A_m_passageiro} true))
 
 (fn Sai (k)
   (bind ld (select (== (% k 2) 0) 1.0 -1.0))
   (bind onde (+ (+ (Transformation|GetActorLocation) (Math|Vector|MakeVector 0.0 0.0 110.0)) (+ (* (Transformation|GetActorRightVector) (* ld 175.0)) (* (Transformation|GetActorForwardVector) (select (< k 2) 30.0 -110.0)))))
   (bind o (Utilities|Casting|CastToBP_Policial (Game|SpawnActorfromClass {cls:/Game/Roubo/BP_Policial} (Math|Transform|MakeTransform onde (Transformation|GetActorRotation)) "AlwaysSpawn"))
     (:then
-      (@BP_Policial=Carro self o)
-      (Components|SkeletalMesh|SetSkeletalMeshAsset (Class|Character|GetMesh o) (Utilities|Array|Get(acopy) G.Elenco (% (+ G.Sorte k) 7))))))
+      (@BP_Policial=Carro self o) (@BP_Policial!Tipo o G.TipoP)
+      (Components|SkeletalMesh|SetSkeletalMeshAsset (Class|Character|GetMesh o) ($get G.Farda3 G.TipoP)))))
 
 (fn VoltaAoTransito ()
   (S.Modo 0) (S.Parado 0.0)

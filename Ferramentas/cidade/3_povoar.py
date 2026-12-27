@@ -28,8 +28,8 @@ if not globals().get('_PRONTO'):
 N_PEDESTRES, N_CARROS, N_POLICIA, N_PM_A_PE = 45, 27, 7, 6      # de noite so os policiais a pe ficam na rua (Coruja)
 HOMENS = ['Male_Adult_01', 'Male_Adult_02', 'Male_Adult_18', 'Male_Adult_04', 'Male_Adult_10', 'Male_Adult_12', 'Male_Adult_14', 'Business_Male_01']
 MULHERES = ['Female_Adult_01', 'Female_Adult_03', 'Female_Adult_05', 'Female_Adult_07', 'Business_Female_01']
-PMS = ['Police_Male_01', 'Police_Male_03', 'Police_Male_04', 'Police_Male_05', 'Police_Male_06', 'Police_Female_01']
-VIATURAS = ['pol_suv', 'pol_charger', 'pol_ranger', 'pol_crown', 'pol_ranger', 'pol_suv', 'pol_fox']      # ranger = picape, desce com 4
+PMS = ['Police_Male_01', 'Police_Male_03']      # guarda de bairro e policia normal; a forte (Police_Male_02) so vem de picape. Depois rode roubo/3o_delegacia.py
+VIATURAS = ['pol_crown', 'pol_charger', 'pol_ranger', 'pol_crown', 'pol_ranger', 'pol_crown', 'pol_charger']      # ranger = picape, desce com 4
 CIVIS = {'sedan2010': ['prata', 'preto', 'branco', 'azul'], 'mazda3': ['vermelho', 'grafite', 'branco'], 'sedan83': ['bege', 'verde', 'vinho'], 'sedan80s': ['azul', 'prata', 'branco'], 'japones86': ['vermelho', 'branco', 'preto'],
          'jipe_g': ['preto', 'grafite'], 'picape_jp': ['laranja', 'branco', 'azul'], 'picape78': ['verde', 'vermelho', 'bege'], 'ranger': [''], 'van': ['branco', 'grafite']}
 BANCO = dict(jipe_g=(.05, .78), picape_jp=(.35, .62), picape78=(.2, .5), ranger=(.3, .82), van=(1.2, .95), pol_ranger=(.3, .82), pol_suv=(.1, .72))      # quadril do motorista: x, altura (m); padrao (.02, .47)
@@ -354,7 +354,7 @@ for i, ((ra, s), p) in enumerate(pts):
     if not fila: fila = random.sample(tipos, len(tipos))
     carro, cor = (VIATURAS[i % len(VIATURAS)], '') if pol else fila.pop()
     vm = random.uniform(1000, 1200) if pol else random.uniform(780, 1080)
-    a = carro_bp(p, carro, cor, ('Viatura_%02d_%s' if pol else 'Carro_%02d_%s') % (i, carro), 'Transito', pol, Rota=ra, Dist=dist_na_rota(s, *p), Vel=vm * .6, VelAlvo=vm * .6, VelMax=vm, Ocupantes=4 if carro == 'pol_ranger' else 2, Coruja=pol or i % 2 == 0)
+    a = carro_bp(p, carro, cor, ('Viatura_%02d_%s' if pol else 'Carro_%02d_%s') % (i, carro), 'Transito', pol, Rota=ra, Dist=dist_na_rota(s, *p), Vel=vm * .6, VelAlvo=vm * .6, VelMax=vm, Ocupantes=4 if carro == 'pol_ranger' else 2, Coruja=pol or i % 3 == 0)
     q = random.sample(PMS, 2) if pol else [alguem(), alguem()]
     bota_dentro(a, 'Motorista', carro, -1, q[0], 'dirigindo')
     if pol or random.random() < .4: bota_dentro(a, 'Carona', carro, 1, q[1], 'passageiro')

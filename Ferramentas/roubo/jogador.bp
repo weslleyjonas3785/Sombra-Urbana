@@ -1,6 +1,6 @@
 ;; JOGADOR: teclas, modo roubo (G), armas, interacao (E), roda do Q, policia, prisao, menus. Atalhos explicados em kit.py
 ;; Produtos (Qtd, PNome, PPreco): 0 gazua 1 furadeira 2 alicate 3 broca 4 pecas 5-8 armas 9 municao 10 colete 11 bandagem 12 sanduiche 13 agua 14 energetico 15 livro 16 bancada 17-20 carros 21 mochila media 22 mochila grande 23 kit medico 24 macarico 25 chave de cofre
-;; Lojas: 1 ferragens 2 armas 3 receptador 4 farmacia 5 comida 6 bebidas 7 concessionaria 8 roupas e mochilas | notebook: 9 mochilas 10 inicio 11 banco 12 casas 13-17 lojas da internet | 18 bancada 19 servico de reboque
+;; Lojas: 1 ferragens 2 armas 3 receptador 4 farmacia 5 comida 6 bebidas 7 concessionaria 8 roupas e mochilas | notebook: 9 mochilas 10 inicio 11 banco 12 casas 13-17 lojas da internet | 18 bancada 19 servico de reboque 26 hospital 27 delegacia
 ;; Roda de itens (Rd, casas 1 a 6; 0 = vazia): segurar Tab abre (RodaItens), clicar usa (UsaRoda); na mochila (tela 11, toque no Tab) arrastar chama PoeRapido e SoltaRoda. So entram armas, comida, curativo e placa (Cabe)
 ;; Tela: 10 porta-malas aberto   9 fios da ligacao direta   Motivo: 1 preso 2 baleado 3 afogado 4 atropelado 5 explosao 6 caiu do carro
 ;; Tela: 0 inicial  1 jogando  2 ajustes  3 pausa  4 bolso da vitima  5 loja  6 escurecida (preso/ferido)  7 mapa  8 creditos
@@ -198,6 +198,8 @@ var PresoAnda bool
 var PresoT float
 ;; conta do hospital que falta pagar (na recepcao); vai para o jogo salvo
 var Divida int
+;; multa que falta pagar (ao agente da delegacia); vai para o jogo salvo
+var DividaM int
 fn EscolhePol ()
 var OrdemEm float
 var RelP float
@@ -232,11 +234,11 @@ var Cheia bool = false
 var Jogou bool
 var CamMenu Actor
 var Qtd int[] = 0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
-var PNome string[] = Gazua (abre quase tudo, mas demora)|Furadeira (caixa, cofre pequeno e porta reforçada)|Alicate (corta cadeado)|Broca gigante (cofre do banco)|Peças de metal (para a bancada)|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico (cura tudo)|Maçarico (o mais rápido para caixas e cofres)|Chave de cofre|Algemas (prender quem se rendeu)|Hambúrguer|X-bacon|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda|Pendrive (invadir computador)|Armário de armazenamento (45 espaços)|Baú de armazenamento (30 espaços)|Livro: chaveiro (gazua mais rápida)|Livro: passos leves (menos barulho)
+var PNome string[] = Gazua (abre quase tudo, mas demora)|Furadeira (caixa, cofre pequeno e porta reforçada)|Alicate (corta cadeado)|Broca gigante (cofre do banco)|Peças de metal (para a bancada)|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico (+60% de vida)|Maçarico (o mais rápido para caixas e cofres)|Chave de cofre|Algemas (prender quem se rendeu)|Hambúrguer|X-bacon|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda|Pendrive (invadir computador)|Armário de armazenamento (45 espaços)|Baú de armazenamento (30 espaços)|Livro: chaveiro (gazua mais rápida)|Livro: passos leves (menos barulho)
 var PPreco int[] = 60|900|120|8000|40|1500|3200|4500|7000|250|1200|80|25|8|30|1800|2500|9000|14000|28000|60000|900|2600|320|1400|0|150|28|42|18|10|14|7|2400|4200|450|25|180|1400|750|1200|900
 ;; o que cada loja vende, na ordem da tela: loja * 100 + produto. 20 = loja de departamentos, 21 = internet (aba do meio)
 var LjP int[] = 100|101|102|136|103|124|126|205|206|208|209|210|233|234|235|411|423|527|528|529|530|531|532|512|513|613|614|717|718|719|720|821|822|2015|2040|2041|2002|2036|2001|2037|2016|2038|2039|2115|2140|2141|2100|2101|2102|2136|2137|2103|2124|2126|2116|2138|2139|2121|2122|2105|2106|2108|2109|2110|2133|2134|2135|2111|2123|2112|2113|2611|2623
-var LojaNome string[] = -|LOJA DE FERRAGENS|LOJA DE ARMAS|RECEPTADOR|FARMÁCIA|O QUE VAI QUERER?|LOJA DE BEBIDAS|CONCESSIONÁRIA|ROUPAS E MOCHILAS|MOCHILAS PELA INTERNET|NOTEBOOK|BANCO PELA INTERNET|CASAS À VENDA|FERRAMENTAS PELA INTERNET|ARMAS PELA INTERNET|LIVROS E BANCADA|FARMÁCIA E MERCADO|CARROS PELA INTERNET|BANCADA DE CRIAÇÃO|SERVIÇO DE REBOQUE|LOJA DE DEPARTAMENTOS|INTERNET|-|BANCO|LOTÉRICA|CAIXA ELETRÔNICO|RECEPÇÃO DO HOSPITAL
+var LojaNome string[] = -|LOJA DE FERRAGENS|LOJA DE ARMAS|RECEPTADOR|FARMÁCIA|O QUE VAI QUERER?|LOJA DE BEBIDAS|CONCESSIONÁRIA|ROUPAS E MOCHILAS|MOCHILAS PELA INTERNET|NOTEBOOK|BANCO PELA INTERNET|CASAS À VENDA|FERRAMENTAS PELA INTERNET|ARMAS PELA INTERNET|LIVROS E BANCADA|FARMÁCIA E MERCADO|CARROS PELA INTERNET|BANCADA DE CRIAÇÃO|SERVIÇO DE REBOQUE|LOJA DE DEPARTAMENTOS|INTERNET|-|BANCO|LOTÉRICA|CAIXA ELETRÔNICO|RECEPÇÃO DO HOSPITAL|DELEGACIA DE POLÍCIA
 var CasaNome string[] = Casa dos Pinheiros|Casa do Lago|Casa do Parque|Casa da Praia
 var CasaPreco int[] = 25000|35000|60000|90000
 var Casas bool[] = false|false|false|false
@@ -777,6 +779,7 @@ fn VoltaCarro ()
         (:19 (for i (range ($len G.ApCarros))
             (!Linha (cat (select (== (@BP_Carro.Origem ($get G.ApCarros i)) 2) ($get G.PNome (+ 16 (@BP_Carro.Numero ($get G.ApCarros i)))) "Carro apreendido") "   R$ " (num ($get G.ApValor i)))))
           (if (== ($len G.ApCarros) 0) (!Linha "Nenhum carro seu está aqui")))
+        (:27 (!Linha (select (> G.DividaM 0) (cat "Pagar a multa   R$ " (num G.DividaM)) "Você não tem multa para pagar")))
         (:26 (!Linha (select (> G.Divida 0) (cat "Pagar a dívida do hospital   R$ " (num G.Divida)) "Você não deve nada ao hospital"))
           (!Extras 26)
           (for w G.ExtraIs (!Linha (cat ($get G.PNome w) (cat "   R$ " (num (!Preco w))) (select (> (!Tenho w) 0) (cat "   tem " (num (!Tenho w))) "")))))
@@ -791,7 +794,7 @@ fn VoltaCarro ()
   (switch int G.Tela
     (:0 (switch int (+ i (select G.TemSave 0 1))
         (:0 (!Comeca) (!CarregaJogo))
-        (:1 (@BP_Mundo!PoeHora G.Mundo 9.0) (@BP_Mundo!PoeChuva G.Mundo 0.0)
+        (:1 (@BP_Mundo!PoeHora G.Mundo 9.0) (@BP_Mundo=DiaS 0 G.Mundo) (@BP_Mundo!PoeChuva G.Mundo 0.0)
             ;; partida nova: comeca dentro da casa 0 (roubo/3f_inicio.py)
             (for ini ($tag :Tag "Inicio") ($go self ($loc ini) :bTeleport true) (Transformation|SetActorRotation :NewRotation (Transformation|GetActorRotation ini)) (Pawn|SetControlRotation G.PC (Transformation|GetActorRotation ini)))
             ;; o que o personagem novo tem: 2 hamburgueres (27), 3 refrigerantes (30), R$ 1.000 e a casa 0, onde ele acorda
@@ -1779,6 +1782,8 @@ fn VoltaCarro ()
             (else (!GastaT 1 1) (!GastaT 36 3) (!GastaT 2 4) (!Muda 3 1) ($snd2 {som:corta}) (!Avisa "Você montou uma broca gigante"))))
         (if (== i 3) (S.Mov G.AlvoCoisa) (!RecolheMovel)))
     (:19 (if (< i ($len G.ApCarros)) (if (!PagaConta ($get G.ApValor i)) (!Retira i))))
+    (:27 (if (> G.DividaM 0) (if (!PagaConta G.DividaM) (S.DividaM 0) (!Avisa "Multa paga"))
+        (else (!Avisa "Você não tem multa para pagar"))))
     (:26 (if (== i 0)
         (if (> G.Divida 0) (if (!PagaConta G.Divida) (S.Divida 0) (!Avisa "Dívida do hospital paga"))
           (else (!Avisa "Você não deve nada ao hospital"))))
@@ -1867,8 +1872,8 @@ fn VoltaCarro ()
     (if (and (== (@BP_Carro.Origem ($get G.ApCarros k)) 2) (== (@BP_Carro.Numero ($get G.ApCarros k)) G.CarroMeu)) (S.ApMeu ($get G.ApValor k))))
   (bind n (Utilities|Casting|CastToBP_Progresso (SaveGame|CreateSaveGameObject {cls:/Game/Roubo/BP_Progresso}))
     (:then
-      (@BP_Progresso=Dinheiro G.Dinheiro n) (@BP_Progresso=Banco G.Banco n) (@BP_Progresso=Divida G.Divida n) (@BP_Progresso=Vida G.Vida n) (@BP_Progresso=Colete G.Colete n) (@BP_Progresso=ColTipo G.ColTipo n) (@BP_Progresso=Fome G.Fome n) (@BP_Progresso=Sede G.Sede n)
-      (@BP_Progresso=Hora (@BP_Mundo.Hora G.Mundo) n) (@BP_Progresso=Chuva (@BP_Mundo.ChuvaAlvo G.Mundo) n)
+      (@BP_Progresso=Dinheiro G.Dinheiro n) (@BP_Progresso=Banco G.Banco n) (@BP_Progresso=Divida G.Divida n) (@BP_Progresso=DividaM G.DividaM n) (@BP_Progresso=Vida G.Vida n) (@BP_Progresso=Colete G.Colete n) (@BP_Progresso=ColTipo G.ColTipo n) (@BP_Progresso=Fome G.Fome n) (@BP_Progresso=Sede G.Sede n)
+      (@BP_Progresso=Hora (@BP_Mundo.Hora G.Mundo) n) (@BP_Progresso=DiaS (@BP_Mundo.DiaS G.Mundo) n) (@BP_Progresso=Chuva (@BP_Mundo.ChuvaAlvo G.Mundo) n)
       (!CarroComigo)
       (@BP_Progresso=Pos G.PosS n)
       (if G.TemCS
@@ -1912,8 +1917,8 @@ fn VoltaCarro ()
 (fn CarregaJogo ()
   (bind n (Utilities|Casting|CastToBP_Progresso (SaveGame|LoadGamefromSlot G.SlotJogo 0))
     (:then
-      (S.Dinheiro (@BP_Progresso.Dinheiro n)) (S.Banco (@BP_Progresso.Banco n)) (S.Divida (@BP_Progresso.Divida n)) (S.Vida ($max 20.0 (@BP_Progresso.Vida n))) (S.Colete (@BP_Progresso.Colete n))
-      (@BP_Mundo=Hora (@BP_Progresso.Hora n) G.Mundo) (@BP_Mundo!PoeChuva G.Mundo (@BP_Progresso.Chuva n))
+      (S.Dinheiro (@BP_Progresso.Dinheiro n)) (S.Banco (@BP_Progresso.Banco n)) (S.Divida (@BP_Progresso.Divida n)) (S.DividaM (@BP_Progresso.DividaM n)) (S.Vida ($max 20.0 (@BP_Progresso.Vida n))) (S.Colete (@BP_Progresso.Colete n))
+      (@BP_Mundo=Hora (@BP_Progresso.Hora n) G.Mundo) (@BP_Mundo=DiaS (@BP_Progresso.DiaS n) G.Mundo) (@BP_Mundo!PoeChuva G.Mundo (@BP_Progresso.Chuva n))
       (S.ItNome (@BP_Progresso.ItNome n)) (S.ItValor (@BP_Progresso.ItValor n)) (S.Qtd (@BP_Progresso.Qtd n)) (S.Mochila (@BP_Progresso.Mochila n)) (!PoeMoch)
       (for k (range 42) (if (<= ($len G.Qtd) k) ($add G.Qtd 0)))
       (S.Fome (@BP_Progresso.Fome n)) (S.Sede (@BP_Progresso.Sede n)) (S.ColTipo (@BP_Progresso.ColTipo n))
@@ -2014,9 +2019,10 @@ fn VoltaCarro ()
 (fn MandaViatura ()
   (S.ProxViatura (+ G.Agora (* (select (> G.BuscaAte G.Agora) 0.13 (select G.Vermelha 0.6 1.0)) (select (>= G.Forca 2) 22.0 35.0))))
   (S.TemEscolhida false)
-  (S.QuerPicape (or (== G.Calibre 1) (and (>= G.Calibre 2) (!= (% G.Frota 2) 1))))
+  (S.QuerPicape (or (== G.Calibre 1) (and (>= G.Calibre 2) (or (!= (% G.Frota 2) 1) (and (>= G.Calibre 4) (> G.Frota 2))))))
   (S.Frota (Math|Integer|Max(Integer) 0 (- G.Frota 1))) (S.ProxFrota (+ G.Agora 5.0))
   (for v G.Viaturas (if (and (not G.TemEscolhida) (and (@BP_Carro.Alerta v) (== (@BP_Carro.Modo v) 0))) (S.Escolhida v) (S.TemEscolhida true)))
+  (for v G.Viaturas (if (and (not G.TemEscolhida) (and (== (@BP_Carro.Modo v) 0) ($eq (@BP_Carro.Modelo v) (select G.QuerPicape "pol_ranger" (select (== G.Calibre 0) "pol_crown" "pol_charger"))))) (S.Escolhida v) (S.TemEscolhida true)))
   (for v G.Viaturas (if (and (not G.TemEscolhida) (and (== (@BP_Carro.Modo v) 0) (== ($eq (@BP_Carro.Modelo v) "pol_ranger") G.QuerPicape))) (S.Escolhida v) (S.TemEscolhida true)))
   (for v G.Viaturas (if (and (not G.TemEscolhida) (== (@BP_Carro.Modo v) 0)) (S.Escolhida v) (S.TemEscolhida true)))
   (if G.TemEscolhida
@@ -2194,8 +2200,10 @@ fn VoltaCarro ()
 ;; preso ou morto: perde tudo que estava com ele. O dinheiro do banco, as casas e o carro que estiver longe ficam; a multa sai do banco
   ($vis G.Algemas false)
   (S.Dinheiro 0)
-  ;; preso: a multa sai do banco. Hospital: a conta nova vira divida, para pagar na recepcao; a que ja estava atrasada sai do banco
-  (if (== G.Motivo 1) (S.Banco (Math|Integer|Max(Integer) 0 (- G.Banco G.Multa)))
+  ;; preso: a multa nova vira divida, para pagar ao agente da delegacia; a que ja estava atrasada sai do banco. Hospital: a conta nova vira divida, para pagar na recepcao; a que ja estava atrasada sai do banco
+  (if (== G.Motivo 1)
+      (S.TmpO (Math|Integer|Min(Integer) G.Banco G.DividaM))
+      (S.Banco (- G.Banco G.TmpO)) (S.DividaM (+ (- G.DividaM G.TmpO) G.Multa))
     (else
       (S.TmpO (Math|Integer|Min(Integer) G.Banco G.Divida))
       (S.Banco (- G.Banco G.TmpO)) (S.Divida (+ (- G.Divida G.TmpO) G.Multa))))
@@ -2216,7 +2224,7 @@ fn VoltaCarro ()
   (Transformation|SetActorLocation self (select (== G.Motivo 1) G.Cadeia G.Hospital) :bTeleport true)
   (CameraFades|StartCameraFade (Game|GetPlayerCameraManager 0) 1.0 0.0 1.5)
   (!MudaTela 1)
-  (!Avisa (cat (select (== G.Motivo 1) "Você saiu sem nada. Multa: R$ " "Você teve alta, mas perdeu tudo. Pague na recepção do hospital: R$ ") (num (select (== G.Motivo 1) G.Multa G.Divida)) (select (== G.Levou 1) "   Seu carro está no serviço de reboque, ao lado." (select (== G.Levou 2) "   O carro roubado foi devolvido ao dono." ""))))
+  (!Avisa (cat (select (== G.Motivo 1) "Você saiu sem nada. Pague a multa ao agente, dentro da delegacia: R$ " "Você teve alta, mas perdeu tudo. Pague na recepção do hospital: R$ ") (num (select (== G.Motivo 1) G.DividaM G.Divida)) (select (== G.Levou 1) "   Seu carro está no serviço de reboque, ao lado." (select (== G.Levou 2) "   O carro roubado foi devolvido ao dono." ""))))
   (S.Revista false) (S.Levou 0))
 
 ;; ------------------------------------------------------------ usar o que esta na casa s da roda
