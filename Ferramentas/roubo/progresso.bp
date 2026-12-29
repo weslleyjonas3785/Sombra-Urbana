@@ -53,4 +53,7 @@ var RoupaNum int
 var RoupaVista bool
 var TrocouCam bool
 var TrocouCal bool
+;; lojas que lembram da roupa dele
+var RlOnde Vector[]
+var RlRoupa int[]
 ---

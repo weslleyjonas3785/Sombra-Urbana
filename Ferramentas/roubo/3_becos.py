@@ -274,10 +274,10 @@ def cofre_banco(o, nome):
         if c.get_name() == 'Malha': [c.set_material(i, mat('aco')) for i in range(c.get_num_materials())]
         elif c.get_name() == 'Extra': c.set_static_mesh(MO('broca')); c.set_relative_location(unreal.Vector(0, -205, 140), False, False); c.set_relative_scale3d(unreal.Vector(2.2, 2.2, 1.3))
     # mesa no meio coberta de blocos de dinheiro; prateleiras: ouro na parede do fundo, joias e ouro nas laterais
-    T, B = A(PM + 'tijolo'), A(PM + 'barras'); it = [('Dinheiro', T, -1.6 + .5 * i, 12.5 + .4 * j, .87, 0, 1.25, rr(9000, 15000)) for i in range(5) for j in range(3)]
+    T, B = A(PM + 'tijolo'), A(PM + 'barras'); it = [('Dinheiro', T, -1.6 + .5 * i, 12.5 + .4 * j, .87, 0, 1.25, rr(70000, 100000)) for i in range(5) for j in range(3)]
     for k, h in enumerate((.51, 1.16, 1.81)):
-        it += [('Barra de ouro', B, -3.45, y, h, 90, 1, rr(3000, 5200)) for y in (11.6, 12.95, 14.3)]
-        for i, x in enumerate((-2.6, -1.6, -.5, .5, 1.6, 2.6)):
+        it += [('Barra de ouro', B, -3.45, y, h, 90, 1, rr(3000, 5200)) for y in (11.35, 11.95, 12.55, 13.15, 13.75, 14.35)]
+        for i, x in enumerate((-2.7, -2.1, -1.5, -.9, -.3, .3, .9, 1.5, 2.1, 2.7)):
             for y, g, q in ((14.95, 0, 0), (10.8, 180, 1)): it.append((('Colar de perolas', COLAR, x, y, h, g, 1.2, 2600), ('Barra de ouro', B, x, y, h, g, 1, rr(3000, 5200)), ('Pulseira de ouro', PULS, x, y, h, g, 1.6, 1700), ('Relógio de luxo', PULS, x, y, h, g, 1.3, 2100))[(i + k + q) % 4])
     solta(o, it, nome, z)
     solta(o, [('Notebook', NOTE, 12.6, 11.0, .76, 0, 1, 1300), ('Pulseira de ouro', PULS, 13.5, 11.05, .76, 0, 1.4, 1500), ('Dinheiro', GRANA, 12.4, 14.85, .76, 5, 1.6, rr(1200, 2600)), ('Celular', CEL, 13.4, 14.8, .76, 70, 1, 700)], nome, z)
@@ -320,7 +320,7 @@ def luz(o, x, y, z, forca, raio_, cor, nome, pasta, corte=5000.0):
     for k, v in dict(intensity_units=unreal.LightUnits.CANDELAS, intensity=forca, attenuation_radius=raio_, cast_shadows=False, max_draw_distance=corte, max_distance_fade_range=800.0, light_color=unreal.Color(r=cor[0], g=cor[1], b=cor[2], a=255)).items(): c.set_editor_property(k, v)
 
 
-NOTE_ESC = 1.45      # tamanho do notebook da mesa de casa e do receptador
+NOTE_ESC = 1.9      # tamanho do notebook da mesa de casa e do receptador
 GRANA, CEL, NOTE, TV, MALA, COLAR, PULS, FURA, COFRE = [MO(n) for n in ('grana', 'celular', 'notebook', 'tv', 'mala', 'colar', 'pulseira', 'furadeira', 'cofre')]
 # mercadoria exposta: (nome, malha, valor, escala)
 VENDE = dict(joia=[('Colar de perolas', COLAR, 2200, 1), ('Pulseira de ouro', PULS, 1500, 1.4), ('Colar de brilhantes', COLAR, 3600, 1), ('Pulseira de prata', PULS, 700, 1.4)], armas=[('Pistola da vitrine', A('/Game/Weapons/Pistol/Meshes/SM_Pistol'), 900, 1), ('Escopeta da vitrine', MO('escopeta2'), 1800, 1)],
@@ -447,7 +447,7 @@ def casa(p, n, nome):
         x, y = o.xy(-1.2, -8.2); h = raio(x, y, p['z'] + 2, p['z'] - 4); coisa(o, 8, 'Encomenda', MOVEIS['caixa'], -1.2, -8.2, (h[1] if h else p['z']) - p['z'], 15, pa, Casa=n, SoRoubo=False, Alcance=260.0)
         t = guarda(AS.spawn_actor_from_class(unreal.TargetPoint, o.v(4.7, -.9, .16), R(o.g - 90), False), 'Vaga %d' % n, pa); t.tags = ['Vaga%d' % n]
     else:
-        for tp, nm, m, x, y, z, g, e, v in ((0, 'TV', TV, -5.2, .75, .85, 180, 1, 900), (0, 'Notebook', NOTE, -.5, -.9, .86, 160, 1, 1200), (0, 'Celular', CEL, -.95, -.7, .87, 30, 1, 600), (0, 'Dinheiro', GRANA, 0, -.65, .86, 0, 1.5, random.randint(200, 900)), (0, 'Colar de perolas', COLAR, .9, 4.4, .95, 0, 1, 2100), (0, 'Pulseira de ouro', PULS, 1.3, 4.4, .95, 0, 1.4, 1400), (0, 'Mala', MALA, 6.3, 3.6, .16, 0, 1, 700), (0, 'Micro-ondas', A(PM + 'microondas'), 1.45, -4.45, 1.08, 180, 1, 450)): coisa(o, tp, nm, m, x, y, z, g, pa, e, Valor=v)
+        for tp, nm, m, x, y, z, g, e, v in ((0, 'TV', TV, -5.2, .75, .85, 180, 1, 900), (0, 'Notebook', NOTE, -.5, -.9, .86, 160, 1.5, 1200), (0, 'Celular', CEL, -.95, -.7, .87, 30, 1, 600), (0, 'Dinheiro', GRANA, 0, -.65, .86, 0, 1.5, random.randint(200, 900)), (0, 'Colar de perolas', COLAR, .9, 4.4, .95, 0, 1, 2100), (0, 'Pulseira de ouro', PULS, 1.3, 4.4, .95, 0, 1.4, 1400), (0, 'Mala', MALA, 6.3, 3.6, .16, 0, 1, 700), (0, 'Micro-ondas', A(PM + 'microondas'), 1.45, -4.45, 1.08, 180, 1, 450)): coisa(o, tp, nm, m, x, y, z, g, pa, e, Valor=v)
         malha_em(o, A(PM + 'cozinha'), 1.25, -4.45, .16, 180, 'Cozinha', pa); malha_em(o, A(PM + 'mesa_receptador'), 1.1, 4.4, .13, 0, 'Comoda', pa); armario(o, -2.2, 4.55, .16, 0, pa, True); armario(o, 2.0, -3.25, .16, -90, pa, False); coisa(o, 3, 'Cofre', COFRE, 2.0, 2.0, .16, -90, pa, centro=(1.7, 2.0, .6), colide=True, Valor=random.randint(1800, 4200))
     return l
 

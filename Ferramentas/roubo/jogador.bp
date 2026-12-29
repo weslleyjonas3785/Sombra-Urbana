@@ -103,6 +103,14 @@ fn Prat () -> n:int
 fn PoeAba8 (k:int)
 var CorpoI int
 var RoupaVista bool
+;; lojas que ele assaltou abordando alguem: onde foi e com que roupa. LojaRec = esta numa delas com a mesma camisa ou a mesma calca, de cara limpa
+var RlOnde Vector[]
+var RlRoupa int[]
+var LojaRec bool
+var RelRec float
+var RlI int
+fn AnotaLoja (onde:Vector)
+fn VeLojaRec ()
 ;; assalto a civil: AssP = vitima, AssT = quanto falta para abrir a mochila dela
 var AssP BP_Pedestre
 var AssT float
@@ -352,6 +360,11 @@ var PkOk bool
 var Colete float
 var Banco int
 var CarroMeu int
+;; ultimo carro que ele dirigiu: aparece no mapa (carrinho) enquanto estiver parado onde ele deixou
+var UltC BP_Carro
+var TemUC bool
+var ForaC bool
+fn CarroFora () -> sim:bool
 var Encomenda int[]
 var EncT float
 var Carregando bool
@@ -603,6 +616,21 @@ var Espalha float
 var ChaveBanco bool
 var Assaltos BP_Assalto[]
 var BuscaAte float
+;; area vermelha: fica parada onde aconteceu o crime. So se despista fora dela; escondido la dentro, a policia acaba achando (SabeEsc)
+var AreaC Vector
+var AreaR float = 4300
+var NaArea bool
+var SabeEsc bool
+var CamPreso bool
+var EscT float
+var ArrancaEm float
+var ProxGeme float
+var Gemidos SoundWave[] = /Game/Roubo/Sons/gemido_0|/Game/Roubo/Sons/gemido_1|/Game/Roubo/Sons/gemido_2|/Game/Roubo/Sons/gemido_3|/Game/Roubo/Sons/gemido_4
+fn ArrancaEsc ()
+fn VeEsconde (dt:float)
+fn Sangra (de:Vector)
+fn Tracante (de:Vector ate:Vector)
+fn SangueEm (p:Vector)
 var InvadeAte float
 ;; durante o assalto, quem esta fora do banco nao ve o que acontece la dentro
 var NoBanco float
@@ -694,6 +722,12 @@ var VSoma int
 var VdN string[]
 var VdV int[]
 fn VendeSel ()
+var OuroQ BP_Coisa[]
+var OuroN int[]
+var OuroS int
+var OuroK int
+var PodeV bool
+fn PodeSel (k:int) -> pode:bool
 fn SomaSel ()
 fn PertoDesm () -> sim:bool
 fn AbreCaixa ()
@@ -798,7 +832,8 @@ fn VoltaCarro ()
   (if (and G.Jogou (and (== G.TelaQ 1) (== G.FasePrisao 0))) (!Vitais DeltaSeconds) (if (> G.PrF 0) (!Proibido DeltaSeconds)))
   (!Musica DeltaSeconds)
   (if (> G.AssT 0.0) (!PassoAssalto DeltaSeconds))
-  (if (> G.Procurado 0) (S.SujoAte (+ G.Agora 480.0)) (!Perseguicao DeltaSeconds))
+  (if (> G.Procurado 0) (S.LojaRec false) (S.SujoAte (+ G.Agora 480.0)) (!Perseguicao DeltaSeconds)
+    (else (S.RelRec (+ G.RelRec DeltaSeconds)) (if (> G.RelRec 0.5) (S.RelRec 0.0) (!VeLojaRec))))
   (S.Sujo (or (or G.RoupaVista (< G.Agora G.SujoAte)) (> ($len G.ApCarros) 0)))
   (if (== G.TelaQ 9)
     (S.FioT (- G.FioT DeltaSeconds))
@@ -881,8 +916,8 @@ fn VoltaCarro ()
         (:19 (for i (range ($len G.ApCarros))
             (!LinhaL (select (== (@BP_Carro.Origem ($get G.ApCarros i)) 2) ($get G.PNome (+ 16 (@BP_Carro.Numero ($get G.ApCarros i)))) "Carro apreendido") (cat "R$ " (num ($get G.ApValor i))) (select (== (@BP_Carro.Origem ($get G.ApCarros i)) 2) (+ 16 (@BP_Carro.Numero ($get G.ApCarros i))) 48) "Pague para levar o carro" "de volta." "Pagar"))
           (if (== ($len G.ApCarros) 0) (!LinhaL "Nenhum carro seu está aqui" "" 48 "" "" "")))
-        (:27 (!LinhaL (select (> G.DividaM 0) "Pagar a multa" "Você não tem multa para pagar") (select (> G.DividaM 0) (cat "R$ " (num G.DividaM)) "") 47 "" "" (select (> G.DividaM 0) "Pagar" "")))
-        (:26 (!LinhaL (select (> G.Divida 0) "Pagar a dívida do hospital" "Você não deve nada ao hospital") (select (> G.Divida 0) (cat "R$ " (num G.Divida)) "") 46 "" "" (select (> G.Divida 0) "Pagar" ""))
+        (:27 (!LinhaL (select (> G.DividaM 0) "Pagar a multa" "Você não tem multa para pagar") (select (> G.DividaM 0) (cat "R$ " (num G.DividaM)) "") 47 (cat "Na carteira: R$ " (num G.Dinheiro)) (cat "Saldo da conta: R$ " (num G.Banco)) (select (> G.DividaM 0) "Pagar" "")))
+        (:26 (!LinhaL (select (> G.Divida 0) "Pagar a dívida do hospital" "Você não deve nada ao hospital") (select (> G.Divida 0) (cat "R$ " (num G.Divida)) "") 46 (cat "Na carteira: R$ " (num G.Dinheiro)) (cat "Saldo da conta: R$ " (num G.Banco)) (select (> G.Divida 0) "Pagar" ""))
           (!Extras 26)
           (for w G.ExtraIs (!LinhaP w)))
         (:Default
@@ -1061,9 +1096,15 @@ fn VoltaCarro ()
   (!Roda dt))
 
 (fn Camera (dt)
+  (S.CamPreso (and (> G.FasePrisao 0) (< G.FasePrisao 4)))
+  ;; preso: olha de cima, para nenhum policial entrar na frente da camera
+  (if G.CamPreso
+    (bind crp (Pawn|GetControlRotation G.PC))
+    (bind pit (select (> (.pitch crp) 180.0) (- (.pitch crp) 360.0) (.pitch crp)))
+    (Pawn|SetControlRotation G.PC ($rot 0.0 (Math|Interpolation|FInterpTo pit ($clamp pit -58.0 -34.0) dt 6.0) (.yaw crp))))
   (if (!= G.Agora 0.0)
-    (Class|SpringArmComponent|SetTargetArmLength (Math|Interpolation|FInterpTo (Class|SpringArmComponent|GetTargetArmLength G.Braco) (select G.Dirigindo 720.0 (select G.Mirando 185.0 (select G.Escondido 430.0 330.0))) dt 9.0) G.Braco)
-    (Class|SpringArmComponent|SetSocketOffset (Math|Interpolation|VInterpTo (Class|SpringArmComponent|GetSocketOffset G.Braco) (select G.Mirando (Math|Vector|MakeVector 0.0 72.0 64.0) (select (or G.Escondido G.Dirigindo) (Math|Vector|MakeVector 0.0 0.0 150.0) (Math|Vector|MakeVector 0.0 35.0 (select G.Agachado 12.0 55.0)))) dt 9.0) G.Braco)
+    (Class|SpringArmComponent|SetTargetArmLength (Math|Interpolation|FInterpTo (Class|SpringArmComponent|GetTargetArmLength G.Braco) (select G.Dirigindo 720.0 (select G.Mirando 185.0 (select (or G.Escondido G.CamPreso) 430.0 330.0))) dt 9.0) G.Braco)
+    (Class|SpringArmComponent|SetSocketOffset (Math|Interpolation|VInterpTo (Class|SpringArmComponent|GetSocketOffset G.Braco) (select G.Mirando (Math|Vector|MakeVector 0.0 72.0 64.0) (select (or (or G.Escondido G.Dirigindo) G.CamPreso) (Math|Vector|MakeVector 0.0 0.0 (select G.CamPreso 75.0 150.0)) (Math|Vector|MakeVector 0.0 35.0 (select G.Agachado 12.0 55.0)))) dt 9.0) G.Braco)
     (Camera|SetFieldOfView G.Cam (Math|Interpolation|FInterpTo (Class|CameraComponent|GetFieldOfView G.Cam) (select G.Mirando 62.0 88.0) dt 9.0)))
   (if (== G.Tela 0) (Transformation|AddActorWorldRotation G.CamMenu (Math|Rotator|MakeRotator 0.0 0.0 (* dt 1.6)))))
 
@@ -1306,6 +1347,7 @@ fn VoltaCarro ()
     (bind (b1 b2 b3 b4 onde b6 b7 b8 b9 quem b11 b12 b13 item) (Collision|BreakHitResult h))
     (S.TiroDe (+ ($loc) ($vec 0.0 0.0 (select G.Agachado 25.0 48.0)))) (S.TiroD ($norm (- G.TiroAte G.TiroDe)))
     (S.TiroL (select bateu ($vd G.TiroDe onde) 12000.0)) (S.TiroQ quem) (S.ParadoI item)
+    (if (< k 3) (!Tracante (+ G.TiroDe (* G.TiroD 70.0)) (+ G.TiroDe (* G.TiroD G.TiroL))))
     (!AchaPneu)
     (if (and bateu (not G.NoPneu))
       (!Acertou quem onde (Utilities|Array|Get(acopy) G.Dano G.Arma)))))
@@ -1325,10 +1367,10 @@ fn VoltaCarro ()
 
 (fn Acertou (a onde d)
   (bind p (Utilities|Casting|CastToBP_Pedestre a)
-    (:then (@BP_Pedestre!Ferido p d))
+    (:then (!SangueEm onde) (@BP_Pedestre!Ferido p d))
     (:CastFailed
       (bind o (Utilities|Casting|CastToBP_Policial a)
-        (:then (@BP_Policial!Ferido o d))
+        (:then (!SangueEm onde) (@BP_Policial!Ferido o d))
         (:CastFailed
           (Game|SpawnActorfromClass {cls:/Game/Roubo/BP_Impacto} (Math|Transform|MakeTransform onde) "AlwaysSpawn")
           (bind c (Utilities|Casting|CastToBP_Carro a)
@@ -1883,18 +1925,25 @@ fn VoltaCarro ()
         ($add G.ApValor (+ 300 ($i (* 0.08 ($f (@BP_Carro.PrecoC G.CarroV))))))
         (else (S.Levou 2))))))
 
+(fn CarroFora ()
+  (S.ForaC false)
+  (if G.TemUC (if (and (not G.Dirigindo) (== (@BP_Carro.Modo G.UltC) 4)) (S.ForaC (not (!EstaAp G.UltC)))))
+  (return G.ForaC))
+
 (fn EstaAp (c)
   (S.TmpO -1)
   (for k (range ($len G.ApCarros)) (if (== ($get G.ApCarros k) c) (S.TmpO k)))
   (return (>= G.TmpO 0)))
 
-;; paga com a carteira; se nao der, com a conta do banco
+;; paga com a carteira; se nao der, com a conta do banco; se nenhuma cobre sozinha, a carteira toda e o resto da conta
 (fn PagaConta (preco)
   (if (>= G.Dinheiro preco)
     (S.Dinheiro (- G.Dinheiro preco)) (!Conta) ($snd2 {som:compra}) (return true)
     (elif (>= G.Banco preco)
       (S.Banco (- G.Banco preco)) ($snd2 {som:compra}) (return true)
-      (else ($snd2 {som:bip_erro}) (!Avisa "Falta dinheiro na carteira e no banco") (return false)))))
+      (elif (>= (+ G.Dinheiro G.Banco) preco)
+        (S.Banco (- G.Banco (- preco G.Dinheiro))) (S.Dinheiro 0) (!Conta) ($snd2 {som:compra}) (return true)
+      (else ($snd2 {som:bip_erro}) (!Avisa "Falta dinheiro na carteira e no banco") (return false))))))
 
 (fn Retira (i)
   (S.Molde ($get G.ApCarros i))
@@ -1970,11 +2019,12 @@ fn VoltaCarro ()
 ;; receptador: 0 vende tudo da mochila  1 vende so o escolhido  100 em diante escolhe ou larga uma coisa. O porta-malas nao entra
 (fn FazVenda (i)
   (if (>= i 100)
-    (if (< (- i 100) ($len G.VSel)) (if (not ($eq ($get G.ItNome (- i 100)) "Pendrive com dados")) ($set G.VSel (- i 100) (not ($get G.VSel (- i 100))))))
+    (if (< (- i 100) ($len G.VSel)) (if ($get G.VSel (- i 100)) ($set G.VSel (- i 100) false) (elif (!PodeSel (- i 100)) ($set G.VSel (- i 100) true) (else (if ($eq ($get G.ItNome (- i 100)) "Barra de ouro") ($snd2 {som:bip_erro}) (!Avisa "Este receptador só compra 3 barras de ouro por dia. Leve as outras a outro receptador"))))))
     (elif (and (== i 0) (> G.Multa 0))
-      (S.Dinheiro (+ G.Dinheiro G.Multa))
-      (!Avisa (cat "Vendido: R$ " (num G.Multa)))
-      (!VendeTudo) ($clear G.VSel)
+      (!SomaSel)
+      (for k (range ($len G.ItNome)) (if (not ($get G.VSel k)) (if (!PodeSel k) ($set G.VSel k true))))
+      (!SomaSel)
+      (if (> G.VSoma 0) (!VendeSel) (else (!Avisa "Este receptador só compra 3 barras de ouro por dia. Leve as outras a outro receptador")))
       (!Conta)
       ($snd2 {som:compra})
       (else (if (and (== i 1) (> G.VSoma 0)) (!VendeSel) (!Conta) ($snd2 {som:compra}))))))
@@ -2109,7 +2159,7 @@ fn VoltaCarro ()
       (if G.TemCS
         (@BP_Progresso=CarroMod (@BP_Carro.Modelo G.CarroS) n) (@BP_Progresso=CarroOrig (select (== (@BP_Carro.Origem G.CarroS) 2) 2 1) n) (@BP_Progresso=CarroPos ($loc G.CarroS) n) (@BP_Progresso=CarroGiro (Transformation|GetActorRotation G.CarroS) n)
         (@BP_Progresso=CarroVida (@BP_Carro.VidaC G.CarroS) n) (@BP_Progresso=CarroLig (@BP_Carro.Ligado G.CarroS) n) (@BP_Progresso=CarroCor (@BP_Carro.Pintura G.CarroS) n))
-      (@BP_Progresso=ItNome G.ItNome n) (@BP_Progresso=ItValor G.ItValor n) (@BP_Progresso=Qtd G.Qtd n) (@BP_Progresso=RoupaNum G.RoupaK n) (@BP_Progresso=RoupaVista G.RoupaVista n) (@BP_Progresso=TrocouCam G.TrocouCam n) (@BP_Progresso=TrocouCal G.TrocouCal n)
+      (@BP_Progresso=ItNome G.ItNome n) (@BP_Progresso=ItValor G.ItValor n) (@BP_Progresso=Qtd G.Qtd n) (@BP_Progresso=RoupaNum G.RoupaK n) (@BP_Progresso=RoupaVista G.RoupaVista n) (@BP_Progresso=TrocouCam G.TrocouCam n) (@BP_Progresso=TrocouCal G.TrocouCal n) (@BP_Progresso=RlOnde G.RlOnde n) (@BP_Progresso=RlRoupa G.RlRoupa n)
       (@BP_Progresso=Mochila G.Mochila n) (@BP_Progresso=BauNome G.BauNome n) (@BP_Progresso=BauValor G.BauValor n) (@BP_Progresso=Tem G.Tem n) (@BP_Progresso=Pente G.Pente n) (@BP_Progresso=Reserva G.Reserva n) (@BP_Progresso=Rd G.Rd n)
       (@BP_Progresso=Casas G.Casas n) (@BP_Progresso=CarroMeu G.CarroMeu n) (@BP_Progresso=ApMeu G.ApMeu n) (@BP_Progresso=Encomenda G.Encomenda n) (@BP_Progresso=Tempos G.Tempos n)
       (!SalvaMov n)
@@ -2151,7 +2201,7 @@ fn VoltaCarro ()
       (@BP_Mundo=Hora (@BP_Progresso.Hora n) G.Mundo) (@BP_Mundo=DiaS (@BP_Progresso.DiaS n) G.Mundo) (@BP_Mundo!PoeChuva G.Mundo (@BP_Progresso.Chuva n))
       (S.ItNome (@BP_Progresso.ItNome n)) (S.ItValor (@BP_Progresso.ItValor n)) (S.Qtd (@BP_Progresso.Qtd n)) (S.Mochila (@BP_Progresso.Mochila n)) (!PoeMoch)
       (for k (range 72) (if (<= ($len G.Qtd) k) ($add G.Qtd 0)))
-      (S.RoupaK (@BP_Progresso.RoupaNum n)) (S.RoupaVista (@BP_Progresso.RoupaVista n)) (S.TrocouCam (@BP_Progresso.TrocouCam n)) (S.TrocouCal (@BP_Progresso.TrocouCal n)) (!Veste G.Modo) (S.Fome (@BP_Progresso.Fome n)) (S.Sede (@BP_Progresso.Sede n)) (S.ColTipo (@BP_Progresso.ColTipo n))
+      (S.RoupaK (@BP_Progresso.RoupaNum n)) (S.RoupaVista (@BP_Progresso.RoupaVista n)) (S.TrocouCam (@BP_Progresso.TrocouCam n)) (S.TrocouCal (@BP_Progresso.TrocouCal n)) (S.RlOnde (@BP_Progresso.RlOnde n)) (S.RlRoupa (@BP_Progresso.RlRoupa n)) (!Veste G.Modo) (S.Fome (@BP_Progresso.Fome n)) (S.Sede (@BP_Progresso.Sede n)) (S.ColTipo (@BP_Progresso.ColTipo n))
       (if (and (> G.Colete 0.0) (== G.ColTipo 0)) (S.ColTipo 2))
       (!PoeColete)      ;; jogo salvo antes do macarico existir
       (S.Tem (@BP_Progresso.Tem n)) (S.Pente (@BP_Progresso.Pente n)) (S.Reserva (@BP_Progresso.Reserva n))
@@ -2173,6 +2223,7 @@ fn VoltaCarro ()
       (if (or G.TemCS (and (> G.CarroMeu 0) (== G.ApMeu 0)))
         (S.BauNome (@BP_Progresso.BauNome n)) (S.BauValor (@BP_Progresso.BauValor n)) (S.TemBau true)
         (if G.TemCS (S.BauCarro G.CarroS) (else (S.BauCarro G.Molde)))
+        (S.UltC G.BauCarro) (S.TemUC true)
         (else (for v (@BP_Progresso.BauNome n) ($add G.ItNome v)) (for v (@BP_Progresso.BauValor n) ($add G.ItValor v))))
       ;; jogo salvo antes da roda existir: enche com o que ele tem
       (if (== ($len (@BP_Progresso.Rd n)) 7) (S.Rd (@BP_Progresso.Rd n)) (!Escolhe) (else (!ZeraRoda) (!EncheRoda)))
@@ -2194,12 +2245,12 @@ fn VoltaCarro ()
   (Input|ResetIgnoreMoveInput G.PC)
   (if sim
     (S.Lixeira G.AlvoCoisa)
+    (S.EscT 0.0) (S.ArrancaEm 0.0) (S.SabeEsc (and (> G.Procurado 0) G.Vistos))
     (Input|SetIgnoreMoveInput G.PC true)
-    (S.UltimoVisto (Transformation|GetActorLocation))
     (Collision|SetActorEnableCollision self false)
     (Class|CharacterMovementComponent|SetGravityScale 0.0 G.CharacterMovement)
     (Transformation|SetActorLocation self (+ (Transformation|GetActorLocation G.AlvoCoisa) (Math|Vector|MakeVector 0.0 0.0 260.0)))
-    (!Avisa "Escondido na lixeira. E para sair.")
+    (!Avisa (select G.SabeEsc "A polícia viu você entrar na lixeira!" "Escondido na lixeira. E para sair."))
     (else
       (Transformation|SetActorLocation self (+ (+ (Transformation|GetActorLocation G.Lixeira) (* (Transformation|GetActorForwardVector G.Lixeira) 135.0)) (Math|Vector|MakeVector 0.0 0.0 110.0)))
       (Class|CharacterMovementComponent|SetGravityScale 1.0 G.CharacterMovement)
@@ -2246,6 +2297,7 @@ fn VoltaCarro ()
   (S.UltimoVisto onde)
   (if G.RoupaVista (S.TrocouCam false) (S.TrocouCal false))
   (if (== G.Procurado 0)
+    (S.AreaC onde) (S.SabeEsc false) (S.EscT 0.0) (S.ArrancaEm 0.0)
     (S.Procurado 1) (S.Forca 1) (S.OrdemEm 0.0) (S.Resistiu false)
     (S.VistoEm (+ G.Agora 25.0)) (S.ChamadaEm G.Agora)
     (!Avisa (select G.RoupaVista "A POLÍCIA FOI CHAMADA e sabe como você está vestido!" "A POLÍCIA FOI CHAMADA!"))
@@ -2278,14 +2330,45 @@ fn VoltaCarro ()
     (for o (Actor|GetAllActorsOfClass {cls:/Game/Roubo/BP_Policial})
       (if (> (@BP_Policial.Vida o) 0.0) (S.NPol (+ G.NPol 1)) (if (@BP_Policial.Ve o) (S.Vistos true))))
     (if G.Vistos (S.VistoEm (Math|Float|Max(Float) G.VistoEm G.Agora)) (S.UltimoVisto (Transformation|GetActorLocation)))
+    (S.NaArea (< ($vd (* ($loc) ($vec 1.0 1.0 0.0)) (* G.AreaC ($vec 1.0 1.0 0.0))) G.AreaR))
+    (!VeEsconde 0.5)
     (!VeCarro)
     (if (and (not G.Rendido) (== G.Tela 1))
-      (if (and (> G.Agora G.BuscaAte) (> (- G.Agora G.VistoEm) (* (select G.Vermelha 1.6 1.0) (select (or G.Escondido G.Oculto) 10.0 20.0)))) (!Despistou)
+      (if (and (not G.NaArea) (> (- G.Agora G.VistoEm) (* (select G.Vermelha 1.6 1.0) (select (or G.Escondido G.Oculto) 10.0 20.0)))) (!Despistou)
         ;; o resto da chamada sai em seguida; reforco so se ninguem chegou ou se o jogador resiste, e nunca com outra viatura ainda a caminho
         (elif (and (> G.Frota 0) (> G.Agora G.ProxFrota)) (!MandaViatura)
           (elif (and (and (> G.Agora G.ProxViatura) (or (> G.BuscaAte G.Agora) (or (not G.TemSirene) (> G.Agora (+ G.ProxViatura 30.0))))) (or (== G.NPol 0) (and (>= G.Forca 2) (< G.NPol (select (> G.BuscaAte G.Agora) 13 (select (>= G.Calibre 4) 9 (select (>= G.Calibre 2) 6 (select (== G.Calibre 1) 4 2)))))))) (!MandaViatura)))))
     ;; atirou ou puxou arma maior durante a fuga: a policia passa a tratar como o calibre maior
     (if (and (>= G.Forca 2) (> G.Agora G.BuscaAte)) (S.Calibre (Math|Integer|Max(Integer) G.Calibre G.Arma)))))
+
+(fn VeEsconde (dt)
+  (if (or G.Escondido G.NaMoita)
+    (if (and G.NaArea (> G.NPol 0)) (S.EscT (+ G.EscT dt)))
+    (if (> G.EscT 16.0) (S.SabeEsc true))
+    (else (S.EscT 0.0) (S.SabeEsc false) (S.ArrancaEm 0.0))))
+
+;; a policia achou o esconderijo e ele nao saiu: puxam para fora (lixeira) e ele e algemado
+(fn ArrancaEsc ()
+  (S.ArrancaEm 0.0) (S.SabeEsc false) (S.EscT 0.0)
+  (if (and (not G.Rendido) (== G.FasePrisao 0))
+    (if G.Escondido (!Avisa "Os policiais tiraram você da lixeira!") (!Esconde false) (else (!Avisa "Os policiais acharam você na moita!")))
+    (S.Tela 1)
+    (!Responde 1)))
+
+;; levou tiro: sangue espirra do corpo para o lado de onde veio a bala, mancha no chao e ele geme
+(fn Sangra (de)
+  (bind meio (+ ($loc) ($vec ($rf -9.0 9.0) ($rf -9.0 9.0) ($rf 5.0 48.0))))
+  (bind rs (Math|Rotator|FindLookatRotation meio de))
+  (Game|SpawnActorfromClass {cls:/Game/Roubo/BP_Sangue} (Math|Transform|MakeTransform (+ meio (* ($norm (- de meio)) 16.0)) rs) "AlwaysSpawn")
+  (if (and (> G.Agora G.ProxGeme) (> G.Vida 0.0))
+    (S.ProxGeme (+ G.Agora ($rf 0.9 1.5)))
+    ($snd ($get G.Gemidos ($ri 0 4)) ($loc))))
+
+(fn SangueEm (p) (Game|SpawnActorfromClass {cls:/Game/Roubo/BP_Sangue} (Math|Transform|MakeTransform p (Math|Rotator|FindLookatRotation p ($loc))) "AlwaysSpawn"))
+
+(fn Tracante (de ate)
+  (bind bl (Utilities|Casting|CastToBP_Bala (Game|SpawnActorfromClass {cls:/Game/Roubo/BP_Bala} (Math|Transform|MakeTransform de (Math|Rotator|FindLookatRotation de ate)) "AlwaysSpawn"))
+    (:then (@BP_Bala=Falta ($vd de ate) bl))))
 
 (fn Despistou ()
   (S.BuscaAte 0.0) (S.Frota 0) (S.TemVisto false)
@@ -2394,8 +2477,11 @@ fn VoltaCarro ()
 (fn Prisao (dt)
   (S.FaseT (+ G.FaseT dt))
   (switch int G.FasePrisao
-    (:2 (if (> G.FaseT 0.6) ($vis G.Algemas true)) (if (> G.FaseT 2.4) (S.FasePrisao 3) (S.FaseT 0.0) (S.PresoAnda true) (S.PresoT 0.0)
-        (Components|Animation|PlayAnimation G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_algemado_anda} true)))
+    (:2 (if (> G.FaseT 0.6) ($vis G.Algemas true)) 
+      ;; algemado: escurece ali mesmo e ja vem a tela de preso, sem andar ate a viatura
+      (if (> G.FaseT 3.8)
+        (CameraFades|StartCameraFade (Game|GetPlayerCameraManager 0) 0.0 1.0 0.9 :bShouldFadeAudio true :bHoldWhenFinished true)
+        (S.FasePrisao 4) (S.FaseT -1.0) (S.Motivo 1)))
     (:3
       (bind eu (Transformation|GetActorLocation))
       (bind ate (@BP_Policial!Levar G.Policial dt))
@@ -2498,6 +2584,7 @@ fn VoltaCarro ()
   (Pawn|Components|CharacterMovement|SetMovementMode G.CharacterMovement "MOVE_Walking")
   (!Despistou)
   (for pp G.Pessoas (@BP_Pedestre!Esquece pp))
+  ($clear G.RlOnde) ($clear G.RlRoupa)
   (S.Vida 100.0) (S.RoupaVista false) (S.AssT 0.0) (S.Rendido false) (S.FasePrisao 0) (S.Resistiu false) (S.Arma 0) (S.Modo false)
   (!Veste false) (Rendering|SetVisibility G.MalhaArma false)
   (!PoeAnim)
@@ -2674,7 +2761,7 @@ fn VoltaCarro ()
 (fn EntraCarro (c)
   (if (or (not G.TemBau) (== ($len G.BauNome) 0)) (S.BauCarro c) (S.TemBau true)
     (elif (== (@BP_Carro.Modo G.BauCarro) 5) ($clear G.BauNome) ($clear G.BauValor) (!Conta) (S.BauCarro c)))
-  (S.Carro c) (S.Dirigindo true) (S.Mirando false) (S.TemAlvo 0)
+  (S.Carro c) (S.UltC c) (S.TemUC true) (S.Dirigindo true) (S.Mirando false) (S.TemAlvo 0)
   (if (> G.Arma 0) (!TrocaArma 0))
   ($snd {som:porta_carro} ($loc))
   (@BP_Carro!Porta c 0 false)
@@ -2963,8 +3050,8 @@ fn VoltaCarro ()
     (if G.NaMoita
       (S.MoitaAntes G.Moita)
       (Rendering|Material|SetMaterial (@BP_Coisa.Malha G.Moita) 0 {obj:/Game/Mapa/Arvores/MI_moita_clara})
-      (S.UltimoVisto eu)
-      (!Avisa "Escondido na moita")
+      (S.EscT 0.0) (S.ArrancaEm 0.0) (S.SabeEsc (and (> G.Procurado 0) G.Vistos))
+      (!Avisa (select G.SabeEsc "A polícia viu você entrar na moita!" "Escondido na moita"))
       (else (Rendering|Material|SetMaterial (@BP_Coisa.Malha G.MoitaAntes) 0 {obj:/Game/Mapa/Arvores/MI_arv_moita_folha_0})))))
 
 (fn PegaMundo ()
@@ -3039,6 +3126,20 @@ fn VoltaCarro ()
     (elif (<= G.AssT 0.0) (!Rende))))
 
 ;; "isso e um assalto": por tras a vitima nao liga para a policia; de frente ela viu o jogador e liga quando ele sair de perto
+(fn AnotaLoja (onde)
+  (S.RlI -1)
+  (for i (range ($len G.RlOnde)) (if (< ($vd ($get G.RlOnde i) onde) 1500.0) (S.RlI i)))
+  (if (>= G.RlI 0) ($set G.RlRoupa G.RlI G.RoupaK)
+    (else ($add G.RlOnde onde) ($add G.RlRoupa G.RoupaK))))
+
+(fn VeLojaRec ()
+  (S.LojaRec false)
+  (if (and (and (not G.Modo) (== G.Procurado 0)) (and (not G.Dirigindo) (== G.FasePrisao 0)))
+    (for i (range ($len G.RlOnde))
+      (if (< ($vd ($get G.RlOnde i) ($loc)) 1600.0)
+        (bind rl ($get G.RlRoupa i))
+        (if (or (== (/ rl 24) (/ G.RoupaK 24)) (== (/ (% rl 24) 4) (/ (% G.RoupaK 24) 4))) (S.LojaRec true))))))
+
 (fn Assalta ()
   (S.DeCosta (< ($dot (Transformation|GetActorForwardVector G.AlvoPessoa) ($norm (- ($loc) ($loc G.AlvoPessoa)))) 0.0))
   (S.Crime (+ G.Agora 3.0))
@@ -3088,7 +3189,7 @@ fn VoltaCarro ()
 
 ;; muitas viaturas: entram no local e depois procuram em volta ate seg segundos
 (fn Cerco (onde seg)
-  (S.Ligando false) (S.UltimoVisto onde)
+  (S.Ligando false) (S.UltimoVisto onde) (S.AreaC onde)
   (S.Procurado 1) (S.Forca 2) (S.Resistiu true) (S.OrdemEm 0.0)
   (S.VistoEm (+ G.Agora 20.0)) (S.ChamadaEm G.Agora)
   (S.Calibre 4) (S.Frota 0)
@@ -3211,7 +3312,7 @@ fn VoltaCarro ()
 ;; virada do dia: a loterica aceita mais 15.000
 (fn Dias ()
   (bind h (@BP_Mundo.Hora G.Mundo))
-  (if (< h (- G.HoraA 1.0)) (S.LtFeito 0))
+  (if (< h (- G.HoraA 1.0)) ($clear G.OuroQ) ($clear G.OuroN) (S.LtFeito 0))
   (S.HoraA h))
 
 ;; ------------------------------------------------------------ moveis: escolher local (azul pode, vermelho nao), usar e recolher
@@ -3402,7 +3503,22 @@ fn VoltaCarro ()
   ($clear G.ItNome) ($clear G.ItValor)
   (for v G.TmpR ($add G.ItNome "Pendrive com dados") ($add G.ItValor v)))
 
+(fn PodeSel (k)
+  (S.PodeV (not ($eq ($get G.ItNome k) "Pendrive com dados")))
+  (if ($eq ($get G.ItNome k) "Barra de ouro")
+    (S.OuroS 0)
+    (for m (range ($len G.VSel)) (if (and ($get G.VSel m) ($eq ($get G.ItNome m) "Barra de ouro")) (S.OuroS (+ G.OuroS 1))))
+    (S.OuroK (Utilities|Array|FindItem G.OuroQ G.AlvoCoisa))
+    (if (>= G.OuroK 0) (S.OuroS (+ G.OuroS ($get G.OuroN G.OuroK))))
+    (S.PodeV (< G.OuroS 3)))
+  (return G.PodeV))
+
 (fn VendeSel ()
+  (S.OuroS 0)
+  (for m (range ($len G.VSel)) (if (and ($get G.VSel m) ($eq ($get G.ItNome m) "Barra de ouro")) (S.OuroS (+ G.OuroS 1))))
+  (if (> G.OuroS 0)
+    (S.OuroK (Utilities|Array|FindItem G.OuroQ G.AlvoCoisa))
+    (if (< G.OuroK 0) ($add G.OuroQ G.AlvoCoisa) ($add G.OuroN G.OuroS) (else ($set G.OuroN G.OuroK (+ ($get G.OuroN G.OuroK) G.OuroS)))))
   (S.Dinheiro (+ G.Dinheiro G.VSoma))
   (!Avisa (cat "Vendido: R$ " (num G.VSoma)))
   ($clear G.VdN) ($clear G.VdV)

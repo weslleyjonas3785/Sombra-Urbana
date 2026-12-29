@@ -151,6 +151,7 @@ fn Mao ()
 fn Dizer (t:string y:float)
 fn Mini ()
 fn Seta (x:float y:float t:float)
+fn CarroMapa (x:float y:float t:float)
 fn Ponto (p:Vector cor:LinearColor t:float preso:bool)
 fn Assalto ()
 fn Conta (s:float) -> t:string
@@ -780,6 +781,9 @@ var MiR float = 11000
       (Audio|PlaySound2D {som:bip})
       (S.Clique 0.0)
       (else (S.Clique agora))))
+  (if (@BP_Ladrao!CarroFora G.J)
+    (bind lk ($loc (@BP_Ladrao.UltC G.J)))
+    (!CarroMapa (+ x0 (* w (/ (+ (.x lk) %OX%) %LX%))) (+ y0 (* a (/ (+ (.y lk) %OY%) %LY%))) (* G.E 42.0)))
   (!Seta px py (* G.E 52.0))
   (!Texto "Dois cliques: marcar      Botão direito na marca: apagar      M: fechar" (/ G.X 2.0) (- G.Y (* G.E 46.0)) 1.15 true "(R=1.0,G=1.0,B=1.0,A=1.0)"))
 
@@ -949,7 +953,7 @@ var MiR float = 11000
   (if (> (@BP_Ladrao.Procurado G.J) 0)
     (bind pisca (< (Math|Float|%(Float) ag 0.6) 0.3))
     ;; area onde a policia procura
-    (bind c (@BP_Ladrao.UltimoVisto G.J))
+    (bind c (@BP_Ladrao.AreaC G.J))
     (for k (range 40)
       (bind g (* 9.0 ($f k)))
       (!Ponto (+ c ($vec (* 4300.0 (Math|Trig|Cos(Degrees) g)) (* 4300.0 (Math|Trig|Sin(Degrees) g)) 0.0)) "(R=1.0,G=0.1,B=0.1,A=0.9)" 4.0 false))
@@ -957,6 +961,10 @@ var MiR float = 11000
   (if (@BP_Ladrao.TemMarca G.J) (!Ponto (@BP_Ladrao.Marca G.J) "(R=1.0,G=0.78,B=0.0,A=1.0)" 12.0 true))
   (bind cx (+ G.MiX (/ G.MiT 2.0)))
   (bind cy (+ G.MiY (/ G.MiT 2.0)))
+  (if (@BP_Ladrao!CarroFora G.J)
+    (bind dk (- ($loc (@BP_Ladrao.UltC G.J)) eu))
+    (bind mk (/ G.MiT 2.0)) (bind bk (- mk (* e 18.0)))
+    (!CarroMapa (+ cx ($clamp (* mk (/ (.x dk) G.MiR)) (- 0.0 bk) bk)) (+ cy ($clamp (* mk (/ (.y dk) G.MiR)) (- 0.0 bk) bk)) (* e 36.0)))
   (!Seta cx cy (* e 50.0))
   (!Painel (- cx (* e 18.0)) (- G.MiY (* e 22.0)) (* e 36.0) (* e 36.0) (* e 9.0) "(R=0.006,G=0.006,B=0.008,A=0.95)")
   (!Texto "N" cx (- G.MiY (* e 18.0)) 1.35 true "(R=1.0,G=1.0,B=1.0,A=1.0)")
@@ -965,6 +973,9 @@ var MiR float = 11000
     (!Texto (cat "Polícia procurando " (!Conta (- (@BP_Ladrao.BuscaAte G.J) ag))) cx (+ G.MiY (* e 20.0)) 1.0 true "(R=1.0,G=1.0,B=1.0,A=1.0)")))
 
 ;; seta de GPS: o lugar do jogador e para onde ele (ou o carro que dirige) esta virado. Desenho em roubo/seta.py
+(fn CarroMapa (x y t)
+  (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Carrinho.T_Carrinho" :ScreenX (- x (/ t 2.0)) :ScreenY (- y (/ t 2.0)) :ScreenW t :ScreenH t :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)"))
+
 (fn Seta (x y t)
   (S.SetaG (.yaw (Transformation|GetActorRotation G.J)))
   (if (@BP_Ladrao.Dirigindo G.J) (S.SetaG (.yaw (Transformation|GetActorRotation (@BP_Ladrao.Carro G.J)))))

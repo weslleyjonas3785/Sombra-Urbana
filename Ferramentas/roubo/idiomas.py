@@ -210,6 +210,8 @@ IMOBILIÁRIA|REAL ESTATE|INMOBILIARIA
 LOJA DE DEPARTAMENTOS|DEPARTMENT STORE|GRANDES ALMACENES
 LOTÉRICA|LOTTERY SHOP|LOTERÍA
 CAIXA ELETRÔNICO|ATM|CAJERO AUTOMÁTICO
+Na carteira: R$_|In your wallet: R$_|En la cartera: R$_
+Saldo da conta: R$_|Bank balance: R$_|Saldo de la cuenta: R$_
 Saldo no banco:|Bank balance:|Saldo en el banco:
 Casa com garagem, cama e notebook|House with garage, bed and laptop|Casa con garaje, cama y portátil
 Entregue na garagem da sua casa|Delivered to your garage|Entregado en tu garaje
@@ -344,6 +346,13 @@ Gazua (abre quase tudo, mas demora)|Lockpick (opens almost anything, but slowly)
 Furadeira (caixa, cofre pequeno e porta reforçada)|Drill (ATMs, small safes and reinforced doors)|Taladro (cajeros, cajas pequeñas y puertas reforzadas)
 Dinheiro na mochila: R$_|Cash in the backpack: R$_|Dinero en la mochila: R$_
 No banco: R$_|In the bank: R$_|En el banco: R$_
+Pegando|Picking up|Recogiendo
+A polícia viu você entrar na lixeira!|The police saw you get in the dumpster!|¡La policía te vio entrar al contenedor!
+A polícia viu você entrar na moita!|The police saw you hide in the bush!|¡La policía te vio esconderte en el arbusto!
+Os policiais tiraram você da lixeira!|The officers pulled you out of the dumpster!|¡Los policías te sacaron del contenedor!
+Os policiais acharam você na moita!|The officers found you in the bush!|¡Los policías te encontraron en el arbusto!
+SAI DAÍ, EU TÔ TE VENDO!  E para sair da lixeira|GET OUT OF THERE, I CAN SEE YOU!  E to leave the dumpster|¡SAL DE AHÍ, TE ESTOY VIENDO!  E para salir del contenedor
+Este receptador só compra 3 barras de ouro por dia. Leve as outras a outro receptador|This fence only buys 3 gold bars a day. Take the rest to another fence|Este comprador solo acepta 3 lingotes de oro al día. Lleva los demás a otro comprador
 Escondido na moita|Hidden in the bush|Escondido en el arbusto
 Ouviram você! Aponte a arma antes que liguem para a polícia|They heard you! Aim your gun before they call the police|¡Te oyeron! Apunta el arma antes de que llamen a la policía
 Ouviram você: saque -40%|They heard you: loot -40%|Te oyeron: botín -40%
@@ -567,6 +576,7 @@ Bem-vindo de volta. Está tudo como você deixou.|Welcome back. Everything is as
 Escondido na lixeira. E para sair.|Hidden in the dumpster. E to leave.|Escondido en el contenedor. E para salir.
 A POLÍCIA FOI CHAMADA!|THE POLICE WERE CALLED!|¡LLAMARON A LA POLICÍA!
 Você despistou a polícia|You lost the police|Despistaste a la policía
+Reconheceram a sua roupa! Vão ligar para a polícia|They recognized your clothes! They will call the police|¡Reconocieron tu ropa! Van a llamar a la policía
 Você saiu sem nada. Multa: R$_|You left with nothing. Fine: R$_|Saliste sin nada. Multa: R$_
 Você teve alta, mas perdeu tudo. Pague na recepção do hospital: R$_|You were discharged but lost everything. Pay at the hospital front desk: R$_|Te dieron el alta, pero lo perdiste todo. Paga en la recepción del hospital: R$_
 RECEPÇÃO DO HOSPITAL|HOSPITAL FRONT DESK|RECEPCIÓN DEL HOSPITAL

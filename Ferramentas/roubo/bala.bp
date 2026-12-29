@@ -1,0 +1,12 @@
+;; BALA que se ve: risco de luz que voa do cano ate onde o tiro bate
+classe BP_Bala : Actor
+var Falta float = 6000
+comp Risco StaticMeshComponent
+---
+(event EventBeginPlay (Actor|SetLifeSpan self 0.6))
+
+(event EventTick (DeltaSeconds)
+  (bind passo (* DeltaSeconds 15000.0))
+  (S.Falta (- G.Falta passo))
+  (Transformation|SetActorLocation self (+ ($loc) (* ($fwd) passo)))
+  (if (< G.Falta 0.0) (Actor|DestroyActor)))

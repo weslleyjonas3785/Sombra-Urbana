@@ -9,7 +9,7 @@ MW, MH = json.load(open(os.path.join(A, '..', 'mapa', 'layout.json'), encoding='
 TR = dict(OX='%.1f' % (MW * 50), OY='%.1f' % (MH * 50), LX='%.1f' % (MW * 100), LY='%.1f' % (MH * 100), NX=str(MW // 12), NY=str(MH // 12 + 1))
 _L = json.load(open(os.path.join(A, '..', 'mapa', 'layout.json'), encoding='utf-8'))['bairros']; _h = unreal.get_default_object(E.load_blueprint_class('/Game/Mapa/Jogo/BP_MapaHUD'))
 VERM = {b['nome'].upper() for b in _L if b['cor'] == 'vermelho'}; TR['VERM'] = '|'.join('true' if str(n).upper() in VERM else 'false' for n in _h.get_editor_property('Nomes')); log('areas vermelhas', TR['VERM'].count('true'), 'de', len(VERM))
-ORDEM = ['ajustes', 'progresso', 'impacto', 'fogo', 'coisa', 'mundo', 'jogador', 'policial', 'pessoa', 'viatura', 'assalto', 'hud']
+ORDEM = ['ajustes', 'progresso', 'impacto', 'sangue', 'bala', 'fogo', 'coisa', 'mundo', 'jogador', 'policial', 'pessoa', 'viatura', 'assalto', 'hud']
 SO = [x for x in os.environ.get('SO', '').split(',') if x] or ORDEM
 bps = {n: kit.BP(os.path.join(A, n + '.bp'), TR) for n in ORDEM}
 for b in bps.values(): b.cria()
@@ -69,6 +69,8 @@ def modelos():
     for n, x, e, y, z in (('Expl', 'Explosao', 11, 0, -60), ('Fogo', 'Fogo', 2.6, 0, 10), ('Fogo2', 'Fogo', 1.9, 90, 0), ('F0', 'Fumaca', 1, 0, 60), ('F1', 'Fumaca', 1, 0, 60), ('F2', 'Fumaca', 1, 0, 60), ('F3', 'Fumaca', 1, 0, 60)):
         malha(m[n], SM + 'quadro'); m[n].set_material(0, E.load_asset(F + x)); poe(m[n], relative_scale3d=V(e, e, e), relative_location=V(-y, y * .4, z), cast_shadow=False)
     luz(m['Luz'], (255, 150, 60), 60.0, 1800.0); poe(m['Luz'], relative_location=V(0, 0, 150)); poe(m['Som'], auto_activate=False); m['Som'].set_sound(E.load_asset('/Game/Roubo/Sons/fogo_loop'))
+    m = bps['sangue'].modelo; malha(m['Jato'], '/Game/Roubo/Modelos/SM_sangue'); malha(m['Poca'], '/Game/Roubo/Modelos/SM_poca', None, False); poe(m['Jato'], cast_shadow=False); poe(m['Poca'], cast_shadow=False)
+    m = bps['bala'].modelo; malha(m['Risco'], '/Game/Roubo/Modelos/SM_bala'); poe(m['Risco'], cast_shadow=False)
     m = bps['impacto'].modelo; malha(m['Furo'], '/Engine/BasicShapes/Sphere'); poe(m['Furo'], relative_scale3d=V(.045, .045, .045)); m['Furo'].set_material(0, E.load_asset('/Game/Roubo/Modelos/M_capuz')); luz(m['Faisca'], (255, 200, 120), 6.0, 200.0, True)
     for b in ('mundo', 'fogo', 'pessoa', 'viatura'):            # as balas e a mira enxergam gente e carro; eles nao mexem na navegacao
         for h in kit.SO.k2_gather_subobject_data_for_blueprint(bps[b].b):
@@ -103,7 +105,7 @@ def fase2():
     o = corpo(bps['policial'].b, 'Police_Male_06', 'ABP_TP_Pistol_RB'); poe(o, GiroP=giro(enc['pistola']))
     poe(o, auto_possess_ai=unreal.AutoPossessAI.PLACED_IN_WORLD_OR_SPAWNED, use_controller_rotation_yaw=False); o.capsule_component.set_capsule_size(34, 96); o.capsule_component.set_collision_response_to_channel(unreal.CollisionChannel.ECC_VISIBILITY, unreal.CollisionResponseType.ECR_BLOCK); o.capsule_component.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE); o.mesh.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE)
     poe(o.character_movement, orient_rotation_to_movement=True, rotation_rate=R(0, 0, 420), max_walk_speed=400.0)
-    for n in ('jogador', 'policial', 'coisa', 'mundo', 'fogo', 'viatura', 'pessoa', 'impacto', 'assalto', 'hud'): kit.B.compile_blueprint(bps[n].b); E.save_loaded_asset(bps[n].b, False)
+    for n in ('jogador', 'policial', 'coisa', 'mundo', 'fogo', 'viatura', 'pessoa', 'impacto', 'sangue', 'bala', 'assalto', 'hud'): kit.B.compile_blueprint(bps[n].b); E.save_loaded_asset(bps[n].b, False)
     gm = E.load_asset('/Game/ThirdPerson/Blueprints/BP_ThirdPersonGameMode'); poe(unreal.get_default_object(gm.generated_class()), default_pawn_class=bps['jogador'].b.generated_class(), hud_class=bps['hud'].b.generated_class())
     kit.B.compile_blueprint(gm); E.save_loaded_asset(gm, False)
     o = unreal.get_default_object(bps['jogador'].b.generated_class()); log('conferindo jogador', len(o.get_editor_property('MalhasArma')), o.mesh.get_skeletal_mesh_asset().get_name(), [str(x) for x in o.get_editor_property('NomeArma')])

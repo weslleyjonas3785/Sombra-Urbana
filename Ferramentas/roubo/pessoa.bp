@@ -154,6 +154,8 @@ var RecV bool
 fn DaParaAssaltar () -> sim:bool
 fn Rouba (costas:bool)
 fn Reconhece ()
+;; gente da loja assaltada: o ladrao voltou com a mesma roupa (LojaRec). Olha por 1,5 s e liga para a policia
+fn LembraLoja ()
 ;; alguem no mesmo lugar, na frente dele: quem esta atras espera e abre para o lado
 var Junto bool
 fn VeJunto ()
@@ -218,6 +220,7 @@ var TetoGC bool
     (S.Relogio 0.0)
     (!Avista)
     (if (and (and G.Pm (< G.Estado 2)) (@BP_Ladrao.RoupaVista G.Jog)) (!Reconhece))
+    (if (and (and (@BP_Ladrao.LojaRec G.Jog) (or G.Fixo G.Interno)) (and (not G.Pm) (or (< G.Estado 2) (or (== G.Estado 10) (== G.Estado 11))))) (!LembraLoja))
     (if (or (== G.Estado 0) (or (== G.Estado 1) (or (== G.Estado 11) (== G.Estado 10)))) (!Vigia) (if (or (< G.Estado 2) (and (> G.Estado 9) (and (!= G.Estado 14) (!= G.Estado 12)))) (!Susto)) (if (or (< G.Estado 2) (and (> G.Estado 9) (and (!= G.Estado 14) (!= G.Estado 12)))) (!Esbarra) (!Papo)))
     (if (== G.Estado 12) (!Acorda))
     (if (and G.Virou (and (== G.Banco 3) (and (and (== (@BP_Ladrao.Procurado G.Jog) 0) (== (@BP_Ladrao.FasePrisao G.Jog) 0)) (> ($dist self G.Jog) 6000.0))))
@@ -492,6 +495,7 @@ var TetoGC bool
       (elif (and (and (!= G.Estado 14) (and (!= G.Estado 5) (!= G.Estado 6))) (not (and (== G.Estado 7) (< ($agora) G.MedoAte))))
         (!LargaTelefone)
         (S.Viu true) (S.Reparou true)
+        (if (or G.Fixo G.Interno) (@BP_Ladrao!AnotaLoja G.Jog ($loc)))
         (!Poe 2 G.AnMaos true 7.0)
         (if (Math|Random|RandomBool) (!Fala G.SomMedo))))))
 
@@ -525,12 +529,26 @@ var TetoGC bool
   (S.RecEm ($agora))
   (if (> G.RecT 3.5) (S.RecT 0.0) (!ViraPolicial)))
 
+(fn LembraLoja ()
+  (S.RecV false)
+  (if (and (not (@BP_Ladrao.Ligando G.Jog)) (< ($dist self G.Jog) 1200.0))
+    (bind (h tapado) (Collision|LineTraceByChannel (+ ($loc) ($vec 0.0 0.0 160.0)) (+ ($loc G.Jog) ($vec 0.0 0.0 55.0)) :ActorsToIgnore ($arr G.Jog)))
+    (S.RecV (not tapado)))
+  (if G.RecV
+    (if (== G.RecT 0.0) (@BP_Ladrao!Avisa G.Jog "Reconheceram a sua roupa! Vão ligar para a polícia"))
+    (S.RecT (+ G.RecT ($clamp (- ($agora) G.RecEm) 0.02 0.7)))
+    (S.OlhaJog (+ ($agora) 0.9))
+    (else (S.RecT 0.0)))
+  (S.RecEm ($agora))
+  (if (> G.RecT 1.5) (S.RecT 0.0) (S.Reparou true) (!Ouve)))
+
 (fn Deita ()
   (!AvisaBanco 12.0)
   (if G.Pm (!ViraPolicial)
     (elif (and (!= G.Estado 14) (and (!= G.Estado 5) (!= G.Estado 6)))
       (!LargaTelefone)
       (S.Viu true)
+      (if (or G.Fixo G.Interno) (@BP_Ladrao!AnotaLoja G.Jog ($loc)))
       (!Poe 5 G.AnDeita false (Math|Random|RandomFloatInRange 25.0 40.0))
       (if (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.3) (!Fala G.SomMedo)))))
 
@@ -748,7 +766,8 @@ var TetoGC bool
     (S.ViArma (select (== G.Olho 0.0) (@BP_Ladrao.Arma G.Jog) (Math|Integer|Max(Integer) G.ViArma (@BP_Ladrao.Arma G.Jog))))
     (if (and (== G.Olho 0.0) (and (< G.OlhoD 900.0) (> ($agora) (@BP_Ladrao.ProxSusto G.Jog))))
       (@BP_Ladrao=ProxSusto (+ ($agora) 4.0) G.Jog) (!Frase 2))
-    (S.Olho ($min 1.0 (+ G.Olho (/ G.OlhoDt (+ 1.6 (/ G.OlhoD 900.0))))))
+    ;; balaclava dentro de loja, banco ou loterica: quem ve ja puxa o celular
+    (S.Olho ($min 1.0 (+ G.Olho (/ G.OlhoDt (select (and (or G.Interno G.Fixo) (@BP_Ladrao.Modo G.Jog)) 0.5 (+ 1.6 (/ G.OlhoD 900.0)))))))
     (S.Perigo ($loc G.Jog))
     ;; quem estava andando para e encara
     (if (< G.Estado 2)

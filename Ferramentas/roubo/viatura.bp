@@ -40,6 +40,8 @@ var PrecoC int = 2500
 var Coruja bool
 var Ligado bool = true
 var MotorOn bool
+var Giro float = 0.6
+fn MexeMotor (dt:float)
 ;; quadros ate mostrar o jogador ao volante: no primeiro o corpo ainda esta na pose em pe e atravessaria o teto
 var QuadroM int
 var VidaC float = 100
@@ -246,7 +248,7 @@ fn ApagaAlerta ()
   (if (> G.Relogio 0.15)
     (S.Relogio 0.0)
     (!PoeFarol)
-    (Class|AudioComponent|SetPitchMultiplier (+ 0.7 (/ ($abs G.Vel) 1500.0)) G.Motor)
+    (if (!= G.Modo 3) (Class|AudioComponent|SetPitchMultiplier (+ 0.7 (/ ($abs G.Vel) 1500.0)) G.Motor))
     (switch int G.Modo
       (:0 (!Olha) (!Atropela)
         (if (> G.FreiaAte ($agora)) (S.VelAlvo 0.0))
@@ -651,7 +653,9 @@ fn ApagaAlerta ()
   (if (> G.EscJ 0.1) (Transformation|SetRelativeLocation G.Motorista G.PosJ) (Transformation|SetRelativeScale3D G.Motorista ($vec G.EscJ G.EscJ G.EscJ)))
   (Class|SkinnedMeshComponent|SetVisibilityBasedAnimTickOption "AlwaysTickPoseAndRefreshBones" G.Motorista)
   (S.QuadroM 4) ($vis G.Motorista false) ($vis G.Carona false)
-  (S.MotorOn false))
+  (S.MotorOn false)
+  ;; motor de verdade para quem dirige: sobe de rotacao e troca de marcha (MexeMotor)
+  (Audio|Components|Audio|SetSound G.Motor {som:motor_jog_loop}) (S.Giro 0.55))
 
 (fn Larga ()
   (if (!= G.Modo 5) (S.Modo 4))
@@ -661,7 +665,17 @@ fn ApagaAlerta ()
   ($vis G.Motorista false)
   ;; o proximo motorista usa a roupa dele, nao a do jogador
   (for k (range 6) (Rendering|Material|SetMaterial G.Motorista k) (for l (range 4) (Components|SkinnedMesh|ShowMaterialSection G.Motorista k 999 true l)))
-  ($parasom G.Motor))
+  ($parasom G.Motor) (Audio|Components|Audio|SetSound G.Motor {som:motor_loop}))
+
+;; rotacao: sobe dentro da marcha e cai na troca; acelerando ronca mais alto
+(fn MexeMotor (dt)
+  (bind vk ($abs G.Vel))
+  (bind mar ($i (/ vk 480.0)))
+  (bind sobra (- (/ vk 480.0) ($f mar)))
+  (bind alvo (+ (+ 0.62 (* 0.07 ($f (Math|Integer|Min(Integer) mar 5)))) (+ (* sobra 0.5) (select (!= G.Gas 0.0) 0.13 0.0))))
+  (S.Giro ($reto G.Giro alvo dt 1.5))
+  (Class|AudioComponent|SetPitchMultiplier G.Giro G.Motor)
+  (Class|AudioComponent|SetVolumeMultiplier (+ (select (!= G.Gas 0.0) 1.0 0.62) ($min 0.35 (/ vk 6000.0))) G.Motor))
 
 (fn Vale () (return ($i (* ($f G.PrecoC) (* 0.01 ($max 5.0 G.VidaC))))))
 
@@ -704,7 +718,8 @@ fn ApagaAlerta ()
     (S.QuadroM (- G.QuadroM 1))
     (if (== G.QuadroM 0) ($vis G.Motorista true) ($vis G.Touca (@BP_Ladrao.Modo G.Jog))))
   (bind on (and (and G.Ligado (not G.Solto)) (and (== (@BP_Ladrao.Tela G.Jog) 1) (and (not (@BP_Ladrao.Rendido G.Jog)) (> G.VidaC 0.0)))))
-  (if (and G.Ligado (not G.MotorOn)) (S.MotorOn true) ($ligasom G.Motor))
+  (if (and G.Ligado (not G.MotorOn)) (S.MotorOn true) ($snd {som:partida} ($loc)) ($ligasom G.Motor))
+  (if G.MotorOn (!MexeMotor dt))
   (S.Gas (select (and on (@BP_Ladrao.sFrente G.Jog)) 1.0 (select (and on (@BP_Ladrao.sTras G.Jog)) -1.0 0.0)))
   (S.Volante ($reto G.Volante (select G.Solto 0.0 (select (@BP_Ladrao.sDir G.Jog) 1.0 (select (@BP_Ladrao.sEsq G.Jog) -1.0 0.0))) dt 3.2))
   (if (and G.Solto (< ($abs G.Vel) 6.0)) (S.Solto false) (S.Vel 0.0))

@@ -1,0 +1,22 @@
+;; SANGUE de tiro: respingo que abre em 0.6 s e mancha no chao que fica 25 s
+classe BP_Sangue : Actor
+var T float
+comp Jato StaticMeshComponent
+comp Poca StaticMeshComponent
+---
+(event EventBeginPlay
+  (Actor|SetLifeSpan self 25.0)
+  (bind de ($loc))
+  (bind (h b) (Collision|LineTraceByChannel de (- de ($vec 0.0 0.0 320.0))))
+  (bind (b1 b2 b3 b4 onde) ($hit h))
+  ($vis G.Poca b)
+  (Transformation|SetWorldLocationAndRotation G.Poca (+ onde ($vec ($rf -22.0 22.0) ($rf -22.0 22.0) 1.2)) ($rot 0.0 0.0 ($rf 0.0 360.0))))
+
+(event EventTick (DeltaSeconds)
+  (S.T (+ G.T DeltaSeconds))
+  (if (< G.T 0.6)
+    (bind q (+ 0.25 (* G.T 3.4)))
+    (Transformation|SetRelativeScale3D G.Jato ($vec q q q))
+    (else ($vis G.Jato false)))
+  (bind po ($min 1.0 (+ 0.25 (* G.T 0.6))))
+  (Transformation|SetWorldScale3D G.Poca ($vec po po 1.0)))

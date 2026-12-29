@@ -1641,6 +1641,79 @@ def movimento15():
     for h in (5.0, 5.97, 6.02, 18.97, 19.02): chama('PoeHora', h, o=mu); yield 3.2; diz('hora %.2f' % g('Hora', mu), 'portas de aco fechadas', sum(g('Ativo', c) for c in P14), 'de', len(P14))
 
 
+def loja16():
+    """loja assaltada lembra da roupa: volta igual, reconhecem e ligam; troca so a camisa, ainda reconhecem; troca as duas, nao"""
+    yield from comeca(True, 1); [p.set_actor_tick_enabled(False) for p in g('Viaturas')]; v = min([p for p in g('Pessoas') if g('Fixo', p) and g('Banco', p) == 0 and g('Estado', p) in (0, 1, 10, 11) and not g('Pm', p)], key=dist); perto(v, 2.2); olha(v, -5); yield 1; r0 = g('RoupaK'); chama('Ameaca', o=v); yield .5
+    diz('assaltou: lojas lembradas', len(g('RlOnde')), 'roupa', list(g('RlRoupa')), 'ESPERADO 1', [r0]); lugar = J.get_actor_location(); longe = chao(700, 222)
+    def limpa():
+        poe_var('Procurado', 0); poe_var('Ligando', False); poe_var('Rendido', False); poe_var('RoupaVista', False); chama('BotaMascara', False); chama('TrocaArma', 0); [chama('Esquece', o=p) for p in g('Pessoas')]; [x.destroy_actor() for x in todos('/Game/Roubo/BP_Policial')]
+    limpa(); vai(longe); yield 1.5; diz('longe: LojaRec', g('LojaRec'), 'ESPERADO False')
+    for nome, k, sim in (('mesma roupa', r0, True), ('outra camisa', (r0 + 24) % 144, True), ('outra camisa e calca', ((r0 // 24 + 1) % 6) * 24 + ((r0 % 24 // 4 + 1) % 6) * 4, False)):
+        limpa(); poe_var('RoupaK', k); chama('Veste', False); yield .3; vai(lugar, 0); olha(v, -5); t0 = time.time(); ligou = None; viu_ = False
+        while time.time() - t0 < 6 and ligou is None:
+            yield .2; rec = g('LojaRec'); viu_ = viu_ or rec; ligou = round(time.time() - t0, 1) if g('Ligando') or g('Procurado') else None
+        diz(nome, 'ligaram em', ligou, 's ESPERADO', 'ligar' if sim else 'nao ligar', 'reconhecido', viu_, 'RoupaK', g('RoupaK'), 'gravada', list(g('RlRoupa')), 'a m', round(unreal.MathLibrary.vector_distance(J.get_actor_location(), g('RlOnde')[0]) / 100, 1) if len(g('RlOnde')) else None, 'modo', g('Modo'), 'proc', g('Procurado'), 'vendedor', g('Estado', v), round(dist(v)), g('RecT', v), 'aviso', g('Aviso')); yield from foto('l16_' + nome.replace(' ', '_')); limpa(); vai(longe); yield 1.2
+    n = len(g('RlOnde')); chama('SalvaJogo', False); yield .3; diz('guardou no jogo salvo', n)
+
+
+def sangue16():
+    """de perto: respingo do tiro e mancha no chao"""
+    yield from comeca(True); a = chao(700, 222); vai(a); yield 1; con = lambda x: unreal.SystemLibrary.execute_console_command(W, x); p = J.get_actor_location(); r, f = J.get_actor_right_vector(), J.get_actor_forward_vector(); v_ = foto_de(p + r * 260 + f * 160 + unreal.Vector(0, 0, 30), p); yield .3; con('slomo 0.1')
+    for i in range(3): chama('Sangra', p + f * 900 + r * (300 * i)); yield .9; yield from foto('s16_%d' % i)
+    con('slomo 1'); yield 1.6; yield from foto('s16_chao'); v_()
+
+
+def vende16():
+    """5 barras de ouro: o primeiro receptador compra 3, recusa o resto no mesmo dia; o segundo compra as outras 2"""
+    yield from comeca(False, None, False); rs = [c for c in todos(COI) if g('Nome', c) == 'RECEPTADOR'][:2]; poe_var('Mochila', 45); [chama('Guarda', 'Barra de ouro', 4000) for _ in range(5)]; chama('Guarda', 'Celular', 600); H = J.get_controller().get_hud()
+    for vez, c in ((1, rs[0]), (2, rs[0]), (3, rs[1])):
+        o = c.get_actor_location(); vai(o - c.get_actor_right_vector() * 100, 0); olha(o, -4); yield .8; yield from aperta('E'); yield .6; d0 = g('Dinheiro'); X, Y, E_, RX, RY, RG = (g(n, H) for n in ('X', 'Y', 'E', 'RcX', 'RcY', 'RcG')); chama('FingeMouse', RX + E_ * 300, RY + E_ * 240, o=H); yield .2; yield from foto('v16_%d' % vez); yield from aperta('Tiro', .05); yield .4
+        diz('visita', vez, 'tela', g('Tela'), 'dinheiro', d0, '->', g('Dinheiro'), 'sobrou', list(g('ItNome')), 'ESPERADO', {1: '2 barras', 2: '2 barras', 3: 'nada'}[vez], 'aviso', g('Aviso')); yield from aperta('Esc'); yield .3
+
+def area16():
+    """area vermelha parada no lugar do crime; fora dela despista, dentro nao; carrinho no mapa"""
+    yield from comeca(True); a = chao(700, 222); vai(a); yield .5; chama('ChamaPolicia', a); yield 1; c0 = g('AreaC'); diz('area no crime', round(unreal.MathLibrary.vector_distance2d(c0, a)), 'dentro', g('NaArea')); fora = chao(640, 212); vai(fora); yield 1.5; c1 = g('AreaC'); diz('andou ate', round(unreal.MathLibrary.vector_distance2d(fora, a)), 'a area mexeu', round(unreal.MathLibrary.vector_distance2d(c0, c1)), 'ESPERADO 0; dentro', g('NaArea'), 'ESPERADO False'); yield from foto('a16_fora')
+    for nome, p in (('dentro', a), ('fora', fora)):
+        vai(p); [x.destroy_actor() for x in todos('/Game/Roubo/BP_Policial')]; poe_var('Procurado', 1); poe_var('VistoEm', g('Agora') - 60); poe_var('BuscaAte', g('Agora') - 1); poe_var('Oculto', True); yield 1.2; diz(nome, 'procurado', g('Procurado'), 'ESPERADO', 1 if nome == 'dentro' else 0)
+    chama('BotaMascara', False); c = meu_carro() if [z for z in todos(CAR) if g('Origem', z) == 2 and g('Numero', z) == 1] else next(z for z in todos(CAR) if g('Origem', z)); chama('Estaciona', unreal.Transform(a + unreal.Vector(0, 0, 5), unreal.Rotator(0, 0, 0)), o=c); vai(a); chama('EntraCarro', c); yield 1; diz('dirigindo: carrinho', J.call_method('CarroFora'), 'ESPERADO False'); chama('SaiCarro'); yield .6; vai(a + unreal.Vector(1800, 900, 100)); yield 1; diz('saiu: carrinho', J.call_method('CarroFora'), 'ESPERADO True'); yield from foto('a16_mini'); yield from aperta('M'); yield .6; yield from foto('a16_mapa'); yield from aperta('M')
+
+
+def esconde16():
+    """esconder com a policia vendo: manda sair, depois tira e algema; correr da ordem: atiram; sangue, gemido e bala; camera na prisao"""
+    yield from comeca(True); a = chao(700, 222); vai(a); chama('ChamaPolicia', a); t0 = time.time()
+    while time.time() - t0 < 60 and not g('Vistos'): yield .25; poe_var('Vida', 100.0)
+    diz('policia viu em %.0f s' % (time.time() - t0)); lx = min([k for k in todos(COI) if 'ixeira' in g('Nome', k)], key=dist); chama('Responde', 3) if g('Rendido') else None; perto(lx, 1.2); poe_var('AlvoCoisa', lx); poe_var('OrdemEm', 0.0); chama('Esconde', True); yield .3; diz('escondido', g('Escondido'), 'policia sabe', g('SabeEsc'), 'aviso', g('Aviso')); t0 = time.time(); ord_ = None
+    while time.time() - t0 < 60 and g('FasePrisao') == 0:
+        yield .2; poe_var('Vida', 100.0)
+        if g('ArrancaEm') > 0 and ord_ is None:
+            ord_ = time.time(); fr = lx.get_actor_location() + lx.get_actor_forward_vector() * 230; diz('mandou sair em %.1f s' % (ord_ - t0), g('Aviso'), 'policiais a m da frente', sorted(round(unreal.MathLibrary.vector_distance2d(x.get_actor_location(), fr) / 100, 1) for x in todos('/Game/Roubo/BP_Policial'))); yield from foto('e16_ordem'); yield 3; o_ = lx.get_actor_location(); v_ = foto_de(o_ + lx.get_actor_forward_vector() * 330 + lx.get_actor_right_vector() * 420 + unreal.Vector(0, 0, 260), o_ + lx.get_actor_forward_vector() * 150 + unreal.Vector(0, 0, 60)); yield .4; yield from foto('e16_mira'); diz('com a arma abaixada', [g('Baixou', x) for x in todos('/Game/Roubo/BP_Policial')]); v_()
+    diz('tirado e preso: fase', g('FasePrisao'), 'escondido', g('Escondido'), 'espera depois da ordem %.1f s ESPERADO perto de 7' % (time.time() - (ord_ or t0)))
+    for i in range(12):
+        yield .8; cam = PC.player_camera_manager.get_camera_location(); d = min([unreal.MathLibrary.vector_distance(cam, x.get_actor_location() + unreal.Vector(0, 0, 60)) for x in todos('/Game/Roubo/BP_Policial') if not x.get_editor_property('hidden')] or [999]); diz('  camera na prisao: policial visivel mais perto %.0f cm, fase %d' % (d, g('FasePrisao')), 't %.1f' % g('FaseT'), 'arma abaixada', [g('Baixou', x) for x in todos('/Game/Roubo/BP_Policial')]); yield from foto('e16_preso_%d' % i)
+
+
+def tiro16():
+    """fugir da ordem: atiram; sangue, gemido, bala visivel; dirigir com som do motor"""
+    yield from comeca(True); a = chao(700, 222); vai(a); chama('ChamaPolicia', a); t0 = time.time()
+    while time.time() - t0 < 60 and g('OrdemEm') <= 0: yield .2; poe_var('Vida', 100.0)
+    diz('ordem em %.0f s' % (time.time() - t0)); segue(0); baixa('SHIFT'); t0 = time.time(); fer = None; mx = [0, 0]; n = 0
+    while time.time() - t0 < 14:
+        yield .1; s_, b_ = len(todos('/Game/Roubo/BP_Sangue')), len(todos('/Game/Roubo/BP_Bala')); mx = [max(mx[0], s_), max(mx[1], b_)]
+        if g('Vida') < 100 and fer is None: fer = time.time() - t0
+        if s_ and n < 2: n += 1; yield from lado15('t16_sangue_%d' % n)
+        if g('Vida') < 60: poe_var('Vida', 100.0)
+    segue(); solta('SHIFT'); diz('correu: ferido em', fer and round(fer, 1), 's; sangue', mx[0], 'balas', mx[1], 'geme ate', g('ProxGeme') > 0)
+    [x.destroy_actor() for x in todos('/Game/Roubo/BP_Policial')]; poe_var('Procurado', 0); c = next(z for z in todos(CAR) if g('Origem', z)); chama('Estaciona', unreal.Transform(a + unreal.Vector(0, 0, 5), unreal.Rotator(0, 0, 0)), o=c); vai(a); chama('EntraCarro', c); poe = c.set_editor_property; yield 1
+    m = g('Motor', c); baixa('W')
+    for i in range(6): yield .8; diz('  motor', m.get_editor_property('sound').get_name(), 'tocando', m.is_playing(), 'tom %.2f' % m.get_editor_property('pitch_multiplier'), 'vel', round(g('Vel', c)))
+    solta('W'); chama('SaiCarro')
+
+
+def ouro16():
+    """cada receptador compra ate 3 barras de ouro por dia; quanto ha no cofre"""
+    yield from comeca(True); cs = [k for k in todos(COI)]; nm = lambda k: str(g('Nome', k)); ou = [k for k in cs if 'arra de ouro' in nm(k)]; diz('barras de ouro no mapa', len(ou), 'notebooks', sorted({round(k.get_actor_scale3d().x, 2) for k in cs if 'otebook' in nm(k)})); din = [(nm(k), g('Valor', k)) for k in cs if g('Tipo', k) == 0 and g('Valor', k) >= 60000]; diz('macos do cofre', len(din), 'soma', sum(v for _, v in din))
+
+
 def frestas10():
     """cofre do banco com a porta fechada: raios da antessala para dentro (nenhum pode passar) e de dentro para todos os lados; fotos"""
     yield from comeca(False); z = 1.22; bs = [q for q in L['locais'] if q['tema'] == 'banco']; diz('bancos', len(bs)); TT = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1; ND = unreal.DrawDebugTrace.NONE
@@ -1838,6 +1911,8 @@ def hospital11():
     for _ in range(4): J.jump(); yield from anda(.9)
     diz('pulando no balcao: %.2f m' % fundo()); vai(at(1150), 0); olha(at(1250), 0); yield .8; estado('balcao'); yield from aperta('E'); yield .5; diz('tela', g('Tela'), 'loja', g('Loja'), g('Titulo'), list(g('Linhas'))); yield from foto('hosp_tela')
     poe_var('Dinheiro', 0); chama('Clica', 0); yield .3; diz('sem dinheiro: divida', g('Divida'), g('Aviso')); poe_var('Dinheiro', 5000); chama('Clica', 0); yield .3; diz('pagou: divida', g('Divida'), 'dinheiro', g('Dinheiro'), g('Aviso')); chama('Clica', 0); yield .3; diz('de novo', g('Aviso'), g('Dinheiro'))
+    for d_, b_ in ((0, 2000), (300, 700), (300, 200)): poe_var('Divida', 800); poe_var('Dinheiro', d_); poe_var('Banco', b_); chama('Clica', 0); yield .3; diz('divida 800, carteira', d_, 'conta', b_, '-> divida', g('Divida'), 'carteira', g('Dinheiro'), 'conta', g('Banco'), g('Aviso'))
+    poe_var('Divida', 800); poe_var('DividaM', 500); poe_var('Dinheiro', 100); poe_var('Banco', 900); chama('MudaTela', 5); yield .3; diz('linha', list(g('LjD1')), list(g('LjD2'))); yield from foto('hosp_conta'); poe_var('Divida', 0); poe_var('Dinheiro', 5000)
     for i, q in ((1, 11), (2, 23)): n, m = chama('Tenho', q), g('Dinheiro'); chama('Clica', i); yield .3; diz('comprou', q, n, '->', chama('Tenho', q), 'pagou', m - g('Dinheiro'))
     chama('MudaTela', 1); yield .3; poe_var('Divida', 777); chama('SalvaJogo', False); poe_var('Divida', 0); yield .3; chama('CarregaJogo'); yield .5; diz('divida depois de salvar e carregar', g('Divida'))
     v_ = foto_de(at(400) + unreal.Vector(0, 0, 60), at(1250)); yield .6; con_('shot'); yield .8; v_()

@@ -171,6 +171,18 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Vozes naturais (nunca mudar o tom da gravação pronta: fica robótico) | `sons/1_vozes.py` (`TIMBRE` muda só a voz de referência); `sons/2_nitidez.py` só limpa o grave e iguala a altura | `Sons` | `ligacao` |
 | Vozes mais altas, ouvidas de mais longe, e cidade mais baixa quando alguém fala | `sons/4_volumes.py` (`voz_`), `sons/3_importar.py` (`ALCANCE`; `$env:SO='NADA'` muda só o alcance), `jogador.bp`: `Vitais` (`Abafa`); `sons/5_clareza.py` mede a clareza com o Whisper | `Sons`, `BP_Ladrao` | `v5` |
 | Becos, portas dos fundos, casas, cofre do banco, moitas, desmanche | `roubo/3_becos.py -Editor` | nível | `loja`, `banco`, `casa` |
+| Cabelo sem passar do teto do carro (V15) | `cidade/5_tetos.py` (altura do teto) e `cidade/5c_cabelos.py` (altura do cabelo, `modelos/pronto/cabelos.json`), depois `cidade/5_bancos.py` | nível | `cabeca10`, `carros16` |
+| Refeito o `BP_Carro` (viatura.bp)? | rode de novo `cidade/5_bancos.py`, `6_portas.py` e `8_semaforos.py`, senão perde banco, portas e sinais | nível | `carros16` |
+| Área vermelha fixa e despistar | `jogador.bp`: `AreaC`, `AreaR`, `NaArea`, `Perseguicao`, `Despistou` | `BP_Ladrao` | `area16` |
+| Escondido com a polícia vendo: ordem só na frente da lixeira, armas apontadas, puxam em 7 s | `jogador.bp`: `VeEsconde`, `ArrancaEsc`; `policial.bp`: `TiraEsc`, `Aponta` | `BP_Policial` | `esconde16` |
+| Preso: algema, todos baixam a arma, escurece direto (sem ir à viatura) | `jogador.bp`: `Prisao` (`:2`); `policial.bp`: `Pensa`, `Cerca` | `BP_Ladrao` | `esconde16`, `apreende11` |
+| Sangue, bala que se vê e gemido | `jogador.bp`: `Sangra`, `Tracante`; `sangue.bp`, `bala.bp`; modelos em `roubo/0c_sangue.py` | `BP_Sangue`, `BP_Bala` | `tiro16`, `sangue16` |
+| Som do motor do jogador | `viatura.bp`: `MexeMotor`; `sons/4_volumes.py` | `Sons/motor_jog_loop` | `tiro16` (`$env:COM_SOM='1'`) |
+| Dinheiro, ouro e joias do cofre do banco; tamanho dos notebooks | `roubo/3_becos.py`; só reencher: `roubo/3t_cofre_rico.py -Editor` | nível | `ouro16` |
+| Receptador compra 3 barras de ouro por dia | `jogador.bp`: `PodeSel`, `VendeSel` (`OuroQ`, `OuroN`) | `BP_Ladrao` | `vende16` |
+| Carrinho no mapa onde ele deixou o carro | `jogador.bp`: `CarroFora`; `hud.bp`: `CarroMapa`; desenho `roubo/carrinho.py` | `T_Carrinho` | `area16` |
+| Loja assaltada reconhece camisa ou calça | `jogador.bp`: `AnotaLoja`, `VeLojaRec`; `pessoa.bp`: `LembraLoja` | `BP_Ladrao` | `loja16` |
+| Pagar multa, hospital e reboque com carteira, conta ou as duas | `jogador.bp`: `PagaConta` | `BP_Ladrao` | `hospital11`, `delegacia12` |
 
 ## Sons, vozes, árvores, pés
 
