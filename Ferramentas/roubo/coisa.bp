@@ -65,6 +65,9 @@ fn Dentro (p:Vector) -> sim:bool
 fn PorFora (p:Vector) -> sim:bool
 var FagT float
 comp Fagulha StaticMeshComponent
+;; broca gigante: Extra = corpo parado, tremendo; Ponta = so ela gira e entra na porta; BroG = giro em graus
+comp Ponta StaticMeshComponent
+var BroG float
 comp FagLuz PointLightComponent
 ---
 (event EventBeginPlay
@@ -86,11 +89,13 @@ comp FagLuz PointLightComponent
     (if (< G.FagT 0.0)
       (S.FagT ($rf 0.03 0.09))
       ($vis G.Fagulha (> ($rf 0.0 1.0) 0.15)) ($vis G.FagLuz (> ($rf 0.0 1.0) 0.35))
-      (Transformation|SetRelativeRotation G.Fagulha ($rot ($rf -12.0 12.0) ($rf 0.0 360.0) ($rf -12.0 12.0)))
-      (bind ef ($rf 0.7 1.35)) (Transformation|SetRelativeScale3D G.Fagulha ($vec ef ef ef)))
-    (Transformation|SetRelativeRotation G.Extra ($rot -90.0 (* G.FuraT 700.0) 0.0))
+      (Transformation|SetRelativeRotation G.Fagulha ($rot 0.0 0.0 ($rf -16.0 16.0)))
+      (bind ef ($rf 0.75 1.25)) (Transformation|SetRelativeScale3D G.Fagulha ($vec (* ef (select (Math|Random|RandomBool) 1.0 -1.0)) ef ef))
+      (Transformation|SetRelativeLocation G.Extra ($vec ($rf -0.35 0.35) (- (* (- 40.0 ($max 0.0 G.FuraT)) 0.5) 58.0) ($rf 139.6 140.4))))
+    (S.BroG (Math|Float|%(Float) (+ G.BroG (* DeltaSeconds 1500.0)) 360.0))
+    (Transformation|SetRelativeRotation G.Ponta ($rot 0.0 0.0 G.BroG))
     (if (<= G.FuraT 0.0)
-      ($parasom G.Som) ($vis G.Extra false) ($vis G.Fagulha false) ($vis G.FagLuz false)
+      ($parasom G.Som) ($vis G.Extra false) ($vis G.Ponta false) ($vis G.Fagulha false) ($vis G.FagLuz false)
       (S.Ativo false) (S.Aberta true)
       ($snd {som:cofre_abre} G.Centro)
       (bind j (Utilities|Casting|CastToBP_Ladrao (Game|GetPlayerPawn 0))
@@ -232,8 +237,12 @@ comp FagLuz PointLightComponent
   (S.FuraT 40.0) (S.Ativo false)
   ;; ponta da broca (z 0 do modelo) encostada na porta, corpo para a sala
   (Transformation|SetRelativeLocation G.Extra ($vec 0.0 -58.0 140.0)) (Transformation|SetRelativeLocation G.Fagulha ($vec 0.0 -66.0 140.0)) (Transformation|SetRelativeLocation G.FagLuz ($vec 0.0 -95.0 150.0))
-  ($vis G.Extra true)
-  ($poesom G.Som {som:furadeira_loop}) ($ligasom G.Som)
+  (Components|StaticMesh|SetStaticMesh G.Extra {obj:/Game/Roubo/Modelos/SM_broca_corpo}) (Rendering|Material|SetMaterial G.Fagulha 0 {obj:/Game/Roubo/Modelos/M_faisca}) (Components|StaticMesh|SetStaticMesh G.Ponta {obj:/Game/Roubo/Modelos/SM_broca_ponta}) (Components|StaticMesh|SetStaticMesh G.Fagulha {obj:/Game/Roubo/Modelos/SM_faisca_broca})
+  (Transformation|SetRelativeRotation G.Extra ($rot -90.0 0.0 0.0))
+  (Transformation|AttachComponentToComponent G.Ponta G.Extra "None")
+  (Transformation|SetRelativeLocation G.Ponta ($vec -1.85 0.0 0.0)) (Transformation|SetRelativeScale3D G.Ponta ($vec 1.0 1.0 1.0))
+  ($vis G.Extra true) ($vis G.Ponta true)
+  ($poesom G.Som {som:broca_loop}) ($ligasom G.Som)
   ($tick self true)
   (Utilities|IsValid G.Alarme (:"Is Valid" (@BP_Coisa!Dispara G.Alarme))))
 

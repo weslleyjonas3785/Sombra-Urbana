@@ -2352,5 +2352,38 @@
   "tom": 236,
   "tentativa": 3,
   "segundos": 5.51
+ },
+ "pt/voz_jogador_passa": {
+  "texto": "Isso é um assalto! Passa tudo!",
+  "whisper": "Isso é um assalto! Passa tudo!",
+  "acerto": 1.0,
+  "idioma": "pt",
+  "certeza": 1.0,
+  "nota": 1.0,
+  "tom": 230,
+  "tentativa": 1,
+  "segundos": 3.72
+ },
+ "en/voz_jogador_passa": {
+  "texto": "This is a robbery! Hand it all over!",
+  "whisper": "This is a robbery! Hand it all over!",
+  "acerto": 1.0,
+  "idioma": "en",
+  "certeza": 0.99,
+  "nota": 1.0,
+  "tom": 233,
+  "tentativa": 1,
+  "segundos": 2.3
+ },
+ "es/voz_jogador_passa": {
+  "texto": "¡Esto es un asalto! ¡Dame todo!",
+  "whisper": "¡Esto es un asalto! ¡Dame todo!",
+  "acerto": 1.0,
+  "idioma": "es",
+  "certeza": 0.83,
+  "nota": 0.98,
+  "tom": 237,
+  "tentativa": 3,
+  "segundos": 2.59
  }
 }

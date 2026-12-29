@@ -388,10 +388,10 @@ def dentro_banco(M):
     for i in range(4):
         y = -3.6 + i * 1.5
         M.caixa(-14.1, y, z, .8, .85, 1.75, 'azul_claro'); M.caixa(-13.68, y, z + 1.05, .05, .5, .4, 'escuro'); M.caixa(-13.6, y, z + .85, .25, .6, .06, 'chapa', fundo=True)
-    # sala do cofre, atras do saguao: a porta gigante fica na parede de x=3,9 (y de 11,25 a 13,55), virada para a antessala
+    # sala do cofre, atras do saguao: a porta gigante fica na parede de x=3,9 (y de 12,25 a 14,55), virada para a antessala
     M.caixa(-3.9, 13.0, z - .02, .3, 5.0, 3.4, 'concreto', fundo=True)
-    for a, b in ((10.5, 11.25), (13.55, 15.5)): M.caixa(3.9, (a + b) / 2, z - .02, .4, b - a, 3.4, 'aco', fundo=True)
-    M.caixa(3.9, 12.4, z + 2.6, .4, 2.3, .78, 'aco', fundo=True); parede_redonda(M, 3.7, 4.1, 4.28, 11.25, 13.55, z - .02, z + 2.6, 12.445, z + 1.265, 1.08, 1.2, 'aco')      # a porta redonda (roubo/3_becos.py, cofre_banco) encosta no aro
+    for a, b in ((10.5, 12.25), (14.55, 15.5)): M.caixa(3.9, (a + b) / 2, z - .02, .4, b - a, 3.4, 'aco', fundo=True)
+    M.caixa(3.9, 13.4, z + 2.6, .4, 2.3, .78, 'aco', fundo=True); parede_redonda(M, 3.7, 4.1, 4.28, 12.25, 14.55, z - .02, z + 2.6, 13.355, z + 1.265, 1.08, 1.2, 'aco')      # a porta redonda (roubo/3_becos.py, cofre_banco) encosta no aro
     M.caixa(0, 15.4, z - .02, 8.1, .3, 3.4, 'concreto', fundo=True); M.caixa(0, 13.0, z + 3.38, 8.1, 5.0, .25, 'concreto', fundo=True); M.caixa(0, 13.0, -1.6, 8.1, 5.0, 2.82, 'concreto')
     for h in (.45, 1.1, 1.75):              # prateleiras nas tres paredes, tampo a z + h + .05
         M.caixa(-3.45, 13.0, z + h, .6, 4.5, .05, 'aco', fundo=True); M.caixa(.0, 14.95, z + h, 6.3, .6, .05, 'aco', fundo=True); M.caixa(.0, 10.8, z + h, 6.3, .6, .05, 'aco', fundo=True)
@@ -504,14 +504,14 @@ def delegacia():
     M = Malha()
     for q in (-1, 1): M.caixa(q * 7.1, 0, 0, 5.8, 12, 3.45, 'branco'); M.caixa(q * 7.15, 0, 0, 5.82, 12.12, .7, 'concreto', fundo=True)
     M.caixa(0, 4.2, 0, 8.4, 3.6, 3.45, 'branco'); M.caixa(0, 6.0, 0, 8.6, .12, .7, 'concreto', fundo=True); M.caixa(0, -1.8, 0, 8.4, 8.4, .1, 'concreto'); M.caixa(0, 0, 3.45, 20, 12, 3.55, 'branco', fundo=True)
-    M.caixa(0, 0, 3.45, 20.16, 12.16, .45, 'azul_claro', fundo=True); M.caixa(0, 0, 7.0, 20.5, 12.5, .35, 'concreto', fundo=True)
+    M.caixa(0, 0, 3.47, 20.16, 12.16, .43, 'azul_claro', fundo=True); M.caixa(0, 0, 7.0, 20.5, 12.5, .35, 'concreto', fundo=True)
     for z in (1.1, 4.5):
         for x in (-8, -5.4, 5.4, 8): M.caixa(x, -6.03, z, 1.7, .08, 1.5, 'vidro', fundo=True); M.caixa(x, -6.08, z - .1, 1.9, .16, .1, 'concreto', fundo=True)
         for q in (-1, 1):
             for y in (-3.6, 0, 3.6): M.caixa(q * 10.03, y, z, .08, 1.7, 1.5, 'vidro', fundo=True)
     for x in (-1.6, 1.6): M.caixa(x, -6.03, 4.5, 2.2, .08, 1.5, 'vidro', fundo=True)
     for q in (-1, 1): M.caixa(q * 2.7, -8.0, 0, .4, .4, 3.0, 'branco'); M.caixa(q * 2.7, -8.3, 2.55, .3, .2, .3, 'luz', fundo=True)
-    M.caixa(0, -7.2, 3.0, 6.4, 2.6, .3, 'azul_claro', fundo=True); M.caixa(0, -7.2, 0, 6.4, 2.6, .1, 'concreto'); M.caixa(0, -6.2, 6.35, 13.0, .3, 1.0, 'azul_claro', fundo=True)
+    M.caixa(0, -7.2, 3.0, 6.4, 2.6, .3, 'azul_claro', fundo=True); M.caixa(0, -7.2, 0, 6.4, 2.6, .1, 'concreto'); M.caixa(0, -6.2, 6.35, 13.0, .3, .97, 'azul_claro', fundo=True)
     M.cilindro(-7.5, 2, 7.3, .06, 5.0, 'chapa', 8); M.cilindro(6.5, 3, 7.3, 1.1, .8, 'chapa', 14)
     # recepcao
     z = .1; M.caixa(0, -1.8, z, 8.4, 8.4, .015, 'piso_loja')
@@ -541,7 +541,7 @@ def hospital():
     M.v = [(a, b - 2, c) for a, b, c in M.v]
     M.fachada(36, 15, .3, 3.3, 4, 2.2, 1.5, 3.0, mold='chapa', pula=lambda L, k, o: L == 'S' and abs(o) < 4.6)
     M.v = [(a, b + 2, c) for a, b, c in M.v]
-    M.caixa(0, -6, 3.4, 8.4, 1.6, 12.35, 'azul_claro', fundo=True); M.caixa(0, -7.0, -1.6, 8.4, 3.2, 1.75, 'concreto')
+    M.caixa(0, -6, 3.42, 8.4, 1.6, 12.33, 'azul_claro', fundo=True); M.caixa(0, -7.0, -1.6, 8.4, 3.2, 1.75, 'concreto')
     for q in (-1, 1): M.caixa(q * 4.05, -6, .15, .3, 1.6, 3.25, 'azul_claro', fundo=True)
     dentro_hospital(M)
     M.caixa(0, -6.86, 10.6, 1.0, .16, 3.6, 'vermelho', fundo=True)

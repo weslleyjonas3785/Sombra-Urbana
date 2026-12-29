@@ -269,10 +269,10 @@ def cofre_banco(o, nome):
     z = 1.22; rr = random.randint; abre_fundos(o, nome, 'anexo_banco'); al = alarme(o, 7.4, 15.3, z + 1.25, 0, nome, 'Alarme do banco')
     interna(o, 9, 5.2, z + .01, 0, nome, 100.0, 'Porta dos funcionarios'); interna(o, 9, 10.3, z + .01, 0, nome, 100.0, 'Porta da antessala')
     for y in (11.2, 13.8): interna(o, 10.6, y, z + .01, 90, nome, -100.0)
-    pc = coisa(o, 6, 'Porta do cofre gigante', MO('cofre_gigante3'), 4.1 + .76, 12.4, z + .01, 90, nome, .85, centro=(5.9, 12.4, z + 1.2), colide=True, Alarme=al, Abre=100.0, Alcance=300.0)
+    pc = coisa(o, 6, 'Porta do cofre gigante', MO('cofre_gigante3'), 4.1 + .76, 13.4, z + .01, 90, nome, .85, centro=(5.9, 13.4, z + 1.2), colide=True, Alarme=al, Abre=90.0, Alcance=300.0); pc.set_actor_scale3d(unreal.Vector(-.85, .85, .85))      # espelhada: abre para a direita de quem entra e para a 12 cm da parede
     for c in pc.get_components_by_class(unreal.StaticMeshComponent):
         if c.get_name() == 'Malha': [c.set_material(i, mat('aco')) for i in range(c.get_num_materials())]
-        else: c.set_static_mesh(MO('broca')); c.set_relative_location(unreal.Vector(0, -205, 140), False, False); c.set_relative_scale3d(unreal.Vector(2.2, 2.2, 1.3))
+        elif c.get_name() == 'Extra': c.set_static_mesh(MO('broca')); c.set_relative_location(unreal.Vector(0, -205, 140), False, False); c.set_relative_scale3d(unreal.Vector(2.2, 2.2, 1.3))
     # mesa no meio coberta de blocos de dinheiro; prateleiras: ouro na parede do fundo, joias e ouro nas laterais
     T, B = A(PM + 'tijolo'), A(PM + 'barras'); it = [('Dinheiro', T, -1.6 + .5 * i, 12.5 + .4 * j, .87, 0, 1.25, rr(9000, 15000)) for i in range(5) for j in range(3)]
     for k, h in enumerate((.51, 1.16, 1.81)):
@@ -283,7 +283,7 @@ def cofre_banco(o, nome):
     solta(o, [('Notebook', NOTE, 12.6, 11.0, .76, 0, 1, 1300), ('Pulseira de ouro', PULS, 13.5, 11.05, .76, 0, 1.4, 1500), ('Dinheiro', GRANA, 12.4, 14.85, .76, 5, 1.6, rr(1200, 2600)), ('Celular', CEL, 13.4, 14.8, .76, 70, 1, 700)], nome, z)
     armario(o, 14.5, 12.3, z, -90, nome, True); coisa(o, 3, 'Cofre', COFRE, 14.4, 13.6, z + .01, -90, nome, colide=True, centro=(14.0, 13.6, z + .5), Valor=rr(6000, 11000))
     luz(o, -.6, 12.9, z + 2.7, 25, 900, (230, 240, 255), 'Luz do cofre', nome); luz(o, 7.4, 13, z + 2.7, 20, 850, (255, 240, 215), 'Luz da antessala', nome); luz(o, 12.7, 13, z + 2.7, 14, 600, (255, 240, 215), 'Luz da gerencia', nome)
-    camera(o, -9.0, -6.0, z + 2.9, 45, nome); camera(o, 9.0, 6.0, z + 2.9, -135, nome); camera(o, 10.35, 15.05, z + 2.7, -140, nome); camera(o, 4.4, 10.8, z + 2.7, 40, nome)
+    camera(o, -9.0, -6.0, z + 2.9, 45, nome); camera(o, 9.0, 6.0, z + 2.9, -135, nome); camera(o, 10.35, 15.05, z + 2.7, -140, nome); camera(o, 4.4, 15.15, z + 2.7, -40, nome)
 
 
 def fundos_museu(o, nome):

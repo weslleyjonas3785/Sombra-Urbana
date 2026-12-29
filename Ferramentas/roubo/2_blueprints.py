@@ -32,12 +32,12 @@ def malha(o, m, e=None, vis=True):
 
 def touca(o):
     # cabeca de balaclava: o corpo do SKM_Ladrao com tudo invisivel menos a cabeca
-    sm = E.load_asset('/Game/Pessoas/Modelos/SKM_Ladrao'); su = E.load_asset('/Game/Roubo/Modelos/M_invisivel'); o.set_skeletal_mesh_asset(sm)
+    sm = E.load_asset('/Game/Pessoas/Modelos/SKM_Touca') or E.load_asset('/Game/Pessoas/Modelos/SKM_Ladrao'); su = E.load_asset('/Game/Roubo/Modelos/M_invisivel'); o.set_skeletal_mesh_asset(sm)
     poe(o, override_materials=[x.material_interface if 'head' in str(x.material_slot_name).lower() else su for x in sm.materials], visible=False, bounds_scale=3.0); o.set_collision_profile_name('NoCollision')
 
 
 def modelos():
-    m = bps['jogador'].modelo; touca(m['Touca'])
+    m = bps['jogador'].modelo; touca(m['Touca']); poe(m['Touca'], visible=True, relative_scale3d=V(.005, .005, .005))
     lad = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'ladrao.json'))); malha(m['Costas'], '/Game/Roubo/Modelos/SM_mochila_p', lad['costas']); malha(m['ColeteM'], '/Game/Roubo/Modelos/SM_colete_corpo', lad['costas'], False); malha(m['Alicate'], lad['alicate']['malha'], lad['alicate'], False); malha(m['MalhaArma'], enc['pistola']['malha'], enc['pistola'], False)
     luz(m['Clarao'], (255, 190, 90), 40.0, 900.0); poe(m['Clarao'], relative_location=V(30, 0, 8)); poe(m['SomAcao'], auto_activate=False); poe(m['SomCidade'], auto_activate=False, volume_multiplier=1.0); poe(m['SomAdr'], auto_activate=False); malha(m['NaMao'], '/Game/Modelos/caixa/SM_caixa', None, False)
     malha(m['Algemas'], '/Game/Roubo/Modelos/SM_algemas_m', None, False)
@@ -57,7 +57,7 @@ def modelos():
     # farois e lanternas: o lugar de cada um vem de cidade/8_semaforos.py
     for n, x in (('Fa1', 'B'), ('Fa2', 'B'), ('La1', 'V'), ('La2', 'V')): malha(m[n], '/Engine/BasicShapes/Sphere', None, False); m[n].set_material(0, E.load_asset('/Game/Mapa/Sinais/M_Farol' + x)); poe(m[n], relative_scale3d=V(.05, .15, .09), cast_shadow=False, ld_max_draw_distance=12000.0)
     luz(m['Farol'], (255, 238, 210), 900.0, 2800.0); poe(m['Farol'], inner_cone_angle=12.0, outer_cone_angle=36.0, relative_rotation=R(0, -6, 0), max_draw_distance=8000.0, max_distance_fade_range=1500.0)
-    m = bps['coisa'].modelo; m['Malha'].set_collision_profile_name('BlockAll'); poe(m['Malha'], mobility=unreal.ComponentMobility.MOVABLE); poe(m['Som'], auto_activate=False); malha(m['Extra'], None, None, False); malha(m['Fagulha'], '/Game/Roubo/Modelos/SM_fagulha', None, False); poe(m['Fagulha'], relative_location=V(0, -150, 140), cast_shadow=False); luz(m['FagLuz'], (255, 180, 80), 30.0, 500.0); poe(m['FagLuz'], relative_location=V(0, -170, 140))
+    m = bps['coisa'].modelo; m['Malha'].set_collision_profile_name('BlockAll'); poe(m['Malha'], mobility=unreal.ComponentMobility.MOVABLE); poe(m['Som'], auto_activate=False); malha(m['Extra'], None, None, False); malha(m['Fagulha'], '/Game/Roubo/Modelos/SM_faisca_broca', None, False); malha(m['Ponta'], '/Game/Roubo/Modelos/SM_broca_ponta', None, False); poe(m['Fagulha'], relative_location=V(0, -150, 140), cast_shadow=False); luz(m['FagLuz'], (255, 180, 80), 4.0, 420.0); poe(m['FagLuz'], relative_location=V(0, -170, 140))
     m = bps['mundo'].modelo; F = '/Game/Roubo/Fx/M_'; SM = '/Game/Roubo/Modelos/SM_'
     for n, x in (('Riscos', 'Gota'), ('Respingo', 'Respingo')):      # chuva: mapa/ue_7_chuva.py
         malha(m[n], '/Game/Roubo/Fx/SM_LR_RainField', None, False); m[n].set_material(0, E.load_asset('/Game/Roubo/Fx/M_Chuva' + x)); poe(m[n], cast_shadow=False, bounds_scale=60.0, translucency_sort_priority=5)
@@ -89,7 +89,7 @@ def fase2():
     o = unreal.get_default_object(bps['jogador'].b.generated_class())
     for n in SO: bps[n].escreve()
     kit.B.compile_blueprint(bps['jogador'].b); o = corpo(bps['jogador'].b, 'Male_Adult_08', 'ABP_Unarmed_RB')      # corpo do jogador (viatura.bp, Jogad, usa o mesmo)
-    ca = [(i, x) for i, x in enumerate(o.mesh.get_skeletal_mesh_asset().materials) if 'body' not in str(x.material_slot_name).lower()]; poe(o, Cab=[i for i, _ in ca], CabMat=[x.material_interface for _, x in ca]); log('cabeca', [(i, str(x.material_slot_name)) for i, x in ca])
+    ca = [(i, x) for i, x in enumerate(o.mesh.get_skeletal_mesh_asset().materials) if 'body' not in str(x.material_slot_name).lower()]; poe(o, Cab=[i for i, _ in ca], CabMat=[x.material_interface for _, x in ca], CorpoI=next(i for i in range(len(o.mesh.get_skeletal_mesh_asset().materials)) if i not in [q for q, _ in ca]), Roupas=[E.load_asset('/Game/Pessoas/Materiais/MI_' + q) for q in ['roupa_%d%d%d' % (a_, b_, c_) for a_ in range(6) for b_ in range(6) for c_ in range(4)]]); log('cabeca', [(i, str(x.material_slot_name)) for i, x in ca])
     poe(o.character_movement, braking_deceleration_flying=500.0, max_fly_speed=210.0, max_acceleration=950.0, jump_z_velocity=400.0, air_control=.25, braking_deceleration_walking=850.0, ground_friction=5.0, rotation_rate=R(0, 0, 400))      # arranca, freia e vira sem tranco
     ARS = ('pistola', 'pistola', 'escopeta', 'fuzil', 'fuzil'); YAW = dict(pistola=(-90.0, (0, 0, 0)), escopeta=(0.0, (-17, 0, 15)), submetralhadora=(180.0, (4, 0, 9)), fuzil=(0.0, (-13, 0, 8)))      # igual a ARMAS de 1_encaixes.py
     ar = [enc[k] for k in ARS]; so = lambda *n: [E.load_asset('/Game/Roubo/Sons/' + x) for x in n]

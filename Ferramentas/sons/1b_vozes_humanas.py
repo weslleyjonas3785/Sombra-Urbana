@@ -23,7 +23,7 @@ ATUA = [('voz_liga', 'is calling the police, scared and out of breath, speaking 
         ('socorro', 'is screaming for help in panic, voice cracking.'), ('ouviu', 'heard a noise inside the house at night, frightened, tense, speaking with a trembling voice.'),
         ('medo', 'is terrified, breathless, almost crying, begging.'), ('policia_preso', 'is arresting a suspect, firm and out of breath after a chase.'), ('policia_xingado', 'was just insulted, angry and threatening, with sarcasm.'),
         ('policia_rua', 'is talking to a passerby, stern, suspicious and unfriendly.'), ('policia', 'is shouting an order, tense and aggressive.'),
-        ('jogador_render', 'is giving up, nervous and frustrated.'), ('jogador_negar', 'is defiant and angry.'), ('jogador', 'is shouting aggressively during a robbery.'),
+        ('jogador_render', 'is giving up, nervous and frustrated.'), ('jogador_negar', 'is defiant and angry.'), ('jogador_passa', 'is mugging someone on the street, loud whisper turning into a threatening growl, tense and in a hurry.'), ('jogador', 'is shouting aggressively during a robbery.'),
         ('voz_sai', 'is a shop clerk shouting at a customer to get out of a staff-only room, alarmed and angry.'), ('balcao', 'is a shop clerk shouting at a customer who is entering a forbidden door, alarmed and angry.'), ('caixa','is a bank teller greeting a customer, friendly and smiling.'), ('carro', 'is yelling furiously at a thief stealing the car.'),
         ('motorista', 'just slammed the brakes and is yelling and cursing out of the car window, furious.'),
         ('masc_', 'suddenly sees a man in a ski mask, startled and terrified, yelling.'), ('susp', 'is suspicious and uneasy, talking to a shady stranger in a low, wary voice.'),

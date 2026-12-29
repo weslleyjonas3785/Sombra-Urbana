@@ -25,9 +25,14 @@ def faz():
     for a in EA.get_all_level_actors():
         if a.get_class().get_name().startswith('BP_Carro') and a.get_editor_property('Origem') == 2: fila.append((16 + a.get_editor_property('Numero'), a, '', 0, -14))      # carros comprados: o carro inteiro, com rodas
     log('fila', len(fila)); n = 0
+    for k in range(56, 74): fila.append((k, None, k, -18 if k > 67 and k != 72 else -68, -14 if k > 67 and k != 72 else -4))      # roupas no corpo do jogador; 72 e 73 = recorte das pecas (corpo todo, pes)
     for k, carro, md, yaw, inc in fila:
         if so and k not in so: continue
         if carro: a = carro; c = a.get_actor_location() + V(0, 0, 70); tam = 560.0; g = R(0, inc, a.get_actor_rotation().yaw + 145)
+        elif isinstance(md, int):
+            a = EA.spawn_actor_from_class(unreal.SkeletalMeshActor, o - V(0, 0, 80), R(0, 0, 0)); x = a.skeletal_mesh_component; x.set_skeletal_mesh_asset(A_('/Game/Pessoas/Modelos/SKM_Male_Adult_08')); pe = k > 67 and k != 72; c = o - V(0, 0, 74) if pe else o; tam = 84.0 if pe else 158.0; nm = 'roupa_recorte' if k > 71 else 'roupa_%d%d%d' % ((k - 56) if k < 62 else 0, (k - 62) if 61 < k < 68 else 0, (k - 68) if pe else 0); g = R(0, inc, yaw)
+            for j, w in enumerate(x.get_skeletal_mesh_asset().materials): x.set_material(j, A_('/Game/Pessoas/Materiais/' + 'MI_' + nm) if 'body' in str(w.material_slot_name).lower() else A_('/Game/Roubo/Modelos/M_invisivel'))
+            x.set_update_animation_in_editor(True); x.override_animation_data(A_('/Game/Roubo/Anim/MM_Idle_RB'), False, False, 0.0, 0.0); yield .8
         else:
             x = A_(md) if md[0] == '/' else None
             if not x: log('FALTA', k, md); continue

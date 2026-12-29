@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Junta as fotos de 3q_fotos_loja.py em roubo/loja_fotos.png (4096 x 2048: 8 colunas de 512 x 288). Uso: python loja_tela.py <pasta Saved/fotos_loja>
+"""Junta as fotos de 3q_fotos_loja.py em roubo/loja_fotos.png (4096 x 4096: 8 colunas de 512 x 288). Uso: python loja_tela.py <pasta Saved/fotos_loja>
 Casa = numero do produto (jogador.bp, PNome); 45 casa, 46 divida do hospital, 47 multa, 50 carrinho do botao Comprar. Quem desenha a tela e hud.bp (LojaT, FotoL).
 As municoes, a divida, a multa, o carrinho e as pecas de metal sao desenho; o resto e foto do modelo do jogo."""
 import os, sys
@@ -19,6 +19,7 @@ def foto(n, cor=(1, 1, 1)):
     b = np.array(Image.open('%s/b_%d.png' % (F, n)).convert('RGB')).astype(float) / 255; v = normais('%s/n_%d.exr' % (F, n)); m = np.linalg.norm(v, axis=2)
     q, _ = label((np.abs(v - v[0, 0]).max(2) < .004) & (b.max(2) < .004)); a = (q != q[0, 0]).astype(float); v = v / np.maximum(m, 1e-3)[..., None]
     b = np.minimum(b, TETO.get(n, 1.0))
+    if n >= 56: r = np.array(Image.open('%s/b_%d.png' % (F, 73 if n > 67 else 72)).convert('RGB')).astype(float) / 255; q = 0 if n < 62 else 1 if n < 68 else 2; a = a * np.clip((r[..., q] - np.maximum(r[..., (q + 1) % 3], r[..., (q + 2) % 3]) - .5) * 4, 0, 1)      # so a peca
     luz = .55 + .35 * np.abs(v[..., 2]) + .55 * np.clip(v @ np.array([-.55, -.45, .70]), 0, 1); c = np.clip((b * np.array(cor) + .012) * luz[..., None] * 1.35 + .02, 0, 1) ** (1 / 2.2)
     im = Image.fromarray((np.dstack([c, a]) * 255).round().astype('uint8'), 'RGBA'); cx = im.getchannel('A').getbbox(); return im.crop(cx) if cx else None
 
@@ -78,8 +79,8 @@ def des(n):
     return im.crop(im.getchannel('A').getbbox())
 
 
-T = Image.new('RGBA', (8 * W, 2048), (0, 0, 0, 0)); falta = []
-for k in range(51):
+T = Image.new('RGBA', (8 * W, 4096), (0, 0, 0, 0)); falta = []
+for k in range(72):
     im = des(k)
     if im is None:
         de, cor = OUTRO.get(k, (k, (1, 1, 1)))
@@ -93,4 +94,4 @@ for k in range(51):
     c = Image.new('RGBA', (W, H), (0, 0, 0, 0)); p = ((W - im.width) // 2, (H - im.height) // 2); c.alpha_composite(im, p); a = c.getchannel('A')
     if k != 50: borda = a.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.2)); f0 = Image.new('RGBA', (W, H), (120, 124, 134, 0)); f0.putalpha(borda.point(lambda v: int(v * .42))); f0.alpha_composite(c); c = f0
     T.alpha_composite(c, (k % 8 * W, k // 8 * H))
-T.save(os.path.join(A, 'loja_fotos.png')); f = Image.new('RGBA', T.size, (30, 30, 32, 255)); f.alpha_composite(T); f.convert('RGB').resize((1600, 800)).save(os.path.join(F, 'previa.png')); print('fotos da loja; sem foto:', falta)
+T.save(os.path.join(A, 'loja_fotos.png')); f = Image.new('RGBA', T.size, (30, 30, 32, 255)); f.alpha_composite(T); f.convert('RGB').resize((1600, 1600)).save(os.path.join(F, 'previa.png')); print('fotos da loja; sem foto:', falta)

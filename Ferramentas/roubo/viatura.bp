@@ -40,6 +40,8 @@ var PrecoC int = 2500
 var Coruja bool
 var Ligado bool = true
 var MotorOn bool
+;; quadros ate mostrar o jogador ao volante: no primeiro o corpo ainda esta na pose em pe e atravessaria o teto
+var QuadroM int
 var VidaC float = 100
 var Queima float
 var Fumo BP_Fogo
@@ -272,7 +274,7 @@ fn ApagaAlerta ()
 (fn Vigia ()
   (S.Susp false)
   (bind crime (and (> (@BP_Ladrao.Crime G.Jog) ($agora)) (or (@BP_Ladrao.Vermelha G.Jog) (@BP_Ladrao.Modo G.Jog))))
-  (if (and (== (@BP_Ladrao.Procurado G.Jog) 0) (or crime (and (@BP_Ladrao.Modo G.Jog) (not (@BP_Ladrao.Dirigindo G.Jog)))))
+  (if (and (== (@BP_Ladrao.Procurado G.Jog) 0) (or crime (and (or (@BP_Ladrao.Modo G.Jog) (and (@BP_Ladrao.RoupaVista G.Jog) (< ($dist self G.Jog) 2000.0))) (not (@BP_Ladrao.Dirigindo G.Jog)))))
     (if (and (and (< (@BP_Ladrao.NoBanco G.Jog) ($agora)) (not (or (@BP_Ladrao.Escondido G.Jog) (@BP_Ladrao.Oculto G.Jog)))) (< ($dist self G.Jog) (select (@BP_Ladrao.Vermelha G.Jog) 5000.0 3000.0)))
       (bind (h3 tapado) (Collision|LineTraceByChannel (+ ($loc) ($vec 0.0 0.0 150.0)) (+ ($loc G.Jog) ($vec 0.0 0.0 50.0)) :ActorsToIgnore (Utilities|Array|MakeArray G.Jog)))
       (S.Susp (not tapado))))
@@ -281,7 +283,7 @@ fn ApagaAlerta ()
     (if (not G.Alerta)
       (S.Alerta true) (S.ModoT 0.0)
       (Audio|Components|Audio|Play G.Sirene)
-      (@BP_Ladrao!Avisa G.Jog "Uma viatura viu você em atitude suspeita: saia da vista dela"))
+      (@BP_Ladrao!Avisa G.Jog (select (@BP_Ladrao.Modo G.Jog) "Uma viatura viu você em atitude suspeita: saia da vista dela" "Uma viatura reconheceu a sua roupa: saia da vista dela")))
     (if (or crime (> G.SuspT (select (@BP_Ladrao.Vermelha G.Jog) 2.5 5.0))) (@BP_Ladrao!ChamaPolicia G.Jog ($loc G.Jog)))
     (elif (and G.Alerta (> ($agora) G.SuspAte)) (!ApagaAlerta)))
   (if (and G.Alerta (== G.Modo 0)) (S.VelAlvo ($min G.VelAlvo 380.0))))
@@ -612,7 +614,6 @@ fn ApagaAlerta ()
   (!Desembarca))
 
 (fn Desembarca ()
-  (Audio|PlaySoundatLocation {som:porta_carro_abre} (Transformation|GetActorLocation))
   (Rendering|SetVisibility G.Motorista false)
   (Rendering|SetVisibility G.Carona false)
   (for k (range G.Ocupantes) (!Sai k)))
@@ -630,7 +631,8 @@ fn ApagaAlerta ()
   (bind o (Utilities|Casting|CastToBP_Policial (Game|SpawnActorfromClass {cls:/Game/Roubo/BP_Policial} (Math|Transform|MakeTransform onde (Transformation|GetActorRotation)) "AlwaysSpawn"))
     (:then
       (@BP_Policial=Carro self o) (@BP_Policial!Tipo o G.TipoP)
-      (Components|SkeletalMesh|SetSkeletalMeshAsset (Class|Character|GetMesh o) ($get G.Farda3 G.TipoP)))))
+      (Components|SkeletalMesh|SetSkeletalMeshAsset (Class|Character|GetMesh o) ($get G.Farda3 G.TipoP))
+      (@BP_Policial!Desce o k))))
 
 (fn VoltaAoTransito ()
   (S.Modo 0) (S.Parado 0.0)
@@ -647,14 +649,18 @@ fn ApagaAlerta ()
   ;; sentado ao volante: sem isto ele fica em pe, com a cabeca fora do teto
   ($play G.Motorista {obj:/Game/Pessoas/Animacoes/A_m_volante} false)
   (if (> G.EscJ 0.1) (Transformation|SetRelativeLocation G.Motorista G.PosJ) (Transformation|SetRelativeScale3D G.Motorista ($vec G.EscJ G.EscJ G.EscJ)))
-  ($vis G.Motorista true) ($vis G.Carona false)
+  (Class|SkinnedMeshComponent|SetVisibilityBasedAnimTickOption "AlwaysTickPoseAndRefreshBones" G.Motorista)
+  (S.QuadroM 4) ($vis G.Motorista false) ($vis G.Carona false)
   (S.MotorOn false))
 
 (fn Larga ()
   (if (!= G.Modo 5) (S.Modo 4))
   (S.Vel 0.0) (S.Queima 0.0) (S.Volante 0.0) (S.Dobrado 0.0)
   (!GiraRodas 0.0)
+  (S.QuadroM 0) (Class|SkinnedMeshComponent|SetVisibilityBasedAnimTickOption "OnlyTickPoseWhenRendered" G.Motorista)
   ($vis G.Motorista false)
+  ;; o proximo motorista usa a roupa dele, nao a do jogador
+  (for k (range 6) (Rendering|Material|SetMaterial G.Motorista k) (for l (range 4) (Components|SkinnedMesh|ShowMaterialSection G.Motorista k 999 true l)))
   ($parasom G.Motor))
 
 (fn Vale () (return ($i (* ($f G.PrecoC) (* 0.01 ($max 5.0 G.VidaC))))))
@@ -694,6 +700,9 @@ fn ApagaAlerta ()
     (@BP_Ladrao!FerirPor G.Jog ($min 100.0 (* (* (- v 900.0) (- v 900.0)) 0.00005)) 7)))
 
 (fn Dirige (dt)
+  (if (and (> G.QuadroM 0) (== G.Modo 3))
+    (S.QuadroM (- G.QuadroM 1))
+    (if (== G.QuadroM 0) ($vis G.Motorista true) ($vis G.Touca (@BP_Ladrao.Modo G.Jog))))
   (bind on (and (and G.Ligado (not G.Solto)) (and (== (@BP_Ladrao.Tela G.Jog) 1) (and (not (@BP_Ladrao.Rendido G.Jog)) (> G.VidaC 0.0)))))
   (if (and G.Ligado (not G.MotorOn)) (S.MotorOn true) ($ligasom G.Motor))
   (S.Gas (select (and on (@BP_Ladrao.sFrente G.Jog)) 1.0 (select (and on (@BP_Ladrao.sTras G.Jog)) -1.0 0.0)))

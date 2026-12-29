@@ -79,6 +79,8 @@ grava('buzina', bordas(np.tanh(sum(np.sin(2 * np.pi * h * np.arange(int(.5 * SR)
 # ---------------------------------------------------------------- roubo
 grava('digitando', bordas(soma(2.3, (0, le('1730', 0, 2.2), 1), *[(.15 + i * .24, bordas((np.sin(2 * np.pi * a * np.arange(int(.09 * SR)) / SR) + np.sin(2 * np.pi * b * np.arange(int(.09 * SR)) / SR)) * .05, .005, .02), 1) for i, (a, b) in enumerate([(697, 1209), (941, 1336), (697, 1209), (770, 1336), (852, 1477), (697, 1336)])])), .7)
 grava('gazua_loop', laco(np.concatenate([le('0191', .9, 2.9), le('0378', 3, 5)]), .2), rms=.09)
+x = filtro(tom(le('0184', 1.5, 9.5), .62), 'lowpass', 3800); _n = len(x); _t = np.arange(_n) / SR; _r = filtro(rng.standard_normal(_n), 'bandpass', (1700, 5200)) * (.55 + .45 * np.sin(2 * np.pi * 13 * _t) ** 2) * (.7 + .3 * np.sin(2 * np.pi * .7 * _t))      # broca gigante: motor grave e metal raspando
+grava('broca_loop', laco(norm(x) + norm(_r) * .33 + .22 * np.sin(2 * np.pi * 55 * _t) * (1 + .3 * np.sin(2 * np.pi * 27 * _t)), .6), rms=.17)
 grava('furadeira_loop', laco(le('0184', 1.5, 8), .5), rms=.14); grava('corta', soma(.7, (0, ataque(tr, .85, .3), 1), (.12, metal, .8), (.2, ataque(le('0359'), 1, .4), .7)))
 grava('porta_abre', ataque(le('0224'), 0, 1.5, .1), .7); grava('porta_fecha', ataque(le('0224'), 2.2, .9, .3), .8); grava('destrancou', ataque(ch, .9, .8, .2), .8)
 grava('cofre_abre', soma(2.4, (0, tom(clique[4], .6), 1), (.4, bordas(norm(le('0616', 3.6, 5.3)), .05, .4), .6)))

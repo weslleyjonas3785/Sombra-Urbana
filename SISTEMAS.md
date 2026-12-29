@@ -60,13 +60,26 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Bancada, armário e baú: escolher local, guardar, recolher | `jogador.bp`: `Posiciona`, `Fantasma`, `CriaMovel`, `AbreMovel`, `PassaP`, `VoltaP`, `RecolheMovel`; modelos em `roubo/0_modelos.py` | `BP_Ladrao` | `casa8` |
 | Fabricar gazua e broca gigante | `jogador.bp`: `FazCompra` (18), `TenhoT`, `GastaT` | `BP_Ladrao` | `casa8` |
 | Tela das lojas (lista, foto grande, Comprar, caixa das munições) | `hud.bp`: `LojaT`; linhas e textos: `jogador.bp`: `MontaLoja`, `LinhaL`, `LinhaP`, `PCur`, `PDesA`, `PDesB`; fotos: `roubo/3q_fotos_loja.py -Editor -Video`, `roubo/loja_tela.py`, `3h_roda.py` | `BP_MapaHUD`, `Roubo/Fx/T_LojaFotos` | `menu14` |
+| Policiais abrem a porta e saem da viatura (os da direita usam a animação espelhada) | `policial.bp`: `Desce`, `PassoSai`, `FimSai`; `viatura.bp`: `Desembarca`, `Sai` | `BP_Policial`, `BP_Carro` | `sai15` |
+| Cerco da polícia | Motorista e quem senta atrás dele ficam atrás da viatura apontando (`policial.bp`: `Cobre`, `PoeAbrigo`, `Abriga`); os outros avançam. Teste `prende15` |
+| Prisão | Rendido: todos apontam menos quem algema (`Cerca`). Algemado: quem algemou conduz, abre a porta de trás, espera sentar e fecha (`Conduz`, `Gesto`; `jogador.bp`: `AbreP`); os outros se afastam (`Afasta`); o preso entra (`ComecaPreso`, `EntraPreso`, animação `A_m_entra_algemado`, feita com POSES=preso_carro em `personagens/ue_4_acoes.py`) |
+| Porta do cofre | Espelhada, abre 90° para a direita e para a 12 cm da parede: `roubo/3m_cofre.py` e `roubo/3q_cofre_porta.py`. Teste `cofre15` |
+| Capuz | `SKM_Touca`, só a cabeça: `personagens/6b_touca.py`. Teste `mascara15` |
+| Assento dos carros | Altura do estofado em `BANCO` de `cidade/5_bancos.py`; o motorista só aparece já sentado (`viatura.bp`: `QuadroM`) |
+| Broca gigante | Só a ponta gira: `modelos/9_broca.py` separa, `roubo/0b_broca.py` importa, `coisa.bp` (`Fura`, `Mexe`) anima; som `broca_loop`. Teste `broca15` |
+| Portas das viaturas | `modelos/5_portas.py` (LINHA pol_*), sem porta-malas; depois `ue_5_portas.py` e `cidade/6_portas.py` |
+| Letreiro PROCURADO piscando no alto da tela | `hud.bp`: `Letreiro`, `Faixa`; desenho: `roubo/procurado.py`, `3h_roda.py` | `BP_MapaHUD`, `Roubo/Fx/T_Procurado` | `roupa15` |
+| Assaltar civil com E (sem precisar de arma): por trás ele não liga, de frente liga e descreve a roupa | `jogador.bp`: `Procura`, `Assalta`, `PassoAssalto`; `pessoa.bp`: `DaParaAssaltar`, `Rouba`; fala `voz_jogador_passa` | `BP_Ladrao`, `BP_Pedestre` | `assalta15` |
+| Polícia conhece a roupa (`RoupaVista`) até trocar a camisa e a calça na loja 8 (sapato não conta); preso ou no hospital zera | `pessoa.bp`: `Reparou`, `Reconhece`; `viatura.bp`: `Vigia`; `jogador.bp`: `TrocaRoupa` (`TrocouCam`, `TrocouCal`), `PoeTouca` | `BP_Ladrao`, `BP_Pedestre`, `BP_Carro` | `roupa15` |
+| Roupas do jogador em peças: camisas (produtos 56 a 61), calças (62 a 67), sapatos (68 a 71); `RoupaK` = camisa × 24 + calça × 4 + sapato | texturas: `personagens/20_roupas.py`, `ue_20_roupas.py -Editor`; material `M_Roupa`; lista `Roupas` em `roubo/2_blueprints.py`; abas da loja: `hud.bp` `Abas8`, `jogador.bp` `Prat`, `PoeAba8` | `Pessoas/Materiais/MI_roupa_*` | `roupa15`, `carro15` |
+| Pacotes de munição: 60 balas (pistola, fuzil), 30 cartuchos | `jogador.bp`: `Pacote` | `BP_Ladrao` | `menu14` |
 | Música de adrenalina do modo roubo | `jogador.bp`: `Musica`, `SomAdr`; arquivo: `sons/2c_musica.py`, `3_importar.py`, `4_volumes.py` | `BP_Ladrao`, `Sons/musica_adrenalina_loop` | `musica14` |
 | Porta proibida de cara limpa: atendente manda sair; no banco o segurança manda voltar, aponta a arma e manda ajoelhar | `jogador.bp`: `Barra2`, `Proibe`, `Proibido` (tempos); `pessoa.bp`: `Manda`, `ViraPolicial`; `policial.bp`: `Ordena`; porta do banco: `roubo/3d_banco.py` | `BP_Ladrao`, `BP_Pedestre`, `BP_Policial` | `portas14`, `portas14b` |
 | Balconista barra a porta de dentro e liga para a polícia | `jogador.bp`: `Barrado`; `pessoa.bp`: `Barra` | `BP_Ladrao`, `BP_Pedestre` | `balcao7` |
 | Olho em cima de quem vê o modo roubo (branco → vermelho = celular) | `pessoa.bp`: `Avista` (tempo e distância); desenho em `hud.bp`: `OlhoDe`; ícone `roubo/icone_olho.png` | `BP_Pedestre`, `BP_MapaHUD` | `olho9` |
 | Quantas viaturas e policiais vêm conforme a arma, frase ao 190, só uma pessoa liga | `jogador.bp`: `ChamaCom`, `MandaViatura`, `Perseguicao` (`Calibre`, `Frota`); `pessoa.bp`: `Ouve`, `Conta190` | `BP_Ladrao`, `BP_Pedestre` | `calibre9` |
 | Vaga de cada viatura no local (não entram uma na outra) | `viatura.bp`: `AchaVaga`, `Ocupa`, `Atender` | `BP_Carro` | `vaga9` |
-| Rendição: policiais abaixam a arma e abrem caminho, preso anda até a viatura | `policial.bp`: `Baixa`, `AbreCaminho`, `Porta`; `jogador.bp`: `EscolhePol`, `Prisao` | `BP_Policial`, `BP_Ladrao` | `vaga9`, `policia` |
+| Rendição: policiais abaixam a arma e abrem caminho, preso anda até a viatura | `policial.bp`: `Baixa`, `Afasta`, `Porta`; `jogador.bp`: `EscolhePol`, `Prisao` | `BP_Policial`, `BP_Ladrao` | `vaga9`, `policia` |
 | Pulo no Espaço (agachado usa a animação do usuário) | `jogador.bp`: `Pula`; `personagens/fab_do_usuario/pular.fbx`, `ue_17_monta6.py` (`pulo`, `PARTE=p`); altura: `jump_z_velocity` em `roubo/2_blueprints.py` | `Roubo/Anim/V6/A6_pula`, `A6_pousa` | `pulo10` |
 | Porta de aço das lojas à noite (não abre pela rua) | `mundo.bp`: `Confere`; `coisa.bp`: `PorFora`; `jogador.bp`: `Procura` (`LojaF`) | `BP_Mundo`, `BP_Coisa` | `noite10` |
 | Nuvens que fecham o céu antes da chuva | `mundo.bp`: `Clima` (`Nublado`); `mapa/ue_8_ceu.py` | `BP_Mundo`, `M_Nuvens`, `MPC_Mundo` | `nuvem10` |
@@ -99,7 +112,7 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Porta, alarme, cofre, caixa, lixeira, broca | `coisa.bp` (o número em `Tipo` diz o que é) | `BP_Coisa` | `loja`, `banco` |
 | Caixa eletrônico e cofre: ferramenta e tempo da barra (maçarico, furadeira, gazua, chave). Registradora: sem ferramenta, 5 s | `jogador.bp`: `UsaCoisa` (3, 18, 19), `Arromba`; recolher o dinheiro: `Coleta`, `GuardaMaco`; o que tem dentro em `coisa.bp`: `Enche` | `BP_Coisa`, `BP_Ladrao` | `dinheiro` |
 | Chave de cofre, vendedor que liga se parar de apontar | `jogador.bp`: `Arromba`; sorteio em `coisa.bp`: `Enche`; vendedor em `pessoa.bp`: `Age` (2) | `BP_Ladrao`, `BP_Coisa`, `BP_Pedestre` | `rob` |
-| Lista do que tem dentro, Shift + clique | `jogador.bp`: `Clica` (4), `PegaDoBolso`, `PegaTudo` | `BP_Ladrao` | `seguranca` |
+| Revista (bolso da vítima, cofre, armário): quadrados com a foto de cada coisa, Shift + clique | `hud.bp`: `Loja`, `Achado`; `jogador.bp`: `Clica` (4), `PegaDoBolso`, `PegaTudo` | `BP_Ladrao` | `seguranca` |
 | Câmera de segurança: alcance, tempo, alarme, tiro | `jogador.bp`: `Cameras`, `OlhaCam`; `coisa.bp`: `Gira`, `Quebra`; círculo em `hud.bp`: `Olho`; lugares em `roubo/3_becos.py`: `camera(` | `BP_Ladrao`, `BP_Coisa`, `BP_MapaHUD` | `seguranca` |
 | Quem está de mãos ao alto se encolhe ao ouvir tiro | `pessoa.bp`: `Age` (2) | `BP_Pedestre` | `seguranca` |
 | Símbolos do mapa (desmanche, condomínio) | desenho em `roubo/icones.py`; uso em `hud.bp`: `Lugares` | `BP_MapaHUD` | `menu` |

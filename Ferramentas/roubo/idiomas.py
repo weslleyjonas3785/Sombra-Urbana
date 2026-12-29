@@ -3,6 +3,68 @@
 Frase nova no jogo: acrescente aqui e rode 2_blueprints.py com $env:SO='hud'. Espacos nas pontas contam (use _ no lugar deles).
 As falas gravadas ficam em sons/1_vozes.py."""
 T = '''
+Você despistou a polícia, mas ela conhece a sua roupa: troque a camisa e a calça na loja|You lost the police, but they know your outfit: change shirt and pants at the store|Despistaste a la policía, pero conoce tu ropa: cambia camisa y pantalón en la tienda
+A polícia conhece a sua roupa: troque a camisa e a calça|The police know your outfit: change your shirt and pants|La policía conoce tu ropa: cambia la camisa y el pantalón
+A polícia ainda reconhece você: troque a calça|The police still recognize you: change your pants|La policía aún te reconoce: cambia el pantalón
+A polícia ainda reconhece você: troque a camisa|The police still recognize you: change your shirt|La policía aún te reconoce: cambia la camisa
+Falta trocar a calça: a polícia ainda reconhece você|Change your pants too: the police still recognize you|Falta cambiar el pantalón: la policía aún te reconoce
+Falta trocar a camisa: a polícia ainda reconhece você|Change your shirt too: the police still recognize you|Falta cambiar la camisa: la policía aún te reconoce
+Troque a camisa e a calça para a polícia não reconhecer você|Change shirt and pants so the police won't recognize you|Cambia camisa y pantalón para que la policía no te reconozca
+Camisas|Shirts|Camisas
+Calças|Pants|Pantalones
+Sapatos|Shoes|Zapatos
+Mochilas|Backpacks|Mochilas
+PEGAR TUDO   (E)|TAKE ALL   (E)|TOMAR TODO   (E)
+Camisa azul|Blue shirt|Camisa azul
+Camisa branca|White shirt|Camisa blanca
+Camisa xadrez|Plaid shirt|Camisa a cuadros
+Camisa preta|Black shirt|Camisa negra
+Camisa verde-militar|Army green shirt|Camisa verde militar
+Camisa listrada|Striped shirt|Camisa a rayas
+Jeans escuro|Dark jeans|Vaquero oscuro
+Calça bege|Beige pants|Pantalón beige
+Jeans azul|Blue jeans|Vaquero azul
+Calça preta|Black pants|Pantalón negro
+Calça marrom|Brown pants|Pantalón marrón
+Calça social cinza|Gray dress pants|Pantalón de vestir gris
+Sapato preto|Black shoes|Zapatos negros
+Sapato marrom|Brown shoes|Zapatos marrones
+Sapato branco|White shoes|Zapatos blancos
+Sapato vinho|Burgundy shoes|Zapatos burdeos
+Azul-clara, de botão.|Light blue, button-up.|Azul claro, con botones.
+Branca, de botão.|White, button-up.|Blanca, con botones.
+Xadrez vermelha.|Red plaid.|A cuadros rojos.
+Toda preta.|All black.|Toda negra.
+Verde-militar.|Army green.|Verde militar.
+Branca com listras azuis.|White with blue stripes.|Blanca con rayas azules.
+Jeans azul-escuro.|Dark blue jeans.|Vaquero azul oscuro.
+De sarja, clara.|Light twill.|De sarga, claro.
+Jeans azul clássico.|Classic blue jeans.|Vaquero azul clásico.
+De sarja, marrom.|Brown twill.|De sarga, marrón.
+Cinza, de corte social.|Gray, formal cut.|Gris, de corte formal.
+De couro preto.|Black leather.|De cuero negro.
+De couro marrom.|Brown leather.|De cuero marrón.
+De couro branco.|White leather.|De cuero blanco.
+De couro vinho.|Burgundy leather.|De cuero burdeos.
+Combina com tudo.|Goes with everything.|Combina con todo.
+Leve e confortável.|Light and comfortable.|Ligero y cómodo.
+Bom com calça clara.|Good with light pants.|Bueno con pantalón claro.
+Leve, bom para o calor.|Light, good for the heat.|Ligero, bueno para el calor.
+Pacote com 60 balas|Pack of 60 rounds|Paquete de 60 balas
+Pacote com 30 cartuchos|Pack of 30 shells|Paquete de 30 cartuchos
+E   Assaltar|E   Mug|E   Asaltar
+vestindo|wearing|puesta
+Roupa nova! A polícia não reconhece mais você|New outfit! The police no longer recognize you|¡Ropa nueva! La policía ya no te reconoce
+Roupa nova! A antiga ficou na loja|New outfit! The old one stayed at the store|¡Ropa nueva! La vieja quedó en la tienda
+A POLÍCIA FOI CHAMADA e sabe como você está vestido!|THE POLICE WERE CALLED and know what you are wearing!|¡LLAMARON A LA POLICÍA y sabe cómo vas vestido!
+Um policial está olhando a sua roupa: saia da vista dele|An officer is staring at your outfit: get out of sight|Un policía está mirando tu ropa: sal de su vista
+Uma viatura reconheceu a sua roupa: saia da vista dela|A patrol car recognized your outfit: get out of sight|Una patrulla reconoció tu ropa: sal de su vista
+Discreta, para o dia a dia.|Discreet, for every day.|Discreta, para el día a día.
+Leve, boa para o calor.|Light, good for the heat.|Ligera, buena para el calor.
+Chama um pouco a atenção.|Draws a bit of attention.|Llama un poco la atención.
+Some bem no escuro.|Blends into the dark.|Se pierde en la oscuridad.
+Resistente, de trabalho.|Tough work clothes.|Resistente, de trabajo.
+Para parecer gente séria.|To look respectable.|Para parecer gente seria.
 Munição para pistola|Pistol ammo|Munición de pistola
 Cartucho de escopeta|Shotgun shells|Cartuchos de escopeta
 Munição para fuzil|Rifle ammo|Munición de fusil

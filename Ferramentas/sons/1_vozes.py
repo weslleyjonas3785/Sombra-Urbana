@@ -51,6 +51,7 @@ fala('voz_sai_{v}', 'm1 f1', .85, 'Ei! Sai daí agora, senão eu vou chamar a po
 fala('voz_policia_volta_{v}', POL, 1.0, 'Ei, você! Área restrita! Volta agora!', 'Hey, you! Restricted area! Go back now!', '¡Eh, tú! ¡Zona restringida! ¡Regresa ahora!')
 fala('voz_jogador_xingar', 'j', 1.1, 'Vai se foder!', 'Go fuck yourself!', '¡Vete a la mierda!')
 fala('voz_jogador_chao', 'j', 1.2, 'Todo mundo no chão! Agora! Ninguém se mexe!', 'Everybody on the ground! Now! Nobody move!', '¡Todos al suelo! ¡Ahora! ¡Que nadie se mueva!')
+fala('voz_jogador_passa', 'j', 1.1, 'Isso é um assalto! Passa tudo!', 'This is a robbery! Hand it all over!', '¡Esto es un asalto! ¡Dame todo!')      # assaltar um civil (jogador.bp, Assalta)
 fala('voz_jogador_assalto', 'j', 1.1, 'Mãos pra cima! Passa tudo!', 'Hands up! Give me everything!', '¡Manos arriba! ¡Dame todo!')
 for i, (e, *t) in enumerate((
         (.7, 'Você viu o jogo ontem? Que virada, hein!', 'Did you see the game last night? What a comeback!', '¿Viste el partido ayer? ¡Qué remontada!'),

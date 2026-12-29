@@ -48,4 +48,9 @@ var CarroGiro Rotator
 var CarroVida float
 var CarroLig bool
 var CarroCor MaterialInterface
+;; roupa vestida e se a policia sabe como ela e
+var RoupaNum int
+var RoupaVista bool
+var TrocouCam bool
+var TrocouCal bool
 ---

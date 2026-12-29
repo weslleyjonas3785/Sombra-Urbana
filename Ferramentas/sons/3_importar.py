@@ -5,7 +5,7 @@ import glob, os, unreal
 A = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); P = '/Game/Roubo/Sons'
 E = unreal.EditorAssetLibrary; AT = unreal.AssetToolsHelpers.get_asset_tools()
 ALCANCE = {'tiro_': (6, 260), 'sirene': (12, 230), 'alarme_loop': (8, 120), 'motor_loop': (5, 60), 'carro_': (6, 60), 'explosao': (15, 400), 'fogo_loop': (3, 40), 'batida': (4, 80), 'vidro': (2, 40), 'atropela': (3, 40), 'campainha': (6, 45), 'mordida': (2, 12), 'gole': (2, 12), 'bandagem': (2, 12), 'splash': (3, 40), 'bracada': (2, 20), 'amb_pessoas': (6, 30), 'freada': (4, 60), 'buzina': (5, 80), 'porta_': (2, 28), 'voz_papo': (6, 28), 'voz_': (9, 60), 'digitando': (2, 22), 'chamando': (2, 18), 'atende': (2, 18), 'macarico': (3, 35), 'notas': (2, 12),
-           'recarga': (3, 30), 'pneu_fura': (5, 90), 'impacto': (2, 40), 'gazua': (2, 15), 'furadeira': (3, 45), 'corta': (2, 20), 'cofre': (2, 20), 'algema': (2, 18), 'amb_restaurante': (5, 16), 'amb_loja': (5, 15), 'passo': (2, 20), 'lixeira': (2, 18)}
+           'recarga': (3, 30), 'pneu_fura': (5, 90), 'impacto': (2, 40), 'gazua': (2, 15), 'furadeira': (3, 45), 'broca': (5, 70), 'corta': (2, 20), 'cofre': (2, 20), 'algema': (2, 18), 'amb_restaurante': (5, 16), 'amb_loja': (5, 15), 'passo': (2, 20), 'lixeira': (2, 18)}
 FORA = ('voz_jogador',)
 ts = []
 # vozes: wav/pt vai para Sons (o principal), wav/en e wav/es para Sons/en e Sons/es; efeitos: wav/*.wav

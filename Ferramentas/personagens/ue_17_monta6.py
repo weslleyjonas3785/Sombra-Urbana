@@ -128,11 +128,35 @@ def recalcula(nomes):      # obriga a Unreal a refazer os triangulos da tabela a
     for n in nomes: p = pasta + 'Roubo/Anim/' + n + '.uasset'; b = bytearray(open(p, 'rb').read()); i = b.find(marca); assert i > 0; b[i + 16:i + 20] = struct.pack('<i', 47); open(p, 'wb').write(b)
 
 
-def agachado():      # andar: captura do usuario; parado: o momento dela com os dois pes no chao, respirando
-    n = 'U_andar_agachado'; F = fonte(n); alt = lambda f: (lambda c: max(c['Bip01-L-Foot'][0][2], c['Bip01-R-Foot'][0][2]))(corpo_de(F.quadro(f))); grava('A6_agacha_anda', [F.quadro(f) for f in range(F.n + 1)]); f0 = min(range(F.n), key=alt); p = F.quadro(f0); fr = []
-    c = [corpo_de(F.quadro(f)) for f in range(0, F.n + 1, max(1, F.n // 6))]; log('agachado', n, VEL.get(n), 'parado no quadro', f0, 'quadril', [round(x['Bip01-Pelvis'][0][2]) for x in c], 'cabeca y,z', [(round(x['Bip01-Head'][0][1]), round(x['Bip01-Head'][0][2])) for x in c], 'pes z', [(round(x['Bip01-L-Foot'][0][2]), round(x['Bip01-R-Foot'][0][2])) for x in c])
-    for i in range(91): g = math.radians(1.3 * math.sin(2 * math.pi * i / 90)) / 2; q = dict(p); t, r = q['Bip01-Spine2']; q['Bip01-Spine2'] = (t, mul(r, (0, 0, math.sin(g), math.cos(g)))); fr.append(q)
-    grava('A6_agacha', fr)
+def agachado():      # do usuario: andar_baixo.fbx (Crouched Walking) e parado_baixo.fbx (Crouching Idle)
+    for sai, n in (('A6_agacha_anda', 'U_andar_baixo'), ('A6_agacha', 'U_parado_baixo')):
+        F = fonte(n); fr = [F.quadro(f) for f in range(F.n + 1)]; c = [corpo_de(fr[f]) for f in range(0, F.n + 1, max(1, F.n // 6))]; log(sai, n, VEL.get(n), 'quadril', [round(x['Bip01-Pelvis'][0][2]) for x in c], 'cabeca y,z', [(round(x['Bip01-Head'][0][1]), round(x['Bip01-Head'][0][2])) for x in c], 'pes z', [(round(x['Bip01-L-Foot'][0][2]), round(x['Bip01-R-Foot'][0][2])) for x in c]); grava(sai, fr, fps=round(F.n / F.seg))
+
+
+# faz uma coisa com os bracos e anda com as pernas: (sai, de onde vem o tronco, passos inteiros ou meio, onde comeca o passo)
+ANDANDO = [('M_come', '/Game/Pessoas/Animacoes/A_m_comer_mao', None, 0), ('M_bandagem', '/Game/Pessoas/Animacoes/A_m_bandagem_mao', None, 0), ('M_pistola', '/Game/Roubo/Anim/MM_Pistol_Reload_RB', 0, 0), ('M_fuzil', 'U_recarrega', 0, 0), ('M_abre', 'U_escopeta_abre', 0, 0), ('M_cartucho', 'U_escopeta_cartucho', .5, 0), ('M_bomba', 'U_escopeta_bomba', 0, 0), ('M_cartucho2', 'U_escopeta_cartucho', .5, .5)]
+
+
+def andando(vel=130.0):
+    W = fonte('U_andar'); N, _ = W.fase(); ciclo = W.seg / N; k = vel / VEL['U_andar'][0]; cima = sub('Bip01-Spine1'); s1 = 'Bip01-Spine1'; R = {}
+    for sai, de, voltas, ini in ANDANDO:
+        S = fonte(de); v = S.seg * k / ciclo; v = max(1, round(v)) if voltas is None else voltas or v; fr = []
+        for f in range(S.n + 1):
+            w = W.pose((ini + v * f / S.n) * ciclo, True); x = S.quadro(f); cw, cx = corpo_de(w), corpo_de(x); y = {b: (x[b] if b in cima else w[b]) for b in OSSOS}; y[s1] = (w[s1][0], mul(inv(cw[PAI[s1]][1]), cx[s1][1])); fr.append(y)
+        grava(sai, fr, fps=round(S.n / S.seg)); R[sai] = round(S.seg, 3); log(sai, 'dura', R[sai], 'passos', round(v, 2), 'cm/s', round(v * ciclo / S.seg * VEL['U_andar'][0]))
+    json.dump(R, open(_a + '/andando.json', 'w'), indent=1)
+
+
+def pega_chao():      # do usuario: Picking Up Object. Fica so a parte util, de 0.25 s ate se levantar
+    F = fonte('U_pegar_objeto'); mao = lambda q: min(corpo_de(F.pose(q))['Bip01-%s-Hand' % l][0][2] for l in 'LR'); t0 = min((k / 30 for k in range(int(F.seg * 30))), key=mao); log('pegar do chao', round(F.seg, 2), 'mao mais baixa em', round(t0, 2), 'altura', round(mao(t0)))
+    a, b = max(0, t0 - .95), min(F.seg, t0 + .85); D = 1.35; n = round(D * 30); fr = [F.pose(a + (b - a) * i / n) for i in range(n + 1)]; idle = fonte('A_MM_Idle_RB').quadro(0)
+    for i in range(5): fr[i] = mistura(idle, fr[i], suav(i / 5)); fr[n - i] = mistura(idle, fr[n - i], suav(i / 5))
+    grava('A6_pega', no_chao('A6_pega', fr)); log('pega em', round((t0 - a) / (b - a) * D, 2))
+    F = fonte('U_caido'); fr = [F.quadro(f) for f in range(F.n + 1)]; grava('A6_caido', no_chao('A6_caido', fr), fps=round(F.n / F.seg)); feminina('A6_caido')
+
+
+def parte_15():
+    mede15(); an = fonte('U_andar').fase(); grava('Q_anda', passo('U_andar', an)); grava('Q_corre', passo('U_correr', an)); agachado(); pega_chao(); andando()
 
 
 def parte_a():
@@ -228,6 +252,12 @@ def mede_pulo():      # pulo que o usuario mandou (fab_do_usuario/pular.fbx): al
     for f in range(0, F.n + 1, 2): c = corpo_de(F.quadro(f)); log('  %.2f' % (f * F.seg / F.n), 'quadril', [round(v) for v in c['Bip01-Pelvis'][0]], 'pes', [round(c['Bip01-%s-%s' % (l, o)][0][2]) for l in 'LR' for o in ('Foot', 'Toe0')], 'cabeca', round(c['Bip01-Head'][0][2]))
 
 
+def mede15():      # animacoes de 29/12: andar, correr, agachado parado e andando, pegar do chao, caido
+    for n in ('U_andar', 'U_correr', 'U_andar_baixo', 'U_parado_baixo', 'U_pegar_objeto', 'U_caido'):
+        F = fonte(n); log(n, round(F.seg, 2), F.n, VEL.get(n)); passo_ = max(.1, F.seg / 14)
+        for k in range(15): c = corpo_de(F.pose(k * passo_)); log('  %.2f' % (k * passo_), 'quadril', [round(v) for v in c['Bip01-Pelvis'][0]], 'cabeca', [round(v) for v in c['Bip01-Head'][0]], 'pes', [[round(v) for v in c['Bip01-%s-Foot' % l][0]] for l in 'LR'], 'maos', [[round(v) for v in c['Bip01-%s-Hand' % l][0]] for l in 'LR'])
+
+
 def mede_nova():      # animacoes novas do usuario: lugar do quadril, da cabeca, das maos e dos pes a cada 0,1 s
     for n in ('U_pula_carro', 'U_carrinho_levanta', 'U_andar_ferido'):
         F = fonte(n); log(n, round(F.seg, 2), F.n, VEL.get(n))
@@ -235,6 +265,8 @@ def mede_nova():      # animacoes novas do usuario: lugar do quadril, da cabeca,
 
 
 try:
+    if '15' in PARTE: parte_15()
+    if '15p' in PARTE: pulo()
     if 'n' in PARTE: mede_nova()
     if 'f' in PARTE: parte_f()
     if 'j' in PARTE: mede_pulo()
