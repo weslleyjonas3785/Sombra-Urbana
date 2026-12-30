@@ -49,13 +49,13 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] Itens com valor diferente por bairro; alguns cofres com 15% de chance de arma sem munição
 
 ## V22: casas e imobiliária
-- [ ] Armário, baú e bancada vão direto para o lugar certo, com holograma antes da compra
-- [ ] Limite padrão: 2 baús, ou 2 armários, ou 1 e 1; mais, só com outra casa
-- [ ] Imobiliária: escolhe o padrão, mostra os bairros com uns 10 pontos verdes nas casas disponíveis; compra e marca no mapa com a cor da classe
-- [ ] Baixa (vermelho, mais perigoso): como está, grátis no começo
-- [ ] Média (amarelo, até 400 mil): sala, cozinha sem máquina, garagem, 2 armários e 2 baús
-- [ ] Alta (azul, até 800 mil): sala, cozinha com máquina de água e comida, bancada, caixa eletrônico (só saque e depósito, não rouba), quarto com cama, garagem para 1 carro, 3 armários e 2 baús
-- [ ] Elite (verde, média 1,2 milhão, varia pela proximidade de lojas/lotéricas): caixa eletrônico (só saque e depósito), 3 armários, 3 baús, bancada, sala, cozinha com máquina, garagem para 2 carros lado a lado, quarto com cama grande
+- [x] Armário, baú e bancada vão direto para o lugar certo, com holograma antes da compra
+- [x] Limite padrão: 2 baús, ou 2 armários, ou 1 e 1; mais, só com outra casa
+- [x] Imobiliária: escolhe o padrão, mostra os bairros com uns 10 pontos verdes nas casas disponíveis; compra e marca no mapa com a cor da classe
+- [x] Baixa (vermelho, mais perigoso): como está, grátis no começo
+- [x] Média (amarelo, até 400 mil): sala, cozinha sem máquina, garagem, 2 armários e 2 baús
+- [x] Alta (azul, até 800 mil): sala, cozinha com máquina de água e comida, bancada, caixa eletrônico (só saque e depósito, não rouba), quarto com cama, garagem para 1 carro, 3 armários e 2 baús
+- [x] Elite (verde, média 1,2 milhão, varia pela proximidade de lojas/lotéricas): caixa eletrônico (só saque e depósito), 3 armários, 3 baús, bancada, sala, cozinha com máquina, garagem para 2 carros lado a lado, quarto com cama grande
 
 # Pedidos de 29/12/2026 (a versão em que entram está entre colchetes)
 
@@ -99,8 +99,8 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] [V17] Reputação: sobe a cada golpe, contrato e fuga; cada nível libera algo e aumenta os prêmios; aviso grande ao subir
 - [x] [V18] Eventos surpresa na cidade: carro-forte passando, entrega de joias, receptador pagando dobrado num item por algumas horas
 - [x] [V20] Encomenda de carros: lista de modelos para roubar e entregar inteiros (quanto menos dano, mais paga)
-- [ ] [V22] Negócios para comprar (lava-jato, lanchonete, posto, oficina): rendem todo dia, têm melhorias caras e podem ser fiscalizados
-- [ ] [V22] Golpes grandes com preparação em etapas; coleções e conquistas; luxo caro (mansão, garagem, pintura e motor de carro)
+- [x] [V22] Negócios para comprar (lava-jato, lanchonete, posto, oficina): rendem todo dia, têm melhorias caras e podem ser fiscalizados
+- [x] [V22] Golpes grandes com preparação em etapas; coleções e conquistas; luxo caro (mansão, garagem, pintura e motor de carro)
 - [x] [V16] Ao ser algemado, a câmera entra no policial e mostra ele por dentro
 - [x] [V18] Carros de luxo nos bairros chiques: nas garagens das casas ricas ou parados na calçada (dá para roubar; valem mais)
 - [x] [V16] Ao sair do carro que estava dirigindo, mostrar um desenho pequeno de carro no mapa, no lugar onde ele ficou

@@ -255,6 +255,8 @@ if os.environ.get('POSES') == 'volante':
 if os.environ.get('POSES') == 'algema':      # em pe, algemado, respirando (preso parado ao lado da viatura)
     for g in 'mf': b = E.load_asset(AN + g + '_idle_neutral_01'); grava('algemado_para', b, [posar(b, f, TRAS, tronco=10) for f in range(0, min(151, AL.get_num_frames(b)))], g)
     POSES = {}
+if os.environ.get('POSES') == 'provador':      # provador da loja de roupas (jogador.bp: AbreProva): em pe, bracos abertos, respirando
+    b = E.load_asset(AN + 'm_idle_neutral_01'); grava('provador', b, [posar(b, f, dict(UpperArm=(1, .02, -.1), Forearm=(1, .06, -.04), Hand=(1, .08, -.06))) for f in range(0, min(121, AL.get_num_frames(b)))], 'm'); POSES = {}
 if os.environ.get('POSES') == 'preso_carro':      # entrar na viatura com as maos presas atras: U_entrar_carro com os bracos de algemado_para
     BR = ['Bip01-%s-%s' % (l, o) for l in 'LR' for o in ('Clavicle', 'UpperArm', 'Forearm', 'Hand')]; b = E.load_asset(DEST + '/V6/U_entrar_carro'); x = E.load_asset(AN + 'm_algemado_para'); q = []
     for f in range(AL.get_num_frames(b)):
@@ -268,7 +270,7 @@ if os.environ.get('POSES') == 'agacha':
         b = E.load_asset(AN + g + '_idle_neutral_01'); grava('agacha', b, [agachado(b, f, 36, 6) for f in range(0, min(121, AL.get_num_frames(b)))], g)
     POSES = {}
 for g in 'mf':
-    if os.environ.get('POSES') in ('agacha', 'algema', 'bandido', 'guarda', 'volante', 'preso_carro'): break
+    if os.environ.get('POSES') in ('agacha', 'algema', 'bandido', 'guarda', 'volante', 'preso_carro', 'provador'): break
     b = E.load_asset(AN + g + '_idle_neutral_01')
     for nome, ks in POSES.items():
         if os.environ.get('SOPOSE') and nome not in os.environ['SOPOSE'].split(','): continue

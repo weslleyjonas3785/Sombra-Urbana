@@ -3141,6 +3141,32 @@ def mochila17():
 
 
 # ---------------------------------------------------------------- V22 (juntar a testes/jogar.py depois dos testes da V20a e da V20b; usa confere17, limpa17b, rua17b, poe17b). Funcoes: casas22, moveis22, garagem22, salvo22, negocios22, golpe22
+def provador19():
+    """provador da loja de roupas: circulo, E, 4 categorias, prova na hora, compra tudo junto, mascara no modo roubo, no carro e no jogo salvo; ninguem reage no provador"""
+    yield from comeca(False, None, False); poe_var('Dinheiro', 5000); cs = [c for c in todos(COI) if g('Tipo', c) == 5 and g('Loja', c) == 30]; diz('provadores', len(cs), 'lojas de roupa', len([c for c in todos(COI) if g('Tipo', c) == 5 and g('Loja', c) == 8])); c = cs[0]
+    vai(c.get_actor_location() + c.get_actor_right_vector() * 40, 100); yield 1; diz('dica', g('Dica')); yield from aperta('E', .1); yield .9; confere17('abriu', (g('Tela'), g('Prova'), g('Aba8')), (5, True, 4)); confere17('categoria touca', list(g('LjFoto')), list(range(72, 78))); proc0 = g('Procurado'); d0 = g('Dinheiro'); yield 1.2; yield from foto('p19_abre')
+    for i, nome in enumerate(('preta', 'vermelha', 'palhaco', 'caveira', 'demonio', 'coelho')): chama('Escolhe5', i); yield .7; confere17('prova ' + nome, (g('MascP'), g('MascK')), (i, 0)); yield from foto('p19_%s' % nome)
+    chama('Escolhe5', 2); yield .2; chama('ProvaSegue'); yield .3; confere17('segue para camisa', (g('Aba8'), list(g('LjFoto'))[0]), (0, 56)); k0 = g('RoupaK'); chama('Escolhe5', (k0 // 24 + 2) % 6); yield .6; yield from foto('p19_camisa'); chama('ProvaSegue'); chama('Escolhe5', ((k0 // 4) % 6 + 2) % 6); yield .5; yield from foto('p19_calca'); chama('ProvaSegue'); chama('Escolhe5', (k0 % 4 + 1) % 4); yield .5; yield from foto('p19_sapato')
+    pr = list(g('PPreco')); rp = g('RoupaP'); conta = pr[74] + pr[56 + rp // 24] + pr[62 + (rp // 4) % 6] + pr[68 + rp % 4]; confere17('total', g('ProvaT'), conta); confere17('roupa dele igual', g('RoupaK'), k0); confere17('ninguem reagiu', (g('Procurado'), g('Modo')), (proc0, False))
+    chama('MudaTela', 1); yield .6; confere17('sair sem comprar', (g('Prova'), g('RoupaK'), g('MascK'), g('Dinheiro')), (False, k0, 0, d0)); yield from foto('p19_saiu')
+    yield from aperta('E', .1); yield .8; chama('Escolhe5', 2); chama('PoeAba8', 0); chama('Escolhe5', (k0 // 24 + 2) % 6); yield .3; tot = g('ProvaT'); chama('ProvaCompra'); yield .6; confere17('comprou', (g('Tela'), g('Prova'), g('MascK'), g('RoupaK') // 24, g('Dinheiro')), (1, False, 2, (k0 // 24 + 2) % 6, d0 - tot)); diz('aviso', g('Aviso'))
+    vai(chao(710, 132)); yield 1
+    for i, nome in enumerate(('preta', 'vermelha', 'palhaco', 'caveira', 'demonio', 'coelho')):
+        poe_var('MascK', i); chama('Veste', True); yield .5; p = J.get_actor_location() + unreal.Vector(0, 0, 62); f = J.get_actor_forward_vector(); v_ = foto_de(p + f * 105 + J.get_actor_right_vector() * 45, p); yield .15; yield from foto('p19_rua_%s' % nome); v_()
+    poe_var('MascK', 2); chama('Veste', False); yield .3; chama('BotaMascara', True); yield 3; yield from foto('p19_modo'); q = chao(710, 132); w = next(x for x in g('Moldes') if g('Modelo', x) == 'sedan2010'); chama('Estaciona', unreal.Transform(q + unreal.Vector(0, 0, 5), unreal.Rotator(0, 0, 0)), o=w); chama('EntraCarro', w); yield 1.5
+    p = w.get_actor_location() + unreal.Vector(0, 0, 120); v_ = foto_de(p + w.get_actor_forward_vector() * 330 - w.get_actor_right_vector() * 120, p); yield .2; yield from foto('p19_carro'); v_(); chama('SaiCarro'); yield .6
+    for k in (2, 4, 5):
+        poe_var('MascK', k); chama('Veste', True); chama('EntraCarro', w); yield 1.2; M_ = [q for q in w.get_components_by_class(unreal.SkeletalMeshComponent) if q.get_name() == 'Motorista'][0]; h = M_.get_socket_transform('Bip01-Head').translation
+        for lado, d in (('lado', w.get_actor_right_vector() * -170 + unreal.Vector(0, 0, 25)), ('frente', w.get_actor_forward_vector() * 260 + unreal.Vector(0, 0, 45))): v_ = foto_de(h + d, h); yield .15; yield from foto('p19_carro_%d_%s' % (k, lado)); v_()
+        chama('SaiCarro'); yield .6
+    poe_var('MascK', 2); chama('SalvaJogo', True); yield .5; poe_var('MascK', 0); chama('CarregaJogo'); yield 1; confere17('salvou a mascara', g('MascK'), 2)
+
+def osso19():
+    yield from comeca(False, None, False); vai(chao(710, 132)); yield 1; poe_var('MascK', 2); chama('Veste', True); yield 1; CS_ = unreal.RelativeTransformSpace.RTS_COMPONENT; ml = unreal.MathLibrary
+    C = {c.get_name(): c for c in J.get_components_by_class(unreal.SceneComponent)}; M_, T_, K_ = J.mesh, C['Touca'], C['Mascara']
+    for nome, c in (('corpo', M_), ('touca', T_)): h = c.get_socket_transform('Bip01-Head', CS_); diz(nome, 'pos', [round(v, 1) for v in h.translation.to_tuple()], 'x', [round(v, 2) for v in ml.transform_direction(h, unreal.Vector(1, 0, 0)).to_tuple()], 'y', [round(v, 2) for v in ml.transform_direction(h, unreal.Vector(0, 1, 0)).to_tuple()])
+    r = K_.get_editor_property('relative_rotation'); diz('mascara rel', K_.get_editor_property('relative_location').to_tuple(), (r.roll, r.pitch, r.yaw), 'pai', K_.get_attach_parent().get_name(), str(K_.get_attach_socket_name()), 'escala mundo', K_.get_world_scale().to_tuple()); w = K_.get_world_transform(); h = T_.get_socket_transform('Bip01-Head'); diz('mundo mascara', [round(v, 1) for v in w.translation.to_tuple()], 'osso', [round(v, 1) for v in h.translation.to_tuple()], 'cima da mascara', [round(v, 2) for v in ml.transform_direction(w, unreal.Vector(1, 0, 0)).to_tuple()])
+
 def camera22():
     """de costas para a parede a camera cola no corpo: ele some da tela e volta quando ha espaco"""
     yield from rua17b(); poe_var('CqT', [True] * 12); T = [False] * 30; T[20] = True; poe_var('ImTem', T); vai22(20); yield 1.5; o = g('InP')[3]; V_ = unreal.Vector

@@ -195,6 +195,7 @@ comp Mala2 StaticMeshComponent
 comp Motorista SkeletalMeshComponent
 comp Carona SkeletalMeshComponent
 comp Touca SkeletalMeshComponent pai=Motorista
+comp Mascara StaticMeshComponent pai=Touca
 comp Motor AudioComponent
 comp Sirene AudioComponent
 comp LuzA PointLightComponent
@@ -830,7 +831,7 @@ fn Leva (p:Vector g:float)
 (fn Dirige (dt)
   (if (and (> G.QuadroM 0) (== G.Modo 3))
     (S.QuadroM (- G.QuadroM 1))
-    (if (== G.QuadroM 0) ($vis G.Motorista true) ($vis G.Touca (@BP_Ladrao.Modo G.Jog))))
+    (if (== G.QuadroM 0) ($vis G.Motorista true) ($vis G.Touca (@BP_Ladrao.Modo G.Jog) true)))
   (bind on (and (and G.Ligado (not G.Solto)) (and (== (@BP_Ladrao.Tela G.Jog) 1) (and (not (@BP_Ladrao.Rendido G.Jog)) (> G.VidaC 0.0)))))
   (if (and G.Ligado (not G.MotorOn)) (S.MotorOn true) ($snd {som:partida} ($loc)) ($ligasom G.Motor))
   (if G.MotorOn (!MexeMotor dt))

@@ -55,6 +55,27 @@ A polícia ainda reconhece você: troque a camisa|The police still recognize you
 Falta trocar a calça: a polícia ainda reconhece você|Change your pants too: the police still recognize you|Falta cambiar el pantalón: la policía aún te reconoce
 Falta trocar a camisa: a polícia ainda reconhece você|Change your shirt too: the police still recognize you|Falta cambiar la camisa: la policía aún te reconoce
 Troque a camisa e a calça para a polícia não reconhecer você|Change shirt and pants so the police won't recognize you|Cambia camisa y pantalón para que la policía no te reconozca
+Clique na peça para vestir|Click an item to try it on|Haz clic en una prenda para probarla
+Experimentar roupas|Try on clothes|Probarse ropa
+Sair sem comprar|Leave without buying|Salir sin comprar
+PROVADOR|FITTING ROOM|PROBADOR
+Touca/Máscara|Hood/Mask|Pasamontañas/Máscara
+Escolher|Choose|Elegir
+Touca nova! Ela aparece quando você liga o modo roubo (G)|New hood! It shows when you turn on robbery mode (G)|¡Pasamontañas nuevo! Aparece al activar el modo robo (G)
+Touca preta|Black balaclava|Pasamontañas negro
+Touca vermelha|Red balaclava|Pasamontañas rojo
+Máscara de palhaço|Clown mask|Máscara de payaso
+Máscara de caveira|Skull mask|Máscara de calavera
+Máscara de demônio|Demon mask|Máscara de demonio
+Máscara de coelho|Rabbit mask|Máscara de conejo
+Clássica, de lã.|Classic, made of wool.|Clásico, de lana.
+De lã, bem chamativa.|Wool, very flashy.|De lana, muy llamativo.
+Sorriso de circo.|Circus smile.|Sonrisa de circo.
+Osso velho e um dente de ouro.|Old bone and a gold tooth.|Hueso viejo y un diente de oro.
+Chifres e presas.|Horns and fangs.|Cuernos y colmillos.
+Orelhas grandes, uma dobrada.|Big ears, one folded.|Orejas grandes, una doblada.
+Cobre o rosto todo.|Covers the whole face.|Cubre toda la cara.
+Aparece no modo roubo.|Shows in robbery mode.|Aparece en el modo robo.
 Camisas|Shirts|Camisas
 Calças|Pants|Pantalones
 Sapatos|Shoes|Zapatos

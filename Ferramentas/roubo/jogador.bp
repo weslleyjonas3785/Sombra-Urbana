@@ -86,7 +86,7 @@ var GrNome string[]
 var GrTam int[]
 var GrId int[]
 var GrQt int[]
-var Curto string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Fuzil|Fuzil|Munição|Colete|Bandagem|Sanduíche|Água|Energético|Livro: elétrica|Bancada|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média|Mochila grande|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco|Café|Colete médio|Colete pesado|Placa de colete|Chave de fenda|Pendrive|Armário|Baú|Livro: chaveiro|Livro: passos leves|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho
+var Curto string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Fuzil|Fuzil|Munição|Colete|Bandagem|Sanduíche|Água|Energético|Livro: elétrica|Bancada|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média|Mochila grande|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco|Café|Colete médio|Colete pesado|Placa de colete|Chave de fenda|Pendrive|Armário|Baú|Livro: chaveiro|Livro: passos leves|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho|Touca preta|Touca vermelha|Máscara de palhaço|Máscara de caveira|Máscara de demônio|Máscara de coelho
 ;; onde a mochila esta: 0 costas 1 mao esquerda 2 no chao. Cena = virar bandido (Acao 20) ou guardar a touca (21); Furt = andando furtivo
 var MocOnde int = -1
 var PosMoc Vector[]
@@ -299,15 +299,15 @@ var Qualidade int = 2
 var Cheia bool = false
 var Jogou bool
 var CamMenu Actor
-var Qtd int[] = 0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
-var PNome string[] = Gazua (portas e cofres: até 25 s)|Furadeira (portas e cofres: até 15 s)|Alicate (portas e cofres: até 40 s)|Broca gigante (só o cofre do banco)|Peças de metal (para a bancada)|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico (+60% de vida)|Maçarico (portas e cofres: até 10 s)|Chave de cofre|Algemas (prender quem se rendeu)|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda (portas e cofres: até 30 s)|Pendrive (invadir computador)|Armário de armazenamento (45 espaços)|Baú de armazenamento (30 espaços)|Livro: chaveiro (gazua mais rápida)|Livro: passos leves (menos barulho)|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho
-var PPreco int[] = 30|500|100|8000|40|1500|3200|4500|7000|250|1200|80|40|15|70|1800|2500|9000|14000|28000|60000|900|2600|320|1400|0|150|28|70|25|8|14|7|2400|4200|450|35|180|1400|750|1200|900|250|400|600|0|0|0|0|0|0|0|0|0|0|0|90|110|130|150|140|220|120|140|160|180|150|200|160|180|190|210
+var Qtd int[] = 0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
+var PNome string[] = Gazua (portas e cofres: até 25 s)|Furadeira (portas e cofres: até 15 s)|Alicate (portas e cofres: até 40 s)|Broca gigante (só o cofre do banco)|Peças de metal (para a bancada)|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico (+60% de vida)|Maçarico (portas e cofres: até 10 s)|Chave de cofre|Algemas (prender quem se rendeu)|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda (portas e cofres: até 30 s)|Pendrive (invadir computador)|Armário de armazenamento (45 espaços)|Baú de armazenamento (30 espaços)|Livro: chaveiro (gazua mais rápida)|Livro: passos leves (menos barulho)|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho|Touca preta|Touca vermelha|Máscara de palhaço|Máscara de caveira|Máscara de demônio|Máscara de coelho
+var PPreco int[] = 30|500|100|8000|40|1500|3200|4500|7000|250|1200|80|40|15|70|1800|2500|9000|14000|28000|60000|900|2600|320|1400|0|150|28|70|25|8|14|7|2400|4200|450|35|180|1400|750|1200|900|250|400|600|0|0|0|0|0|0|0|0|0|0|0|90|110|130|150|140|220|120|140|160|180|150|200|160|180|190|210|40|60|350|450|650|550
 ;; o que cada loja vende, na ordem da tela: loja * 100 + produto. 20 = loja de departamentos, 21 = internet (aba do meio)
-var LjP int[] = 100|101|102|136|124|126|205|206|208|242|243|244|210|233|234|235|411|423|527|528|529|530|531|532|512|513|613|614|717|718|719|720|8156|8157|8158|8159|8160|8161|8262|8263|8264|8265|8266|8267|8368|8369|8370|8371|821|822|2015|2040|2041|2002|2036|2001|2037|2016|2038|2039|2115|2140|2141|2100|2101|2102|2136|2137|2124|2126|2116|2138|2139|2121|2122|2105|2106|2108|2142|2143|2144|2110|2133|2134|2135|2111|2123|2112|2113|2611|2623
+var LjP int[] = 100|101|102|136|124|126|205|206|208|242|243|244|210|233|234|235|411|423|527|528|529|530|531|532|512|513|613|614|717|718|719|720|8156|8157|8158|8159|8160|8161|8262|8263|8264|8265|8266|8267|8368|8369|8370|8371|821|822|2015|2040|2041|2002|2036|2001|2037|2016|2038|2039|2115|2140|2141|2100|2101|2102|2136|2137|2124|2126|2116|2138|2139|2121|2122|2105|2106|2108|2142|2143|2144|2110|2133|2134|2135|2111|2123|2112|2113|2611|2623|8572|8573|8574|8575|8576|8577
 ;; tela das lojas (hud.bp, LojaT): uma linha por produto. LjSel = linha escolhida; LjFoto = casa em roubo/loja_tela.py; LjAcao vazio = nada a comprar
-var PCur string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda|Pendrive|Armário (45 espaços)|Baú (30 espaços)|Livro: chaveiro|Livro: passos leves|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho
-var PDesA string[] = Abre porta e cofre comum|Abre porta e cofre comum|Abre porta e cofre comum|A única que fura o cofre|Servem para criar ferramentas|Uma arma básica, confiável|Muito forte de perto,|Tiro rápido e muito dano,|Tiro rápido e muito dano,|Dois pentes para cada arma.|Protege pouco: aguenta|Cura 20% da vida.|Mata 55% da fome.|Mata 60% da sede.|9 segundos correndo sem|Ensina a fazer ligação|Móvel para criar gazua|Simples e econômico.|Forte e boa para carga.|Baixo e muito rápido.|Grande, forte e confortável.|Leva mais coisas|A maior de todas:|Cura 60% da vida.|Abre porta e cofre comum|Abre um cofre pequeno.|Prendem quem se rendeu.|Mata 35% da fome.|Mata 45% da fome.|Mata 15% da fome.|Mata 25% da sede.|Mata a sede e um pouco|Mata um pouco da sede.|Protege bem: aguenta|A maior proteção|Conserta uma barra|Abre tudo em até 30 segundos.|Invade computadores e leva|Guarda suas coisas em casa.|Guarda suas coisas em casa.|Depois de ler, a gazua|Depois de ler, seus passos|Pacote com 60 balas|Pacote com 30 cartuchos|Pacote com 60 balas|-|-|-|-|-|-|-|-|-|-|-|Azul-clara, de botão.|Branca, de botão.|Xadrez vermelha.|Toda preta.|Verde-militar.|Branca com listras azuis.|Jeans azul-escuro.|De sarja, clara.|Jeans azul clássico.|Toda preta.|De sarja, marrom.|Cinza, de corte social.|De couro preto.|De couro marrom.|De couro branco.|De couro vinho.
-var PDesB string[] = em até 25 segundos.|em até 15 segundos.|em até 40 segundos.|do banco. Só serve lá.|na bancada.|para situações de emergência.|fraca de longe.|até de longe.|até de longe.|-|alguns tiros.|-|-|-|cansar. Mata 10% da sede.|direta em carros.|e broca gigante.|-|-|-|-|que a pequena.|cabe até uma TV.|-|em até 10 segundos.|-|Cada uma serve uma vez.|-|-|-|-|da fome.|-|o dobro do leve.|que existe.|do seu colete.|Duas viram uma gazua.|o dinheiro da conta da loja.|-|-|abre tudo mais rápido.|fazem menos barulho.|de pistola.|para a escopeta.|de fuzil.|-|-|-|-|-|-|-|-|-|-|-|Discreta, para o dia a dia.|Leve, boa para o calor.|Chama um pouco a atenção.|Some bem no escuro.|Resistente, de trabalho.|Para parecer gente séria.|Combina com tudo.|Leve e confortável.|Combina com tudo.|Some bem no escuro.|Resistente, de trabalho.|Para parecer gente séria.|Combina com tudo.|Bom com calça clara.|Leve, bom para o calor.|Para parecer gente séria.
+var PCur string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda|Pendrive|Armário (45 espaços)|Baú (30 espaços)|Livro: chaveiro|Livro: passos leves|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho|Touca preta|Touca vermelha|Máscara de palhaço|Máscara de caveira|Máscara de demônio|Máscara de coelho
+var PDesA string[] = Abre porta e cofre comum|Abre porta e cofre comum|Abre porta e cofre comum|A única que fura o cofre|Servem para criar ferramentas|Uma arma básica, confiável|Muito forte de perto,|Tiro rápido e muito dano,|Tiro rápido e muito dano,|Dois pentes para cada arma.|Protege pouco: aguenta|Cura 20% da vida.|Mata 55% da fome.|Mata 60% da sede.|9 segundos correndo sem|Ensina a fazer ligação|Móvel para criar gazua|Simples e econômico.|Forte e boa para carga.|Baixo e muito rápido.|Grande, forte e confortável.|Leva mais coisas|A maior de todas:|Cura 60% da vida.|Abre porta e cofre comum|Abre um cofre pequeno.|Prendem quem se rendeu.|Mata 35% da fome.|Mata 45% da fome.|Mata 15% da fome.|Mata 25% da sede.|Mata a sede e um pouco|Mata um pouco da sede.|Protege bem: aguenta|A maior proteção|Conserta uma barra|Abre tudo em até 30 segundos.|Invade computadores e leva|Guarda suas coisas em casa.|Guarda suas coisas em casa.|Depois de ler, a gazua|Depois de ler, seus passos|Pacote com 60 balas|Pacote com 30 cartuchos|Pacote com 60 balas|-|-|-|-|-|-|-|-|-|-|-|Azul-clara, de botão.|Branca, de botão.|Xadrez vermelha.|Toda preta.|Verde-militar.|Branca com listras azuis.|Jeans azul-escuro.|De sarja, clara.|Jeans azul clássico.|Toda preta.|De sarja, marrom.|Cinza, de corte social.|De couro preto.|De couro marrom.|De couro branco.|De couro vinho.|Clássica, de lã.|De lã, bem chamativa.|Sorriso de circo.|Osso velho e um dente de ouro.|Chifres e presas.|Orelhas grandes, uma dobrada.
+var PDesB string[] = em até 25 segundos.|em até 15 segundos.|em até 40 segundos.|do banco. Só serve lá.|na bancada.|para situações de emergência.|fraca de longe.|até de longe.|até de longe.|-|alguns tiros.|-|-|-|cansar. Mata 10% da sede.|direta em carros.|e broca gigante.|-|-|-|-|que a pequena.|cabe até uma TV.|-|em até 10 segundos.|-|Cada uma serve uma vez.|-|-|-|-|da fome.|-|o dobro do leve.|que existe.|do seu colete.|Duas viram uma gazua.|o dinheiro da conta da loja.|-|-|abre tudo mais rápido.|fazem menos barulho.|de pistola.|para a escopeta.|de fuzil.|-|-|-|-|-|-|-|-|-|-|-|Discreta, para o dia a dia.|Leve, boa para o calor.|Chama um pouco a atenção.|Some bem no escuro.|Resistente, de trabalho.|Para parecer gente séria.|Combina com tudo.|Leve e confortável.|Combina com tudo.|Some bem no escuro.|Resistente, de trabalho.|Para parecer gente séria.|Combina com tudo.|Bom com calça clara.|Leve, bom para o calor.|Para parecer gente séria.|Cobre o rosto todo.|Cobre o rosto todo.|Aparece no modo roubo.|Aparece no modo roubo.|Aparece no modo roubo.|Aparece no modo roubo.
 var LjNome string[]
 var LjVal string[]
 var LjFoto int[]
@@ -325,6 +325,26 @@ fn FazBanca (i:int)
 fn FazDivida ()
 fn FazLoja (id:int)
 fn Escolhe5 (i:int)
+;; provador da loja de roupas (circulo no chao, loja 30; roubo/3s_provador.py): RoupaP = roupa experimentada, RoupaK = a que e dele. ProvaT = preco do que mudou
+var Prova bool
+;; touca ou mascara (0 touca preta, 1 vermelha, 2 palhaco, 3 caveira, 4 demonio, 5 coelho): MascK = a dele, MascP = a experimentada. Personagens so reagem ao modo roubo, nunca ao provador
+var MascK int
+var MascP int
+var MatTouca MaterialInterface[]
+var MalhaMasc StaticMesh[]
+fn PoeMasc (t:SkeletalMeshComponent mc:StaticMeshComponent)
+fn ProvaVeste ()
+fn MascCarro (c:BP_Carro)
+fn ProvaSegue ()
+var RoupaP int
+var ProvaT int
+var ProvaI int
+fn AbreProva ()
+fn SaiProva ()
+fn ProvaMarca ()
+fn ProvaPoe (i:int)
+fn ProvaConta ()
+fn ProvaCompra ()
 ;; musica do modo roubo: sobe em 1,5 s e some em uns 5 s
 comp SomAdr AudioComponent
 var AdrV float
@@ -426,9 +446,9 @@ var LegAte float
 fn Legenda (t:string)
 ;; ---- V17
 ;; preco so da internet (0 = regra comum) e quanto cada comida mata de fome e de sede
-var PNet int[] = 60|700|180|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|75|200|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
-var ComeF float[] = 0|0|0|0|0|0|0|0|0|0|0|0|55|0|0|0|0|0|0|0|0|0|0|0|0|0|0|35|45|15|0|10|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
-var ComeS float[] = 0|0|0|0|0|0|0|0|0|0|0|0|0|60|10|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|25|50|20|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
+var PNet int[] = 60|700|180|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|75|200|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
+var ComeF float[] = 0|0|0|0|0|0|0|0|0|0|0|0|55|0|0|0|0|0|0|0|0|0|0|0|0|0|0|35|45|15|0|10|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
+var ComeS float[] = 0|0|0|0|0|0|0|0|0|0|0|0|0|60|10|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|25|50|20|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
 var PrecoV int
 var EnergAte float
 var PoeOk bool
@@ -617,6 +637,7 @@ comp Costas StaticMeshComponent
 comp Alicate StaticMeshComponent
 ;; so a touca muda no modo roubo: cabeca de balaclava que segue o corpo. Cab/CabMat: materiais da cabeca normal, escondidos enquanto isso
 comp Touca SkeletalMeshComponent
+comp Mascara StaticMeshComponent
 comp MalhaArma StaticMeshComponent
 comp Clarao PointLightComponent
 comp SomAcao AudioComponent
@@ -1285,7 +1306,66 @@ fn Falta22 (t:string)
   (if (< id 40) ($set G.LjTem (- ($len G.LjTem) 1) (!Tenho id))))
 
 ;; teclas 1 a 5 numa loja: so escolhem a linha
-(fn Escolhe5 (i) (if (< i ($len G.LjNome)) (S.LjSel i) ($snd2 {som:clique})))
+(fn Escolhe5 (i) (if (< i ($len G.LjNome)) (S.LjSel i) ($snd2 {som:clique}) (if G.Prova (!ProvaPoe i))))
+
+(fn AbreProva ()
+  (if (> G.Arma 0) (!TrocaArma 0))
+  (S.Net false) (S.Loja 8) (S.RoupaP G.RoupaK) (S.MascP G.MascK) (S.Prova true)
+  (bind pc (@BP_Coisa.Centro G.AlvoCoisa))
+  (bind gy (.yaw (Transformation|GetActorRotation G.AlvoCoisa)))
+  ($go self ($vec (.x pc) (.y pc) (.z ($loc))) :bTeleport true)
+  (Transformation|SetActorRotation :NewRotation ($rot 0.0 0.0 gy))
+  (Pawn|SetControlRotation G.PC ($rot 0.0 -6.0 (+ gy 180.0)))
+  (!MudaTela 5)
+  (!PoeAba8 4) (!ProvaConta)
+  ($vis G.Costas false) ($vis G.ColeteM false)
+  ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_provador} true))
+
+;; fechou a tela (comprou, saiu, foi preso ou morreu): volta a roupa dele e o corpo ao normal
+(fn SaiProva ()
+  (S.Prova false)
+  (!Veste G.Modo) (!PoeColete)
+  ($vis G.Costas true)
+  (if (and (== G.FasePrisao 0) (> G.Vida 0.0)) (!PoeAnim)))
+
+;; acende na lista a peca que esta no corpo
+(fn ProvaMarca ()
+  (S.ProvaI (+ 68 (% G.RoupaP 4)))
+  (if (== G.Aba8 0) (S.ProvaI (+ 56 (/ G.RoupaP 24))))
+  (if (== G.Aba8 1) (S.ProvaI (+ 62 (% (/ G.RoupaP 4) 6))))
+  (if (== G.Aba8 4) (S.ProvaI (+ 72 G.MascP)))
+  (S.LjSel (Utilities|Array|FindItem G.LjFoto G.ProvaI)))
+
+;; na categoria da touca, ou com outra escolhida, o rosto aparece coberto; nas roupas, fica descoberto se ele nao trocou a touca
+(fn ProvaVeste () (!Veste (or G.Modo (or (== G.Aba8 4) (!= G.MascP G.MascK)))))
+
+;; Escolher: guarda a peca que esta no corpo e segue para a proxima categoria (touca, camisa, calca, sapato)
+(fn ProvaSegue () (!PoeAba8 (select (== G.Aba8 4) 0 (select (== G.Aba8 2) 4 (+ G.Aba8 1)))))
+
+(fn ProvaPoe (i)
+  (bind id ($get G.LjFoto i))
+  (if (>= id 72) (S.MascP (- id 72))
+    (elif (< id 62) (S.RoupaP (+ (* (- id 56) 24) (% G.RoupaP 24)))
+    (elif (< id 68) (S.RoupaP (+ (* (/ G.RoupaP 24) 24) (+ (* (- id 62) 4) (% G.RoupaP 4))))
+      (else (S.RoupaP (+ (* (/ G.RoupaP 4) 4) (- id 68)))))))
+  (!ProvaVeste) (!ProvaConta))
+
+(fn ProvaConta ()
+  (S.ProvaT 0)
+  (if (!= G.MascP G.MascK) (S.ProvaT (!Preco (+ 72 G.MascP))))
+  (if (!= (/ G.RoupaP 24) (/ G.RoupaK 24)) (S.ProvaT (+ G.ProvaT (!Preco (+ 56 (/ G.RoupaP 24))))))
+  (if (!= (% (/ G.RoupaP 4) 6) (% (/ G.RoupaK 4) 6)) (S.ProvaT (+ G.ProvaT (!Preco (+ 62 (% (/ G.RoupaP 4) 6))))))
+  (if (!= (% G.RoupaP 4) (% G.RoupaK 4)) (S.ProvaT (+ G.ProvaT (!Preco (+ 68 (% G.RoupaP 4)))))))
+
+;; paga tudo de uma vez e sai do provador. Sapato primeiro: o aviso que fica e o da camisa ou da calca, que contam para a policia
+(fn ProvaCompra ()
+  (if (and (== G.RoupaP G.RoupaK) (== G.MascP G.MascK)) (!MudaTela 1)
+    (elif (!Paga G.ProvaT)
+      (if (!= G.MascP G.MascK) (S.MascK G.MascP) (!Avisa "Touca nova! Ela aparece quando você liga o modo roubo (G)"))
+      (if (!= (% G.RoupaP 4) (% G.RoupaK 4)) (!TrocaRoupa (+ 68 (% G.RoupaP 4))))
+      (if (!= (/ G.RoupaP 24) (/ G.RoupaK 24)) (!TrocaRoupa (+ 56 (/ G.RoupaP 24))))
+      (if (!= (% (/ G.RoupaP 4) 6) (% (/ G.RoupaK 4) 6)) (!TrocaRoupa (+ 62 (% (/ G.RoupaP 4) 6))))
+      (!MudaTela 1))))
 
 (fn Linha (t) ($add G.Linhas t))
 
@@ -1450,6 +1530,7 @@ fn Falta22 (t:string)
   (if (!= fo G.CorpoFora) (S.CorpoFora fo) (Rendering|SetActorHiddenInGame self G.CorpoFora)))
 
 (fn Camera (dt)
+  (if (and G.Prova (!= G.Tela 5)) (!SaiProva))
   (!CamCola)
   (S.CamPreso (and (> G.FasePrisao 0) (< G.FasePrisao 4)))
   ;; preso: olha de cima, para nenhum policial entrar na frente da camera
@@ -1458,8 +1539,8 @@ fn Falta22 (t:string)
     (bind pit (select (> (.pitch crp) 180.0) (- (.pitch crp) 360.0) (.pitch crp)))
     (Pawn|SetControlRotation G.PC ($rot 0.0 (Math|Interpolation|FInterpTo pit ($clamp pit -58.0 -34.0) dt 6.0) (.yaw crp))))
   (if (!= G.Agora 0.0)
-    (Class|SpringArmComponent|SetTargetArmLength (Math|Interpolation|FInterpTo (Class|SpringArmComponent|GetTargetArmLength G.Braco) (select G.Dirigindo 720.0 (select G.Mirando 185.0 (select (or G.Escondido G.CamPreso) 430.0 330.0))) dt 9.0) G.Braco)
-    (Class|SpringArmComponent|SetSocketOffset (Math|Interpolation|VInterpTo (Class|SpringArmComponent|GetSocketOffset G.Braco) (select G.Mirando (Math|Vector|MakeVector 0.0 72.0 64.0) (select (or (or G.Escondido G.Dirigindo) G.CamPreso) (Math|Vector|MakeVector 0.0 0.0 (select G.CamPreso 75.0 150.0)) (Math|Vector|MakeVector 0.0 35.0 (select G.Agachado 12.0 55.0)))) dt 9.0) G.Braco)
+    (Class|SpringArmComponent|SetTargetArmLength (Math|Interpolation|FInterpTo (Class|SpringArmComponent|GetTargetArmLength G.Braco) (select G.Dirigindo 720.0 (select (or G.Mirando G.Prova) (select G.Prova 330.0 185.0) (select (or G.Escondido G.CamPreso) 430.0 330.0))) dt 9.0) G.Braco)
+    (Class|SpringArmComponent|SetSocketOffset (Math|Interpolation|VInterpTo (Class|SpringArmComponent|GetSocketOffset G.Braco) (select (or G.Mirando G.Prova) (Math|Vector|MakeVector 0.0 (select G.Prova 95.0 72.0) (select G.Prova 15.0 64.0)) (select (or (or G.Escondido G.Dirigindo) G.CamPreso) (Math|Vector|MakeVector 0.0 0.0 (select G.CamPreso 75.0 150.0)) (Math|Vector|MakeVector 0.0 35.0 (select G.Agachado 12.0 55.0)))) dt 9.0) G.Braco)
     (Camera|SetFieldOfView G.Cam (Math|Interpolation|FInterpTo (Class|CameraComponent|GetFieldOfView G.Cam) (select G.Mirando 62.0 88.0) dt 9.0)))
   (if (== G.Tela 0) (Transformation|AddActorWorldRotation G.CamMenu (Math|Rotator|MakeRotator 0.0 0.0 (* dt 1.6)))))
 
@@ -2191,8 +2272,10 @@ fn Falta22 (t:string)
           (else (!UsaFerr 3 "Destrancando o armário")))))
     (:4 (!Esconde true))
     (:20 (!Trabalha 16 3.5 "Procurando o alarme no computador" {som:digitando}))
-    (:5 (S.Net false) (S.Loja (@BP_Coisa.Loja G.AlvoCoisa))
-        (if (or (== G.Loja 23) (== G.Loja 24)) (!AbreBanco G.Loja) (elif (== G.Loja 12) (S.NaPorta false) (S.Loja 21) (!PoeAba 0) (!MudaTela 12) (else (!MudaTela 5)))))
+    (:5 (if (== (@BP_Coisa.Loja G.AlvoCoisa) 30) (!AbreProva)
+        (else
+          (S.Net false) (S.Loja (@BP_Coisa.Loja G.AlvoCoisa))
+          (if (or (== G.Loja 23) (== G.Loja 24)) (!AbreBanco G.Loja) (elif (== G.Loja 12) (S.NaPorta false) (S.Loja 21) (!PoeAba 0) (!MudaTela 12) (else (!MudaTela 5)))))))
     ;; computador de loja: o pendrive copia o dinheiro da conta. Notebook do receptador: passa do pendrive para a conta do jogador
     (:22 (if (> (!Tenho 37) 0) (!Trabalha 18 8.0 "Invadindo a conta do estabelecimento" {som:digitando}) (else (!Avisa "Precisa de um pendrive. A loja de departamentos vende."))))
     (:23 (if (> (!DadosPen) 0) (!Trabalha 19 4.0 "Passando o dinheiro para a sua conta" {som:digitando}) (else (!Avisa "Traga um pendrive com dados: invada o computador de uma loja ou de um banco"))))
@@ -2680,10 +2763,11 @@ fn Falta22 (t:string)
 ;; ja tem este produto (armas, carro, mochila)?
 (fn Ja (id)
   (if (and (>= id 5) (<= id 8)) (return ($get G.Tem (- id 4)))
+    (elif (>= id 72) (return (== G.MascK (- id 72)))
     (elif (>= id 56) (return (== (select (< id 62) (- id 56) (select (< id 68) (- id 62) (- id 68))) (select (< id 62) (/ G.RoupaK 24) (select (< id 68) (% (/ G.RoupaK 4) 6) (% G.RoupaK 4)))))
     (elif (and (>= id 21) (<= id 22)) (return (>= G.Mochila (select (== id 21) 25 45)))
       (elif (or (== id 15) (or (== id 40) (== id 41))) (return (> ($get G.Qtd id) 0))
-        (else (return (and (and (> id 16) (< id 21)) (or (== G.CarroMeu (- id 16)) (== G.Carro2 (- id 16)))))))))))
+        (else (return (and (and (> id 16) (< id 21)) (or (== G.CarroMeu (- id 16)) (== G.Carro2 (- id 16))))))))))))
 
 ;; cofre ou armario: leva tudo o que couber
 (fn PegaTudo ()
@@ -2886,7 +2970,7 @@ fn Falta22 (t:string)
 
 ;; loja de roupas: abas 0 camisas, 1 calcas, 2 sapatos, 3 mochilas; devolve o codigo da prateleira em LjP
 (fn Prat () (return (select (!= G.Loja 8) G.Loja (select (== G.Aba8 3) 8 (+ 81 G.Aba8)))))
-(fn PoeAba8 (k) (S.Aba8 k) (S.LjSel 0) ($snd2 {som:clique}) (!MontaMenu))
+(fn PoeAba8 (k) (S.Aba8 k) (S.LjSel 0) ($snd2 {som:clique}) (!MontaMenu) (if G.Prova (!ProvaMarca) (!ProvaVeste)))
 
 (fn Ganha (id)
   (if (and (>= id 5) (<= id 8))
@@ -2962,7 +3046,7 @@ fn Falta22 (t:string)
       (if G.TemCS
         (@BP_Progresso=CarroMod (@BP_Carro.Modelo G.CarroS) n) (@BP_Progresso=CarroOrig (select (== (@BP_Carro.Origem G.CarroS) 2) 2 1) n) (@BP_Progresso=CarroPos ($loc G.CarroS) n) (@BP_Progresso=CarroGiro (Transformation|GetActorRotation G.CarroS) n)
         (@BP_Progresso=CarroVida (@BP_Carro.VidaC G.CarroS) n) (@BP_Progresso=CarroLig (@BP_Carro.Ligado G.CarroS) n) (@BP_Progresso=CarroCor (@BP_Carro.Pintura G.CarroS) n))
-      (@BP_Progresso=ItNome G.ItNome n) (@BP_Progresso=ItValor G.ItValor n) (@BP_Progresso=Qtd G.Qtd n) (@BP_Progresso=RoupaNum G.RoupaK n) (@BP_Progresso=RoupaVista G.RoupaVista n) (@BP_Progresso=TrocouCam G.TrocouCam n) (@BP_Progresso=TrocouCal G.TrocouCal n) (@BP_Progresso=RlOnde G.RlOnde n) (@BP_Progresso=RlRoupa G.RlRoupa n)
+      (@BP_Progresso=ItNome G.ItNome n) (@BP_Progresso=ItValor G.ItValor n) (@BP_Progresso=Qtd G.Qtd n) (@BP_Progresso=RoupaNum G.RoupaK n) (@BP_Progresso=MascNum G.MascK n) (@BP_Progresso=RoupaVista G.RoupaVista n) (@BP_Progresso=TrocouCam G.TrocouCam n) (@BP_Progresso=TrocouCal G.TrocouCal n) (@BP_Progresso=RlOnde G.RlOnde n) (@BP_Progresso=RlRoupa G.RlRoupa n)
       (@BP_Progresso=Mochila G.Mochila n) (@BP_Progresso=BauNome G.BauNome n) (@BP_Progresso=BauValor G.BauValor n) (@BP_Progresso=Tem G.Tem n) (@BP_Progresso=Pente G.Pente n) (@BP_Progresso=Reserva G.Reserva n) (@BP_Progresso=Rd G.Rd n)
       (@BP_Progresso=SucQt G.SucQt n) (@BP_Progresso=Rep G.Rep n) (@BP_Progresso=CtDia G.CtDia n) (@BP_Progresso=CtUlt G.CtUlt n) (@BP_Progresso=CtSeq G.CtSeq n)
       (@BP_Progresso=CtTipo G.CtTipo n) (@BP_Progresso=CtAlvo G.CtAlvo n) (@BP_Progresso=CtMeta G.CtMeta n) (@BP_Progresso=CtPro G.CtPro n) (@BP_Progresso=CtPre G.CtPre n) (@BP_Progresso=CtOk G.CtOk n)
@@ -3006,8 +3090,8 @@ fn Falta22 (t:string)
       (S.Dinheiro (@BP_Progresso.Dinheiro n)) (S.Banco (@BP_Progresso.Banco n)) (S.Divida (@BP_Progresso.Divida n)) (S.DividaM (@BP_Progresso.DividaM n)) (S.Vida ($max 20.0 (@BP_Progresso.Vida n))) (S.Colete (@BP_Progresso.Colete n))
       (@BP_Mundo=Hora (@BP_Progresso.Hora n) G.Mundo) (@BP_Mundo=DiaS (@BP_Progresso.DiaS n) G.Mundo) (@BP_Mundo!PoeChuva G.Mundo (@BP_Progresso.Chuva n))
       (S.ItNome (@BP_Progresso.ItNome n)) (S.ItValor (@BP_Progresso.ItValor n)) (S.Qtd (@BP_Progresso.Qtd n)) (S.Mochila (@BP_Progresso.Mochila n)) (!PoeMoch)
-      (for k (range 72) (if (<= ($len G.Qtd) k) ($add G.Qtd 0)))
-      (S.RoupaK (@BP_Progresso.RoupaNum n)) (S.RoupaVista (@BP_Progresso.RoupaVista n)) (S.TrocouCam (@BP_Progresso.TrocouCam n)) (S.TrocouCal (@BP_Progresso.TrocouCal n)) (S.RlOnde (@BP_Progresso.RlOnde n)) (S.RlRoupa (@BP_Progresso.RlRoupa n)) (!Veste G.Modo) (S.Fome (@BP_Progresso.Fome n)) (S.Sede (@BP_Progresso.Sede n)) (S.ColTipo (@BP_Progresso.ColTipo n))
+      (for k (range 78) (if (<= ($len G.Qtd) k) ($add G.Qtd 0)))
+      (S.RoupaK (@BP_Progresso.RoupaNum n)) (S.MascK (@BP_Progresso.MascNum n)) (S.RoupaVista (@BP_Progresso.RoupaVista n)) (S.TrocouCam (@BP_Progresso.TrocouCam n)) (S.TrocouCal (@BP_Progresso.TrocouCal n)) (S.RlOnde (@BP_Progresso.RlOnde n)) (S.RlRoupa (@BP_Progresso.RlRoupa n)) (!Veste G.Modo) (S.Fome (@BP_Progresso.Fome n)) (S.Sede (@BP_Progresso.Sede n)) (S.ColTipo (@BP_Progresso.ColTipo n))
       (if (and (> G.Colete 0.0) (== G.ColTipo 0)) (S.ColTipo 2))
       (!PoeColete)      ;; jogo salvo antes do macarico existir
       (S.Tem (@BP_Progresso.Tem n)) (S.Pente (@BP_Progresso.Pente n)) (S.Reserva (@BP_Progresso.Reserva n))
@@ -3078,7 +3162,8 @@ fn Falta22 (t:string)
   (Components|SkinnedMesh|SetLeaderPoseComponent t m)
   ;; a cabeca some por pedaco do modelo, sem trocar de material: material novo faz o corpo piscar cinza no primeiro quadro
   (for k (range ($len G.Cab)) (for l (range 4) (Components|SkinnedMesh|ShowMaterialSection m ($get G.Cab k) 999 (not sim) l)))
-  (if (< G.RoupaK ($len G.Roupas)) (Rendering|Material|SetMaterial m G.CorpoI ($get G.Roupas G.RoupaK)))
+  (bind rk (select G.Prova G.RoupaP G.RoupaK))
+  (if (< rk ($len G.Roupas)) (Rendering|Material|SetMaterial m G.CorpoI ($get G.Roupas rk)))
   (!TamTouca t sim))
 
 ;; guardada, a touca continua desenhada, do tamanho de um grao no chao: assim ela ja esta pronta quando aparece
@@ -3094,7 +3179,22 @@ fn Falta22 (t:string)
       (:then (@BP_Mundo!PoeHora G.Mundo (@BP_Progresso.Hora n)) (@BP_Mundo!PoeChuva G.Mundo (@BP_Progresso.Chuva n))))))
 
 (fn Veste (ladrao)
-  (!PoeTouca G.Mesh G.Touca ladrao))
+  (!PoeTouca G.Mesh G.Touca ladrao)
+  (!PoeMasc G.Touca G.Mascara))
+
+;; chifres e orelhas furariam o teto: no carro essas mascaras somem e fica so a touca
+(fn MascCarro (c)
+  (if (> G.MascK 3) (Transformation|SetRelativeScale3D (@BP_Carro.Mascara c) ($vec 0.001 0.001 0.001))))
+
+;; veste a touca escolhida e prende a mascara no osso da cabeca. Mascara das toucas simples = do tamanho de um grao
+(fn PoeMasc (t mc)
+  (bind mk (select G.Prova G.MascP G.MascK))
+  (Rendering|Material|SetMaterial t 1 ($get G.MatTouca mk))
+  (Transformation|AttachComponentToComponent mc t "Bip01-Head")
+  (Transformation|SetRelativeLocation mc ($vec 0.0 0.0 0.0)) (Transformation|SetRelativeRotation mc ($rot 0.0 0.0 0.0))
+  (Components|StaticMesh|SetStaticMesh mc ($get G.MalhaMasc mk))
+  (bind em (select (> mk 1) 1.0 0.001))
+  (Transformation|SetRelativeScale3D mc ($vec em em em)))
 
 (fn BotaMascara2 ()
   ;; mostrar o corpo mostra tudo o que esta preso nele: a algema, o cartucho e o item da mao voltam a sumir
@@ -3591,7 +3691,7 @@ fn Falta22 (t:string)
   (Transformation|SetActorRelativeLocation self ($vec 0.0 0.0 110.0))
   (@BP_Carro!Pega c)
   (if (> (@BP_Carro.Malote c) 0) (!PegaMalote c))
-  (!PoeTouca (@BP_Carro.Motorista c) (@BP_Carro.Touca c) G.Modo) ($vis (@BP_Carro.Touca c) false)      ;; BP_Carro.Dirige mostra os dois quando ja estao sentados
+  (!PoeTouca (@BP_Carro.Motorista c) (@BP_Carro.Touca c) G.Modo) (!PoeMasc (@BP_Carro.Touca c) (@BP_Carro.Mascara c)) (!MascCarro c) ($vis (@BP_Carro.Touca c) false true)      ;; BP_Carro.Dirige mostra os dois quando ja estao sentados
   (Pawn|SetControlRotation G.PC ($rot 0.0 -12.0 (.yaw (Transformation|GetActorRotation c))))
   (!Avisa "W S A D dirigem, espaço freia, E sai do carro"))
 
@@ -3708,7 +3808,7 @@ fn Falta22 (t:string)
   ($vis G.Mesh true true)
   (!BotaMascara2) ($vis G.NaMao false)
   ($snd {som:porta_carro} ($loc))
-  ($vis (@BP_Carro.Touca G.Carro) false)
+  ($vis (@BP_Carro.Touca G.Carro) false true)
   (@BP_Carro!Larga G.Carro)
   (!PoeAnim))
 

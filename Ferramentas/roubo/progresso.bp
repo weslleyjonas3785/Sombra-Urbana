@@ -50,6 +50,8 @@ var CarroLig bool
 var CarroCor MaterialInterface
 ;; roupa vestida e se a policia sabe como ela e
 var RoupaNum int
+;; touca ou mascara dele
+var MascNum int
 ;; sucata, reputacao e missoes do dia
 var SucQt int[]
 var Rep int

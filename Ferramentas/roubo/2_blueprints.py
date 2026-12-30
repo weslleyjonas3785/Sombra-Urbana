@@ -37,7 +37,7 @@ def touca(o):
 
 
 def modelos():
-    m = bps['jogador'].modelo; touca(m['Touca']); poe(m['Touca'], visible=True, relative_scale3d=V(.005, .005, .005))
+    m = bps['jogador'].modelo; malha(m['Mascara'], None); touca(m['Touca']); poe(m['Touca'], visible=True, relative_scale3d=V(.005, .005, .005))
     lad = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'ladrao.json'))); malha(m['Costas'], '/Game/Roubo/Modelos/SM_mochila_p', lad['costas']); malha(m['ColeteM'], '/Game/Roubo/Modelos/SM_colete_corpo', lad['costas'], False); malha(m['Alicate'], lad['alicate']['malha'], lad['alicate'], False); malha(m['MalhaArma'], enc['pistola']['malha'], enc['pistola'], False)
     luz(m['Clarao'], (255, 190, 90), 40.0, 900.0); poe(m['Clarao'], relative_location=V(30, 0, 8)); poe(m['SomAcao'], auto_activate=False); poe(m['SomCidade'], auto_activate=False, volume_multiplier=1.0); poe(m['SomAdr'], auto_activate=False); malha(m['NaMao'], '/Game/Modelos/caixa/SM_caixa', None, False)
     malha(m['Algemas'], '/Game/Roubo/Modelos/SM_algemas_m', None, False)
@@ -46,7 +46,7 @@ def modelos():
     malha(m['Pistola'], enc['pistola']['malha'], enc['pistola']); luz(m['Clarao'], (255, 190, 90), 40.0, 900.0); poe(m['Voz'], auto_activate=False)
     m = bps['pessoa'].modelo; poe(m['Voz'], auto_activate=False, relative_location=V(0, 0, 160)); malha(m['Guarda'], None, None, False); malha(m['Algemas'], None, None, False); malha(m['Fone'], '/Game/Modelos/celular/SM_celular', None, False); poe(m['Guarda'], ld_max_draw_distance=9000.0)
     poe(bps['assalto'].modelo['Som'], auto_activate=False)
-    m = bps['viatura'].modelo; touca(m['Touca'])
+    m = bps['viatura'].modelo; touca(m['Touca']); malha(m['Mascara'], None); poe(m['Mascara'], cast_shadow=False, ld_max_draw_distance=4500.0)
     for i in range(4): malha(m['Porta%d' % (i + 1)], None, None, False)
     for n in ('Mala1', 'Mala2'): malha(m[n], None, None, False)
     malha(m['Faisca'], '/Game/Roubo/Modelos/SM_fagulha', None, False); poe(m['Faisca'], cast_shadow=False, ld_max_draw_distance=9000.0); luz(m['FaLuz'], (255, 170, 70), 25.0, 450.0)
@@ -91,7 +91,7 @@ def fase2():
     o = unreal.get_default_object(bps['jogador'].b.generated_class())
     for n in SO: bps[n].escreve()
     kit.B.compile_blueprint(bps['jogador'].b); o = corpo(bps['jogador'].b, 'Male_Adult_08', 'ABP_Unarmed_RB')      # corpo do jogador (viatura.bp, Jogad, usa o mesmo)
-    ca = [(i, x) for i, x in enumerate(o.mesh.get_skeletal_mesh_asset().materials) if 'body' not in str(x.material_slot_name).lower()]; poe(o, Cab=[i for i, _ in ca], CabMat=[x.material_interface for _, x in ca], CorpoI=next(i for i in range(len(o.mesh.get_skeletal_mesh_asset().materials)) if i not in [q for q, _ in ca]), Roupas=[E.load_asset('/Game/Pessoas/Materiais/MI_' + q) for q in ['roupa_%d%d%d' % (a_, b_, c_) for a_ in range(6) for b_ in range(6) for c_ in range(4)]]); log('cabeca', [(i, str(x.material_slot_name)) for i, x in ca])
+    ca = [(i, x) for i, x in enumerate(o.mesh.get_skeletal_mesh_asset().materials) if 'body' not in str(x.material_slot_name).lower()]; poe(o, Cab=[i for i, _ in ca], CabMat=[x.material_interface for _, x in ca], CorpoI=next(i for i in range(len(o.mesh.get_skeletal_mesh_asset().materials)) if i not in [q for q, _ in ca]), MatTouca=[E.load_asset('/Game/Pessoas/' + q) for q in ('Materiais/MI_ladrao_touca', 'Mascaras/MI_touca_vermelha') + ('Materiais/MI_ladrao_touca',) * 4], MalhaMasc=[E.load_asset('/Game/Pessoas/Mascaras/SM_mascara_' + q) for q in ('palhaco', 'palhaco', 'palhaco', 'caveira', 'demonio', 'coelho')], Roupas=[E.load_asset('/Game/Pessoas/Materiais/MI_' + q) for q in ['roupa_%d%d%d' % (a_, b_, c_) for a_ in range(6) for b_ in range(6) for c_ in range(4)]]); log('cabeca', [(i, str(x.material_slot_name)) for i, x in ca])
     poe(o.character_movement, braking_deceleration_flying=500.0, max_fly_speed=210.0, max_acceleration=950.0, jump_z_velocity=400.0, air_control=.25, braking_deceleration_walking=850.0, ground_friction=5.0, rotation_rate=R(0, 0, 400))      # arranca, freia e vira sem tranco
     ARS = ('pistola', 'pistola', 'escopeta', 'fuzil', 'fuzil'); YAW = dict(pistola=(-90.0, (0, 0, 0)), escopeta=(0.0, (-17, 0, 15)), submetralhadora=(180.0, (4, 0, 9)), fuzil=(0.0, (-13, 0, 8)))      # igual a ARMAS de 1_encaixes.py
     ar = [enc[k] for k in ARS]; so = lambda *n: [E.load_asset('/Game/Roubo/Sons/' + x) for x in n]
