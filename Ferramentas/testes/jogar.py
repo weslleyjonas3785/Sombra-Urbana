@@ -3140,6 +3140,93 @@ def mochila17():
     v = [(a.get_actor_label(), a.static_mesh_component.static_mesh.get_name()) for a in G.get_all_actors_of_class(W, unreal.StaticMeshActor) if a.static_mesh_component.static_mesh and 'mochila' in a.static_mesh_component.static_mesh.get_name().lower()]; c = [(str(g('Nome', a)), g('Tipo', a)) for a in todos('/Game/Roubo/BP_Coisa') if 'ochila' in str(g('Nome', a))]; diz('enfeites', len(v), v[:6], 'de roubar', len(c), sorted(set(c)))
 
 
+# ---------------------------------------------------------------- V22 (juntar a testes/jogar.py depois dos testes da V20a e da V20b; usa confere17, limpa17b, rua17b, poe17b). Funcoes: casas22, moveis22, garagem22, salvo22, negocios22, golpe22
+def camera22():
+    """de costas para a parede a camera cola no corpo: ele some da tela e volta quando ha espaco"""
+    yield from rua17b(); poe_var('CqT', [True] * 12); T = [False] * 30; T[20] = True; poe_var('ImTem', T); vai22(20); yield 1.5; o = g('InP')[3]; V_ = unreal.Vector
+    for gi in (0, 90, 180, 270):
+        PC.set_control_rotation(unreal.Rotator(0, -8, gi)); f_ = V_(math.cos(math.radians(gi)), math.sin(math.radians(gi)), 0); h = unreal.SystemLibrary.line_trace_single(W, o + V_(0, 0, 100), o + V_(0, 0, 100) - f_ * 1500, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [J], unreal.DrawDebugTrace.NONE, True); p = h.to_tuple()[5] if h else o; J.set_actor_location(V_(p.x, p.y, o.z + 98) + f_ * 40, False, True); yield 1.2
+        cam = PC.get_editor_property('player_camera_manager').get_camera_location(); d = (cam - J.get_actor_location()).length(); diz('giro', gi, 'camera a cm', round(d), 'sumiu', g('CorpoFora')); yield from foto('c22_parede%d' % gi)
+        J.set_actor_location(o + V_(0, 0, 98) + f_ * 250, False, True); yield 1.0; diz('  no meio: camera a cm', round((PC.get_editor_property('player_camera_manager').get_camera_location() - J.get_actor_location()).length()), 'sumiu', g('CorpoFora'))
+    chama('SaiDeCasa'); yield 1.5; confere17('na rua o corpo aparece', (g('CorpoFora'), J.get_editor_property('hidden')), (False, False))
+    poe_var('Loja', 21); chama('PoeAba', 4); chama('MudaTela', 12); yield .5; yield from foto('c22_golpes'); chama('MudaTela', 1); limpa17b()
+
+
+def ims22(): return sorted(coisas8(28), key=lambda c: g('Imovel', c))
+
+
+def vai22(i): poe_var('Procurado', 0); chama('EntraCasa', i); return g('NaCasa')
+
+
+def casas22():
+    """as 30 portas, os tres interiores, compra pelo site e volta para a rua"""
+    yield from rua17b(); cs = ims22(); confere17('30 casas em ordem', [g('Imovel', c) for c in cs], list(range(30))); confere17('ImC e interiores', (len(g('ImC')), len(g('InP')), len(g('CasaPos')), g('TemCxI')), (30, 4, 4, True))
+    confere17('precos dentro do pedido', [min(g('Preco', c) for c in cs[a:a + 10]) > m and max(g('Preco', c) for c in cs[a:a + 10]) <= n for a, m, n in ((0, 200000, 400000), (10, 400000, 800000), (20, 800000, 1600000))], [True] * 3); diz('media da elite', sum(g('Preco', c) for c in cs[20:]) / 10, 'ESPERADO perto de 1200000')
+    poe_var('Loja', 21); chama('PoeAba', 0); chama('MudaTela', 12); yield .5
+    for k in range(4): chama('PoeCls', k); yield .4; yield from foto('i22_classe%d' % k)
+    poe_var('ImSel', 20); poe_var('Dinheiro', 0); poe_var('Banco', 100); chama('CompraIm'); confere17('sem dinheiro nao compra', g('ImTem')[20], False); poe_var('Banco', 3000000)
+    for i in (0, 10, 20): poe_var('ImCls', 1 + i // 10); poe_var('ImSel', i); b = g('Banco'); chama('CompraIm'); confere17('comprou %d' % i, (g('ImTem')[i], b - g('Banco'), g('Estado', cs[i])), (True, g('Preco', cs[i]), 1))
+    yield .3; yield from foto('i22_minha'); chama('MudaTela', 7); yield .5; yield from foto('i22_mapa'); chama('MudaTela', 1); yield .3
+    for i, n in ((0, 'media'), (10, 'alta'), (20, 'elite')):
+        confere17('entrou ' + n, vai22(i), i); yield 1.5; p = J.get_actor_location(); confere17('em pe no chao ' + n, p.z > 59900 and p.z < 60200, True); yield from foto('i22_%s_dentro' % n)
+        o = g('InP')[1 + i // 10]
+        for dx, dy, gi, q in ((0, 0, 0, 'a'), (0, 0, 120, 'b'), (0, 0, 240, 'c')): J.set_actor_location(o + unreal.Vector(dx, dy, 98), False, True); J.get_controller().set_control_rotation(unreal.Rotator(0, -10, gi)); yield .5; yield from foto('i22_%s_%s' % (n, q))
+        chama('SaiDeCasa'); yield 1.0; p = J.get_actor_location(); confere17('saiu na porta ' + n, ((p - g('Pe', cs[i])).length() < 200, g('NaCasa')), (True, -1)); yield from foto('i22_%s_fora' % n)
+    poe_var('Procurado', 1); chama('EntraCasa', 0); confere17('procurado nao entra', g('NaCasa'), -1); limpa17b()
+
+
+def moveis22():
+    """lugar certo, limite por casa e holograma antes de pagar. Rode depois de casas22"""
+    yield from rua17b(); poe_var('CqT', [True] * 12); n0 = len(g('Moveis')); T = [False] * 30; T[0] = T[20] = True; poe_var('ImTem', T); poe_var('Banco', 500000); vai22(0); yield 1
+    for id, quantos in ((38, 2), (39, 2), (16, 1)):
+        for k in range(quantos):
+            b = g('Banco'); chama('Posic', id, True); yield .4; confere17('holograma de %d, ainda sem pagar' % id, (g('PosId'), g('Banco')), (id, b)); yield from foto('m22_%d_%d' % (id, k)); chama('PoeLugar'); yield .3; confere17('pagou e colocou', (g('Banco') < b, g('PosId'), len(g('Moveis')) > n0), (True, 0, True))
+        chama('Posic', id, True); confere17('%d: passou do limite' % id, g('PosId'), 0)
+    ms = list(g('Moveis')); confere17('todos nesta casa', list(g('MvCasa'))[n0:], [4] * 5); yield from foto('m22_media_cheia'); chama('SaiDeCasa'); yield .5; vai22(20); yield 1; confere17('os moveis da outra casa nao aparecem', all(m.get_editor_property('hidden') for m in ms[n0:]), True)
+    b = g('Banco'); chama('Posic', 39, True); a = g('PosK'); chama('OutroLugar'); confere17('R troca o lugar', a != g('PosK'), True); chama('SoltaFan'); confere17('cancelou sem pagar', (g('Banco'), g('PosId')), (b, 0)); chama('SaiDeCasa'); yield .5
+    poe_var('ImTem', [False] * 30); poe_var('Casas', [True, False, False, False]); poe_var('MvCasa', [0, 0]); poe_var('MvId', [38, 39]); confere17('casa antiga cheia: a loja nao vende', chama('SemLugar', 38), True); poe_var('MvId', [16, 16]); confere17('casa antiga vazia: vende', chama('SemLugar', 38), False)
+    diz('ATENCAO: as listas de moveis foram trocadas; recomece o jogo antes do proximo teste')
+
+
+def garagem22():
+    """o carro na frente entra junto; na elite entram dois; dirigir de dentro volta para a rua; segundo carro"""
+    yield from rua17b(); T = [False] * 30; T[10] = T[20] = True; poe_var('ImTem', T); cs = ims22(); meus = sorted([c for c in todos(CAR) if g('Origem', c) == 2], key=lambda c: g('Numero', c)); poe_var('CarroMeu', 0); poe_var('Carro2', 0); chama('NovoCarro', 1); chama('NovoCarro', 2); confere17('dois carros com casa de elite', (g('CarroMeu'), g('Carro2')), (2, 1))
+    for i, n in ((10, 1), (20, 2)):
+        J.set_actor_location(g('Pe', cs[i]) + unreal.Vector(0, 0, 100), False, True)
+        for k, q in enumerate(meus[:n]): chama('Leva', g('Vg%d' % (k + 1), cs[i]), g('VgG', cs[i]), o=q); poe17b(q, 'Modo', 4)
+        yield .5; yield from foto('g22_frente%d' % i); vai22(i); yield 1; confere17('carros na garagem', len(g('Gar')), n); yield from foto('g22_dentro%d' % i)
+        chama('CenaEntrar', meus[0], False); yield 1; confere17('saiu dirigindo', (g('NaCasa'), g('Dirigindo'), (meus[0].get_actor_location() - g('Vg1', cs[i])).length() < 400), (-1, True, True)); yield from foto('g22_saiu%d' % i); chama('SaiCarro'); yield .5
+    chama('PerdeCarro', g('CarroMeu')); confere17('perdeu um, fica o outro', (g('CarroMeu') > 0, g('Carro2')), (True, 0))
+
+
+def salvo22():
+    """salva dentro da casa nova e carrega: volta para dentro, com tudo"""
+    yield from rua17b(); T = [False] * 30; T[20] = True; poe_var('ImTem', T); poe_var('NgNv', [1, 0, 2, 0]); poe_var('NgCx', [500, 0, 900, 0]); poe_var('PinC', [-1, 3, -1, -1]); poe_var('MotC', [0, 2, 0, 0]); vai22(20); yield .5; chama('SalvaJogo', False); yield .5
+    poe_var('ImTem', [False] * 30); poe_var('NgNv', [0] * 4); poe_var('NgCx', [0] * 4); poe_var('PinC', [-1] * 4); poe_var('MotC', [0] * 4); chama('SaiDeCasa'); yield .5
+    print('MAPA carrega por cima para conferir as listas; os moveis aparecem repetidos ate recomecar'); chama('CarregaJogo'); yield 1; confere17('voltou', (g('NaCasa'), g('ImTem')[20], list(g('NgNv')), list(g('NgCx')), list(g('PinC')), list(g('MotC'))), (20, True, [1, 0, 2, 0], [500, 0, 900, 0], [-1, 3, -1, -1], [0, 2, 0, 0])); yield from foto('s22_volta'); chama('SaiDeCasa')
+
+
+def negocios22():
+    """compra, rende na virada, melhora, multa, busca do caixa; pintura e motor"""
+    yield from rua17b(); poe_var('NgNv', [0] * 4); poe_var('NgCx', [0] * 4); poe_var('NgMu', [0] * 4); poe_var('Dinheiro', 0); poe_var('Banco', 5000000); poe_var('Loja', 21); chama('PoeAba', 3); chama('MudaTela', 12); yield .5; yield from foto('n22_site'); chama('CompraNg', 0); confere17('comprou o lava-jato', (g('NgNv')[0], g('Banco')), (1, 4820000)); chama('MudaTela', 1)
+    for _ in range(4): poe_var('NgMu', [0] * 4); chama('ViraNg')
+    confere17('caixa guarda ate 3 dias', g('NgCx')[0], 90000)
+    for c in coisas8(34): J.set_actor_location(g('Centro', c) + unreal.Vector(150, 0, 0), False, True); yield .5; yield from foto('n22_totem%d' % g('Imovel', c))
+    poe_var('NgI', 0); poe_var('NgMu', [45000, 0, 0, 0]); poe_var('Loja', 28); chama('MudaTela', 5); yield .5; yield from foto('n22_menu'); chama('FazNg', 2); confere17('pagou a multa', g('NgMu')[0], 0); chama('FazNg', 0); confere17('pegou o caixa', (g('Dinheiro'), g('NgCx')[0]), (90000, 0)); chama('FazNg', 1); confere17('melhorou', g('NgNv')[0], 2)
+    poe_var('NgNv', [3, 0, 0, 0]); b = g('Banco'); chama('ViraNg'); confere17('nivel 3 deposita', g('Banco') - b, 60000); chama('MudaTela', 1); poe_var('NgNv', [0] * 4)
+    q = [c for c in todos(CAR) if g('Origem', c) == 2][0]; o = coisas8(35)[0]; J.set_actor_location(g('Centro', o) + unreal.Vector(150, 0, 0), False, True); chama('Leva', J.get_actor_location() + unreal.Vector(400, 300, -90), 0.0, o=q); poe17b(q, 'Modo', 4); poe_var('UltC', q); poe_var('TemUC', True); chama('AchaOfi'); k = g('OfN'); poe_var('Loja', 29); chama('MudaTela', 5); yield .5; yield from foto('n22_oficina'); chama('FazOfi', 8); chama('FazOfi', 10); confere17('pintou e pos motor', (g('PinC')[k], g('MotC')[k], g('MotorN', q)), (8, 1, 1)); chama('MudaTela', 1); yield .5; yield from foto('n22_pintado')
+
+
+def golpe22():
+    """o golpe da joalheria do comeco ao fim, colecao e conquista"""
+    yield from rua17b(); poe_var('Rep', 100000); yield 1; poe_var('GoK', -1); poe_var('GoFez', [0] * 3); poe_var('Loja', 21); chama('PoeAba', 4); chama('MudaTela', 12); yield .5; yield from foto('l22_site'); chama('GoComeca', 2); confere17('comecou e marcou', (g('GoK'), g('GoE'), g('TemMarca')), (2, 0, True)); chama('MudaTela', 1); p = g('GoPos')
+    J.set_actor_location(p + unreal.Vector(0, 0, 150), False, True); poe_var('GoT', 19.0); poe_var('Qtd', [0] * len(g('Qtd'))); yield 2; confere17('observou', g('GoE'), 1); yield from foto('l22_etapa'); q = list(g('Qtd')); q[24] = 1; poe_var('Qtd', q); yield 1; confere17('ferramenta', g('GoE'), 2)
+    c = [c for c in todos(CAR) if g('Origem', c) == 2][0]; chama('Leva', p + unreal.Vector(800, 0, 50), 0.0, o=c); poe17b(c, 'Modo', 4); poe_var('UltC', c); poe_var('TemUC', True); yield 1; confere17('carro de fuga', g('GoE'), 3); poe_var('GoV', 4000); yield 1; confere17('roubou o bastante', g('GoE'), 4); b = g('Banco'); J.set_actor_location(p + unreal.Vector(9000, 0, 300), False, True); poe_var('Modo', False); poe_var('Procurado', 0); yield 1.2; confere17('golpe completo', (g('GoK'), g('GoFez')[2], g('Banco') - b >= 40000), (-1, 1, True)); yield from foto('l22_fim')
+    poe_var('ColT', [False] * 12)
+    for n in ('Documentos valiosos', 'Moedas', 'Perfume', 'Mala'): chama('ColAcha', n)
+    confere17('colecao reliquias', chama('ColFeita', 2), True); yield 7; diz('conquistas', list(g('CqT')), 'ESPERADO Grande golpe e Colecionador ligados')
+
+
 e = dict(t=0, n=0, r=None)
 
 

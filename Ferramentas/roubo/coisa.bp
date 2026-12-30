@@ -5,6 +5,8 @@
 ;;       22 computador de estabelecimento (pendrive)  23 notebook do receptador  24 armario e 25 bau que o jogador pos em casa (ItNomes e ItValores = o que tem dentro)
 ;;       26 coisa que o jogador largou no chao (jogador.bp, PoeNoChao)
 ;;       18 caixa eletronico  19 caixa registradora (Estado 1 = ja aberto, com o dinheiro dentro)
+;;       28 porta de casa da imobiliaria (Imovel 0 a 29; Classe 1 media 2 alta 3 elite; Estado 1 = e do jogador)  29 sair de casa  30 caixa eletronico de casa (so saque e deposito)  31 maquina de agua e comida
+;;       34 negocio (Imovel 0 a 3)  35 pintura e motor na oficina
 ;; Casa: numero da casa que se compra (-1 = nao e de casa). Local: numero em layout.json, para o valor no mapa. VoltaEm: hora em que o roubo volta (20 min)
 ;; Reforco da porta (qualquer ferramenta abre; muda o tempo, FerrPeso em jogador.bp): 0 comum  1 reforcada  2 cadeado       Loja: 1 ferragens  2 armas  3 receptador
 classe BP_Coisa : Actor
@@ -87,6 +89,15 @@ fn PoeCofre (k:int)
 var Fator float = 1.0
 var SorteA float
 fn PoeArma ()
+;; casas da imobiliaria (roubo/3u_casas.py): Preco nao muda como o Valor; Vg1 e Vg2 = vagas na frente da garagem, VgG = giro do carro; Pe = chao na frente da porta; Rot = bairro escrito no mapa da imobiliaria
+var Imovel int = -1
+var Classe int
+var Preco int
+var Vg1 Vector
+var Vg2 Vector
+var VgG float
+var Pe Vector
+var Rot string
 ---
 (event EventBeginPlay
   (S.EraTrancada G.Trancada) (S.ValorBase G.Valor) (S.T0 ($rf 0.0 12.0))
@@ -145,6 +156,7 @@ fn PoeArma ()
     (:8 (return "Pegar a caixa"))
     (:11 (return "Usar a bancada"))
     (:12 (return "Dormir até as 7h e salvar"))
+    (:28 (return (select (== G.Estado 1) "Entrar em casa" "Casa à venda: ver o preço")))
     (:Default (return G.Nome))))
 
 (fn Some ()

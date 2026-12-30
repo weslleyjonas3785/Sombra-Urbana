@@ -75,4 +75,23 @@ var RlOnde Vector[]
 var RlRoupa int[]
 ;; cidade em que o jogo foi salvo: 20 = mapa novo. Menor: CarregaJogo volta para casa e leva carro e moveis para os lugares novos
 var MapaV int
+;; V22: casas da imobiliaria, de qual casa e cada movel, segundo carro, negocios, golpe grande, colecoes, conquistas, pintura e motor
+var ImTem bool[]
+var MvCasa int[]
+var NaCasa int = -1
+var Carro2 int
+var ApC2 int
+var NgNv int[]
+var NgCx int[]
+var NgMu int[]
+var NgDia int = -1
+var GoFez int[]
+var GoK int = -1
+var GoE int
+var GoV int
+var GoPos Vector
+var ColT bool[]
+var CqT bool[]
+var PinC int[]
+var MotC int[]
 ---

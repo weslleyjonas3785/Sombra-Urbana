@@ -193,8 +193,8 @@ fn OrelhaDe (a:BP_Pedestre)
 ;; lista de carros encomendados (mochila)
 fn Pedidos (x:float y:float)
 ;; marcadores do mapa: T_Locais (icones.py, 8 x 4). LcCh = pedaco do nome do lugar, LcIc = icone; o primeiro que bater vale. LcC = icone de cada lugar, feito uma vez
-var LcCh string[] = ARMAS|BANCO|PIZZARIA|HAMBURGUERIA|LANCHONETE|RESTAURANTE|FRUTOS DO MAR|ROUPAS|FARMÁCIA|FERRAGENS|JOALHERIA|BEBIDAS|LOTÉRICA|DEPARTAMENTOS|IMOBILIÁRIA|OFICINA|HOSPITAL|HOTEL|CONCESSIONÁRIA|POSTO|MUSEU|FÁBRICA|MARINA|CASA
-var LcIc int[] = 1|2|3|4|4|5|5|6|7|8|9|10|11|12|13|14|15|16|17|18|21|22|23|25
+var LcCh string[] = ARMAS|BANCO|PIZZARIA|HAMBURGUERIA|LANCHONETE|RESTAURANTE|FRUTOS DO MAR|ROUPAS|FARMÁCIA|FERRAGENS|JOALHERIA|BEBIDAS|LOTÉRICA|DEPARTAMENTOS|IMOBILIÁRIA|OFICINA|HOSPITAL|HOTEL|CONCESSIONÁRIA|POSTO|MUSEU|FÁBRICA|MARINA|CASA|LAVA-JATO
+var LcIc int[] = 1|2|3|4|4|5|5|6|7|8|9|10|11|12|13|14|15|16|17|18|21|22|23|25|14
 var LcC int[]
 var LcK int
 fn MontaLc ()
@@ -202,6 +202,23 @@ fn MontaLc ()
 var PtX float
 var PtY float
 var PtD float
+;; V22: imobiliaria, negocios e golpes no site (Net); cor de cada classe de casa em CorCls (vermelho, amarelo, azul, verde)
+var ImNm string[] = CASA BAIXA|CASA MÉDIA|CASA ALTA|CASA DE ELITE
+var ImD string[] = Área perigosa|Casa com garagem|Cama e notebook|2 móveis: armário ou baú|1 bancada|-|Sala e cozinha|Garagem para 1 carro|Quarto com cama|2 armários e 2 baús|1 bancada|-|Sala e cozinha com máquina|Caixa eletrônico em casa|Garagem para 1 carro|3 armários e 2 baús|Bancada incluída|Quarto com cama|Sala e cozinha com máquina|Caixa eletrônico em casa|Garagem para 2 carros|3 armários e 3 baús|Bancada incluída|Quarto com cama grande
+var ImQ int
+var ImP Vector
+var ImDn bool
+var ImRt string
+var ImPc int
+var CorI LinearColor
+var EuV Vector
+fn CorCls (k:int)
+fn NetIm (x0:float)
+fn NetNg (x0:float)
+fn NetGo (x0:float)
+fn MarcasIm (x0:float y0:float w:float a:float)
+fn MiniIm ()
+fn GolpeHud ()
 ---
 (event EventReceiveDrawHUD (SizeX SizeY)
   (S.X (Math|Conversions|ToFloat(Integer) SizeX))
@@ -239,7 +256,7 @@ var PtD float
   (HUD|DrawText :Text tt :TextColor cor :ScreenX px :ScreenY y :Font "/Engine/EngineFonts/Roboto.Roboto" :Scale (* s2 G.E)))
 
 (fn AchaBairro ()
-  (bind loc (Transformation|GetActorLocation G.J))
+  (bind loc (@BP_Ladrao!Onde G.J))
   (bind ix (Math|Float|Truncate (/ (+ (.x loc) %OX%) 1200.0)))
   (bind iy (Math|Float|Truncate (/ (+ (.y loc) %OY%) 1200.0)))
   (if (and (and (>= ix 0) (< ix %NX%)) (and (>= iy 0) (< iy %NY%)))
@@ -662,7 +679,7 @@ var PtD float
   ;; bancada, armario ou bau: o clique abre o botao Escolher local
   (if (> G.Pop 0)
     (S.Clicou false)
-    (bind foi (!Tecla "Escolher local" G.PopX G.PopY (* e 230.0) (* e 52.0)))
+    (bind foi (!Tecla "Colocar em casa" G.PopX G.PopY (* e 230.0) (* e 52.0)))
     (if foi (S.TrK G.Pop) (S.Pop 0) (S.Arr -1) (@BP_Ladrao!Posiciona G.J G.TrK)
       (elif (@BP_Ladrao.aTiro G.J) (S.Pop 0))))
   ;; soltar fora dos quadros joga no chao
@@ -790,11 +807,11 @@ var PtD float
     (!Bloco (+ cx (* e ab)) (- cy e) (* e 12.0) (* e 2.5) "(R=1.0,G=1.0,B=1.0,A=0.95)")
     (!Bloco (- cx e) (- cy (* e (+ ab 12.0))) (* e 2.5) (* e 12.0) "(R=1.0,G=1.0,B=1.0,A=0.95)")
     (!Bloco (- cx e) (+ cy (* e ab)) (* e 2.5) (* e 12.0) "(R=1.0,G=1.0,B=1.0,A=0.95)"))
-  (!Alvo) (!DicaFurto) (!Legendas)
+  (!Alvo) (!DicaFurto) (!Legendas) (!GolpeHud)
   (!Contagem)
   (if (> (@BP_Ladrao.PosId G.J) 0)
-    (!Texto "Escolher local" (/ G.X 2.0) (- G.Y (* e 250.0)) 1.6 true (select (@BP_Ladrao.PosOk G.J) "(R=0.25,G=0.6,B=1.0,A=1.0)" "(R=1.0,G=0.2,B=0.15,A=1.0)"))
-    (!Texto "Clique: colocar      R: girar      Botão direito: cancelar" (/ G.X 2.0) (- G.Y (* e 205.0)) 1.15 true "(R=1.0,G=1.0,B=1.0,A=1.0)"))
+    (!Texto (select (@BP_Ladrao.PosPg G.J) (cat "Comprar por R$ " (num (@BP_Ladrao!Preco G.J (@BP_Ladrao.PosId G.J)))) "Colocar aqui") (/ G.X 2.0) (- G.Y (* e 250.0)) 1.6 true (select (@BP_Ladrao.PosOk G.J) "(R=0.25,G=0.6,B=1.0,A=1.0)" "(R=1.0,G=0.2,B=0.15,A=1.0)"))
+    (!Texto "Clique: colocar      R: outro lugar      Botão direito: cancelar" (/ G.X 2.0) (- G.Y (* e 205.0)) 1.15 true "(R=1.0,G=1.0,B=1.0,A=1.0)"))
   (!Orelha)
   (if (> (@BP_Ladrao.CamT G.J) 0.01) (!Olho))
   ;; vida de quem foi ferido, carro
@@ -1013,8 +1030,8 @@ var PtD float
   (bind y0 (/ (- G.Y a) 2.0))
   (!Bloco 0.0 0.0 G.X G.Y "(R=0.0,G=0.0,B=0.0,A=0.6)")
   (HUD|DrawTexture :Texture "/Game/Mapa/Jogo/T_MapaDaCidade.T_MapaDaCidade" :ScreenX x0 :ScreenY y0 :ScreenW w :ScreenH a :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
-  (!Lugares x0 y0 w a)
-  (bind loc (Transformation|GetActorLocation G.J))
+  (!Lugares x0 y0 w a) (!MarcasIm x0 y0 w a)
+  (bind loc (@BP_Ladrao!Onde G.J))
   (bind px (+ x0 (* w (/ (+ (.x loc) %OX%) %LX%))))
   (bind py (+ y0 (* a (/ (+ (.y loc) %OY%) %LY%))))
   (if (@BP_Ladrao.TemMarca G.J)
@@ -1223,7 +1240,7 @@ var PtD float
 (fn Mini ()
   (bind e G.E)
   (S.MiT (* e 220.0)) (S.MiX (- G.X (* e 244.0))) (S.MiY (- G.Y (* e 244.0)))
-  (bind eu ($loc G.J))
+  (bind eu (@BP_Ladrao!Onde G.J)) (S.EuV eu)
   (bind uw (/ (* 2.0 G.MiR) %LX%))
   (bind vh (/ (* 2.0 G.MiR) %LY%))
   (bind r (/ G.MiT 2.0))
@@ -1247,6 +1264,7 @@ var PtD float
       (!Ponto (+ c ($vec (* 4300.0 (Math|Trig|Cos(Degrees) g)) (* 4300.0 (Math|Trig|Sin(Degrees) g)) 0.0)) "(R=1.0,G=0.1,B=0.1,A=0.9)" 4.0 false))
     (for o ($todos {cls:/Game/Roubo/BP_Policial}) (!Ponto ($loc o) (select pisca "(R=1.0,G=0.05,B=0.05,A=1.0)" "(R=0.1,G=0.35,B=1.0,A=1.0)") 9.0 false)))
   (if (> (@BP_Mundo.EvTipo (@BP_Ladrao.Mundo G.J)) 0) (!Ponto (@BP_Mundo.EvPos (@BP_Ladrao.Mundo G.J)) "(R=1.0,G=0.1,B=0.75,A=1.0)" 12.0 true))
+  (!MiniIm)
   (if (@BP_Ladrao.TemMarca G.J) (!Ponto (@BP_Ladrao.Marca G.J) "(R=1.0,G=0.78,B=0.0,A=1.0)" 12.0 true))
   (bind cx (+ G.MiX (/ G.MiT 2.0)))
   (bind cy (+ G.MiY (/ G.MiT 2.0)))
@@ -1274,7 +1292,7 @@ var PtD float
 
 ;; ponto do mundo no minimapa; preso = fica na borda quando esta longe
 (fn Ponto (p cor t preso)
-  (bind d (- p ($loc G.J)))
+  (bind d (- p G.EuV))
   (bind m (/ G.MiT 2.0))
   (bind lim (- m (* G.E 8.0)))
   (S.AX (* m (/ (.x d) G.MiR))) (S.AY (* m (/ (.y d) G.MiR)))
@@ -1311,10 +1329,11 @@ var PtD float
   (!Bloco x0 (* e 60.0) (* e 1520.0) (* e 44.0) "(R=0.12,G=0.14,B=0.18,A=1.0)")
   (!Texto "www.compras.com.br" (+ x0 (* e 20.0)) (* e 66.0) 1.05 false "(R=0.75,G=0.8,B=0.85,A=1.0)")
   (!Texto (cat "Saldo no banco: R$ " (num (@BP_Ladrao.Banco G.J))) (+ x0 (* e 1060.0)) (* e 66.0) 1.15 false "(R=0.35,G=1.0,B=0.45,A=1.0)")
-  (for k (range 3)
-    (bind clicou (!Tecla (select (== k 0) "IMOBILIÁRIA" (select (== k 1) "LOJA DE DEPARTAMENTOS" "CONCESSIONÁRIA")) (+ x0 (* e (+ 20.0 (* 500.0 ($f k))))) (* e 116.0) (* e 480.0) (* e 56.0)))
+  (for k (range 5)
+    (bind clicou (!Tecla (select (== k 0) "IMOBILIÁRIA" (select (== k 1) "DEPARTAMENTOS" (select (== k 2) "CONCESSIONÁRIA" (select (== k 3) "NEGÓCIOS" "GOLPES")))) (+ x0 (* e (+ 20.0 (* 298.0 ($f k))))) (* e 116.0) (* e 288.0) (* e 56.0)))
     (if clicou (@BP_Ladrao!PoeAba G.J k))
-    (if (== k aba) (!Bloco (+ x0 (* e (+ 20.0 (* 500.0 ($f k))))) (* e 172.0) (* e 480.0) (* e 5.0) "(R=1.0,G=0.45,B=0.02,A=1.0)")))
+    (if (== k aba) (!Bloco (+ x0 (* e (+ 20.0 (* 298.0 ($f k))))) (* e 172.0) (* e 288.0) (* e 5.0) "(R=1.0,G=0.45,B=0.02,A=1.0)")))
+  (if (== aba 0) (!NetIm x0)) (if (== aba 3) (!NetNg x0)) (if (== aba 4) (!NetGo x0))
   (if (== aba 1)
     (for i (range ($len (@BP_Ladrao.ExtraIs G.J)))
       (bind id ($get (@BP_Ladrao.ExtraIs G.J) i))
@@ -1329,7 +1348,7 @@ var PtD float
       (if ja (!Texto "já é seu" (+ G.NtX (* e 98.0)) (+ G.NtY (* e 45.0)) 1.1 false "(R=0.6,G=0.65,B=0.7,A=1.0)")
         (else (!Texto (cat "R$ " (num pr)) (+ G.NtX (* e 98.0)) (+ G.NtY (* e 43.0)) 1.25 false "(R=0.35,G=1.0,B=0.45,A=1.0)")))
       (if (and (> ($get (@BP_Ladrao.Qtd G.J) id) 0) (< id 40)) (!Texto (cat "tem " (num ($get (@BP_Ladrao.Qtd G.J) id))) (+ G.NtX (* e 268.0)) (+ G.NtY (* e 48.0)) 0.95 false "(R=0.8,G=0.8,B=0.8,A=1.0)")))
-    (else
+    (elif (== aba 2)
       (for i (range 4)
         (S.NtX (+ x0 (* e (+ 20.0 (* 745.0 ($f (% i 2)))))))
         (S.NtY (* e (+ 210.0 (* 300.0 ($f (/ i 2))))))
@@ -1343,14 +1362,14 @@ var PtD float
             (!Carrinho (+ G.NtX (* e 40.0)) (+ G.NtY (* e 80.0)) i)
             (!Texto ($get (@BP_Ladrao.Curto G.J) (+ i 17)) (+ G.NtX (* e 300.0)) (+ G.NtY (* e 60.0)) 1.6 false "(R=1.0,G=1.0,B=1.0,A=1.0)")
             (!Texto "Entregue na garagem da sua casa" (+ G.NtX (* e 300.0)) (+ G.NtY (* e 112.0)) 1.0 false "(R=0.75,G=0.78,B=0.82,A=1.0)")
-            (!Texto (select (== (@BP_Ladrao.CarroMeu G.J) (+ i 1)) "já é seu" (cat "R$ " (num ($get (@BP_Ladrao.PPreco G.J) (+ i 17))))) (+ G.NtX (* e 300.0)) (+ G.NtY (* e 170.0)) 1.8 false "(R=0.35,G=1.0,B=0.45,A=1.0)"))))))
+            (!Texto (select (or (== (@BP_Ladrao.CarroMeu G.J) (+ i 1)) (== (@BP_Ladrao.Carro2 G.J) (+ i 1))) "já é seu" (cat "R$ " (num ($get (@BP_Ladrao.PPreco G.J) (+ i 17))))) (+ G.NtX (* e 300.0)) (+ G.NtY (* e 170.0)) 1.8 false "(R=0.35,G=1.0,B=0.45,A=1.0)"))))))
   (bind saldo (@BP_Ladrao!CartSaldo G.J))
   (if (> saldo 0)
     (bind usa (!Tecla (cat "Cartão da vítima: R$ " (num saldo)) (+ x0 (* e 20.0)) (* e 928.0) (* e 480.0) (* e 46.0)))
     (if usa (@BP_Ladrao!UsaCart G.J))
     (if (@BP_Ladrao.CartSel G.J) (!Bloco (+ x0 (* e 20.0)) (* e 928.0) (* e 8.0) (* e 46.0) "(R=0.15,G=1.0,B=0.3,A=1.0)") (!Texto "pagando com ele" (+ x0 (* e 516.0)) (* e 938.0) 1.0 false "(R=0.35,G=1.0,B=0.45,A=1.0)")))
   (if (> (@BP_Ladrao.AvisoAte G.J) (@BP_Ladrao.Agora G.J)) (!Texto (@BP_Ladrao.Aviso G.J) (+ x0 (* e 1100.0)) (* e 938.0) 1.0 true "(R=1.0,G=0.92,B=0.6,A=1.0)"))
-  (!Texto "Clique para comprar. O que é da loja de departamentos chega na porta de casa      E ou ESC: fecha" (/ G.X 2.0) (* e 992.0) 1.05 true "(R=0.8,G=0.8,B=0.8,A=1.0)"))
+  (!Texto "Clique para comprar. Os pacotes chegam na porta de casa      E ou ESC: fecha" (/ G.X 2.0) (* e 992.0) 1.05 true "(R=0.8,G=0.8,B=0.8,A=1.0)"))
 
 ;; fundo de um cartao da internet; o clique compra
 (fn Cartao (i x y w h)
@@ -1437,3 +1456,115 @@ var PtD float
       (if (== fa 5)
         (!Texto "FUJA E SE ESCONDA" cx (* e 286.0) 1.8 true "(R=1.0,G=0.12,B=0.08,A=1.0)")
         (!Texto (cat "A polícia chega em " (!Conta tp)) cx (* e 334.0) 1.4 true "(R=1.0,G=1.0,B=1.0,A=1.0)")))))
+
+;; ------------------------------------------------ V22
+(fn CorCls (k)
+  (if (== k 0) (S.CorI (Math|Color|MakeColor 1.0 0.08 0.05 1.0)) (elif (== k 1) (S.CorI (Math|Color|MakeColor 1.0 0.75 0.02 1.0)) (elif (== k 2) (S.CorI (Math|Color|MakeColor 0.05 0.35 1.0 1.0)) (else (S.CorI (Math|Color|MakeColor 0.02 0.75 0.12 1.0)))))))
+
+;; casas dele no mapa grande, na cor da classe
+(fn MarcasIm (x0 y0 w a)
+  (for i (range (+ 4 ($len (@BP_Ladrao.ImC G.J))))
+    (S.ImDn false)
+    (if (< i 4)
+      (if (< i ($len (@BP_Ladrao.CasaPos G.J))) (S.ImDn ($get (@BP_Ladrao.Casas G.J) i)) (S.ImP ($get (@BP_Ladrao.CasaPos G.J) i)) (!CorCls 0))
+      (else (S.ImDn ($get (@BP_Ladrao.ImTem G.J) (- i 4))) (S.ImP (@BP_Coisa.Pe ($get (@BP_Ladrao.ImC G.J) (- i 4)))) (!CorCls (+ 1 (/ (- i 4) 10)))))
+    (if G.ImDn
+      (S.AX (+ x0 (* w (/ (+ (.x G.ImP) %OX%) %LX%)))) (S.AY (+ y0 (* a (/ (+ (.y G.ImP) %OY%) %LY%))))
+      (!Bloco (- G.AX (* G.E 12.0)) (- G.AY (* G.E 12.0)) (* G.E 24.0) (* G.E 24.0) "(R=1.0,G=1.0,B=1.0,A=1.0)")
+      (!Bloco (- G.AX (* G.E 9.0)) (- G.AY (* G.E 9.0)) (* G.E 18.0) (* G.E 18.0) G.CorI))))
+
+(fn MiniIm ()
+  (for i (range ($len (@BP_Ladrao.CasaPos G.J))) (if ($get (@BP_Ladrao.Casas G.J) i) (!CorCls 0) (!Ponto ($get (@BP_Ladrao.CasaPos G.J) i) G.CorI 11.0 false)))
+  (for i (range ($len (@BP_Ladrao.ImC G.J))) (if ($get (@BP_Ladrao.ImTem G.J) i) (!CorCls (+ 1 (/ i 10))) (!Ponto (@BP_Coisa.Pe ($get (@BP_Ladrao.ImC G.J) i)) G.CorI 11.0 false))))
+
+;; etapa do golpe grande, a esquerda
+(fn GolpeHud ()
+  (if (>= (@BP_Ladrao.GoK G.J) 0)
+    (!Bloco (* G.E 24.0) (* G.E 440.0) (* G.E 6.0) (* G.E 66.0) "(R=1.0,G=0.45,B=0.02,A=1.0)")
+    (!Texto ($get (@BP_Ladrao.GoNm G.J) (@BP_Ladrao.GoK G.J)) (* G.E 42.0) (* G.E 440.0) 1.1 false "(R=1.0,G=0.7,B=0.2,A=1.0)")
+    (!Texto (@BP_Ladrao.GoTx G.J) (* G.E 42.0) (* G.E 474.0) 1.0 false "(R=1.0,G=1.0,B=1.0,A=1.0)")))
+
+;; imobiliaria: classes em cima, mapa com as casas a venda em verde, a casa escolhida na direita
+(fn NetIm (x0)
+  (bind e G.E)
+  (bind cl (@BP_Ladrao.ImCls G.J))
+  (for k (range 4)
+    (S.NtX (+ x0 (* e (+ 20.0 (* 255.0 ($f k))))))
+    (bind ck (!Tecla ($get G.ImNm k) G.NtX (* e 192.0) (* e 247.0) (* e 48.0)))
+    (if ck (@BP_Ladrao!PoeCls G.J k))
+    (!CorCls k) (!Bloco G.NtX (* e 240.0) (* e 247.0) (* e (select (== k cl) 10.0 4.0)) G.CorI))
+  (bind mx (+ x0 (* e 20.0))) (bind my (* e 262.0)) (bind mw (* e 1012.0)) (bind mh (* e 569.25))
+  (HUD|DrawTexture :Texture "/Game/Mapa/Jogo/T_MapaDaCidade.T_MapaDaCidade" :ScreenX mx :ScreenY my :ScreenW mw :ScreenH mh :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
+  (if (and (> ($len (@BP_Ladrao.ImC G.J)) 29) (> ($len (@BP_Ladrao.CasaPos G.J)) 3))
+    (for i (range (select (== cl 0) 4 10))
+      (S.ImQ (select (== cl 0) i (+ i (* 10 (- cl 1)))))
+      (if (== cl 0) (S.ImP ($get (@BP_Ladrao.CasaPos G.J) i)) (S.ImDn ($get (@BP_Ladrao.Casas G.J) i)) (S.ImRt ($get (@BP_Ladrao.CasaNome G.J) i))
+        (else (S.ImP (@BP_Coisa.Pe ($get (@BP_Ladrao.ImC G.J) G.ImQ))) (S.ImDn ($get (@BP_Ladrao.ImTem G.J) G.ImQ)) (S.ImRt (@BP_Coisa.Rot ($get (@BP_Ladrao.ImC G.J) G.ImQ)))))
+      (S.AX (+ mx (* mw (/ (+ (.x G.ImP) %OX%) %LX%)))) (S.AY (+ my (* mh (/ (+ (.y G.ImP) %OY%) %LY%))))
+      (if (== G.ImQ (@BP_Ladrao.ImSel G.J)) (!Bloco (- G.AX (* e 14.0)) (- G.AY (* e 14.0)) (* e 28.0) (* e 28.0) "(R=1.0,G=1.0,B=1.0,A=1.0)"))
+      (!Bloco (- G.AX (* e 10.0)) (- G.AY (* e 10.0)) (* e 20.0) (* e 20.0) "(R=0.0,G=0.0,B=0.0,A=1.0)")
+      (if G.ImDn (!CorCls cl) (else (S.CorI (Math|Color|MakeColor 0.1 1.0 0.25 1.0))))
+      (!Bloco (- G.AX (* e 7.0)) (- G.AY (* e 7.0)) (* e 14.0) (* e 14.0) G.CorI)
+      (if (not ($eq G.ImRt "")) (!Texto G.ImRt G.AX (- G.AY (* e 38.0)) 0.8 true "(R=1.0,G=1.0,B=1.0,A=1.0)"))
+      (if G.ImDn (!Texto "SUA" G.AX (+ G.AY (* e 12.0)) 0.8 true "(R=1.0,G=0.85,B=0.3,A=1.0)"))
+      (if (and (and (@BP_Ladrao.aTiro G.J) (not G.Clicou)) (and (< ($abs (- G.MX G.AX)) (* e 16.0)) (< ($abs (- G.MY G.AY)) (* e 16.0))))
+        (S.Clicou true) (@BP_Ladrao=ImSel G.ImQ G.J) ($snd2 {som:clique})))
+    (S.ImQ (@BP_Ladrao.ImSel G.J))
+    (if (== cl 0) (S.ImDn ($get (@BP_Ladrao.Casas G.J) G.ImQ)) (S.ImRt ($get (@BP_Ladrao.CasaNome G.J) G.ImQ)) (S.ImPc ($get (@BP_Ladrao.CasaPreco G.J) G.ImQ))
+      (else (S.ImDn ($get (@BP_Ladrao.ImTem G.J) G.ImQ)) (S.ImRt (@BP_Coisa.Nome ($get (@BP_Ladrao.ImC G.J) G.ImQ))) (S.ImPc (@BP_Coisa.Preco ($get (@BP_Ladrao.ImC G.J) G.ImQ)))))
+    (S.NtX (+ x0 (* e 1056.0)))
+    (!Texto ($get G.ImNm cl) G.NtX (* e 262.0) 1.7 false "(R=1.0,G=1.0,B=1.0,A=1.0)")
+    (!Texto G.ImRt G.NtX (* e 314.0) 1.1 false "(R=1.0,G=0.8,B=0.35,A=1.0)")
+    (for k (range 6)
+      (if (not ($eq ($get G.ImD (+ k (* 6 cl))) "-"))
+        (!CorCls cl) (!Bloco G.NtX (* e (+ 372.0 (* 42.0 ($f k)))) (* e 9.0) (* e 9.0) G.CorI)
+        (!Texto ($get G.ImD (+ k (* 6 cl))) (+ G.NtX (* e 22.0)) (* e (+ 362.0 (* 42.0 ($f k)))) 1.05 false "(R=0.85,G=0.88,B=0.92,A=1.0)")))
+    (!Texto (select G.ImDn "já é sua" (cat "R$ " (num G.ImPc))) G.NtX (* e 630.0) 2.0 false "(R=0.35,G=1.0,B=0.45,A=1.0)")
+    (if (not G.ImDn)
+      (bind comprou (!Tecla "Comprar" G.NtX (* e 702.0) (* e 440.0) (* e 58.0)))
+      (if comprou (@BP_Ladrao!CompraIm G.J)))
+    (bind marcou (!Tecla "Marcar no mapa" G.NtX (* e 772.0) (* e 440.0) (* e 58.0)))
+    (if marcou (@BP_Ladrao!MarcaIm G.J)))
+  (!Texto "Pontos verdes: casas à venda. Clique em um ponto para ver a casa" mx (* e 846.0) 1.05 false "(R=0.8,G=0.8,B=0.8,A=1.0)"))
+
+(fn NetNg (x0)
+  (bind e G.E)
+  (for k (range 4)
+    (S.NtX (+ x0 (* e 20.0))) (S.NtY (* e (+ 196.0 (* 180.0 ($f k)))))
+    (!Bloco G.NtX G.NtY (* e 1480.0) (* e 168.0) "(R=0.075,G=0.09,B=0.125,A=1.0)")
+    (!Texto ($get (@BP_Ladrao.NgN G.J) k) (+ G.NtX (* e 30.0)) (+ G.NtY (* e 18.0)) 1.7 false "(R=1.0,G=1.0,B=1.0,A=1.0)")
+    (bind rd (@BP_Ladrao!NgRenda G.J k))
+    (bind nv ($get (@BP_Ladrao.NgNv G.J) k))
+    (!Texto (cat "Rende por dia: R$ " (num (select (== nv 0) ($get (@BP_Ladrao.NgRd G.J) k) rd))) (+ G.NtX (* e 30.0)) (+ G.NtY (* e 74.0)) 1.1 false "(R=0.75,G=0.78,B=0.82,A=1.0)")
+    (!Texto (select (== nv 0) "Compre, melhore e pegue o dinheiro no local" (select (> ($get (@BP_Ladrao.NgMu G.J) k) 0) "Fechado pela fiscalização: pague a multa no local" (cat "Nível " (num nv) "      Dinheiro do caixa: R$ " (num ($get (@BP_Ladrao.NgCx G.J) k))))) (+ G.NtX (* e 30.0)) (+ G.NtY (* e 112.0)) 1.1 false "(R=1.0,G=0.8,B=0.35,A=1.0)")
+    (!Texto (select (== nv 0) (cat "R$ " (num ($get (@BP_Ladrao.NgPr G.J) k))) "já é seu") (+ G.NtX (* e 860.0)) (+ G.NtY (* e 60.0)) 1.7 false "(R=0.35,G=1.0,B=0.45,A=1.0)")
+    (if (== nv 0)
+      (bind cn (!Tecla "Comprar" (+ G.NtX (* e 1150.0)) (+ G.NtY (* e 20.0)) (* e 300.0) (* e 56.0)))
+      (if cn (@BP_Ladrao!CompraNg G.J k)))
+    (bind mn (!Tecla "Marcar no mapa" (+ G.NtX (* e 1150.0)) (+ G.NtY (* e 92.0)) (* e 300.0) (* e 56.0)))
+    (if mn (@BP_Ladrao!MarcaNg G.J k))))
+
+(fn NetGo (x0)
+  (bind e G.E)
+  (for k (range 3)
+    (S.NtX (+ x0 (* e 20.0))) (S.NtY (* e (+ 196.0 (* 238.0 ($f k)))))
+    (!Bloco G.NtX G.NtY (* e 730.0) (* e 226.0) "(R=0.075,G=0.09,B=0.125,A=1.0)")
+    (!Texto ($get (@BP_Ladrao.GoNm G.J) k) (+ G.NtX (* e 24.0)) (+ G.NtY (* e 14.0)) 1.4 false "(R=1.0,G=1.0,B=1.0,A=1.0)")
+    (!Texto (cat "Prêmio: R$ " (num ($get (@BP_Ladrao.GoPr G.J) k)) "      Reputação: nível " (num ($get (@BP_Ladrao.GoNv G.J) k))) (+ G.NtX (* e 24.0)) (+ G.NtY (* e 58.0)) 1.2 false "(R=0.35,G=1.0,B=0.45,A=1.0)")
+    (!Texto "Observar, ferramenta, carro de fuga, roubo e despiste" (+ G.NtX (* e 24.0)) (+ G.NtY (* e 94.0)) 1.15 false "(R=0.75,G=0.78,B=0.82,A=1.0)")
+    (!Texto (select (== (@BP_Ladrao.GoK G.J) k) (@BP_Ladrao.GoTx G.J) (cat "Feito: " (num ($get (@BP_Ladrao.GoFez G.J) k)) " x")) (+ G.NtX (* e 24.0)) (+ G.NtY (* e 128.0)) 1.15 false "(R=1.0,G=0.8,B=0.35,A=1.0)")
+    (bind pg (!Tecla (select (== (@BP_Ladrao.GoK G.J) k) "Desistir" "Preparar") (+ G.NtX (* e 410.0)) (+ G.NtY (* e 164.0)) (* e 300.0) (* e 50.0)))
+    (if pg (@BP_Ladrao!GoComeca G.J k)))
+  (S.NtX (+ x0 (* e 780.0)))
+  (!Texto "COLEÇÕES" G.NtX (* e 194.0) 1.3 false "(R=1.0,G=0.7,B=0.2,A=1.0)")
+  (for k (range 3)
+    (S.NtY (* e (+ 236.0 (* 66.0 ($f k)))))
+    (!Texto (cat ($get (@BP_Ladrao.ColNm G.J) k) "   R$ " (num ($get (@BP_Ladrao.ColPz G.J) k))) G.NtX G.NtY 1.15 false "(R=1.0,G=1.0,B=1.0,A=1.0)")
+    (for i (range 4)
+      (!Texto ($get (@BP_Ladrao.ColI G.J) (+ i (* 4 k))) (+ G.NtX (* e (* 182.0 ($f i)))) (+ G.NtY (* e 30.0)) 1.02 false (select ($get (@BP_Ladrao.ColT G.J) (+ i (* 4 k))) "(R=0.35,G=1.0,B=0.45,A=1.0)" "(R=0.7,G=0.72,B=0.76,A=1.0)"))))
+  (!Texto "CONQUISTAS" G.NtX (* e 446.0) 1.3 false "(R=1.0,G=0.7,B=0.2,A=1.0)")
+  (for i (range 12)
+    (S.NtY (* e (+ 490.0 (* 34.0 ($f i)))))
+    (!Bloco G.NtX (+ G.NtY (* e 8.0)) (* e 14.0) (* e 14.0) (select ($get (@BP_Ladrao.CqT G.J) i) "(R=0.15,G=1.0,B=0.3,A=1.0)" "(R=0.16,G=0.18,B=0.22,A=1.0)"))
+    (!Texto ($get (@BP_Ladrao.CqN G.J) i) (+ G.NtX (* e 30.0)) G.NtY 1.15 false (select ($get (@BP_Ladrao.CqT G.J) i) "(R=1.0,G=1.0,B=1.0,A=1.0)" "(R=0.6,G=0.62,B=0.66,A=1.0)"))
+    (!Texto (cat "R$ " (num ($get (@BP_Ladrao.CqP G.J) i))) (+ G.NtX (* e 540.0)) G.NtY 1.15 false "(R=0.35,G=1.0,B=0.45,A=1.0)")))

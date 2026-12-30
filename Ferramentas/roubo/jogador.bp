@@ -134,7 +134,7 @@ var BauNome string[]
 var TmN string[]
 ;; coisas que se faz andando (recarregar, comer, bandagem): 0 comer 1 bandagem 2 pistola 3 fuzil 4 a 6 escopeta 7 cartucho no outro pe. AnMv = pernas andando (personagens/ue_17_monta6.py, andando)
 var AnPa AnimSequence[] = /Game/Pessoas/Animacoes/A_m_comer_mao|/Game/Pessoas/Animacoes/A_m_bandagem_mao|/Game/Roubo/Anim/MM_Pistol_Reload_RB|/Game/Roubo/Anim/V6/U_recarrega|/Game/Roubo/Anim/V6/U_escopeta_abre|/Game/Roubo/Anim/V6/U_escopeta_cartucho|/Game/Roubo/Anim/V6/U_escopeta_bomba|/Game/Roubo/Anim/V6/U_escopeta_cartucho|/Game/Pessoas/Animacoes/A_m_coletar_mao
-var AnMv AnimSequence[] = /Game/Roubo/Anim/V6/M_come|/Game/Roubo/Anim/V6/M_bandagem|/Game/Roubo/Anim/V6/M_pistola|/Game/Roubo/Anim/V6/M_fuzil|/Game/Roubo/Anim/V6/M_abre|/Game/Roubo/Anim/V6/M_cartucho|/Game/Roubo/Anim/V6/M_bomba|/Game/Roubo/Anim/V6/M_cartucho2|/Game/Roubo/Anim/V6/M_cartucho
+var AnMv AnimSequence[] = /Game/Roubo/Anim/V6/M_come|/Game/Roubo/Anim/V6/M_bandagem|/Game/Roubo/Anim/V6/M_pistola|/Game/Roubo/Anim/V6/M_fuzil|/Game/Roubo/Anim/V6/M_abre|/Game/Roubo/Anim/V6/M_cartucho|/Game/Roubo/Anim/V6/M_bomba|/Game/Roubo/Anim/V6/M_cartucho2|/Game/Roubo/Anim/V6/M_bolso
 var MvI int = -1
 var MvDur float[] = 1.700|1.000|2.000|3.300|0.300|0.600|0.500|0.600|0.600
 var MvRt float
@@ -340,7 +340,7 @@ var PrD bool
 var PrL float
 fn Proibe (f:int g:BP_Pedestre)
 fn Proibido (dt:float)
-var LojaNome string[] = -|LOJA DE FERRAGENS|LOJA DE ARMAS|RECEPTADOR|FARMÁCIA|O QUE VAI QUERER?|LOJA DE BEBIDAS|CONCESSIONÁRIA|ROUPAS E MOCHILAS|MOCHILAS PELA INTERNET|NOTEBOOK|BANCO PELA INTERNET|CASAS À VENDA|FERRAMENTAS PELA INTERNET|ARMAS PELA INTERNET|LIVROS E BANCADA|FARMÁCIA E MERCADO|CARROS PELA INTERNET|BANCADA DE CRIAÇÃO|SERVIÇO DE REBOQUE|LOJA DE DEPARTAMENTOS|INTERNET|-|BANCO|LOTÉRICA|CAIXA ELETRÔNICO|RECEPÇÃO DO HOSPITAL|DELEGACIA DE POLÍCIA
+var LojaNome string[] = -|LOJA DE FERRAGENS|LOJA DE ARMAS|RECEPTADOR|FARMÁCIA|O QUE VAI QUERER?|LOJA DE BEBIDAS|CONCESSIONÁRIA|ROUPAS E MOCHILAS|MOCHILAS PELA INTERNET|NOTEBOOK|BANCO PELA INTERNET|CASAS À VENDA|FERRAMENTAS PELA INTERNET|ARMAS PELA INTERNET|LIVROS E BANCADA|FARMÁCIA E MERCADO|CARROS PELA INTERNET|BANCADA DE CRIAÇÃO|SERVIÇO DE REBOQUE|LOJA DE DEPARTAMENTOS|INTERNET|-|BANCO|LOTÉRICA|CAIXA ELETRÔNICO|RECEPÇÃO DO HOSPITAL|DELEGACIA DE POLÍCIA|NEGÓCIO|PINTURA E MOTOR
 var CasaNome string[] = Casa dos Pinheiros|Casa do Lago|Casa do Parque|Casa da Praia
 var CasaPreco int[] = 25000|35000|60000|90000
 var Casas bool[] = false|false|false|false
@@ -780,6 +780,9 @@ var AreaR float = 4300
 var NaArea bool
 var SabeEsc bool
 var CamPreso bool
+;; camera colada no corpo (parede atras dele): some com o corpo ate ela se afastar
+var CorpoFora bool
+fn CamCola ()
 var EscT float
 var ArrancaEm float
 var ProxGeme float
@@ -938,6 +941,156 @@ fn LeVelho (n:BP_Progresso)
 var VaziaK int
 var VaziaOk bool
 fn ArmaVazia (nome:string)
+;; ------------------------------------------------ V22: casas da imobiliaria. ImC = portas (BP_Coisa 28) na ordem do numero; ImTem = quais sao dele; NaCasa = em qual esta (-1 = na rua)
+;; numero geral de casa (h): 0 a 3 as antigas, 4 em diante 4 + numero do imovel. Classe (ClsDe): 0 baixa 1 media 2 alta 3 elite
+var Im0 BP_Coisa[]
+var ImC BP_Coisa[]
+var ImTem bool[] = false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false
+var ImCls int
+var ImSel int
+var ImA BP_Coisa
+var NaCasa int = -1
+var InP Vector[]
+var CasaPos Vector[]
+var CxIm BP_Coisa
+var TemCxI bool
+var Gar BP_Carro[]
+var GaK int
+var GaX float[] = 0.00|0.00|5.50|5.50|7.50|7.50|6.60|10.90
+var GaY float[] = 0.00|0.00|-1.90|-1.90|-2.90|-2.90|-3.90|-3.90
+var PtaX float[] = 0|-6.00|-8.00|-11.00
+var PtaY float[] = 0|-5.00|-6.00|-7.00
+var MqAte float
+var CaH int
+var OndeV Vector
+var MvB bool
+;; lugares dos moveis em cada classe (planta22.py): produto (0 = armario ou bau), metros no eixo da casa e giro
+var LuC int[] = 0|0|0|1|1|1|1|1|2|2|2|2|2|3|3|3|3|3|3
+var LuP int[] = 16|0|0|38|38|39|39|16|38|38|38|39|39|38|38|38|39|39|39
+var LuX float[] = 3.75|6.5|6.5|2.15|0.85|2.15|0.85|5.5|4.15|2.85|1.55|4.15|2.85|3.15|1.85|0.55|3.15|1.85|0.55
+var LuY float[] = 4.45|3.95|2.6|4.5|4.5|-4.48|-4.48|4.5|5.5|5.5|5.5|-5.48|-5.48|6.5|6.5|6.5|-6.48|-6.48|-6.48
+var LuG float[] = -90|-90|-90|0|0|180|180|-90|0|0|0|180|180|0|0|0|180|180|180
+var LuVp Vector
+var LuVg float
+var LuR int
+var LuN int
+var LuQ int
+var LuB bool
+var SlN int
+;; casa de cada movel (mesma ordem de MvId)
+var MvCasa int[]
+var PosK int
+var PosH int
+;; holograma antes da compra: so paga ao colocar
+var PosPg bool
+var PosFoi bool
+;; segundo carro (casa de elite)
+var Carro2 int
+var TmpC int
+fn IniciaIm ()
+fn AplicaIm ()
+fn CasaAqui () -> h:int
+fn CasaDe (p:Vector) -> h:int
+fn ClsDe (h:int) -> c:int
+fn EMinha (h:int) -> sim:bool
+fn LugPos (k:int h:int)
+fn LugLivre (id:int h:int ini:int) -> k:int
+fn SemLugar (id:int) -> sim:bool
+fn Posic (id:int pg:bool)
+fn VaiLugar ()
+fn OutroLugar ()
+fn PoeLugar ()
+fn PoeDono (p:Vector)
+fn MostraMov ()
+fn NetPede2 (id:int)
+fn EntraCasa (i:int)
+fn SaiDeCasa ()
+fn GuardaGar (i:int cc:int)
+fn SaiGar (i:int)
+fn Onde () -> p:Vector
+fn CompraIm ()
+fn PoeCls (k:int)
+fn MarcaIm ()
+fn TemElite () -> sim:bool
+fn NovoCarro (n:int)
+fn Troca2 (c:BP_Carro)
+fn PerdeCarro (n:int)
+fn PoeC2 ()
+fn CenaEnt2 (c:BP_Carro fio:bool)
+fn CaixaIm ()
+fn UsaMaq ()
+fn Salva22 (n:BP_Progresso)
+fn Le22 (n:BP_Progresso)
+fn Le22b (n:BP_Progresso)
+;; negocios: 0 lava-jato 1 lanchonete 2 posto 3 oficina. NgNv nivel (0 = nao e dele), NgCx dinheiro no caixa, NgMu multa da fiscalizacao (fechado ate pagar)
+var NgN string[] = LAVA-JATO|LANCHONETE|POSTO DE GASOLINA|OFICINA
+var NgPr int[] = 180000|260000|700000|420000
+var NgRd int[] = 30000|42000|105000|66000
+var NgNv int[] = 0|0|0|0
+var NgCx int[] = 0|0|0|0
+var NgMu int[] = 0|0|0|0
+var NgDia int = -1
+var NgI int
+var NgTx int
+var NgF int
+fn NgRenda (k:int) -> v:int
+fn NgMelh (k:int) -> v:int
+fn MontaNg ()
+fn FazNg (i:int)
+fn CompraNg (k:int)
+fn MarcaNg (k:int)
+fn ViraNg ()
+;; pintura e motor: carro comprado que esta perto da oficina
+var Tintas MaterialInterface[] = /Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_azul|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_bege|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_branco|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_grafite|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_laranja|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_prata|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_preto|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_verde|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_vermelho|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_vinho|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_azul|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_bege|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_branco|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_grafite|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_laranja|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_prata|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_preto|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_verde|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_vermelho|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_vinho|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_azul|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_bege|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_branco|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_grafite|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_laranja|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_prata|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_preto|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_verde|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_vermelho|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_vinho|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_azul|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_bege|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_branco|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_grafite|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_laranja|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_prata|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_preto|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_verde|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_vermelho|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_vinho
+var CorNm string[] = Pintura azul|Pintura bege|Pintura branca|Pintura grafite|Pintura laranja|Pintura prata|Pintura preta|Pintura verde|Pintura vermelha|Pintura vinho
+var MotPr int[] = 20000|60000|150000
+var PinC int[] = -1|-1|-1|-1
+var MotC int[] = 0|0|0|0
+var OfN int
+var OfTem bool
+fn AchaOfi ()
+fn MontaOfi ()
+fn FazOfi (i:int)
+fn AplicaLuxo ()
+;; golpes grandes: GoK qual (-1 nenhum), GoE etapa: 0 observar 1 ferramenta 2 carro de fuga 3 roubar 4 despistar
+var GoNm string[] = GOLPE NO BANCO CENTRAL|GOLPE NA LOTÉRICA|GOLPE NA JOALHERIA
+var GoLg string[] = BANCO CENTRAL|LOTÉRICA|JOALHERIA
+var GoNv int[] = 5|3|1
+var GoIt int[] = 3|26|24
+var GoQt int[] = 1|2|1
+var GoMt int[] = 200000|20000|4000
+var GoPr int[] = 150000|60000|40000
+var GoFez int[] = 0|0|0
+var GoK int = -1
+var GoE int
+var GoV int
+var GoT float
+var GoPos Vector
+var GoTx string
+var GoD float
+var Rel22 float
+fn GoComeca (k:int)
+fn GoPasso ()
+fn GoLarga (perdeu:bool)
+fn Dia22 ()
+;; colecoes: 3 grupos de 4 coisas roubadas
+var ColNm string[] = LUXO|TECNOLOGIA|RELÍQUIAS
+var ColI string[] = Relógio de luxo|Joias de família|Barra de ouro|Pulseira de ouro|Tablet|Celular|Câmera fotográfica|Fone de ouvido|Documentos valiosos|Moedas|Perfume|Mala
+var ColT bool[] = false|false|false|false|false|false|false|false|false|false|false|false
+var ColPz int[] = 30000|12000|8000
+var ColQ int
+fn ColAcha (nome:string)
+fn ColFeita (k:int) -> sim:bool
+;; conquistas: uma conferida a cada meio segundo
+var CqN string[] = Cem mil no bolso|Primeiro milhão|Casa nova|Vida de luxo|Empresário|Magnata|Negócio no topo|Grande golpe|Lenda do crime|Colecionador|Museu particular|Motor no máximo
+var CqP int[] = 5000|50000|10000|50000|10000|100000|30000|20000|100000|5000|50000|20000
+var CqT bool[] = false|false|false|false|false|false|false|false|false|false|false|false
+var CqI int
+var CqS bool
+var CqC int
+fn CqOlha ()
+fn CqPasso ()
+fn Falta22 (t:string)
 ---
 (event EventBeginPlay
   (S.PC (Game|GetPlayerController 0))
@@ -961,6 +1114,7 @@ fn ArmaVazia (nome:string)
   (S.Assaltos (Actor|GetAllActorsOfClass {cls:/Game/Roubo/BP_Assalto}))
   (for c G.Coisas (if (== (@BP_Coisa.Tipo c) 15) ($add G.Moitas c)) (if (== (@BP_Coisa.Tipo c) 17) ($add G.Cams c)) (if (== (@BP_Coisa.Tipo c) 18) ($add G.CxLista c)) (if (and (== (@BP_Coisa.Tipo c) 7) (>= (@BP_Coisa.Casa c) 0)) ($add G.Notes c)))
   (for c (Actor|GetAllActorsOfClass {cls:/Game/Cidade/BP_Carro}) (if (@BP_Carro.Policia c) ($add G.Viaturas c)) (if (> (@BP_Carro.Origem c) 0) ($add G.Moldes c)))
+  (!IniciaIm)
   (for m (Actor|GetAllActorsWithTag :Tag "CameraMenu") (S.CamMenu m) (Game|Player|SetViewTargetwithBlend G.PC m 0.0))
   (for dm ($tag :Tag "Desmanche") ($add G.Desmanches ($loc dm)))
   (S.Cadeia G.Casa)
@@ -1113,6 +1267,8 @@ fn ArmaVazia (nome:string)
         (:26 (!LinhaL (select (> G.Divida 0) "Pagar a dívida do hospital" "Você não deve nada ao hospital") (select (> G.Divida 0) (cat "R$ " (num G.Divida)) "") 46 (cat "Na carteira: R$ " (num G.Dinheiro)) (cat "Saldo da conta: R$ " (num G.Banco)) (select (> G.Divida 0) "Pagar" ""))
           (!Extras 26)
           (for w G.ExtraIs (!LinhaP w)))
+        (:28 (!MontaNg))
+        (:29 (!MontaOfi))
         (:Default
           (!Extras (!Prat))
           (for q G.ExtraIs (!LinhaP q)))))
@@ -1288,7 +1444,13 @@ fn ArmaVazia (nome:string)
   (if (> G.PosId 0) (!Fantasma) (else (!Interage dt)))
   (!Roda dt))
 
+(fn CamCola ()
+  (bind lo (< ($vd (Transformation|GetWorldLocation G.Cam) (+ ($loc) ($vec 0.0 0.0 45.0))) (select G.CorpoFora 95.0 80.0)))
+  (bind fo (and lo (and (not G.Dirigindo) (> G.Tela 0))))
+  (if (!= fo G.CorpoFora) (S.CorpoFora fo) (Rendering|SetActorHiddenInGame self G.CorpoFora)))
+
 (fn Camera (dt)
+  (!CamCola)
   (S.CamPreso (and (> G.FasePrisao 0) (< G.FasePrisao 4)))
   ;; preso: olha de cima, para nenhum policial entrar na frente da camera
   (if G.CamPreso
@@ -1320,7 +1482,8 @@ fn ArmaVazia (nome:string)
 ;; tudo o que entra na mochila pela mao dele no modo roubo
 (fn Ganhou (nome valor)
   (if (and G.Modo (not ($eq nome "Cartão de crédito")))
-    (S.GolpeV (+ G.GolpeV valor))
+    (S.GolpeV (+ G.GolpeV valor)) (!ColAcha nome)
+    (if (== G.GoE 3) (if (and (>= G.GoK 0) (< ($vd ($loc) G.GoPos) 9000.0)) (S.GoV (+ G.GoV valor))))
     (for k (range ($len G.CtTipo))
       (if (not ($get G.CtOk k))
         (if (and (== ($get G.CtTipo k) 1) ($eq nome ($get G.CtAlvo k))) (!CtSoma k 1))
@@ -1785,9 +1948,10 @@ fn ArmaVazia (nome:string)
   ;; com a encomenda nos bracos, dentro de uma casa sua: E abre a caixa (as portas continuam funcionando)
   (if G.Carregando
     (S.TmpK 1)
-    (if (== G.TemAlvo 2) (if (== (@BP_Coisa.Tipo G.AlvoCoisa) 2) (S.TmpK 0)))
+    (if (== G.TemAlvo 2) (if (or (== (@BP_Coisa.Tipo G.AlvoCoisa) 2) (or (== (@BP_Coisa.Tipo G.AlvoCoisa) 28) (== (@BP_Coisa.Tipo G.AlvoCoisa) 29))) (S.TmpK 0)))
     (if (== G.TmpK 1)
       (for c G.Notes (if (and ($get G.Casas (@BP_Coisa.Casa c)) (@BP_Coisa!Dentro c ($loc))) (S.TmpK 2)))
+      (if (>= G.NaCasa 0) (S.TmpK 2))
       (if (== G.TmpK 2) (S.SoAviso false) (S.TemAlvo 7) (S.AlvoPos (+ ($loc) ($vec 0.0 0.0 110.0))) (S.Dica "E   Abrir a caixa")))))
 
 ;; ------------------------------------------------------------ furto em silencio
@@ -2028,7 +2192,7 @@ fn ArmaVazia (nome:string)
     (:4 (!Esconde true))
     (:20 (!Trabalha 16 3.5 "Procurando o alarme no computador" {som:digitando}))
     (:5 (S.Net false) (S.Loja (@BP_Coisa.Loja G.AlvoCoisa))
-        (if (or (== G.Loja 23) (== G.Loja 24)) (!AbreBanco G.Loja) (else (!MudaTela 5))))
+        (if (or (== G.Loja 23) (== G.Loja 24)) (!AbreBanco G.Loja) (elif (== G.Loja 12) (S.NaPorta false) (S.Loja 21) (!PoeAba 0) (!MudaTela 12) (else (!MudaTela 5)))))
     ;; computador de loja: o pendrive copia o dinheiro da conta. Notebook do receptador: passa do pendrive para a conta do jogador
     (:22 (if (> (!Tenho 37) 0) (!Trabalha 18 8.0 "Invadindo a conta do estabelecimento" {som:digitando}) (else (!Avisa "Precisa de um pendrive. A loja de departamentos vende."))))
     (:23 (if (> (!DadosPen) 0) (!Trabalha 19 4.0 "Passando o dinheiro para a sua conta" {som:digitando}) (else (!Avisa "Traga um pendrive com dados: invada o computador de uma loja ou de um banco"))))
@@ -2042,6 +2206,13 @@ fn ArmaVazia (nome:string)
     (:11 (S.Loja 18) (!MudaTela 5))
     (:14 (@BP_Coisa!Levanta G.AlvoCoisa))
     (:12 (!VaiDormir))
+    (:28 (if ($get G.ImTem (@BP_Coisa.Imovel G.AlvoCoisa)) (!EntraCasa (@BP_Coisa.Imovel G.AlvoCoisa))
+        (else (S.ImCls (@BP_Coisa.Classe G.AlvoCoisa)) (S.ImSel (@BP_Coisa.Imovel G.AlvoCoisa)) (S.NaPorta false) (S.Loja 21) (!PoeAba 0) (!MudaTela 12))))
+    (:29 (!SaiDeCasa))
+    (:30 (!AbreBanco 25))
+    (:31 (!UsaMaq))
+    (:34 (S.Net false) (S.NgI (@BP_Coisa.Imovel G.AlvoCoisa)) (S.Loja 28) (!MudaTela 5) (S.Titulo ($get G.NgN G.NgI)))
+    (:35 (S.Net false) (S.Loja 29) (!AchaOfi) (!MudaTela 5))
     (:Default)))
 
 ;; caixa eletronico, registradora e cofre: usa a ferramenta mais rapida que tiver
@@ -2512,7 +2683,7 @@ fn ArmaVazia (nome:string)
     (elif (>= id 56) (return (== (select (< id 62) (- id 56) (select (< id 68) (- id 62) (- id 68))) (select (< id 62) (/ G.RoupaK 24) (select (< id 68) (% (/ G.RoupaK 4) 6) (% G.RoupaK 4)))))
     (elif (and (>= id 21) (<= id 22)) (return (>= G.Mochila (select (== id 21) 25 45)))
       (elif (or (== id 15) (or (== id 40) (== id 41))) (return (> ($get G.Qtd id) 0))
-        (else (return (and (and (> id 16) (< id 21)) (== G.CarroMeu (- id 16))))))))))
+        (else (return (and (and (> id 16) (< id 21)) (or (== G.CarroMeu (- id 16)) (== G.Carro2 (- id 16)))))))))))
 
 ;; cofre ou armario: leva tudo o que couber
 (fn PegaTudo ()
@@ -2597,6 +2768,8 @@ fn ArmaVazia (nome:string)
         (else (!Avisa "Você não tem multa para pagar"))))
     (:26 (if (== i 0) (!FazDivida)
         (else (!Extras 26) (!FazLoja (!IdLinha (- i 1))))))
+    (:28 (!FazNg i))
+    (:29 (!FazOfi i))
     (:Default (!Extras (!Prat)) (!FazLoja (!IdLinha i)))))
 
 ;; receptador: 0 vende tudo da mochila  1 vende so o escolhido  100 em diante escolhe ou larga uma coisa. O porta-malas nao entra
@@ -2676,8 +2849,9 @@ fn ArmaVazia (nome:string)
 ;; compra um produto numa loja comum
 (fn FazLoja (id)
   (if (and (>= id 0) (not (!Ja id)))
-    (if (not (!TemLugar 0 (!Pesa id))) ($snd2 {som:bip_erro}) (!Avisa "Não cabe na mochila")
-      (else (if (!Paga (!Preco id)) (!Ganha id))))))
+    (if (!SemLugar id) ($snd2 {som:bip_erro}) (!Avisa "Suas casas não têm mais lugar para isto. Compre outra casa")
+      (elif (not (!TemLugar 0 (!Pesa id))) ($snd2 {som:bip_erro}) (!Avisa "Não cabe na mochila")
+        (else (if (!Paga (!Preco id)) (!Ganha id)))))))
 
 ;; ------------------------------------------------------------ produtos, entregas, casas e jogo salvo
 (fn Tenho (id) (return ($get G.Qtd id)))
@@ -2723,7 +2897,7 @@ fn ArmaVazia (nome:string)
       (for k (range 1 5) ($set G.Reserva k (+ ($get G.Reserva k) (* 2 ($get G.CapPente k)))))
       (elif (or (== id 10) (or (== id 33) (== id 34))) (S.ColTipo (select (== id 10) 1 (- id 31))) (S.Colete (* 50.0 ($f G.ColTipo))) (!PoeColete)
         (elif (and (>= id 21) (<= id 22)) (S.Mochila (select (== id 21) 25 45)) (!PoeMoch) (!Conta) (!Avisa (cat "Mochila nova: agora cabem " (num G.Mochila) " espaços"))
-        (elif (and (> id 16) (< id 21)) (S.CarroMeu (- id 16)) (!PoeMeuCarro) (!Avisa (select (>= (Utilities|Array|FindItem G.Casas true) 0) "O carro está na sua garagem" "O carro está na frente da concessionária"))
+        (elif (and (> id 16) (< id 21)) (!NovoCarro (- id 16)) (!Avisa (select (>= (Utilities|Array|FindItem G.Casas true) 0) "O carro está na sua garagem" "O carro está na frente da concessionária"))
           (else (!Muda id 1)
             (if (== id 15) (!Avisa "Você leu o livro: agora sabe fazer ligação direta em carros"))
             (if (or (== id 16) (or (== id 38) (== id 39))) (!Avisa "Abra a mochila (Tab) e clique nele para escolher o local"))
@@ -2734,10 +2908,12 @@ fn ArmaVazia (nome:string)
 (fn Entrega ()
   (S.MelhorD 9999999.0)
   (S.TemAlvo 0)
+  (S.OndeV (!Onde))
   (for c G.Coisas
-    (if (== (@BP_Coisa.Tipo c) 8)
-      (if (and ($get G.Casas (@BP_Coisa.Casa c)) (< ($dist c self) G.MelhorD))
-        (S.MelhorD ($dist c self)) (S.AlvoCoisa c) (S.TemAlvo 5))))
+    (if (and (== (@BP_Coisa.Tipo c) 8) (< (@BP_Coisa.Imovel c) 0))
+      (if (and ($get G.Casas (@BP_Coisa.Casa c)) (< ($vd ($loc c) G.OndeV) G.MelhorD))
+        (S.MelhorD ($vd ($loc c) G.OndeV)) (S.AlvoCoisa c) (S.TemAlvo 5))))
+  (!CaixaIm)
   (if (== G.TemAlvo 5)
     (S.TemAlvo 0)
     (@BP_Coisa!Volta G.AlvoCoisa)
@@ -2792,7 +2968,7 @@ fn ArmaVazia (nome:string)
       (@BP_Progresso=CtTipo G.CtTipo n) (@BP_Progresso=CtAlvo G.CtAlvo n) (@BP_Progresso=CtMeta G.CtMeta n) (@BP_Progresso=CtPro G.CtPro n) (@BP_Progresso=CtPre G.CtPre n) (@BP_Progresso=CtOk G.CtOk n)
       (@BP_Progresso=PcDia G.PcDia n) (@BP_Progresso=PcId G.PcId n) (@BP_Progresso=PcVal G.PcVal n) (@BP_Progresso=PcOk G.PcOk n)
       (@BP_Progresso=Casas G.Casas n) (@BP_Progresso=CarroMeu G.CarroMeu n) (@BP_Progresso=ApMeu G.ApMeu n) (@BP_Progresso=Encomenda G.Encomenda n) (@BP_Progresso=Tempos G.Tempos n)
-      (!SalvaMov n) (@BP_Progresso=MapaV 20 n)
+      (!SalvaMov n) (!Salva22 n) (@BP_Progresso=MapaV 20 n)
       (SaveGame|SaveGametoSlot n G.SlotJogo 0)
       (if avisa (S.TemSave true) (!Avisa "Jogo salvo")))))
 
@@ -2851,7 +3027,8 @@ fn ArmaVazia (nome:string)
       (if (> G.ApMeu 0)
         (for m G.Moldes
           (if (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) G.CarroMeu)) ($add G.ApCarros m) ($add G.ApValor G.ApMeu))))
-      (!ArrumaCasas) (!PoeMeuCarro) (!VoltaCarro) (!LeMov n)
+      (!Le22 n)
+      (!ArrumaCasas) (!PoeMeuCarro) (!VoltaCarro) (!LeMov n) (!Le22b n)
       ;; o que estava no porta-malas volta para o carro da garagem; sem carro, vai para a mochila
       (if (or G.TemCS (and (> G.CarroMeu 0) (== G.ApMeu 0)))
         (S.BauNome (@BP_Progresso.BauNome n)) (S.BauValor (@BP_Progresso.BauValor n)) (S.TemBau true)
@@ -3229,6 +3406,7 @@ fn ArmaVazia (nome:string)
   (!Veste false) (Rendering|SetVisibility G.MalhaArma false)
   (!PoeAnim)
   (Class|CharacterMovementComponent|SetOrientRotationtoMovement true G.CharacterMovement)
+  (!SaiDeCasa)
   (Transformation|SetActorLocation self (select (== G.Motivo 1) G.Cadeia G.Hospital) :bTeleport true)
   (CameraFades|StartCameraFade (Game|GetPlayerCameraManager 0) 1.0 0.0 1.5)
   (!MudaTela 1)
@@ -3399,6 +3577,7 @@ fn ArmaVazia (nome:string)
       (else (!CenaEntrar G.AlvoCarro true))))))
 
 (fn EntraCarro (c)
+  (!Troca2 c)
   (if (or (not G.TemBau) (== ($len G.BauNome) 0)) (S.BauCarro c) (S.TemBau true)
     (elif (== (@BP_Carro.Modo G.BauCarro) 5) ($clear G.BauNome) ($clear G.BauValor) (!Conta) (S.BauCarro c)))
   (S.Carro c) (S.UltC c) (S.TemUC true) (S.Dirigindo true) (S.Mirando false) (S.TemAlvo 0)
@@ -3421,6 +3600,11 @@ fn ArmaVazia (nome:string)
   (Class|SpringArmComponent|SetSocketOffset (+ (Class|SpringArmComponent|GetSocketOffset G.Braco) (Math|Vector|UnrotateVector (- de ($loc)) (Pawn|GetControlRotation G.PC))) G.Braco))
 
 (fn CenaEntrar (c fio)
+  ;; na garagem de casa: volta para a rua ja dentro do carro
+  (if (>= G.NaCasa 0) (!SaiDeCasa) (!EntraCarro c) (if fio (!ComecaFios))
+    (else (!CenaEnt2 c fio))))
+
+(fn CenaEnt2 (c fio)
   (S.Carro c) (S.CenaFio fio) (S.CenaQ (@BP_Carro.Quadril c)) (S.CenaDe ($loc))
   (if (< (.z G.CenaQ) 5.0) (S.CenaQ ($vec 0.0 -37.0 50.0)))
   (@BP_Carro!Larga c)
@@ -3594,25 +3778,30 @@ fn ArmaVazia (nome:string)
       (S.Dinheiro (+ G.Dinheiro vale)) (!Conta)
       ($snd2 {som:dinheiro})
       (!SaiCarro) (!CtCarro) (!PcEntrega)
-      (if (== (@BP_Carro.Origem G.Carro) 2) (S.CarroMeu 0))
+      (if (== (@BP_Carro.Origem G.Carro) 2) (!PerdeCarro (@BP_Carro.Numero G.Carro)))
       (if (== G.Carro G.BauCarro) (S.TemBau false))
       (@BP_Carro!Guarda G.Carro)
       (!Avisa (cat "Carro vendido por R$ " (num vale))))))
 
 ;; carro comprado: na garagem da casa propria mais perto
 (fn PoeMeuCarro ()
-  (S.MelhorD 9999999.0)
+  (S.MelhorD 9999999.0) (S.OndeV (!Onde))
   (for m G.Moldes
     (if (and (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) G.CarroMeu)) (not (!EstaAp m)))
       (S.Molde m)
       (for k (range 4)
         (for v ($tag :Tag (Utilities|String|StringToName (cat "Vaga" (num k))))
-          (if (and ($get G.Casas k) (< ($dist v self) G.MelhorD))
-            (S.MelhorD ($dist v self))
+          (if (and ($get G.Casas k) (< ($vd ($loc v) G.OndeV) G.MelhorD))
+            (S.MelhorD ($vd ($loc v) G.OndeV))
             (@BP_Carro!Estaciona m (Transformation|GetActorTransform v)))))
+      (for q (range ($len G.ImC))
+        (if (and ($get G.ImTem q) (< ($vd (@BP_Coisa.Vg1 ($get G.ImC q)) G.OndeV) G.MelhorD))
+          (S.MelhorD ($vd (@BP_Coisa.Vg1 ($get G.ImC q)) G.OndeV))
+          (@BP_Carro!Estaciona m (Math|Transform|MakeTransform (@BP_Coisa.Vg1 ($get G.ImC q)) ($rot 0.0 0.0 (@BP_Coisa.VgG ($get G.ImC q)))))))
       ;; sem casa: fica na frente da concessionaria (roubo/3i_extras.py)
       (if (> G.MelhorD 9000000.0) (for v ($tag :Tag "VagaLoja") (@BP_Carro!Estaciona m (Transformation|GetActorTransform v))))
-      (elif (== (@BP_Carro.Origem m) 2) (@BP_Carro!Guarda m)))))
+      (elif (== (@BP_Carro.Origem m) 2) (if (!= (@BP_Carro.Numero m) G.Carro2) (@BP_Carro!Guarda m)))))
+  (!PoeC2))
 
 (fn Agacha (sim)
   (S.Agachado sim) (S.AnimNado 0)
@@ -3749,7 +3938,7 @@ fn ArmaVazia (nome:string)
 
 ;; ------------------------------------------------------------ fome, sede e colete
 (fn Vitais (dt)
-  (S.Abafa (Math|Interpolation|FInterpTo G.Abafa (select (< G.Agora G.FalaAte) 0.35 1.0) dt 5.0)) ($vol G.SomCidade G.Abafa)
+  (S.Abafa (Math|Interpolation|FInterpTo G.Abafa (select (< G.Agora G.FalaAte) 0.35 1.0) dt 5.0)) ($vol G.SomCidade (* G.Abafa (select (>= G.NaCasa 0) 0.12 1.0)))
   (bind corre (and G.sCorre (and (not G.Dirigindo) (> ($tam (Transformation|GetVelocity self)) 450.0))))
   (S.CorreT (select corre (+ G.CorreT dt) ($max 0.0 (- G.CorreT (* dt 2.0)))))
   (bind cansa (and corre (> G.CorreT 25.0)))
@@ -3902,7 +4091,9 @@ fn ArmaVazia (nome:string)
     (:Default)))
 
 ;; pedido: a campainha toca (Entrega) e a caixa fica na calcada
-(fn NetPede (id)
+(fn NetPede (id) (if (or (== id 16) (or (== id 38) (== id 39))) (!Posic id true) (else (!NetPede2 id))))
+
+(fn NetPede2 (id)
   (S.TmpK (Utilities|Array|FindItem G.Encomenda id))
   (if (or (!Ja id) (and (>= G.TmpK 0) (or (and (>= id 5) (<= id 8)) (or (== id 15) (or (or (== id 40) (== id 41)) (== id 21))))))
     ($snd2 {som:bip_erro}) (!Avisa "Você já tem ou já pediu isto")
@@ -3983,7 +4174,8 @@ fn ArmaVazia (nome:string)
   (if (!= (@BP_Mundo.DiaS G.Mundo) G.CtDia) (!NovosCt))
   (if (!= (@BP_Mundo.DiaS G.Mundo) G.PcDia) (!NovosPc))
   ;; o aviso grande espera a mochila, o cofre ou a loja fechar
-  (if (and (!= G.Tela 1) (> G.BigAte G.Agora)) (S.BigAte (+ G.Agora 5.0))))
+  (if (and (!= G.Tela 1) (> G.BigAte G.Agora)) (S.BigAte (+ G.Agora 5.0)))
+  (!Dia22))
 
 ;; ------------------------------------------------------------ moveis: escolher local (azul pode, vermelho nao), usar e recolher
 (fn MalhaMov (id)
@@ -3992,53 +4184,16 @@ fn ArmaVazia (nome:string)
       (else (return {obj:/Game/Modelos/bancada/SM_bancada})))))
 (fn MeiaMov (id) (return (select (== id 38) ($vec 60.0 30.0 95.0) (select (== id 39) ($vec 55.0 32.0 30.0) ($vec 27.0 92.0 46.0)))))
 
-(fn Posiciona (id)
-  (if G.Modo (!Avisa "Tire a máscara primeiro")
-    (elif (> (!Tenho id) 0)
-      (!MudaTela 1)
-      (S.PosId id) (S.PosG 0.0) (S.PosOk false)
-      (bind c (Utilities|Casting|CastToBP_Coisa (Game|SpawnActorfromClass {cls:/Game/Roubo/BP_Coisa} (Math|Transform|MakeTransform ($loc)) "AlwaysSpawn"))
-        (:then
-          (S.Fan c) (@BP_Coisa=Tipo 9 c) (@BP_Coisa=Ativo false c)
-          (Components|StaticMesh|SetStaticMesh (@BP_Coisa.Malha c) (!MalhaMov id))
-          (Collision|SetActorEnableCollision c false)
-          (for i (range (Rendering|Material|GetNumMaterials (@BP_Coisa.Malha c))) (Rendering|Material|SetMaterial (@BP_Coisa.Malha c) i {obj:/Game/Roubo/Modelos/M_nao_pode})))))))
+(fn Posiciona (id) (if (> (!Tenho id) 0) (!Posic id false)))
 
 (fn SoltaFan ()
   (if (> G.PosId 0) (S.PosId 0) (Actor|DestroyActor G.Fan)))
 
 (fn Fantasma ()
-  (bind cr (Pawn|GetControlRotation G.PC))
-  (S.PosP (+ ($loc) (+ (* (Math|Vector|GetForwardVector ($rot 0.0 0.0 (.yaw cr))) 215.0) ($vec 0.0 0.0 -88.0))))
-  (bind (h1 tem1) (Collision|LineTraceByChannel (+ G.PosP ($vec 0.0 0.0 130.0)) (+ G.PosP ($vec 0.0 0.0 -60.0)) :ActorsToIgnore ($arr self)))
-  (bind (a1 a2 a3 a4 onde) ($hit h1))
-  (S.PosAntes G.PosOk)
-  (S.PosOk (and tem1 (< ($abs (- (.z onde) (.z G.PosP))) 24.0)))
-  (if tem1 (S.PosP onde))
-  (bind meia (!MeiaMov G.PosId))
-  (bind gy (+ (+ (- (.yaw cr) 90.0) G.PosG) (select (== G.PosId 16) 270.0 0.0)))      ;; a frente da bancada e +X; a do armario e a do bau e -Y
-  (bind meio (+ G.PosP ($vec 0.0 0.0 (+ (.z meia) 7.0))))
-  ;; lugar livre, dentro de uma casa sua e com teto em cima
-  (bind (h2 cheio) (Collision|BoxTraceByChannel meio (+ meio ($vec 0.0 0.0 1.0)) meia ($rot 0.0 0.0 gy) :ActorsToIgnore ($arr self)))
-  (if cheio (S.PosOk false))
-  (bind (h3 teto) (Collision|LineTraceByChannel (+ G.PosP ($vec 0.0 0.0 20.0)) (+ G.PosP ($vec 0.0 0.0 480.0)) :ActorsToIgnore ($arr self)))
-  (if (not teto) (S.PosOk false))
-  (S.TmpK 0)
-  (for c G.Notes (if (and ($get G.Casas (@BP_Coisa.Casa c)) (@BP_Coisa!Dentro c G.PosP)) (S.TmpK 1)))
-  (if (== G.TmpK 0) (S.PosOk false))
-  ($go G.Fan G.PosP)
-  (Transformation|SetActorRotation G.Fan :NewRotation ($rot 0.0 0.0 gy))
-  (if (!= G.PosOk G.PosAntes)
-    (for i (range (Rendering|Material|GetNumMaterials (@BP_Coisa.Malha G.Fan)))
-      (if G.PosOk (Rendering|Material|SetMaterial (@BP_Coisa.Malha G.Fan) i {obj:/Game/Roubo/Modelos/M_pode})
-        (else (Rendering|Material|SetMaterial (@BP_Coisa.Malha G.Fan) i {obj:/Game/Roubo/Modelos/M_nao_pode})))))
-  (if G.aR (S.PosG (+ G.PosG 45.0)))
-  (if (or G.aMira (or G.Modo (or G.Rendido G.Dirigindo))) (!SoltaFan)
-    (elif G.aTiro
-      (if G.PosOk
-        (!CriaMovel G.PosId G.PosP (.yaw (Transformation|GetActorRotation G.Fan)))
-        (!Muda G.PosId -1) (!SoltaFan) ($snd2 {som:mochila}) (!Avisa "Colocado! Chegue perto e aperte E para usar")
-        (else ($snd2 {som:bip_erro}) (!Avisa "Aqui não dá. Precisa ser no chão livre, dentro da sua casa"))))))
+  (bind ha (!CasaAqui))
+  (if (or G.aMira (or G.Modo (or G.Rendido (or G.Dirigindo (!= ha G.PosH))))) (!SoltaFan)
+    (elif G.aR (!OutroLugar)
+      (elif G.aTiro (!PoeLugar)))))
 
 (fn CriaMovel (id p g)
   (bind c (Utilities|Casting|CastToBP_Coisa (Game|SpawnActorfromClass {cls:/Game/Roubo/BP_Coisa} (Math|Transform|MakeTransform p ($rot 0.0 0.0 g)) "AlwaysSpawn"))
@@ -4046,7 +4201,7 @@ fn ArmaVazia (nome:string)
       (@BP_Coisa=Tipo (select (== id 16) 11 (select (== id 38) 24 25)) c) (@BP_Coisa=Nome ($get G.Curto id) c)
       (@BP_Coisa=Centro (+ p ($vec 0.0 0.0 75.0)) c) (@BP_Coisa=SoRoubo false c) (@BP_Coisa=Alcance 235.0 c)
       (Components|StaticMesh|SetStaticMesh (@BP_Coisa.Malha c) (!MalhaMov id))
-      ($add G.Moveis c) ($add G.MvId id) ($add G.Coisas c))))
+      ($add G.Moveis c) ($add G.MvId id) ($add G.Coisas c) (!PoeDono p))))
 
 ;; armario ou bau aberto: usa a tela do porta-malas (10) com as coisas dele em BauNome e BauValor; o porta-malas fica guardado em TrN e TrV
 (fn AbreMovel ()
@@ -4069,7 +4224,7 @@ fn ArmaVazia (nome:string)
       (elif (not (!TemLugar 0 4)) (!MudaTela 1) (!Avisa "Não cabe na mochila: precisa de 4 espaços juntos")
         (else
           (S.TemAlvo 0) (S.TmpI ($get G.MvId G.TmpP))
-          (Utilities|Array|RemoveIndex G.Moveis G.TmpP) (Utilities|Array|RemoveIndex G.MvId G.TmpP) (Utilities|Array|RemoveItem G.Coisas G.Mov)
+          (Utilities|Array|RemoveIndex G.Moveis G.TmpP) (Utilities|Array|RemoveIndex G.MvId G.TmpP) (Utilities|Array|RemoveIndex G.MvCasa G.TmpP) (Utilities|Array|RemoveItem G.Coisas G.Mov)
           (Actor|DestroyActor G.Mov) (!Muda G.TmpI 1) (!MudaTela 1) (!Avisa "Recolhido para a mochila"))))))
 
 ;; produto (id) da mochila para o movel: guarda com valor -(id + 1), uma unidade por clique
@@ -4263,3 +4418,417 @@ fn ArmaVazia (nome:string)
     ($set G.Tem G.VaziaK true) ($set G.Pente G.VaziaK 0) (!PoeNovo (+ G.VaziaK 4)) (!Conta) ($snd2 {som:pegar})
     (!Avisa "Arma sem munição: compre balas na loja de armas")
     (else (!Avisa "Você já tem essa arma"))))
+
+;; ------------------------------------------------------------ V22: casas da imobiliaria
+(fn IniciaIm ()
+  (for c G.Coisas
+    (if (== (@BP_Coisa.Tipo c) 28) ($add G.Im0 c))
+    (if (== (@BP_Coisa.Imovel c) 99) (S.CxIm c) (S.TemCxI true)))
+  (for k (range ($len G.Im0)) (for d G.Im0 (if (== (@BP_Coisa.Imovel d) k) ($add G.ImC d))))
+  ($add G.InP ($vec 0.0 0.0 0.0))
+  (for k (range 1 4) (for v ($tag :Tag (Utilities|String|StringToName (cat "Interior" (num k)))) ($add G.InP ($loc v))))
+  (for k (range 4) (for q G.Notes (if (== (@BP_Coisa.Casa q) k) ($add G.CasaPos (@BP_Coisa.Centro q))))))
+
+(fn AplicaIm () (for k (range ($len G.ImC)) (@BP_Coisa=Estado (select ($get G.ImTem k) 1 0) ($get G.ImC k))))
+
+;; onde ele esta na cidade: dentro da casa nova vale a frente dela (o interior fica no alto do mapa)
+(fn Onde () (if (>= G.NaCasa 0) (return (@BP_Coisa.Pe ($get G.ImC G.NaCasa))) (else (return ($loc)))))
+
+(fn CasaAqui ()
+  (S.CaH -1)
+  (if (>= G.NaCasa 0) (S.CaH (+ 4 G.NaCasa))
+    (else (for c G.Notes (if (and ($get G.Casas (@BP_Coisa.Casa c)) (@BP_Coisa!Dentro c ($loc))) (S.CaH (@BP_Coisa.Casa c))))))
+  (return G.CaH))
+
+;; casa de um movel pelo lugar dele
+(fn CasaDe (p)
+  (S.CaH (+ 4 G.NaCasa))
+  (if (< (.z p) 50000.0)
+    (S.CaH 0) (S.MelhorD 9999999.0)
+    (for k (range ($len G.CasaPos)) (if (< ($vd p ($get G.CasaPos k)) G.MelhorD) (S.MelhorD ($vd p ($get G.CasaPos k))) (S.CaH k))))
+  (return G.CaH))
+
+(fn ClsDe (h) (return (select (< h 4) 0 (+ 1 (/ (- h 4) 10)))))
+(fn EMinha (h) (if (< h 4) (return ($get G.Casas h)) (else (return ($get G.ImTem (- h 4))))))
+
+;; lugar k na casa h, no mundo: LuVp e LuVg. Nas casas antigas a conta sai da vaga da garagem, que fica em x 4,7 y -0,9
+(fn LugPos (k h)
+  (bind lc (!ClsDe h))
+  (if (== lc 0)
+    (for v ($tag :Tag (Utilities|String|StringToName (cat "Vaga" (num h))))
+      (S.LuVg (+ 90.0 (.yaw (Transformation|GetActorRotation v))))
+      (S.LuVp (+ ($loc v) (Math|Vector|RotateVector ($vec (* 100.0 (- ($get G.LuX k) 4.7)) (* 100.0 (+ ($get G.LuY k) 0.9)) 0.0) ($rot 0.0 0.0 G.LuVg))))
+      (S.LuVg (+ G.LuVg ($get G.LuG k))))
+    (else
+      (S.LuVp (+ ($get G.InP lc) ($vec (* 100.0 ($get G.LuX k)) (* 100.0 ($get G.LuY k)) 0.0))) (S.LuVg ($get G.LuG k)))))
+
+;; primeiro lugar livre para o movel, a partir do lugar ini; -1 = nenhum. Casa antiga: no maximo 2 entre armarios e baus, contando os que ja estavam la
+(fn LugLivre (id h ini)
+  (bind cc (!ClsDe h))
+  (S.LuR -1) (S.LuN 0)
+  (for i (range ($len G.MvCasa)) (if (and (== ($get G.MvCasa i) h) (!= ($get G.MvId i) 16)) (S.LuN (+ G.LuN 1))))
+  (if (or (== id 16) (or (> cc 0) (< G.LuN 2)))
+    (for q (range ($len G.LuC))
+      (S.LuQ (% (+ ini q) ($len G.LuC)))
+      (if (and (< G.LuR 0) (and (== ($get G.LuC G.LuQ) cc) (or (== ($get G.LuP G.LuQ) id) (and (== ($get G.LuP G.LuQ) 0) (!= id 16)))))
+        (!LugPos G.LuQ h)
+        (S.LuB false)
+        (for w (range ($len G.Moveis)) (if (== ($get G.MvCasa w) h) (if (< ($vd ($loc ($get G.Moveis w)) G.LuVp) 100.0) (S.LuB true))))
+        (if (not G.LuB) (S.LuR G.LuQ)))))
+  (return G.LuR))
+
+;; lugares de todas as casas dele, menos os ja usados e os moveis que estao na mochila
+(fn SemLugar (id)
+  (S.SlN 99)
+  (if (or (== id 16) (or (== id 38) (== id 39)))
+    (S.SlN (- 0 (!Tenho id)))
+    (for h (range 34)
+      (if (!EMinha h)
+        (bind ch (!ClsDe h))
+        (for q (range ($len G.LuC)) (if (and (== ($get G.LuC q) ch) (or (== ($get G.LuP q) id) (and (== ($get G.LuP q) 0) (!= id 16)))) (S.SlN (+ G.SlN 1))))
+        (for i (range ($len G.MvCasa)) (if (and (== ($get G.MvCasa i) h) (or (== ($get G.MvId i) id) (and (== ch 0) (and (!= id 16) (!= ($get G.MvId i) 16))))) (S.SlN (- G.SlN 1)))))))
+  (return (<= G.SlN 0)))
+
+;; holograma do movel no lugar certo da casa em que ele esta. pg = veio do site: so paga ao clicar
+(fn Posic (id pg)
+  (bind h (!CasaAqui))
+  (if G.Modo (!Avisa "Tire a máscara primeiro")
+    (elif (< h 0) ($snd2 {som:bip_erro}) (!Avisa "Entre em uma casa sua para colocar este móvel")
+      (else
+        (bind k (!LugLivre id h 0))
+        (if (< k 0) ($snd2 {som:bip_erro}) (!Avisa "Esta casa não tem mais lugar para isto. Use outra casa sua")
+          (else
+            (!MudaTela 1)
+            (S.PosId id) (S.PosPg pg) (S.PosH h) (S.PosK k) (S.PosOk true)
+            (bind c (Utilities|Casting|CastToBP_Coisa (Game|SpawnActorfromClass {cls:/Game/Roubo/BP_Coisa} (Math|Transform|MakeTransform ($loc)) "AlwaysSpawn"))
+              (:then
+                (S.Fan c) (@BP_Coisa=Tipo 9 c) (@BP_Coisa=Ativo false c)
+                (Components|StaticMesh|SetStaticMesh (@BP_Coisa.Malha c) (!MalhaMov id))
+                (Collision|SetActorEnableCollision c false)
+                (for i (range (Rendering|Material|GetNumMaterials (@BP_Coisa.Malha c))) (Rendering|Material|SetMaterial (@BP_Coisa.Malha c) i {obj:/Game/Roubo/Modelos/M_pode}))
+                (!VaiLugar)))))))))
+
+;; leva o jogador para a frente do lugar, olhando para o holograma. A frente da bancada e +X; a do armario e a do bau, -Y
+(fn VaiLugar ()
+  (!LugPos G.PosK G.PosH)
+  (S.PosP G.LuVp)
+  ($go G.Fan G.LuVp) (Transformation|SetActorRotation G.Fan :NewRotation ($rot 0.0 0.0 G.LuVg))
+  (CameraFades|StartCameraFade (Game|GetPlayerCameraManager 0) 1.0 0.0 0.5)
+  ($go self (+ (+ G.LuVp (* (Math|Vector|RotateVector (select (== G.PosId 16) ($vec 1.0 0.0 0.0) ($vec 0.0 -1.0 0.0)) ($rot 0.0 0.0 G.LuVg)) 190.0)) ($vec 0.0 0.0 97.0)) :bTeleport true)
+  (bind op (Math|Rotator|FindLookatRotation ($loc) G.LuVp))
+  (Transformation|SetActorRotation :NewRotation ($rot 0.0 0.0 (.yaw op)))
+  (Pawn|SetControlRotation G.PC ($rot 0.0 -14.0 (.yaw op))))
+
+(fn OutroLugar ()
+  (bind k (!LugLivre G.PosId G.PosH (+ G.PosK 1)))
+  (if (or (< k 0) (== k G.PosK)) ($snd2 {som:bip_erro}) (!Avisa "Não há outro lugar livre nesta casa")
+    (else (S.PosK k) (!VaiLugar))))
+
+(fn PoeLugar ()
+  (S.PosFoi true)
+  (if G.PosPg (S.Net true) (bind pago (!Paga (!Preco G.PosId))) (S.PosFoi pago) (else (!Muda G.PosId -1)))
+  (if G.PosFoi
+    (!LugPos G.PosK G.PosH)
+    (!CriaMovel G.PosId G.LuVp G.LuVg)
+    (!SoltaFan) ($snd2 {som:mochila}) (!Avisa "Colocado! Chegue perto e aperte E para usar")))
+
+(fn PoeDono (p) (bind hd (!CasaDe p)) ($add G.MvCasa hd))
+
+;; as casas da mesma classe usam a mesma sala: so aparecem os moveis da casa em que ele esta
+(fn MostraMov ()
+  (for i (range ($len G.MvCasa))
+    (if (>= ($get G.MvCasa i) 4)
+      (S.MvB (and (>= G.NaCasa 0) (== ($get G.MvCasa i) (+ 4 G.NaCasa))))
+      ($some ($get G.Moveis i) (not G.MvB)) ($col ($get G.Moveis i) G.MvB) (@BP_Coisa=Ativo G.MvB ($get G.Moveis i)))))
+
+(fn EntraCasa (i)
+  (if (> G.Procurado 0) ($snd2 {som:bip_erro}) (!Avisa "Despiste a polícia antes de entrar em casa")
+    (else
+      (bind cc (!ClsDe (+ i 4)))
+      (!GuardaGar i cc)
+      (S.NaCasa i) (S.TemAlvo 0)
+      (CameraFades|StartCameraFade (Game|GetPlayerCameraManager 0) 1.0 0.0 0.9)
+      ($go self (+ ($get G.InP cc) ($vec (* 100.0 ($get G.PtaX cc)) (+ 130.0 (* 100.0 ($get G.PtaY cc))) 98.0)) :bTeleport true)
+      (Transformation|SetActorRotation :NewRotation ($rot 0.0 0.0 90.0)) (Pawn|SetControlRotation G.PC ($rot 0.0 -8.0 90.0))
+      (!MostraMov) ($snd2 {som:porta_abre}))))
+
+;; carros dele parados na frente da garagem entram junto (1 vaga; na casa de elite, 2)
+(fn GuardaGar (i cc)
+  ($clear G.Gar)
+  (for m G.Moldes
+    (if (and (and (== (@BP_Carro.Modo m) 4) (not (@BP_Carro.Policia m))) (and (< ($len G.Gar) (select (== cc 3) 2 1)) (< ($vd ($loc m) (@BP_Coisa.Vg1 ($get G.ImC i))) 900.0)))
+      (S.GaK (+ (* 2 cc) ($len G.Gar)))
+      (@BP_Carro!Leva m (+ ($get G.InP cc) ($vec (* 100.0 ($get G.GaX G.GaK)) (* 100.0 ($get G.GaY G.GaK)) 4.0)) -90.0)
+      ($add G.Gar m))))
+
+(fn SaiGar (i)
+  (for k (range ($len G.Gar)) (@BP_Carro!Leva ($get G.Gar k) (select (== k 0) (@BP_Coisa.Vg1 ($get G.ImC i)) (@BP_Coisa.Vg2 ($get G.ImC i))) (@BP_Coisa.VgG ($get G.ImC i))))
+  ($clear G.Gar))
+
+(fn SaiDeCasa ()
+  (if (>= G.NaCasa 0)
+    (S.ImA ($get G.ImC G.NaCasa))
+    (!SaiGar G.NaCasa)
+    (S.NaCasa -1) (S.TemAlvo 0) (!SoltaFan) (!MostraMov)
+    (CameraFades|StartCameraFade (Game|GetPlayerCameraManager 0) 1.0 0.0 0.9)
+    ($go self (+ (@BP_Coisa.Pe G.ImA) ($vec 0.0 0.0 100.0)) :bTeleport true)
+    (Transformation|SetActorRotation :NewRotation ($rot 0.0 0.0 (@BP_Coisa.VgG G.ImA))) (Pawn|SetControlRotation G.PC ($rot 0.0 -8.0 (@BP_Coisa.VgG G.ImA)))
+    ($snd2 {som:porta_fecha})))
+
+;; imobiliaria (site e balcao): ImCls = classe aberta, ImSel = casa escolhida (0 a 3 nas antigas, 0 a 29 nas outras)
+(fn PoeCls (k) (S.ImCls k) (S.ImSel (select (== k 0) 0 (* 10 (- k 1)))) ($snd2 {som:clique}))
+
+(fn CompraIm ()
+  ($snd2 {som:clique})
+  (if (== G.ImCls 0)
+    (if (not ($get G.Casas G.ImSel))
+      (if (!PagaConta ($get G.CasaPreco G.ImSel))
+        ($set G.Casas G.ImSel true) (!ArrumaCasas) (!PoeMeuCarro) (!Avisa "A casa é sua! Ela aparece marcada no mapa")))
+    (elif (not ($get G.ImTem G.ImSel))
+      (if (!PagaConta (@BP_Coisa.Preco ($get G.ImC G.ImSel)))
+        ($set G.ImTem G.ImSel true) (!AplicaIm) (!PoeMeuCarro) (!MarcaIm)
+        (S.BigT "CASA NOVA") (S.BigS (@BP_Coisa.Nome ($get G.ImC G.ImSel))) (S.BigAte (+ G.Agora 5.5))
+        (!Avisa "A casa é sua! Ela aparece marcada no mapa")))))
+
+(fn MarcaIm ()
+  (S.Marca (select (== G.ImCls 0) ($get G.CasaPos (Math|Integer|Min(Integer) 3 G.ImSel)) (@BP_Coisa.Pe ($get G.ImC G.ImSel))))
+  (S.TemMarca true) (!Avisa "Marcado no mapa (M)"))
+
+(fn TemElite () (S.LuB false) (for q (range 20 30) (if ($get G.ImTem q) (S.LuB true))) (return G.LuB))
+
+;; ---- dois carros proprios: CarroMeu e o que ele usa; Carro2 espera na segunda vaga da casa de elite
+(fn NovoCarro (n)
+  (if (and (> G.CarroMeu 0) (and (== G.Carro2 0) (!TemElite)))
+    (S.Carro2 G.CarroMeu)
+    (for m G.Moldes (if (and (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) G.Carro2)) (not (!EstaAp m))) (@BP_Carro!Guarda m))))
+  (S.CarroMeu n) (!PoeMeuCarro))
+
+(fn Troca2 (c)
+  (if (and (== (@BP_Carro.Origem c) 2) (and (> G.Carro2 0) (== (@BP_Carro.Numero c) G.Carro2)))
+    (S.TmpC G.CarroMeu) (S.CarroMeu G.Carro2) (S.Carro2 G.TmpC)))
+
+(fn PerdeCarro (n)
+  (if (== n G.CarroMeu) (S.CarroMeu G.Carro2) (S.Carro2 0) (elif (== n G.Carro2) (S.Carro2 0))))
+
+(fn PoeC2 ()
+  (if (> G.Carro2 0)
+    (for m G.Moldes
+      (if (and (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) G.Carro2)) (and (!= (@BP_Carro.Modo m) 4) (not (!EstaAp m))))
+        (S.GaK -1)
+        (for q (range 20 30) (if ($get G.ImTem q) (S.GaK q)))
+        (if (and (>= G.GaK 0) (> ($len G.ImC) 29))
+          (@BP_Carro!Estaciona m (Math|Transform|MakeTransform (@BP_Coisa.Vg2 ($get G.ImC G.GaK)) ($rot 0.0 0.0 (@BP_Coisa.VgG ($get G.ImC G.GaK))))))))))
+
+;; a encomenda vai para a frente da casa nova quando ela e a mais perto
+(fn CaixaIm ()
+  (if G.TemCxI
+    (for q (range ($len G.ImC))
+      (if (and ($get G.ImTem q) (< ($vd (@BP_Coisa.Pe ($get G.ImC q)) G.OndeV) G.MelhorD))
+        (S.MelhorD ($vd (@BP_Coisa.Pe ($get G.ImC q)) G.OndeV)) (S.ImA ($get G.ImC q)) (S.TemAlvo 6)))
+    (if (== G.TemAlvo 6)
+      ($go G.CxIm (+ (@BP_Coisa.Pe G.ImA) (Math|Vector|RotateVector ($vec 0.0 130.0 0.0) ($rot 0.0 0.0 (@BP_Coisa.VgG G.ImA)))))
+      (@BP_Coisa=Centro (+ ($loc G.CxIm) ($vec 0.0 0.0 30.0)) G.CxIm)
+      (S.AlvoCoisa G.CxIm) (S.TemAlvo 5))))
+
+(fn UsaMaq ()
+  (if (< G.Agora G.MqAte) ($snd2 {som:bip_erro}) (!Avisa "A máquina está repondo. Espere um pouco")
+    (else
+      (S.MqAte (+ G.Agora 120.0))
+      (S.Fome ($min 100.0 (+ G.Fome 45.0))) (S.Sede ($min 100.0 (+ G.Sede 45.0)))
+      ($snd2 {som:pegar}) (!Avisa "Você comeu um lanche e bebeu água"))))
+
+;; ---- jogo salvo: dentro de casa, guarda a rua na frente dela e o carro na vaga
+(fn Salva22 (n)
+  (@BP_Progresso=ImTem G.ImTem n) (@BP_Progresso=MvCasa G.MvCasa n) (@BP_Progresso=NaCasa G.NaCasa n) (@BP_Progresso=Carro2 G.Carro2 n)
+  (@BP_Progresso=NgNv G.NgNv n) (@BP_Progresso=NgCx G.NgCx n) (@BP_Progresso=NgMu G.NgMu n) (@BP_Progresso=NgDia G.NgDia n)
+  (@BP_Progresso=GoFez G.GoFez n) (@BP_Progresso=GoK G.GoK n) (@BP_Progresso=GoE G.GoE n) (@BP_Progresso=GoV G.GoV n) (@BP_Progresso=GoPos G.GoPos n)
+  (@BP_Progresso=ColT G.ColT n) (@BP_Progresso=CqT G.CqT n) (@BP_Progresso=PinC G.PinC n) (@BP_Progresso=MotC G.MotC n)
+  (S.GaK 0)
+  (for k (range ($len G.ApCarros)) (if (and (> G.Carro2 0) (and (== (@BP_Carro.Origem ($get G.ApCarros k)) 2) (== (@BP_Carro.Numero ($get G.ApCarros k)) G.Carro2))) (S.GaK ($get G.ApValor k))))
+  (@BP_Progresso=ApC2 G.GaK n)
+  (if (>= G.NaCasa 0)
+    (@BP_Progresso=Pos (+ (@BP_Coisa.Pe ($get G.ImC G.NaCasa)) ($vec 0.0 0.0 95.0)) n)
+    (S.GaK (Utilities|Array|FindItem G.Gar G.CarroS))
+    (if (and G.TemCS (>= G.GaK 0))
+      (@BP_Progresso=CarroPos (select (== G.GaK 0) (@BP_Coisa.Vg1 ($get G.ImC G.NaCasa)) (@BP_Coisa.Vg2 ($get G.ImC G.NaCasa))) n)
+      (@BP_Progresso=CarroGiro ($rot 0.0 0.0 (@BP_Coisa.VgG ($get G.ImC G.NaCasa))) n))))
+
+;; jogo salvo antigo: as listas vem vazias e fica o valor de fabrica
+(fn Le22 (n)
+  (if (== ($len (@BP_Progresso.ImTem n)) 30) (S.ImTem (@BP_Progresso.ImTem n)))
+  (S.Carro2 (@BP_Progresso.Carro2 n))
+  (if (== ($len (@BP_Progresso.NgNv n)) 4) (S.NgNv (@BP_Progresso.NgNv n)) (S.NgCx (@BP_Progresso.NgCx n)) (S.NgMu (@BP_Progresso.NgMu n)) (S.NgDia (@BP_Progresso.NgDia n)))
+  (if (== ($len (@BP_Progresso.GoFez n)) 3) (S.GoFez (@BP_Progresso.GoFez n)) (S.GoK (@BP_Progresso.GoK n)) (S.GoE (@BP_Progresso.GoE n)) (S.GoV (@BP_Progresso.GoV n)) (S.GoPos (@BP_Progresso.GoPos n)))
+  (if (== ($len (@BP_Progresso.ColT n)) 12) (S.ColT (@BP_Progresso.ColT n)))
+  (if (== ($len (@BP_Progresso.CqT n)) 12) (S.CqT (@BP_Progresso.CqT n)))
+  (if (== ($len (@BP_Progresso.PinC n)) 4) (S.PinC (@BP_Progresso.PinC n)) (S.MotC (@BP_Progresso.MotC n)))
+  (if (> (@BP_Progresso.ApC2 n) 0)
+    (for m G.Moldes (if (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) G.Carro2)) ($add G.ApCarros m) ($add G.ApValor (@BP_Progresso.ApC2 n)))))
+  (!AplicaIm) (!AplicaLuxo))
+
+(fn Le22b (n)
+  (if (== ($len (@BP_Progresso.MvCasa n)) ($len G.MvCasa)) (S.MvCasa (@BP_Progresso.MvCasa n)))
+  (!MostraMov)
+  (if (and (>= (@BP_Progresso.NaCasa n) 0) (> ($len G.ImC) (@BP_Progresso.NaCasa n))) (!EntraCasa (@BP_Progresso.NaCasa n))))
+
+;; ------------------------------------------------------------ V22: negocios
+(fn NgRenda (k) (return (/ (* ($get G.NgRd k) (+ 1 ($get G.NgNv k))) 2)))
+(fn NgMelh (k) (return (/ (* ($get G.NgPr k) ($get G.NgNv k)) 2)))
+
+(fn MontaNg ()
+  (S.Titulo ($get G.NgN G.NgI))
+  (bind re (!NgRenda G.NgI)) (bind me (!NgMelh G.NgI))
+  (if (== ($get G.NgNv G.NgI) 0)
+    (!LinhaL "Comprar o negócio" (cat "R$ " (num ($get G.NgPr G.NgI))) 45 (cat "Rende por dia: R$ " (num ($get G.NgRd G.NgI))) "Pode ser fiscalizado." "Comprar")
+    (else
+      (!LinhaL "Dinheiro do caixa" (cat "R$ " (num ($get G.NgCx G.NgI))) 50 (cat "Rende por dia: R$ " (num re)) (select (>= ($get G.NgNv G.NgI) 3) "Cai direto na sua conta." "Guarda até 3 dias. Venha buscar.") (select (> ($get G.NgCx G.NgI) 0) "Pegar" ""))
+      (!LinhaL (select (< ($get G.NgNv G.NgI) 4) (cat "Melhoria: nível " (num (+ 1 ($get G.NgNv G.NgI)))) "Nível máximo") (select (< ($get G.NgNv G.NgI) 4) (cat "R$ " (num me)) "") 45 (select (== ($get G.NgNv G.NgI) 2) "Rende mais e deposita na conta." (select (== ($get G.NgNv G.NgI) 3) "Rende mais e tem menos multa." (select (== ($get G.NgNv G.NgI) 1) "Rende mais por dia." ""))) "" (select (< ($get G.NgNv G.NgI) 4) "Comprar" ""))
+      (if (> ($get G.NgMu G.NgI) 0) (!LinhaL "Multa da fiscalização" (cat "R$ " (num ($get G.NgMu G.NgI))) 47 "Fechado: não rende até pagar." "" "Pagar")))))
+
+(fn FazNg (i)
+  (if (== ($get G.NgNv G.NgI) 0) (!CompraNg G.NgI)
+    (elif (== i 0)
+      (if (> ($get G.NgCx G.NgI) 0)
+        (if (!TemLugar 0 (- (!Macos (+ G.Dinheiro ($get G.NgCx G.NgI))) (!Macos G.Dinheiro)))
+          (S.Dinheiro (+ G.Dinheiro ($get G.NgCx G.NgI))) ($set G.NgCx G.NgI 0) (!Conta) ($snd2 {som:dinheiro})
+          (else ($snd2 {som:bip_erro}) (!Avisa "Não cabe na mochila"))))
+      (elif (== i 1)
+        (if (< ($get G.NgNv G.NgI) 4)
+          (bind me (!NgMelh G.NgI))
+          (if (!PagaConta me) ($set G.NgNv G.NgI (+ 1 ($get G.NgNv G.NgI))) (!Avisa "Melhoria feita: o negócio rende mais")))
+        (else (if (and (== i 2) (> ($get G.NgMu G.NgI) 0)) (if (!PagaConta ($get G.NgMu G.NgI)) ($set G.NgMu G.NgI 0) (!Avisa "Multa paga: o negócio abriu de novo"))))))))
+
+(fn CompraNg (k)
+  (if (== ($get G.NgNv k) 0)
+    (if (!PagaConta ($get G.NgPr k))
+      ($set G.NgNv k 1) (S.BigT "NEGÓCIO COMPRADO") (S.BigS ($get G.NgN k)) (S.BigAte (+ G.Agora 5.5)) (!Avisa "O negócio é seu! Ele rende na virada de cada dia"))))
+
+(fn MarcaNg (k)
+  (for c G.Coisas (if (and (== (@BP_Coisa.Tipo c) 34) (== (@BP_Coisa.Imovel c) k)) (S.Marca (@BP_Coisa.Centro c)) (S.TemMarca true)))
+  (!Avisa "Marcado no mapa (M)"))
+
+;; virada do dia: rende; 15 em 100 de chance de fiscalizacao (5 no nivel 4)
+(fn ViraNg ()
+  (S.NgTx 0) (S.NgF 0)
+  (if (>= G.NgDia 0)
+    (for k (range 4)
+      (if (and (> ($get G.NgNv k) 0) (== ($get G.NgMu k) 0))
+        (bind re (!NgRenda k))
+        (S.NgTx (+ G.NgTx re))
+        (if (>= ($get G.NgNv k) 3) (S.Banco (+ G.Banco re)) (else ($set G.NgCx k (Math|Integer|Min(Integer) (* 3 re) (+ ($get G.NgCx k) re)))))
+        (if (< ($rf 0.0 1.0) (select (== ($get G.NgNv k) 4) 0.05 0.15)) ($set G.NgMu k (/ (* re 3) 2)) (S.NgF (+ G.NgF 1))))))
+  (S.NgDia (@BP_Mundo.DiaS G.Mundo))
+  (if (> G.NgTx 0) ($snd2 {som:dinheiro}) (!Avisa (cat "Seus negócios renderam R$ " (num G.NgTx) (select (> G.NgF 0) ". A fiscalização fechou um deles: pague a multa lá" "")))))
+
+;; ------------------------------------------------------------ V22: pintura e motor
+(fn AchaOfi ()
+  (S.OfTem false)
+  (if G.TemUC
+    (if (and (== (@BP_Carro.Origem G.UltC) 2) (and (== (@BP_Carro.Modo G.UltC) 4) (< ($dist G.UltC self) 3500.0)))
+      (S.OfTem true) (S.OfN (- (@BP_Carro.Numero G.UltC) 1)))))
+
+(fn MontaOfi ()
+  (if (not G.OfTem) (!LinhaL "Traga um carro comprado" "" 48 "Pare o seu carro aqui perto" "e fale de novo." "")
+    (else
+      (for k (range 10) (!LinhaL ($get G.CorNm k) (select (== ($get G.PinC G.OfN) k) "já tem" "R$ 8000") (+ 17 G.OfN) "Pintura nova para o seu carro." "" (select (== ($get G.PinC G.OfN) k) "" "Comprar")))
+      (if (< ($get G.MotC G.OfN) 3)
+        (!LinhaL (cat "Motor nível " (num (+ 1 ($get G.MotC G.OfN)))) (cat "R$ " (num ($get G.MotPr ($get G.MotC G.OfN)))) (+ 17 G.OfN) "Corre mais e arranca melhor." "" "Comprar")
+        (else (!LinhaL "Motor no nível máximo" "" (+ 17 G.OfN) "" "" ""))))))
+
+(fn FazOfi (i)
+  (if G.OfTem
+    (if (< i 10)
+      (if (!= ($get G.PinC G.OfN) i) (if (!PagaConta 8000) ($set G.PinC G.OfN i) (!AplicaLuxo) (@BP_Carro!Tinge G.UltC false) (@BP_Carro!Estrago G.UltC) (!Avisa "Carro pintado")))
+      (elif (< ($get G.MotC G.OfN) 3)
+        (if (!PagaConta ($get G.MotPr ($get G.MotC G.OfN))) ($set G.MotC G.OfN (+ 1 ($get G.MotC G.OfN))) (!AplicaLuxo) (!Avisa "Motor novo instalado"))))))
+
+(fn AplicaLuxo ()
+  (for m G.Moldes
+    (if (and (== (@BP_Carro.Origem m) 2) (> (@BP_Carro.Numero m) 0))
+      (S.GaK (- (@BP_Carro.Numero m) 1))
+      (@BP_Carro=MotorN ($get G.MotC G.GaK) m)
+      (if (>= ($get G.PinC G.GaK) 0) (@BP_Carro=Pintura ($get G.Tintas (+ (* 10 G.GaK) ($get G.PinC G.GaK))) m)))))
+
+;; ------------------------------------------------------------ V22: golpes grandes, em etapas
+(fn Dia22 ()
+  (if (!= (@BP_Mundo.DiaS G.Mundo) G.NgDia) (!ViraNg))
+  (if (> G.Agora G.Rel22) (S.Rel22 (+ G.Agora 0.5)) (!GoPasso) (!CqPasso)))
+
+;; escolhe o lugar daquele tipo mais perto e marca no mapa
+(fn GoComeca (k)
+  ($snd2 {som:clique})
+  (if (== G.GoK k) (!GoLarga false)
+    (elif (< G.Nivel ($get G.GoNv k)) ($snd2 {som:bip_erro}) (!Avisa (cat "Precisa de reputação nível " (num ($get G.GoNv k))))
+      (else
+        (S.MelhorD 99999999.0) (S.OndeV (!Onde))
+        (for i (range ($len (@BP_Mundo.Lugar G.Mundo)))
+          (if (and (not ($eq (Utilities|String|Replace ($get (@BP_Mundo.Lugar G.Mundo) i) ($get G.GoLg k) "") ($get (@BP_Mundo.Lugar G.Mundo) i))) (< ($vd ($get (@BP_Mundo.LugarPos G.Mundo) i) G.OndeV) G.MelhorD))
+            (S.MelhorD ($vd ($get (@BP_Mundo.LugarPos G.Mundo) i) G.OndeV)) (S.GoPos ($get (@BP_Mundo.LugarPos G.Mundo) i))))
+        (if (< G.MelhorD 99999990.0)
+          (S.GoK k) (S.GoE 0) (S.GoV 0) (S.GoT 0.0) (S.Marca G.GoPos) (S.TemMarca true)
+          (!Avisa "Preparação começou! O lugar está marcado no mapa"))))))
+
+(fn GoLarga (perdeu)
+  (S.GoK -1) (S.GoE 0) (S.GoV 0) (S.GoTx "")
+  (!Avisa (select perdeu "Golpe perdido. Prepare tudo de novo" "Preparação cancelada")))
+
+(fn Falta22 (t) (S.GoTx t))
+
+(fn GoPasso ()
+  (if (>= G.GoK 0)
+    (S.GoD ($vd ($loc) G.GoPos))
+    (if (or (> G.FasePrisao 0) (<= G.Vida 0.0)) (!GoLarga true)
+      (else
+        (switch int G.GoE
+          (:0 (if (and (< G.GoD 4500.0) (and (not G.Modo) (== G.Procurado 0))) (S.GoT (+ G.GoT 0.5)))
+              (!Falta22 (cat "Observe o lugar de perto, sem máscara: " (num ($i G.GoT)) " de 20 s"))
+              (if (>= G.GoT 20.0) (S.GoE 1) ($snd2 {som:compra})))
+          (:1 (!Falta22 (cat "Leve na mochila: " (num ($get G.GoQt G.GoK)) " x " ($get G.Curto ($get G.GoIt G.GoK))))
+              (if (>= (!Tenho ($get G.GoIt G.GoK)) ($get G.GoQt G.GoK)) (S.GoE 2) ($snd2 {som:compra})))
+          (:2 (!Falta22 "Deixe um carro de fuga a até 60 m do lugar")
+              (if G.TemUC (if (and (== (@BP_Carro.Modo G.UltC) 4) (< ($vd ($loc G.UltC) G.GoPos) 6000.0)) (S.GoE 3) (S.GoV 0) ($snd2 {som:compra}))))
+          (:3 (!Falta22 (cat "Roube aqui: R$ " (num G.GoV) " de R$ " (num ($get G.GoMt G.GoK))))
+              (if (>= G.GoV ($get G.GoMt G.GoK)) (S.GoE 4) ($snd2 {som:compra})))
+          (:4 (!Falta22 "Despiste a polícia e tire a máscara")
+              (if (and (== G.Procurado 0) (and (not G.Modo) (> G.GoD 6000.0)))
+                (S.Banco (+ G.Banco ($get G.GoPr G.GoK))) ($set G.GoFez G.GoK (+ 1 ($get G.GoFez G.GoK)))
+                (!RepMais 60)
+                ($snd2 {som:compra}) (S.BigT "GOLPE COMPLETO") (S.BigS (cat "R$ " (num ($get G.GoPr G.GoK)) " na sua conta do banco")) (S.BigAte (+ G.Agora 6.0))
+                (S.GoK -1) (S.GoE 0) (S.GoTx "")))
+          (:Default))))))
+
+;; ------------------------------------------------------------ V22: colecoes e conquistas
+(fn ColFeita (k) (return (and (and ($get G.ColT (* 4 k)) ($get G.ColT (+ 1 (* 4 k)))) (and ($get G.ColT (+ 2 (* 4 k))) ($get G.ColT (+ 3 (* 4 k)))))))
+
+(fn ColAcha (nome)
+  (S.ColQ (Utilities|Array|FindItem G.ColI nome))
+  (if (>= G.ColQ 0)
+    (if (not ($get G.ColT G.ColQ))
+      ($set G.ColT G.ColQ true)
+      (if (!ColFeita (/ G.ColQ 4))
+        (S.Banco (+ G.Banco ($get G.ColPz (/ G.ColQ 4))))
+        ($snd2 {som:compra}) (S.BigT "COLEÇÃO COMPLETA") (S.BigS (cat "R$ " (num ($get G.ColPz (/ G.ColQ 4))) " na sua conta do banco")) (S.BigAte (+ G.Agora 5.5))))))
+
+(fn CqOlha ()
+  (switch int G.CqI
+      (:0 (S.CqS (>= (+ G.Banco G.Dinheiro) 100000)))
+      (:1 (S.CqS (>= (+ G.Banco G.Dinheiro) 1000000)))
+      (:2 (S.CqS (>= (Utilities|Array|FindItem G.ImTem true) 0)))
+      (:3 (S.CqS (!TemElite)))
+      (:4 (for k (range 4) (if (> ($get G.NgNv k) 0) (S.CqS true))))
+      (:5 (for k (range 4) (if (> ($get G.NgNv k) 0) (S.CqC (+ G.CqC 1)))) (S.CqS (== G.CqC 4)))
+      (:6 (for k (range 4) (if (== ($get G.NgNv k) 4) (S.CqS true))))
+      (:7 (for k (range 3) (if (> ($get G.GoFez k) 0) (S.CqS true))))
+      (:8 (for k (range 3) (if (> ($get G.GoFez k) 0) (S.CqC (+ G.CqC 1)))) (S.CqS (== G.CqC 3)))
+      (:9 (for k (range 3) (if (!ColFeita k) (S.CqS true))))
+      (:10 (for k (range 3) (if (!ColFeita k) (S.CqC (+ G.CqC 1)))) (S.CqS (== G.CqC 3)))
+      (:11 (for k (range 4) (if (== ($get G.MotC k) 3) (S.CqS true))))
+      (:Default)))
+
+(fn CqPasso ()
+  (S.CqI (% (+ G.CqI 1) 12)) (S.CqS false) (S.CqC 0)
+  (if (not ($get G.CqT G.CqI))
+    (!CqOlha)
+    (if G.CqS
+      ($set G.CqT G.CqI true) (S.Banco (+ G.Banco ($get G.CqP G.CqI)))
+      ($snd2 {som:compra}) (S.BigT "CONQUISTA") (S.BigS (cat ($get G.CqN G.CqI) ": + R$ " (num ($get G.CqP G.CqI)))) (S.BigAte (+ G.Agora 5.5)))))

@@ -257,6 +257,10 @@ var PintAnt MaterialInterface
 var MotAnt SkeletalMesh
 var Luxo bool
 fn ViraForte (sim:bool)
+;; motor da oficina: nivel 0 a 3
+var MotorN int
+;; muda o carro parado de lugar sem consertar nem trocar nada (garagem das casas)
+fn Leva (p:Vector g:float)
 ---
 (event EventBeginPlay
   (S.Rotas (Actor|GetAllActorsWithTag :Tag "RotaCarro"))
@@ -838,7 +842,7 @@ fn ViraForte (sim:bool)
   (if (and (not G.Solto) (@BP_Ladrao.sFreio G.Jog)) (S.Vel ($reto G.Vel 0.0 dt 2600.0))
     (elif (== G.Gas 0.0) (S.Vel ($reto G.Vel 0.0 dt 380.0))
       (elif (< (* G.Gas G.Vel) 0.0) (S.Vel ($reto G.Vel 0.0 dt 1900.0))
-        (else (S.Vel ($reto G.Vel (* (- 1.0 (* 0.18 ($f G.NFuros))) (select (> G.Gas 0.0) (* 2700.0 (+ 0.45 (* 0.0055 G.VidaC))) -700.0)) dt (select (> G.Gas 0.0) 620.0 450.0)))))))
+        (else (S.Vel ($reto G.Vel (* (- 1.0 (* 0.18 ($f G.NFuros))) (select (> G.Gas 0.0) (* (* 2700.0 (+ 1.0 (* 0.1 ($f G.MotorN)))) (+ 0.45 (* 0.0055 G.VidaC))) -700.0)) dt (select (> G.Gas 0.0) (* 620.0 (+ 1.0 (* 0.2 ($f G.MotorN)))) 450.0)))))))
   (S.Dobrado (/ (* G.Volante 33.0) (+ 1.0 (/ ($abs G.Vel) 900.0))))
   (S.GiroV (* (* (/ G.Vel (* 2.0 G.Meio)) (Math|Trig|Tan(Degrees) (/ (* (+ G.Volante G.Puxa) 33.0) (+ 1.0 (/ ($abs G.Vel) 900.0))))) (* 57.3 dt)))
   (bind eu ($loc))
@@ -947,7 +951,7 @@ fn ViraForte (sim:bool)
   ($snd {som:explosao} ($loc))
   (if G.TemFumo (@BP_Fogo!Muda G.Fumo 3 60.0))
   (@BP_Ladrao=Barulho (+ ($agora) 3.0) G.Jog) (@BP_Ladrao=Crime (+ ($agora) 6.0) G.Jog)
-  (if (== G.Origem 2) (@BP_Ladrao=CarroMeu 0 G.Jog))
+  (if (== G.Origem 2) (@BP_Ladrao!PerdeCarro G.Jog G.Numero))
   (bind d ($dist self G.Jog))
   (if (< d 800.0) (@BP_Ladrao!FerirPor G.Jog (* 130.0 (- 1.0 (/ d 800.0))) 5))
   (for p (@BP_Ladrao.Pessoas G.Jog)
@@ -983,3 +987,5 @@ fn ViraForte (sim:bool)
     (S.Forte false) (S.Malote 0) (S.Pintura G.PintAnt)
     (Components|SkeletalMesh|SetSkeletalMeshAsset G.Motorista G.MotAnt)
     (!Tinge false)))
+
+(fn Leva (p g) ($go self p :bTeleport true) (Transformation|SetActorRotation :NewRotation ($rot 0.0 0.0 g)))

@@ -16,21 +16,21 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] Carros não aparecem do nada nem viram do nada / fazem curva estranha
 - [x] Viram o jogador entrar no esconderijo: vão lá e algemam. Lixeira: levantam a tampa, tiram e algemam. Moita: apontam a arma e mandam sair; se não sair, chegam perto, tiram e algemam
 - [x] Não viram onde se escondeu: procuram e passam direto
-- [ ] [V17] Fim da busca: não somem; vão até a viatura, abrem a porta, entram e saem dirigindo
+- [x] [V17] Fim da busca: não somem; vão até a viatura, abrem a porta, entram e saem dirigindo
 
 ## V17: bolso, cartão, notebook, sucata e bancada
-- [ ] Chegar por trás de NPC (parado, em fila ou andando), sem modo roubo, E: animação andando e metendo a mão no bolso/bolsa; tira celular, dinheiro, cartão de crédito etc.
-- [ ] Notebook no canto do balcão do receptador: põe o pendrive e o saldo roubado vai para a conta
-- [ ] Site de compras: abaixo, "Cartão da vítima" com saldo; clicar seleciona e paga com ele; se faltar, completa com o do jogador
-- [ ] 6 espaços separados "Sucata" (eletrônica, metálica, normal), ganhas ao arrombar cofre, alarme ou porta com ferramenta
-- [ ] Bancada: materiais baratos e sucata para gazua, alicate, furadeira e chave de fenda improvisados, broca grande, maçarico e outros
-- [ ] Maçarico abre cofre pequeno muito mais rápido
+- [x] Chegar por trás de NPC (parado, em fila ou andando), sem modo roubo, E: animação andando e metendo a mão no bolso/bolsa; tira celular, dinheiro, cartão de crédito etc.
+- [x] Notebook no canto do balcão do receptador: põe o pendrive e o saldo roubado vai para a conta
+- [x] Site de compras: abaixo, "Cartão da vítima" com saldo; clicar seleciona e paga com ele; se faltar, completa com o do jogador
+- [x] 6 espaços separados "Sucata" (eletrônica, metálica, normal), ganhas ao arrombar cofre, alarme ou porta com ferramenta
+- [x] Bancada: materiais baratos e sucata para gazua, alicate, furadeira e chave de fenda improvisados, broca grande, maçarico e outros
+- [x] Maçarico abre cofre pequeno muito mais rápido
 
 ## V18: barulho e alarme
-- [ ] Furadeira faz muito barulho, NPCs ouvem mais fácil
+- [x] Furadeira faz muito barulho, NPCs ouvem mais fácil
 - [ ] Orelha vai ficando vermelha; no vermelho o NPC diz "Mas que barulho é esse?", vai até o barulho, abre a porta e, se vir o jogador, grita "Que porra é essa? Socorro, polícia!" e liga
-- [ ] Porta dos fundos abre com chave de fenda, gazua ou furadeira; furadeira deixa quem passa desconfiado; quem vê o arrombamento corre e liga
-- [ ] Defeito visual do alarme (negócio verde passando)
+- [x] Porta dos fundos abre com chave de fenda, gazua ou furadeira; furadeira deixa quem passa desconfiado; quem vê o arrombamento corre e liga
+- [x] Defeito visual do alarme (negócio verde passando)
 
 ## V19: loja de roupas
 - [ ] Círculo no chão; em cima dele, E: jogador de braços abertos, roupa troca em tempo real; "Comprar" embaixo sai do modo
@@ -39,14 +39,14 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [ ] Máscaras de palhaço etc., no estilo de Payday (desenho próprio)
 
 ## V20: mapa
-- [ ] Trocar o mapa do jogo pelo da imagem `mapa_novo`
-- [ ] M: marcadores em cima dos locais (casa, loja de armas, banco, pizzaria...)
-- [ ] Minimapa redondo e menor
+- [x] Trocar o mapa do jogo pelo da imagem `mapa_novo`
+- [x] M: marcadores em cima dos locais (casa, loja de armas, banco, pizzaria...)
+- [x] Minimapa redondo e menor
 
 ## V21: estabelecimentos e casas
-- [ ] Paredes mais altas (câmera não bugar), salas e corredores maiores
-- [ ] Mais estabelecimentos nos bairros; várias casas para roubar
-- [ ] Itens com valor diferente por bairro; alguns cofres com 15% de chance de arma sem munição
+- [x] Paredes mais altas (câmera não bugar), salas e corredores maiores
+- [x] Mais estabelecimentos nos bairros; várias casas para roubar
+- [x] Itens com valor diferente por bairro; alguns cofres com 15% de chance de arma sem munição
 
 ## V22: casas e imobiliária
 - [ ] Armário, baú e bancada vão direto para o lugar certo, com holograma antes da compra
@@ -74,63 +74,63 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] [V16] Levar tiro: mostra o impacto, sangra e o jogador geme
 - [x] [V16] Som do motor ao dirigir (procurar sons de carro gratuitos)
 - [x] [V16] De máscara dentro de estabelecimento: já ligam para a polícia
-- [ ] [V17] Mochila nova (`mochila_nova`): sem a roda; mochila e colete em quadros pequenos; fileira "Ferramentas"; grade só com o que foi roubado; sem a lista Gazuas/Furadeiras/Alicates/Brocas
-- [ ] [V17] 6 espaços um pouco afastados: 1 pistola, 2 fuzil, 3 e 4 água ou comida, 5 bandagem, 6 placas
-- [ ] [V17] Arrastar para fora da mochila joga o item no chão
-- [ ] [V17] Broca grande sai da venda, só fabricando
-- [ ] [V17] Comida: hambúrguer 28 (35% fome), sanduíche 40 (55%), pizza 70 (45%), batata frita 25 (15%), água 15 (60% sede), refrigerante 8 (25% sede), energético 70 (10% sede e 9 s correndo sem gastar estamina)
-- [ ] [V17] Ferragens: alicate corta-aço 100, furadeira 500, gazua 30, chave de fenda 35
-- [ ] [V17] Internet: alicate corta-aço 180, furadeira 700, gazua 60, chave de fenda 75, pendrive 200; o resto fica como está
-- [ ] [V17] Dinheiro das lojas pelo horário: uns 1000 ao abrir até 8000 no fim do dia, aleatório; valor dos itens sem exagero
-- [ ] [V18] Banco fecha 19h e abre 8h, com porta grande (`banco_noite`)
-- [ ] [V18] Lotérica diferente: balcões, caixas eletrônicos na lateral de dentro, filas com separação; na hora de abrir um funcionário chega, levanta a porta e vai ao balcão, depois as pessoas chegam aos poucos
-- [ ] [V18] Banco e lotérica: ao abordar o segurança, todos os civis deitam (Fallen Idle.fbx); guarda não algemado chama a polícia mais rápido
-- [ ] [V18] Tirar todas as moitas ao redor do banco; esconderijos só longe
-- [ ] [V18] Calçada ligando a rua à casa, na altura da rua, sem degrau; frente dos estabelecimentos toda calçada (`frente_calcada`)
-- [ ] [V18] Dormir na cama de casa a partir das 20h com E; acorda às 7h, gastando um pouco de comida e sede
+- [x] [V17] Mochila nova (`mochila_nova`): sem a roda; mochila e colete em quadros pequenos; fileira "Ferramentas"; grade só com o que foi roubado; sem a lista Gazuas/Furadeiras/Alicates/Brocas
+- [x] [V17] 6 espaços um pouco afastados: 1 pistola, 2 fuzil, 3 e 4 água ou comida, 5 bandagem, 6 placas
+- [x] [V17] Arrastar para fora da mochila joga o item no chão
+- [x] [V17] Broca grande sai da venda, só fabricando
+- [x] [V17] Comida: hambúrguer 28 (35% fome), sanduíche 40 (55%), pizza 70 (45%), batata frita 25 (15%), água 15 (60% sede), refrigerante 8 (25% sede), energético 70 (10% sede e 9 s correndo sem gastar estamina)
+- [x] [V17] Ferragens: alicate corta-aço 100, furadeira 500, gazua 30, chave de fenda 35
+- [x] [V17] Internet: alicate corta-aço 180, furadeira 700, gazua 60, chave de fenda 75, pendrive 200; o resto fica como está
+- [x] [V17] Dinheiro das lojas pelo horário: uns 1000 ao abrir até 8000 no fim do dia, aleatório; valor dos itens sem exagero
+- [x] [V18] Banco fecha 19h e abre 8h, com porta grande (`banco_noite`)
+- [x] [V18] Lotérica diferente: balcões, caixas eletrônicos na lateral de dentro, filas com separação; na hora de abrir um funcionário chega, levanta a porta e vai ao balcão, depois as pessoas chegam aos poucos
+- [x] [V18] Banco e lotérica: ao abordar o segurança, todos os civis deitam (Fallen Idle.fbx); guarda não algemado chama a polícia mais rápido
+- [x] [V18] Tirar todas as moitas ao redor do banco; esconderijos só longe
+- [x] [V18] Calçada ligando a rua à casa, na altura da rua, sem degrau; frente dos estabelecimentos toda calçada (`frente_calcada`)
+- [x] [V18] Dormir na cama de casa a partir das 20h com E; acorda às 7h, gastando um pouco de comida e sede
 - [ ] [V19] Vozes ainda robotizadas em alguns NPCs; as boas estão lentas
 - [x] [V16] Cofre do banco: tudo lá dentro é roubável; dinheiro até 1,5 milhão; muitas barras de ouro, joias etc.
 - [x] [V16] Ouro: cada receptador compra no máximo 3 barras; o resto tem de ir para outros receptadores
 - [x] [V16] Notebook da mesa do jogador e da mesa do receptador maiores (um deles está pequeno demais)
-- [ ] [V20] Mapa novo definitivo: `mapa_novo_2` (substitui `mapa_novo`). A seta do jogador tem de cair exatamente onde ele está: na rua mostra na rua, na calçada mostra na calçada
+- [x] [V20] Mapa novo definitivo: `mapa_novo_2` (substitui `mapa_novo`). A seta do jogador tem de cair exatamente onde ele está: na rua mostra na rua, na calçada mostra na calçada
 
 ### Jogo viciante e divertido (pedido de 29/12/2026: sempre ter o que fazer, e quem tem muito dinheiro sempre querer mais)
-- [ ] [V17] Contratos: 3 missões novas por dia (roubar tal coisa, golpe sem ser visto, golpe contra o relógio, entregar carro), com prêmio e sequência de dias
-- [ ] [V17] Reputação: sobe a cada golpe, contrato e fuga; cada nível libera algo e aumenta os prêmios; aviso grande ao subir
-- [ ] [V18] Eventos surpresa na cidade: carro-forte passando, entrega de joias, receptador pagando dobrado num item por algumas horas
-- [ ] [V20] Encomenda de carros: lista de modelos para roubar e entregar inteiros (quanto menos dano, mais paga)
+- [x] [V17] Contratos: 3 missões novas por dia (roubar tal coisa, golpe sem ser visto, golpe contra o relógio, entregar carro), com prêmio e sequência de dias
+- [x] [V17] Reputação: sobe a cada golpe, contrato e fuga; cada nível libera algo e aumenta os prêmios; aviso grande ao subir
+- [x] [V18] Eventos surpresa na cidade: carro-forte passando, entrega de joias, receptador pagando dobrado num item por algumas horas
+- [x] [V20] Encomenda de carros: lista de modelos para roubar e entregar inteiros (quanto menos dano, mais paga)
 - [ ] [V22] Negócios para comprar (lava-jato, lanchonete, posto, oficina): rendem todo dia, têm melhorias caras e podem ser fiscalizados
 - [ ] [V22] Golpes grandes com preparação em etapas; coleções e conquistas; luxo caro (mansão, garagem, pintura e motor de carro)
 - [x] [V16] Ao ser algemado, a câmera entra no policial e mostra ele por dentro
-- [ ] [V18] Carros de luxo nos bairros chiques: nas garagens das casas ricas ou parados na calçada (dá para roubar; valem mais)
+- [x] [V18] Carros de luxo nos bairros chiques: nas garagens das casas ricas ou parados na calçada (dá para roubar; valem mais)
 - [x] [V16] Ao sair do carro que estava dirigindo, mostrar um desenho pequeno de carro no mapa, no lugar onde ele ficou
 - [x] [V16] Loja que ele assaltou abordando lembra da roupa: se voltar com a mesma roupa, reconhecem e ligam para a polícia; trocando camisa e calça, não reconhecem
 - [ ] [V19] Fala de esbarrão na rua: "Ô irmão, olha por onde anda, tá cego?" (tom coloquial de exemplo; talvez mande a própria voz como modelo de ritmo e emoção)
 - [ ] [V19] Vozes: usar vozes próprias dos personagens, NUNCA a voz do usuário; copiar só o ritmo e a emoção dos áudios que ele mandou (6 exemplos), para ficar mais humano
-- [ ] [V17] Bater carteira: chegar por trás do NPC e roubar; se ele virar e vir, fala "Que porra é essa? O que pensa que está fazendo?" e grita para alguém ligar para a polícia
-- [ ] [V17] Guarda de rua: roubando por trás, há chance de pegar a arma dele. Se ele vir o roubo ou o capuz: com arma, saca e manda ajoelhar, senão atira; sem arma, liga pedindo reforço ou corre gritando e chamando os outros guardas de rua
-- [ ] [V18] Lotérica: salinha com cofre cheio de dinheiro (até 100 mil); só entra pela frente; render todos, pegar a chave da sala com o recepcionista e desligar o alarme no computador dele
-- [ ] [V18] Ferramentas: qualquer uma abre qualquer porta e cofre, só muda o tempo máximo: maçarico até 10 s, gazua até 25 s, chave de fenda até 30 s, alicate até 40 s (furadeira: 15 s, escolha minha). A broca gigante só abre o cofre do banco, e só ela abre ele
-- [ ] [V18] Alarme ligado: aciona assim que a porta abre e a polícia chega em até 1 min 30 s (lotérica e demais lugares com alarme). A sala da lotérica abre com a chave ou com ferramenta
+- [x] [V17] Bater carteira: chegar por trás do NPC e roubar; se ele virar e vir, fala "Que porra é essa? O que pensa que está fazendo?" e grita para alguém ligar para a polícia
+- [x] [V17] Guarda de rua: roubando por trás, há chance de pegar a arma dele. Se ele vir o roubo ou o capuz: com arma, saca e manda ajoelhar, senão atira; sem arma, liga pedindo reforço ou corre gritando e chamando os outros guardas de rua
+- [x] [V18] Lotérica: salinha com cofre cheio de dinheiro (até 100 mil); só entra pela frente; render todos, pegar a chave da sala com o recepcionista e desligar o alarme no computador dele
+- [x] [V18] Ferramentas: qualquer uma abre qualquer porta e cofre, só muda o tempo máximo: maçarico até 10 s, gazua até 25 s, chave de fenda até 30 s, alicate até 40 s (furadeira: 15 s, escolha minha). A broca gigante só abre o cofre do banco, e só ela abre ele
+- [x] [V18] Alarme ligado: aciona assim que a porta abre e a polícia chega em até 1 min 30 s (lotérica e demais lugares com alarme). A sala da lotérica abre com a chave ou com ferramenta
 - [x] [V16] Policial só manda sair da lixeira quando está na frente dela, não de longe
 - [x] [V16] Ao ser algemado, não precisa ir até a viatura: mostra direto a tela de preso
 - [x] [V16] Pagar a multa da polícia e a dívida do hospital também com o saldo da conta
 - [x] [V16] Lixeira: policiais na frente dela apontando a arma até ele levantar as mãos; um vai e algema; depois todos baixam a arma
-- [ ] [V17] Sala do cofre da lotérica um pouco maior, com dinheiro somente dentro do cofre (até 100 mil)
-- [ ] [V17] Trocar as pedras (algumas sem textura) por pedras de um pacote grátis da Fab
-- [ ] [V20] Mapa novo passa na frente: trocar logo o mapa
-- [ ] [V17] Grama furando a calçada na frente da lotérica da Vila da Colina (imagem grama_calcada.webp): "fica atento nesses detalhes". Medir a cidade inteira.
-- [ ] [V17] NPCs robotizados ao andar: "não viram de forma humana, do nada eles dobram e entram nos lugares, corrige isso". Curva suave, virar o corpo aos poucos, nada de dobra seca.
-- [ ] [V17] Trocar a animação do personagem agachado por "Male Crouch Pose.fbx" (Mixamo).
-- [ ] [V17] Vasculhar o lixo e achar peças de eletrônicos e sucatas (para craftar gazua, chave de fenda e furadeira improvisadas etc.). No TAB, em cima, aba "CRAFT" mostrando o que pode ser craftado se tiver o material.
+- [x] [V17] Sala do cofre da lotérica um pouco maior, com dinheiro somente dentro do cofre (até 100 mil)
+- [x] [V17] Trocar as pedras (algumas sem textura) por pedras de um pacote grátis da Fab
+- [x] [V20] Mapa novo passa na frente: trocar logo o mapa
+- [x] [V17] Grama furando a calçada na frente da lotérica da Vila da Colina (imagem grama_calcada.webp): "fica atento nesses detalhes". Medir a cidade inteira.
+- [x] [V17] NPCs robotizados ao andar: "não viram de forma humana, do nada eles dobram e entram nos lugares, corrige isso". Curva suave, virar o corpo aos poucos, nada de dobra seca.
+- [x] [V17] Trocar a animação do personagem agachado por "Male Crouch Pose.fbx" (Mixamo).
+- [x] [V17] Vasculhar o lixo e achar peças de eletrônicos e sucatas (para craftar gazua, chave de fenda e furadeira improvisadas etc.). No TAB, em cima, aba "CRAFT" mostrando o que pode ser craftado se tiver o material.
       Teclas na lixeira: F vasculha, E se esconde.
-- [ ] [V17] Tiroteio: os NPCs correm e quem está nos carros acelera, atropelando quem estiver na frente.
-- [ ] [V17] Corrida do personagem: usar "Standard Run.fbx" (Mixamo).
-- [ ] [V17] Trocar a TV de tubo por uma LED de 50 polegadas, ocupando 6 espaços na mochila.
-- [ ] [V17] Agachado parado: o personagem tem que tocar no chão (pés e mão).
-- [ ] [V17] Pneus dos veículos ainda tortos: deixar retos (medir roda por roda em todos os modelos, parados, andando e no trânsito).
-- [ ] [V17] Jogador parado na frente de um carro: buzina; se ele não sair, o carro desvia e sai xingando.
-- [ ] [V17] Casas que dá para roubar: porta nos fundos e janelas transparentes.
-- [ ] [V17] Camada de colisão por baixo do mapa inteiro (menos rio, lago e mar) para ninguém cair no limbo. Foto: jogador caiu por baixo do Bairro Europa.
-- [ ] [V17] Pneus: usuário viu um carro passar com os pneus tortos DURANTE o meu teste, depois da correção. O teste rodas17 não pegou: achar o que ele não mede e corrigir.
-- [ ] [V17] Vender só 2 mochilas, média e grande: a pequena o jogador já tem.
+- [x] [V17] Tiroteio: os NPCs correm e quem está nos carros acelera, atropelando quem estiver na frente.
+- [x] [V17] Corrida do personagem: usar "Standard Run.fbx" (Mixamo).
+- [x] [V17] Trocar a TV de tubo por uma LED de 50 polegadas, ocupando 6 espaços na mochila.
+- [x] [V17] Agachado parado: o personagem tem que tocar no chão (pés e mão).
+- [x] [V17] Pneus dos veículos ainda tortos: deixar retos (medir roda por roda em todos os modelos, parados, andando e no trânsito).
+- [x] [V17] Jogador parado na frente de um carro: buzina; se ele não sair, o carro desvia e sai xingando.
+- [x] [V17] Casas que dá para roubar: porta nos fundos e janelas transparentes.
+- [x] [V17] Camada de colisão por baixo do mapa inteiro (menos rio, lago e mar) para ninguém cair no limbo. Foto: jogador caiu por baixo do Bairro Europa.
+- [x] [V17] Pneus: usuário viu um carro passar com os pneus tortos DURANTE o meu teste, depois da correção. O teste rodas17 não pegou: achar o que ele não mede e corrigir.
+- [x] [V17] Vender só 2 mochilas, média e grande: a pequena o jogador já tem.

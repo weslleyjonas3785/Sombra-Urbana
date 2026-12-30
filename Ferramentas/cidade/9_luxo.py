@@ -8,13 +8,14 @@ N_GARAGEM, N_RUA = 46, 14; SEMENTE = 18
 MODELOS = [('jipe_g', 'preto'), ('jipe_g', 'grafite'), ('mazda3', 'grafite'), ('jipe_g', 'preto'), ('sedan2010', 'preto')]      # os mais caros que o jogo tem
 GARAGEM = dict(casa_2=(4.7, -4.75), casa_4=(5.7, -5.55), mansao=(7.7, -6.0))      # meio do portao em x e a parede em y (mapa/malha.py)
 MEIO, LADO = 2.36, 1.0      # metade do comprimento e da largura do carro
+_im = os.path.join(os.path.dirname(AQUI), 'roubo', 'imoveis.json'); IMOVEIS = [q[:2] for f in json.load(open(_im, encoding='utf-8'))['casas'] for q in f['vagas']] if os.path.exists(_im) else []      # garagem das casas a venda fica livre
 NOBRE = {b[k] for b in r.L['bairros'] if b.get('tipo') == 'nobre' for k in ('id', 'nome')}
 
 
 def livre(x, y, ang, dono, postas):
     """os 4 cantos, o meio e os lados fora de casas, postes e outros carros"""
     ca, sa = math.cos(ang), math.sin(ang); pt = [(x + a * ca - b * sa, y + a * sa + b * ca) for a in (-MEIO, 0, MEIO) for b in (-LADO, 0, LADO)]
-    if any(r.predio_em(*q, .15, dono) for q in pt) or any(math.dist((x, y), c[:2]) < 5.6 for c in postas) or any(math.dist((x, y), c[:2]) < 6.2 for c in r.L['carros']): return False
+    if any(r.predio_em(*q, .15, dono) for q in pt) or any(math.dist((x, y), c[:2]) < 5.6 for c in postas + IMOVEIS) or any(math.dist((x, y), c[:2]) < 6.2 for c in r.L['carros']): return False
     for q in r.L['postes']:
         dx, dy = q[0] - x, q[1] - y; u, v = dx * ca + dy * sa, -dx * sa + dy * ca
         if abs(u) < MEIO + .5 and abs(v) < LADO + .45: return False

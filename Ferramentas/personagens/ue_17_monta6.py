@@ -150,7 +150,7 @@ def agachado():      # do usuario: andar_baixo.fbx (Crouched Walking) e agachado
 
 
 # faz uma coisa com os bracos e anda com as pernas: (sai, de onde vem o tronco, passos inteiros ou meio, onde comeca o passo)
-ANDANDO = [('M_come', '/Game/Pessoas/Animacoes/A_m_comer_mao', None, 0), ('M_bandagem', '/Game/Pessoas/Animacoes/A_m_bandagem_mao', None, 0), ('M_pistola', '/Game/Roubo/Anim/MM_Pistol_Reload_RB', 0, 0), ('M_fuzil', 'U_recarrega', 0, 0), ('M_abre', 'U_escopeta_abre', 0, 0), ('M_cartucho', 'U_escopeta_cartucho', .5, 0), ('M_bomba', 'U_escopeta_bomba', 0, 0), ('M_cartucho2', 'U_escopeta_cartucho', .5, .5)]
+ANDANDO = [('M_come', '/Game/Pessoas/Animacoes/A_m_comer_mao', None, 0), ('M_bandagem', '/Game/Pessoas/Animacoes/A_m_bandagem_mao', None, 0), ('M_pistola', '/Game/Roubo/Anim/MM_Pistol_Reload_RB', 0, 0), ('M_fuzil', 'U_recarrega', 0, 0), ('M_abre', 'U_escopeta_abre', 0, 0), ('M_cartucho', 'U_escopeta_cartucho', .5, 0), ('M_bomba', 'U_escopeta_bomba', 0, 0), ('M_cartucho2', 'U_escopeta_cartucho', .5, .5), ('M_bolso', '/Game/Pessoas/Animacoes/A_m_coletar_mao', None, 0)]
 
 
 def andando(vel=130.0):
@@ -282,6 +282,7 @@ def mede_nova():      # animacoes novas do usuario: lugar do quadril, da cabeca,
 
 try:
     if '15' in PARTE: parte_15()
+    if 'anda' in PARTE: andando()
     if '15p' in PARTE: pulo()
     if 'tira' in PARTE: json.dump(dict(pose=fonte('U_agachado_pose').quadro(0), pe=fonte('A_MM_Idle_RB').quadro(0), pai=PAI, ord=ORD), open(_a + '/pose_tirada.json', 'w'))      # para acertar a pose fora da Unreal
     if 'ag' in PARTE: agachado()

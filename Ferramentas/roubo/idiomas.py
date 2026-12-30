@@ -871,6 +871,143 @@ Sedã dos anos 80|80s sedan|Sedán de los 80
 Cupê japonês|Japanese coupe|Cupé japonés
 Picape japonesa|Japanese pickup|Camioneta japonesa
 Picape cabine dupla|Double cab pickup|Camioneta doble cabina
+Casa à venda: ver o preço|House for sale: see the price|Casa en venta: ver el precio
+Entrar em casa|Enter home|Entrar en casa
+Sair de casa|Leave home|Salir de casa
+Pegar água e comida|Get water and food|Tomar agua y comida
+Lava-jato: ver o negócio|Car wash: see the business|Autolavado: ver el negocio
+Lanchonete: ver o negócio|Diner: see the business|Cafetería: ver el negocio
+Posto de gasolina: ver o negócio|Gas station: see the business|Gasolinera: ver el negocio
+Oficina: ver o negócio|Workshop: see the business|Taller: ver el negocio
+Pintura e motor|Paint and engine|Pintura y motor
+PINTURA E MOTOR|PAINT AND ENGINE|PINTURA Y MOTOR
+Suas casas não têm mais lugar para isto. Compre outra casa|Your houses have no room left for this. Buy another house|Tus casas no tienen más lugar para esto. Compra otra casa
+Entre em uma casa sua para colocar este móvel|Go inside one of your houses to place this furniture|Entra en una casa tuya para colocar este mueble
+Esta casa não tem mais lugar para isto. Use outra casa sua|This house has no room left for this. Use another of your houses|Esta casa no tiene más lugar para esto. Usa otra casa tuya
+Não há outro lugar livre nesta casa|There is no other free spot in this house|No hay otro lugar libre en esta casa
+Despiste a polícia antes de entrar em casa|Lose the police before going home|Despista a la policía antes de entrar en casa
+A casa é sua! Ela aparece marcada no mapa|The house is yours! It is marked on the map|¡La casa es tuya! Aparece marcada en el mapa
+CASA NOVA|NEW HOUSE|CASA NUEVA
+Casa em_|House in_|Casa en_
+Marcado no mapa (M)|Marked on the map (M)|Marcado en el mapa (M)
+A máquina está repondo. Espere um pouco|The machine is restocking. Wait a little|La máquina se está reponiendo. Espera un poco
+Você comeu um lanche e bebeu água|You had a snack and some water|Comiste algo y bebiste agua
+LAVA-JATO|CAR WASH|AUTOLAVADO
+LANCHONETE|DINER|CAFETERÍA
+POSTO DE GASOLINA|GAS STATION|GASOLINERA
+OFICINA|WORKSHOP|TALLER
+Comprar o negócio|Buy the business|Comprar el negocio
+Rende por dia: R$_|Earns per day: R$_|Rinde por día: R$_
+Pode ser fiscalizado.|It can be inspected.|Puede ser inspeccionado.
+Dinheiro do caixa|Cash in the till|Dinero de la caja
+Cai direto na sua conta.|Goes straight to your account.|Va directo a tu cuenta.
+Guarda até 3 dias. Venha buscar.|Holds up to 3 days. Come and get it.|Guarda hasta 3 días. Ven a buscarlo.
+Pegar|Take|Tomar
+Melhoria: nível_|Upgrade: level_|Mejora: nivel_
+Rende mais e deposita na conta.|Earns more and pays into your account.|Rinde más y deposita en la cuenta.
+Rende mais e tem menos multa.|Earns more and gets fewer fines.|Rinde más y tiene menos multas.
+Rende mais por dia.|Earns more per day.|Rinde más por día.
+Multa da fiscalização|Inspection fine|Multa de la inspección
+Fechado: não rende até pagar.|Closed: earns nothing until paid.|Cerrado: no rinde hasta pagar.
+Melhoria feita: o negócio rende mais|Upgrade done: the business earns more|Mejora hecha: el negocio rinde más
+Multa paga: o negócio abriu de novo|Fine paid: the business is open again|Multa pagada: el negocio abrió de nuevo
+NEGÓCIO COMPRADO|BUSINESS BOUGHT|NEGOCIO COMPRADO
+O negócio é seu! Ele rende na virada de cada dia|The business is yours! It pays at the end of each day|¡El negocio es tuyo! Rinde al terminar cada día
+Seus negócios renderam R$_|Your businesses earned R$_|Tus negocios rindieron R$_
+. A fiscalização fechou um deles: pague a multa lá|. Inspectors closed one of them: pay the fine there|. La inspección cerró uno: paga la multa allí
+Traga um carro comprado|Bring a car you bought|Trae un auto comprado
+Pare o seu carro aqui perto|Park your car near here|Estaciona tu auto aquí cerca
+e fale de novo.|and talk again.|y habla de nuevo.
+Pintura azul|Blue paint|Pintura azul
+Pintura bege|Beige paint|Pintura beige
+Pintura branca|White paint|Pintura blanca
+Pintura grafite|Graphite paint|Pintura grafito
+Pintura laranja|Orange paint|Pintura naranja
+Pintura prata|Silver paint|Pintura plateada
+Pintura preta|Black paint|Pintura negra
+Pintura verde|Green paint|Pintura verde
+Pintura vermelha|Red paint|Pintura roja
+Pintura vinho|Wine paint|Pintura vino
+Pintura nova para o seu carro.|New paint for your car.|Pintura nueva para tu auto.
+já tem|you have it|ya tienes
+Motor nível_|Engine level_|Motor nivel_
+Corre mais e arranca melhor.|Faster, with better acceleration.|Corre más y acelera mejor.
+Motor no nível máximo|Engine at maximum level|Motor en el nivel máximo
+Carro pintado|Car painted|Auto pintado
+Motor novo instalado|New engine installed|Motor nuevo instalado
+Precisa de reputação nível_|You need reputation level_|Necesitas reputación nivel_
+Preparação começou! O lugar está marcado no mapa|Preparation started! The place is marked on the map|¡Empezó la preparación! El lugar está marcado en el mapa
+Golpe perdido. Prepare tudo de novo|Heist lost. Prepare everything again|Golpe perdido. Prepara todo de nuevo
+Preparação cancelada|Preparation cancelled|Preparación cancelada
+Observe o lugar de perto, sem máscara:_|Watch the place up close, without a mask:_|Observa el lugar de cerca, sin máscara:_
+_de 20 s|_of 20 s|_de 20 s
+Leve na mochila:_|Carry in your backpack:_|Lleva en la mochila:_
+Deixe um carro de fuga a até 60 m do lugar|Leave a getaway car within 60 m of the place|Deja un auto de fuga a menos de 60 m del lugar
+Roube aqui: R$_|Steal here: R$_|Roba aquí: R$_
+_de R$_|_of R$_|_de R$_
+Despiste a polícia e tire a máscara|Lose the police and take off the mask|Despista a la policía y quítate la máscara
+GOLPE COMPLETO|HEIST COMPLETE|GOLPE COMPLETO
+COLEÇÃO COMPLETA|COLLECTION COMPLETE|COLECCIÓN COMPLETA
+CONQUISTA|ACHIEVEMENT|LOGRO
+Cem mil no bolso|A hundred thousand|Cien mil en el bolsillo
+Primeiro milhão|First million|Primer millón
+Casa nova|New house|Casa nueva
+Vida de luxo|Life of luxury|Vida de lujo
+Empresário|Business owner|Empresario
+Magnata|Tycoon|Magnate
+Negócio no topo|Top business|Negocio en la cima
+Grande golpe|Big heist|Gran golpe
+Lenda do crime|Crime legend|Leyenda del crimen
+Colecionador|Collector|Coleccionista
+Museu particular|Private museum|Museo privado
+Motor no máximo|Engine maxed out|Motor al máximo
+CASA BAIXA|LOW-END HOUSE|CASA BAJA
+CASA MÉDIA|MID-RANGE HOUSE|CASA MEDIA
+CASA ALTA|HIGH-END HOUSE|CASA ALTA
+CASA DE ELITE|ELITE HOUSE|CASA DE ÉLITE
+Área perigosa|Dangerous area|Zona peligrosa
+Casa com garagem|House with garage|Casa con garaje
+Cama e notebook|Bed and laptop|Cama y portátil
+2 móveis: armário ou baú|2 pieces: cabinet or chest|2 muebles: armario o baúl
+1 bancada|1 workbench|1 banco de trabajo
+Sala e cozinha com máquina|Living room and kitchen with vending machine|Sala y cocina con máquina
+Sala e cozinha|Living room and kitchen|Sala y cocina
+Garagem para 1 carro|Garage for 1 car|Garaje para 1 auto
+Garagem para 2 carros|Garage for 2 cars|Garaje para 2 autos
+Quarto com cama grande|Bedroom with a large bed|Dormitorio con cama grande
+Quarto com cama|Bedroom with a bed|Dormitorio con cama
+2 armários e 2 baús|2 cabinets and 2 chests|2 armarios y 2 baúles
+3 armários e 2 baús|3 cabinets and 2 chests|3 armarios y 2 baúles
+3 armários e 3 baús|3 cabinets and 3 chests|3 armarios y 3 baúles
+Caixa eletrônico em casa|ATM at home|Cajero en casa
+Bancada incluída|Workbench included|Banco de trabajo incluido
+SUA|YOURS|TUYA
+Marcar no mapa|Mark on the map|Marcar en el mapa
+Pontos verdes: casas à venda. Clique em um ponto para ver a casa|Green dots: houses for sale. Click a dot to see the house|Puntos verdes: casas en venta. Haz clic en un punto para ver la casa
+Comprar por R$_|Buy for R$_|Comprar por R$_
+Colocar aqui|Place here|Colocar aquí
+Colocar em casa|Place at home|Colocar en casa
+Clique: colocar      R: outro lugar      Botão direito: cancelar|Click: place      R: another spot      Right button: cancel|Clic: colocar      R: otro lugar      Botón derecho: cancelar
+Clique para comprar. Os pacotes chegam na porta de casa      E ou ESC: fecha|Click to buy. Packages arrive at your door      E or ESC: close|Clic para comprar. Los paquetes llegan a tu puerta      E o ESC: cerrar
+DEPARTAMENTOS|DEPARTMENT STORE|DEPARTAMENTOS
+NEGÓCIOS|BUSINESSES|NEGOCIOS
+NEGÓCIO|BUSINESS|NEGOCIO
+GOLPES|HEISTS|GOLPES
+Compre, melhore e pegue o dinheiro no local|Buy, upgrade and collect the cash on site|Compra, mejora y recoge el dinero en el lugar
+Fechado pela fiscalização: pague a multa no local|Closed by inspectors: pay the fine on site|Cerrado por la inspección: paga la multa en el lugar
+GOLPE NO BANCO CENTRAL|CENTRAL BANK HEIST|GOLPE AL BANCO CENTRAL
+GOLPE NA LOTÉRICA|LOTTERY SHOP HEIST|GOLPE A LA LOTERÍA
+GOLPE NA JOALHERIA|JEWELRY STORE HEIST|GOLPE A LA JOYERÍA
+Reputação: nível_|Reputation: level_|Reputación: nivel_
+Observar, ferramenta, carro de fuga, roubo e despiste|Watch, tool, getaway car, robbery and escape|Observar, herramienta, auto de fuga, robo y escape
+Feito:_|Done:_|Hecho:_
+Preparar|Prepare|Preparar
+Desistir|Give up|Desistir
+COLEÇÕES|COLLECTIONS|COLECCIONES
+CONQUISTAS|ACHIEVEMENTS|LOGROS
+LUXO|LUXURY|LUJO
+TECNOLOGIA|TECHNOLOGY|TECNOLOGÍA
+RELÍQUIAS|RELICS|RELIQUIAS
 '''
 
 
