@@ -878,8 +878,8 @@ Cartão de crédito|Credit card|Tarjeta de crédito
 Cartão da vítima: R$_|Victim's card: R$_|Tarjeta de la víctima: R$_
 pagando com ele|paying with it|pagando con ella
 Ouviram o barulho! Alguém vem ver o que é: esconda-se|They heard the noise! Someone is coming to check: hide|¡Oyeron el ruido! Alguien viene a ver qué es: escóndete
-Mas que barulho é esse?|What's that noise?|¿Pero qué ruido es ese?
-Que porra é essa? Socorro, polícia!|What the fuck is this? Help, police!|¿Qué mierda es esto? ¡Socorro, policía!
+Mas que barulho é esse?|What the hell is that noise?|¿Pero qué ruido es ese?
+Que porra é essa? Socorro, polícia!|What the fuck is this? Help, police!|¿Qué mierda es esto? ¡Auxilio, policía!
 CARROS ENCOMENDADOS|CARS ON ORDER|AUTOS ENCARGADOS
 ENCOMENDA ENTREGUE|ORDER DELIVERED|ENCARGO ENTREGADO
 ENCOMENDA: + R$_|ORDER: + R$_|ENCARGO: + R$_

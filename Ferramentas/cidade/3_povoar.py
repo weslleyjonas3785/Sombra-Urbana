@@ -268,7 +268,7 @@ def jeito(a, quem):
     else: log('FALTA A VOZ', o)
     # frases ao esbarrar, desconfiar, ver a mascara e no bairro pesado; policial homem tem as dele
     lista = lambda n, q: [A(o) for o in ('/Game/Roubo/Sons/voz_%s_%s%s_%d' % (n, g, v, i) for i in range(q)) if E.does_asset_exist(o)]
-    fr = dict(SonsEsb=lista('esb', 6), SonsSusp=lista('susp', 5), SonsMasc=lista('masc', 4), SonsBravo=lista('bravo', 4))
+    fr = dict(SonsEsb=lista('esb', 7 if g == 'm' else 6), SonsSusp=lista('susp', 5), SonsMasc=lista('masc', 4), SonsBravo=lista('bravo', 4))
     if 'Police' in quem and g == 'm': pf = lista('policia_rua', 4); fr.update(SonsEsb=pf[:3], SonsSusp=pf[1:], SonsBravo=pf[:3])
     fr['SonsLiga'] = lista('liga', 4)      # o que diz ao 190: mascara, pistola, escopeta, fuzil
     for k, x in fr.items(): a.set_editor_property(k, x)

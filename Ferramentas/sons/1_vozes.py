@@ -32,7 +32,7 @@ fala('voz_liga_{v}_3', CIV, 1.05, 'Alô, polícia? Avistei um bandido aqui na mi
 fala('voz_atendente', 'a', .5, 'Um nove zero, qual sua emergência?', "Nine one one, what's your emergency?", 'Nueve uno uno, ¿cuál es su emergencia?')
 fala('voz_socorro_{v}_1', CIV, 1.2, 'Socorro! Socorro! Fui assaltad{o}!', 'Help! Help! I was robbed!', '¡Socorro! ¡Socorro! ¡Me robaron!')
 fala('voz_socorro_{v}_2', CIV, 1.2, 'Ai meu Deus! Alguém me ajuda! Socorro!', 'Oh my God! Somebody help me! Help!', '¡Ay, Dios mío! ¡Que alguien me ayude! ¡Socorro!')
-fala('voz_ouviu_{v}', CIV, .9, 'Quem está aí? Tem alguém aí?', "Who's there? Is somebody there?", '¿Quién anda ahí? ¿Hay alguien ahí?')
+fala('voz_ouviu_{v}', CIV, .9, 'Quem tá aí? Tem alguém aí?', "Who's there? Is somebody there?", '¿Quién anda ahí? ¿Hay alguien ahí?')
 fala('voz_medo_{v}_1', CIV, 1.05, 'Calma, calma! Não atira, por favor!', "Easy, easy! Don't shoot, please!", '¡Calma, calma! ¡No dispares, por favor!')
 fala('voz_medo_{v}_2', CIV, 1.05, 'Tá bom, tá bom! Pode levar tudo! Só não atira!', "Okay, okay! Take everything! Just don't shoot!", '¡Está bien, está bien! ¡Llévate todo! ¡Pero no dispares!')
 POL = 'm1 m2'      # no jogo os policiais usam os nomes ..._m1 e ..._m2; o timbre deles e p1/p2
@@ -89,6 +89,14 @@ FRASES = dict(
            (.95, 'Acha que a rua é tua?', 'You think you own the street?', '¿Crees que la calle es tuya?')))
 for k, L in FRASES.items():
     for i, (e, *t) in enumerate(L): fala('voz_%s_{v}_%d' % (k, i), CIV, e, *t)
+fala('voz_esb_{v}_6', 'm1 m2', 1.0, 'Ô irmão, olha por onde anda, tá cego?', 'Hey bro, watch where you walk, are you blind?', 'Oye hermano, mira por dónde caminas, ¿estás ciego?')      # so homens
+fala('voz_flagra_{v}', CIV, 1.1, 'Que porra é essa? O que pensa que está fazendo?', "What the fuck is this? What do you think you're doing?", '¿Qué mierda es esto? ¿Qué crees que estás haciendo?')
+fala('voz_grita_liga_{v}', CIV, 1.1, 'Alguém liga pra polícia! Tão me roubando!', "Somebody call the police! I'm being robbed!", '¡Que alguien llame a la policía! ¡Me están robando!')
+fala('voz_guarda_reforco_{v}', CIV, 1.1, 'Central, preciso de reforço! Levaram a minha arma!', 'Dispatch, I need backup! They took my gun!', '¡Central, necesito refuerzos! ¡Se llevaron mi arma!')
+fala('voz_guarda_chama_{v}', CIV, 1.1, 'Guardas! Socorro! Pegaram a minha arma!', 'Guards! Help! They took my gun!', '¡Guardias! ¡Ayuda! ¡Me quitaron el arma!')
+fala('voz_guarda_vem_{v}', CIV, 1.1, 'Parado aí! Tô chegando!', "Stop right there! I'm coming!", '¡Quieto ahí! ¡Ya voy!')
+fala('voz_barulho_{v}', CIV, 1.0, 'Mas que barulho é esse?', 'What the hell is that noise?', '¿Pero qué ruido es ese?')
+fala('voz_achou_{v}', CIV, 1.1, 'Que porra é essa? Socorro, polícia!', 'What the fuck is this? Help, police!', '¿Qué mierda es esto? ¡Auxilio, policía!')
 for i, (e, *t) in enumerate((FRASES['esb'][0], FRASES['susp'][1], FRASES['susp'][3], FRASES['susp'][4])): fala('voz_policia_rua_{v}_%d' % i, POL, e, *t)
 
 # motorista que atropela ou quase atropela alguem

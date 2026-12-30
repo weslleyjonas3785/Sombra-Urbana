@@ -33,10 +33,10 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] Defeito visual do alarme (negócio verde passando)
 
 ## V19: loja de roupas
-- [ ] Círculo no chão; em cima dele, E: jogador de braços abertos, roupa troca em tempo real; "Comprar" embaixo sai do modo
-- [ ] 4 categorias em sequência: TOUCA/MÁSCARA, CAMISA, CALÇA, SAPATO; cada uma abre modelos e cores com valor; escolher, volta e segue
-- [ ] Touca aparece no personagem, mas nenhum NPC vê (só o jogador)
-- [ ] Máscaras de palhaço etc., no estilo de Payday (desenho próprio)
+- [x] Círculo no chão; em cima dele, E: jogador de braços abertos, roupa troca em tempo real; "Comprar" embaixo sai do modo
+- [x] 4 categorias em sequência: TOUCA/MÁSCARA, CAMISA, CALÇA, SAPATO; cada uma abre modelos e cores com valor; escolher, volta e segue
+- [x] Touca aparece no personagem, mas nenhum NPC vê (só o jogador)
+- [x] Máscaras de palhaço etc., no estilo de Payday (desenho próprio)
 
 ## V20: mapa
 - [x] Trocar o mapa do jogo pelo da imagem `mapa_novo`
@@ -134,3 +134,4 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] [V17] Camada de colisão por baixo do mapa inteiro (menos rio, lago e mar) para ninguém cair no limbo. Foto: jogador caiu por baixo do Bairro Europa.
 - [x] [V17] Pneus: usuário viu um carro passar com os pneus tortos DURANTE o meu teste, depois da correção. O teste rodas17 não pegou: achar o que ele não mede e corrigir.
 - [x] [V17] Vender só 2 mochilas, média e grande: a pequena o jogador já tem.
+- [ ] [V20] Falas que ainda faltam gravar: usar frases curtas (ex.: no esbarrão, "Ei!"), para não demorar

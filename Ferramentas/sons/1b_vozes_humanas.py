@@ -19,7 +19,7 @@ GENTE = {'m1': 'A man in his mid thirties with a warm, slightly raspy voice.', '
          'a': 'A calm professional woman around thirty five, an emergency call operator.', 'j': 'A male street robber around twenty eight with a low, gritty voice.'}
 ELE = lambda v: 'She' if v[0] in 'fa' else 'He'
 # (parte do nome, como atuar); vale a primeira que bater
-ATUA = [('voz_liga', 'is calling the police, scared and out of breath, speaking fast and nervously into the phone.'), ('atendente', 'answers the phone quickly, calm and attentive.'),
+ATUA = [('flagra', 'turns around and catches a thief with a hand in the pocket: a startled gasp of shock in the first words that turns into furious anger, shouting.'), ('grita_liga', 'is being robbed right now and yells to people down the street: desperate, very loud, voice almost cracking.'), ('guarda_reforco', 'is on the phone right after having the service gun stolen: tense, breathless, rushed, scared.'), ('guarda_chama', 'is running down the street shouting to other guards at full voice: alarmed, out of breath.'), ('guarda_vem', 'shouts from a distance while running to help a colleague: firm, commanding, very loud.'), ('barulho', 'heard a loud drill noise coming from inside a shop: puzzled and suspicious, talking to himself or herself, annoyed.'), ('achou', 'opens a door and finds a robber inside: shocked in the first words, then screaming for help in panic.'), ('voz_liga', 'is calling the police, scared and out of breath, speaking fast and nervously into the phone.'), ('atendente', 'answers the phone quickly, calm and attentive.'),
         ('socorro', 'is screaming for help in panic, voice cracking.'), ('ouviu', 'heard a noise inside the house at night, frightened, tense, speaking with a trembling voice.'),
         ('medo', 'is terrified, breathless, almost crying, begging.'), ('policia_preso', 'is arresting a suspect, firm and out of breath after a chase.'), ('policia_xingado', 'was just insulted, angry and threatening, with sarcasm.'),
         ('policia_rua', 'is talking to a passerby, stern, suspicious and unfriendly.'), ('policia', 'is shouting an order, tense and aggressive.'),
@@ -58,7 +58,7 @@ if __name__ == '__main__':
             p = R + 'wav_novo/%s/%s.wav' % (idi, n)
             if i % b != a or filtro not in n or os.path.exists(p): continue
             if time.time() - t0 > fim: print('parou no tempo'); sys.exit()
-            tim = {'m1': 'p1', 'm2': 'p2'}[v] if 'policia' in n else v; fem = tim[0] in 'fa'; melhor = None
+            tim = {'m1': 'p1', 'm2': 'p2'}.get(v, v) if 'policia' in n or 'guarda' in n else v; fem = tim[0] in 'fa'; melhor = None
             for k in range(4):
                 x, sr, _ = E.synthesize(txt, speaker=None, language=idi, instruct=direcao(n, tim, idi), seed=sum(map(ord, n)) * 31 + (k + 4 * int(os.environ.get('OUTRA', '0'))) * 7919, max_new_tokens=int(50 + len(txt) * 1.7))
                 x = np.asarray(x, np.float32)

@@ -2680,7 +2680,7 @@ def barulho20a():
     for caso in ('ve', 'nao_ve'):
         limpa17b(); chama('Agacha', False); q = [p for p in rua9() if not g('Pm', p) and g('Banco', p) == 0][0]; perto(q, 9); yield .3; onde = q.get_actor_location(); alvo = J.get_actor_location()
         if caso == 've': chama('BotaMascara', True)
-        chama('VaiVer', alvo, o=q); yield .4; confere17(caso + ': reclama e vai', (g('Estado', q), g('Leg')), (18, 'Mas que barulho é esse?')); yield from foto('o20a_%s_vai' % caso); t0 = time.time()
+        chama('VaiVer', alvo, o=q); confere17(caso + ': reclama e vai', (g('Estado', q), g('Leg')), (18, 'Mas que barulho é esse?')); yield from foto('o20a_%s_vai' % caso); t0 = time.time()
         while time.time() - t0 < 45 and g('Estado', q) == 18: yield .1
         diz(caso, 'aos %.0f s' % (time.time() - t0), 'estado', g('Estado', q), 'legenda', g('Leg'), 'a %.0f cm do lugar' % (q.get_actor_location() - onde).length(), 'ESPERADO ve: 4 (ligando) e "Que porra é essa? Socorro, polícia!"; nao_ve: 0, 1 ou 10, perto do lugar'); yield from foto('o20a_%s_fim' % caso)
     limpa17b(); chama('BotaMascara', True); q = [p for p in rua9() if not g('Pm', p)][0]; perto(q, 12); poe_var('Procurado', 0); r = {}
@@ -3166,6 +3166,22 @@ def osso19():
     C = {c.get_name(): c for c in J.get_components_by_class(unreal.SceneComponent)}; M_, T_, K_ = J.mesh, C['Touca'], C['Mascara']
     for nome, c in (('corpo', M_), ('touca', T_)): h = c.get_socket_transform('Bip01-Head', CS_); diz(nome, 'pos', [round(v, 1) for v in h.translation.to_tuple()], 'x', [round(v, 2) for v in ml.transform_direction(h, unreal.Vector(1, 0, 0)).to_tuple()], 'y', [round(v, 2) for v in ml.transform_direction(h, unreal.Vector(0, 1, 0)).to_tuple()])
     r = K_.get_editor_property('relative_rotation'); diz('mascara rel', K_.get_editor_property('relative_location').to_tuple(), (r.roll, r.pitch, r.yaw), 'pai', K_.get_attach_parent().get_name(), str(K_.get_attach_socket_name()), 'escala mundo', K_.get_world_scale().to_tuple()); w = K_.get_world_transform(); h = T_.get_socket_transform('Bip01-Head'); diz('mundo mascara', [round(v, 1) for v in w.translation.to_tuple()], 'osso', [round(v, 1) for v in h.translation.to_tuple()], 'cima da mascara', [round(v, 2) for v in ml.transform_direction(w, unreal.Vector(1, 0, 0)).to_tuple()])
+
+def falas20():
+    """cada fala nova toca com o som, o sexo e o idioma certos; homens tem a frase nova de esbarrao"""
+    yield from rua17b(); P = rua9(); gente = [next(p for p in P if g('Mulher', p) == m) for m in (False, True)]; nomes = ('flagra', 'grita_liga', 'guarda_reforco', 'guarda_chama', 'guarda_vem', 'barulho', 'achou')
+    for lng, past in ((0, '/Sons/voz'), (1, '/Sons/en/'), (2, '/Sons/es/')):
+        poe_var('Idioma', lng); erros = []; tocou = 0
+        for p in gente:
+            voz = [c for c in p.get_components_by_class(unreal.AudioComponent) if c.get_name() == 'Voz'][0]
+            for v in (0, 1):
+                poe17b(p, 'VozI', v)
+                for k, n in enumerate(nomes):
+                    chama('DizF', k, o=p); s = voz.get_editor_property('sound'); c = s.get_path_name() if s else ''; q = 'voz_%s_%s%d' % (n, 'f' if g('Mulher', p) else 'm', v + 1); d = s.get_editor_property('duration') if s else 0
+                    if q + '.' not in c or past not in c or not .5 < d < 9: erros.append((q, c[-40:], round(d, 1)))
+                    yield .05; tocou += voz.is_playing()
+        confere17('idioma %d: 28 falas certas' % lng, erros, []); diz('tocando', tocou, 'de 28')
+    poe_var('Idioma', 0); h = [p for p in todos(PED) if not g('Mulher', p) and len(g('SonsEsb', p)) == 7]; e = [chama('Vz', g('SonsEsb', p)[6]).get_name() for p in h[:3]]; confere17('esbarrao novo nos homens', len(h) > 100, True); diz(len(h), e)
 
 def camera22():
     """de costas para a parede a camera cola no corpo: ele some da tela e volta quando ha espaco"""

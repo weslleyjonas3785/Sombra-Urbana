@@ -187,7 +187,7 @@ var AcodeR float
 var ChegAc bool
 ;; falas do flagrante, 4 por tipo na ordem m1 m2 f1 f2: 0 reclama  1 grita para ligarem  2 guarda pede reforco no telefone  3 guarda sem arma grita pelos outros  4 guarda que vem ajudar  5 ouviu um barulho  6 achou o jogador arrombando.
 ;; vazia = so a legenda. Quando os sons existirem: = /Game/Roubo/Sons/voz_flagra_m1|... (28 nomes, na ordem acima)
-var FtSons SoundWave[]
+var FtSons SoundWave[] = /Game/Roubo/Sons/voz_flagra_m1|/Game/Roubo/Sons/voz_flagra_m2|/Game/Roubo/Sons/voz_flagra_f1|/Game/Roubo/Sons/voz_flagra_f2|/Game/Roubo/Sons/voz_grita_liga_m1|/Game/Roubo/Sons/voz_grita_liga_m2|/Game/Roubo/Sons/voz_grita_liga_f1|/Game/Roubo/Sons/voz_grita_liga_f2|/Game/Roubo/Sons/voz_guarda_reforco_m1|/Game/Roubo/Sons/voz_guarda_reforco_m2|/Game/Roubo/Sons/voz_guarda_reforco_f1|/Game/Roubo/Sons/voz_guarda_reforco_f2|/Game/Roubo/Sons/voz_guarda_chama_m1|/Game/Roubo/Sons/voz_guarda_chama_m2|/Game/Roubo/Sons/voz_guarda_chama_f1|/Game/Roubo/Sons/voz_guarda_chama_f2|/Game/Roubo/Sons/voz_guarda_vem_m1|/Game/Roubo/Sons/voz_guarda_vem_m2|/Game/Roubo/Sons/voz_guarda_vem_f1|/Game/Roubo/Sons/voz_guarda_vem_f2|/Game/Roubo/Sons/voz_barulho_m1|/Game/Roubo/Sons/voz_barulho_m2|/Game/Roubo/Sons/voz_barulho_f1|/Game/Roubo/Sons/voz_barulho_f2|/Game/Roubo/Sons/voz_achou_m1|/Game/Roubo/Sons/voz_achou_m2|/Game/Roubo/Sons/voz_achou_f1|/Game/Roubo/Sons/voz_achou_f2
 var FtLeg string[] = Que porra é essa? O que pensa que está fazendo?|Alguém liga pra polícia! Tão me roubando!|Central, preciso de reforço! Levaram a minha arma!|Guardas! Socorro! Pegaram a minha arma!|Parado aí! Tô chegando!|Mas que barulho é esse?|Que porra é essa? Socorro, polícia!
 var VozI int = -1
 var FalaI int
