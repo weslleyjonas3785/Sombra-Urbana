@@ -143,8 +143,8 @@ def assenta(p):      # a pose do usuario vem do FBX caida para a frente (um pe d
     t, r = q['Bip01-Pelvis']; q['Bip01-Pelvis'] = (som(t, gv(inv(q['Bip01'][1]), (0, 0, -d))), r); log('agachado: endireitou', g, 'graus, desceu', round(d, 1), 'pontas dos pes', [round(x, 1) for x in pes(corpo_de(q))]); return q
 
 
-def agachado():      # do usuario: andar_baixo.fbx (Crouched Walking) e agachado_pose.fbx (Male Crouch Pose)
-    for sai, n in (('A6_agacha_anda', 'U_andar_baixo'), ('A6_agacha', 'U_agachado_pose')):
+def agachado():      # do usuario: andar_baixo.fbx (Crouched Walking) e agachado_pose_fem.fbx (Female Crouch Pose)
+    for sai, n in (('A6_agacha_anda', 'U_andar_baixo'), ('A6_agacha', 'U_agachado_pose_fem')):
         F = fonte(n); fr = [F.quadro(f) for f in range(F.n + 1)] if F.seg > .5 else respira(assenta(F.quadro(0)))
         c = [corpo_de(fr[f]) for f in range(0, len(fr), max(1, len(fr) // 6))]; log(sai, n, VEL.get(n), 'quadril', [round(x['Bip01-Pelvis'][0][2]) for x in c], 'cabeca y,z', [(round(x['Bip01-Head'][0][1]), round(x['Bip01-Head'][0][2])) for x in c], 'pes z', [(round(x['Bip01-L-Foot'][0][2]), round(x['Bip01-R-Foot'][0][2])) for x in c]); grava(sai, fr, fps=round(F.n / F.seg) if F.seg > .5 else 30)
 
@@ -284,7 +284,7 @@ try:
     if '15' in PARTE: parte_15()
     if 'anda' in PARTE: andando()
     if '15p' in PARTE: pulo()
-    if 'tira' in PARTE: json.dump(dict(pose=fonte('U_agachado_pose').quadro(0), pe=fonte('A_MM_Idle_RB').quadro(0), pai=PAI, ord=ORD), open(_a + '/pose_tirada.json', 'w'))      # para acertar a pose fora da Unreal
+    if 'tira' in PARTE: json.dump(dict(pose=fonte('U_agachado_pose_fem').quadro(0), pe=fonte('A_MM_Idle_RB').quadro(0), pai=PAI, ord=ORD), open(_a + '/pose_tirada.json', 'w'))      # para acertar a pose fora da Unreal
     if 'ag' in PARTE: agachado()
     if 'corre' in PARTE: grava('Q_corre', passo('U_correr', fonte('U_andar').fase())); log('correr', VEL.get('U_correr'))      # depois PARTE=b e, noutra rodada, PARTE=c
     if 'n' in PARTE: mede_nova()

@@ -820,6 +820,7 @@ E   Esconder na lixeira      (já vasculhada hoje)|E   Hide in the dumpster     
 + Chave de fenda|+ Screwdriver|+ Destornillador
 Vasculhar o lixo|Search the trash|Registrar la basura
 (já vasculhada hoje)|(already searched today)|(ya registrado hoy)
+Nada de útil nesta lixeira. Procure outra|Nothing useful in this dumpster. Try another|Nada útil en este contenedor. Busca otro
 Vasculhando o lixo|Searching the trash|Registrando la basura
 Você já vasculhou esta lixeira hoje. Procure outra|You already searched this dumpster today. Find another|Ya registraste este contenedor hoy. Busca otro
 CRAFTAR|CRAFT|FABRICAR

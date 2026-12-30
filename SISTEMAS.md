@@ -206,7 +206,7 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Andar das pessoas (curvas, meia-volta) | `pessoa.bp`: `Segue`, `Mirada`, `MeiaVolta`, `AndaAte` | `BP_Pedestre` | `andar17` |
 | Vasculhar a lixeira (F) | `jogador.bp`: `NoLixo`, `Vasculha`, `AchaLixo`; `coisa.bp`: `VascDia` | `BP_Ladrao` | `lixo17` |
 | Aba CRAFT do TAB | `hud.bp`: `AbasI`, `Criar`, `Receita`, `Pede`; receitas em `jogador.bp`: `BcNome` | `BP_MapaHUD` | `lixo17` |
-| Pose agachado parado | `personagens/fab_do_usuario/agachado_pose.fbx`; `ue_16_mov6` (PARTE16=u, SOU=agachado_pose) e `ue_17_monta6` (PARTE=ag; `assenta` endireita a pose e põe os pés no chão) | `A6_agacha` | `agacha17`, `movimento15` |
+| Pose agachado parado | `personagens/fab_do_usuario/agachado_pose_fem.fbx` (Female Crouch Pose); `ue_16_mov6` (PARTE16=u, SOU=agachado_pose_fem) e `ue_17_monta6` (PARTE=ag,p; `assenta` endireita a pose e põe os pés no chão) | `A6_agacha` | `agacha17`, `movimento15` |
 | Tiroteio: pedestres correm, motoristas aceleram e atropelam (9 s depois do último tiro volta ao normal) | `jogador.bp`/`policial.bp`: `BalaEm`, `BalaPos`; `pessoa.bp`: `Panico`; `viatura.bp`: `SentePan`, `AtropelaP`, `Pan` | - | `tiroteio17` |
 | Jogador parado na frente de um carro: buzina, espera 4,5 s, contorna e xinga (dá ré se estiver colado) | `viatura.bp`: `Encara`, `Contorna`, `Livre`; o carro muda de lado em `Move` (`ContX`, `Guina`) | - | `desvia17` |
 | Casas que dá para roubar (24): porta nos fundos trancada e janelas de vidro | `mapa/malha.py`: `casa_roubo`; `roubo/3w_casas.py -Editor` (sempre depois de `3_becos.py`) | `Roubo/Modelos/SM_casa_roubo` | `casas17` |
@@ -284,3 +284,5 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 - `BP_Carro`: `Vel`, `VelAlvo`, `VelMax`, `Policia`, `Pintura`, `Rota`, `Dist`. Componentes `Carroceria`, `Roda1` a `Roda4`, `Giroflex`.
 - Tags no nível: `Local` + tema (`pizza`, `banco`, `museu`...), `Bairro`, `RotaPedestre`, `RotaCarro`, `RotaInterna`.
 - Animações em `Pessoas/Animacoes`: `A_m_*` e `A_f_*` (homem e mulher).
+| Freio ao parar de correr (não deslizar) | `roubo/2_blueprints.py`: `braking_deceleration_walking`, `ground_friction` | `BP_Ladrao` | `para22` |
+| O que sai da lixeira (nunca dinheiro; sucata em 6 de 10) | `roubo/jogador.bp`: `AchaLixo` | `BP_Ladrao` | `lixo17` |

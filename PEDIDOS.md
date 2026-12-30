@@ -135,6 +135,9 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] [V17] Pneus: usuário viu um carro passar com os pneus tortos DURANTE o meu teste, depois da correção. O teste rodas17 não pegou: achar o que ele não mede e corrigir.
 - [x] [V17] Vender só 2 mochilas, média e grande: a pequena o jogador já tem.
 - [x] [V20] Falas que ainda faltam gravar: usar frases curtas (ex.: no esbarrão, "Ei!"), para não demorar
-- [ ] [V21] Preencher as áreas verdes vazias do mapa (Centro e em volta do lago leste), para ficar como na imagem do usuário
-- [ ] [V21] (achado nos testes) Jogo lento: câmeras de segurança refaziam a navegação a cada quadro
-- [ ] [V21] Poder cancelar enquanto arromba ou rouba: "se for arrombando cofre e tá fazendo barulho, cancelo e espero o ouvido baixar, depois continua de onde parou; se for porta, a polícia ou alguém chegar e ver, posso cancelar e fugir"
+- [x] [V21] Preencher as áreas verdes vazias do mapa (Centro e em volta do lago leste), para ficar como na imagem do usuário
+- [x] [V21] (achado nos testes) Jogo lento: câmeras de segurança refaziam a navegação a cada quadro
+- [x] [V21] Poder cancelar enquanto arromba ou rouba: "se for arrombando cofre e tá fazendo barulho, cancelo e espero o ouvido baixar, depois continua de onde parou; se for porta, a polícia ou alguém chegar e ver, posso cancelar e fugir"
+- [ ] [V22] Quando o personagem corre e para, ele desliza: corrigir
+- [ ] [V22] Agachado parado: usar "Female Crouch Pose.fbx" (Mixamo) no lugar da pose de um joelho no chão
+- [ ] [V22] Lixeiras: sem dinheiro, e nem sempre têm sucata

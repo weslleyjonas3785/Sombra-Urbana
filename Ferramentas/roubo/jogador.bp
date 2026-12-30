@@ -2939,13 +2939,14 @@ fn Falta22 (t:string)
     ($snd2 {som:bip_erro}) (!Avisa "Você já vasculhou esta lixeira hoje. Procure outra")
     (else (!Trabalha 9 4.0 "Vasculhando o lixo" {som:lixeira}))))
 
-;; sempre sai alguma sucata; as vezes tambem uns trocados ou uma chave de fenda
+;; nunca tem dinheiro; 6 em cada 10 tem sucata (1 em cada 10 tambem uma chave de fenda); nas outras, nada
 (fn AchaLixo ()
   (@BP_Coisa=VascDia (@BP_Mundo.DiaS G.Mundo) G.AlvoCoisa)
   (S.TmpO ($ri 0 99)) (S.Aviso "")
-  (if (< G.TmpO 18) (!Guarda "Dinheiro" ($ri 10 60))
-    (elif (< G.TmpO 30) (if (!TemLugar 0 (!Pesa 36)) (!Muda 36 1) (!Avisa "+ Chave de fenda"))))
-  (!GanhaSuc ($ri 0 2) ($ri 0 2) ($ri 1 3) (< G.TmpO 30)))
+  (if (>= G.TmpO 60) (!Avisa "Nada de útil nesta lixeira. Procure outra")
+    (else
+      (if (< G.TmpO 10) (if (!TemLugar 0 (!Pesa 36)) (!Muda 36 1) (!Avisa "+ Chave de fenda")))
+      (!GanhaSuc ($ri 0 2) ($ri 0 2) ($ri 1 3) (< G.TmpO 10)))))
 
 (fn FazSuc (b)
   (if (or (or (< ($get G.SucQt 0) ($get G.BcE b)) (< ($get G.SucQt 1) ($get G.BcM b))) (or (< ($get G.SucQt 2) ($get G.BcC b)) (< (!TenhoT 1) ($get G.BcF b))))

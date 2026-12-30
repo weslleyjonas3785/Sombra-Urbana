@@ -1630,6 +1630,50 @@ def segue(lado=None):
     ANDANDO_[0] = unreal.register_slate_pre_tick_callback(passo)
 
 
+def para22():
+    """correr/andar e soltar a tecla: quanto o corpo ainda anda, por quanto tempo, e quanto os pes escorregam no chao enquanto isso"""
+    yield from comeca(True, None); quieto17(); vai(chao(650, 136)); PC.set_control_rotation(unreal.Rotator(0, -10, 0)); yield 1
+    A_ = lambda: J.get_component_by_class(unreal.SkeletalMeshComponent).get_anim_instance()
+    def le(k):
+        for q in (k, 'b' + k):
+            try: return A_().get_editor_property(q)
+            except Exception: pass
+        return None
+    def solta_(nome, corre):
+        vai(chao(650, 136)); PC.set_control_rotation(unreal.Rotator(0, -10, 0)); yield .4
+        if corre: baixa('SHIFT')
+        segue(0); yield 2.6; v0 = J.get_velocity().length(); segue()
+        if corre: solta('SHIFT')
+        p0 = J.get_actor_location(); t0 = unreal.SystemLibrary.get_game_time_in_seconds(W); L = []; u = None
+        while True:
+            p = J.get_actor_location(); a = unreal.SystemLibrary.get_game_time_in_seconds(W) - t0; q = [osso('Bip01-%s-Foot' % l) for l in 'LR']; v = J.get_velocity().length()
+            if u is None or a > u[0]:
+                L.append((a, v, math.hypot(p.x - p0.x, p.y - p0.y), min(math.hypot((x - y).x, (x - y).y) for x, y in zip(q, u[1])) if u else 0.0, le('ShouldMove'))); u = (a, q)
+            if a > 1.2: break
+            yield 0
+        fim = next((x[0] for x in L if x[1] < 5), None); mexe = [x for x in L if x[4] is False]; diz('%-14s soltou a %.0f cm/s: anda mais %.0f cm em %.2f s; os dois pes arrastam %.0f cm; pose de parado comeca aos %s s; quadros %d' % (nome, v0, L[-1][2], fim or -1, sum(x[3] for x in L), round(mexe[0][0], 2) if mexe else None, len(L)))
+        confere17(nome + ': para em ate 60 cm e 0,3 s', L[-1][2] <= 60 and fim is not None and fim <= .3, True); confere17(nome + ': pes arrastam ate 40 cm', sum(x[3] for x in L) <= 40, True)
+        for x in L[::max(1, len(L) // 14)]: diz('   %.2f s vel %.0f andou %.0f pes %.1f move %s' % x)
+    yield from solta_('correndo', True); yield from solta_('andando', False)
+    for a, k in ((1, 'pistola'), (4, 'fuzil')): yield from pega_arma(a); yield .6; yield from solta_('corre ' + k, True)
+    chama('TrocaArma', 0); yield .4; baixa('SHIFT'); vai(chao(650, 136)); segue(0); yield 2.4; segue(); solta('SHIFT')
+    for i in range(3): yield from lado15('p22_%d' % i); yield .03
+
+def placa22():
+    """o que e a placa de concreto torta perto do muro (712,116)"""
+    yield from comeca(False, None, False); quieto17(); vai(chao(712, 116)); yield 1; o = J.get_actor_location(); perto_ = []
+    for a in G.get_all_actors_of_class(W, unreal.StaticMeshActor):
+        c, e = a.get_actor_bounds(False); d = math.hypot(max(0, abs(c.x - o.x) - e.x), max(0, abs(c.y - o.y) - e.y)); m = a.static_mesh_component.static_mesh
+        if d < 700 and m: perto_.append((round(d), a.get_actor_label(), m.get_name(), [round(v / 100, 1) for v in (e.x * 2, e.y * 2, e.z * 2)]))
+    for x in sorted(perto_)[:30]: diz(x)
+    vistos = set()
+    for i in range(-12, 13):
+        for j in range(-12, 13):
+            p = unreal.Vector(o.x + i * 60, o.y + j * 60, o.z + 400); r = unreal.SystemLibrary.line_trace_single(W, p, p - unreal.Vector(0, 0, 900), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [J], unreal.DrawDebugTrace.NONE, True)
+            if r: h = r.to_tuple(); vistos.add((h[9].get_actor_label() if h[9] else '?', str(h[10].get_name()) if h[10] else '?'))
+    diz('pisos por perto', sorted(vistos))
+    for k, (dx, dy) in enumerate(((0, 0), (500, 500), (-500, 500), (500, -500))): v_ = foto_de(o + unreal.Vector(dx, dy, 350), o + unreal.Vector(0, 0, -60)) if k else foto_de(o + unreal.Vector(10, 0, 1500), o); yield .2; yield from foto('pl22_%d' % k); v_()
+
 def movimento15():
     """camera so no mouse; andar enquanto come, passa bandagem e recarrega; pegar do chao; armario junta iguais; loja abre as 6h"""
     yield from comeca(True); [p.set_actor_tick_enabled(False) for p in list(g('Pessoas')) + list(g('Viaturas'))]; vai(chao(710, 132)); yield 1; PC.set_control_rotation(unreal.Rotator(0, -10, 20)); yield .3; y0 = PC.get_control_rotation().yaw; vel = lambda: round(J.get_velocity().length())
@@ -2884,13 +2928,14 @@ def lixo17():
     lx = [c for c in todos(COI) if g('Tipo', c) == 4]; confere17('lixeiras no mapa', len(lx) > 0, True); diz('quantas', len(lx)); c = min(lx, key=dist)
     perto(c, 1.3); olha(g('Centro', c)); yield .8; diz('dica', g('Dica')); confere17('dica com F', 'Vasculhar o lixo' in g('Dica'), True); yield from foto('x17_dica')
     poe_var('Crime', 0.0); yield from aperta('F'); yield .5; confere17('vasculhando', g('Acao'), 9); confere17('nao conta como crime', g('Crime') < g('Agora'), True); yield 1; yield from foto('x17_vasculha'); yield 4
-    a = sum(g('SucQt')); confere17('achou sucata', a > 0 and g('Acao') == 0, True); diz('sucata', list(g('SucQt')), 'aviso', g('Aviso')); yield from foto('x17_achou')
+    a = sum(g('SucQt')); confere17('terminou de vasculhar', (g('Acao'), a > 0 or 'Nada de' in g('Aviso')), (0, True)); diz('sucata', list(g('SucQt')), 'aviso', g('Aviso')); yield from foto('x17_achou')
     yield from aperta('F'); yield .5; confere17('segunda vez no mesmo dia nao da', (g('Acao'), sum(g('SucQt'))), (0, a)); diz('aviso', g('Aviso'), 'dica', g('Dica'))
     yield from aperta('E'); yield .6; confere17('E esconde', g('Escondido'), True); yield from aperta('F'); yield .3; confere17('escondido, F nao vasculha', g('Acao'), 0); yield from aperta('E'); yield .6; confere17('E sai', g('Escondido'), False)
-    achados = {}      # o que sai em 200 lixeiras
+    achados = {}; d0 = g('Dinheiro'); vazias = 0; mudas = 0      # o que sai em 200 lixeiras
     for _ in range(200):
-        poe_var('SucQt', [0, 0, 0]); poe_var('AlvoCoisa', c); chama('AchaLixo'); q = tuple(g('SucQt')); achados['eletronica'] = achados.get('eletronica', 0) + q[0]; achados['metalica'] = achados.get('metalica', 0) + q[1]; achados['comum'] = achados.get('comum', 0) + q[2]
-    diz('200 lixeiras', achados, 'dinheiro', g('Dinheiro'), 'chaves de fenda', g('Qtd')[36]); bolso17(); H = PC.get_hud()
+        poe_var('SucQt', [0, 0, 0]); poe_var('AlvoCoisa', c); chama('AchaLixo'); q = tuple(g('SucQt')); vazias += sum(q) == 0; mudas += sum(q) == 0 and 'Nada de' not in g('Aviso'); achados['eletronica'] = achados.get('eletronica', 0) + q[0]; achados['metalica'] = achados.get('metalica', 0) + q[1]; achados['comum'] = achados.get('comum', 0) + q[2]
+    confere17('lixeira nunca da dinheiro', g('Dinheiro'), d0); confere17('vazias perto de 80 de 200', 50 <= vazias <= 110, True); confere17('vazia sempre avisa', mudas, 0)
+    diz('200 lixeiras', achados, 'vazias', vazias, 'chaves de fenda', g('Qtd')[36]); bolso17(); H = PC.get_hud()
     poe_var('SucQt', [0, 2, 2]); yield from aperta('TAB'); yield .5; yield from foto('x17_mochila'); confere17('abre na mochila', g('AbaI', H), 0); yield from clica(1099, 85); yield .3; confere17('clique na aba CRAFT', g('AbaI', H), 1); yield from foto('x17_craft')
     yield from clica(340 + 517, 300 + 109); yield .3; confere17('clique em CRAFTAR faz a gazua', (g('Qtd')[0], list(g('SucQt'))), (1, [0, 1, 1])); yield from foto('x17_feito')
     yield from clica(340 + 517, 300 + 160 + 109); yield .2; confere17('sem material o clique nao faz nada', (g('Qtd')[2], list(g('SucQt'))), (0, [0, 1, 1])); poe_var('SucQt', [20, 20, 20])
