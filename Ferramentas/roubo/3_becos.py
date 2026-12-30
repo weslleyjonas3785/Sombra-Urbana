@@ -123,15 +123,7 @@ def anexo_banco(banco=False):
     M.caixa(9.5, 15.75, z + 2.45, 1.8, .7, .08, 'chapa', fundo=True); return M
 
 
-def beco():
-    """piso, muro e bueiro; y de 11,5 a 16,5, rampas nas duas pontas"""
-    M = malha.Malha(); M.caixa(0, 14.0, -2.6, 18, 5.0, 2.6, 'concreto')
-    for q in (-1, 1): M.face([(q * 9, 11.5, 0), (q * 9, 16.5, 0), (q * 15, 16.5, -1.8), (q * 15, 11.5, -1.8)], 'concreto', (q * .3, 0, 1))
-    M.caixa(0, 16.4, -2.6, 18, .25, 5.3, 'cont_laranja'); M.caixa(0, 16.4, 2.7, 18.1, .35, .1, 'concreto', fundo=True)
-    for x in (-9, -3, 3, 9): M.caixa(x, 16.4, -2.6, .4, .4, 5.45, 'concreto')
-    M.caixa(0, 14.0, .0, .7, .7, .015, 'escuro'); M.caixa(-7.6, 15.9, 0, .8, .6, .5, 'cobre'); M.caixa(-6.9, 15.95, 0, .5, .5, .35, 'branco')
-    for x, y, r in ((.2, 15.9, .3), (.75, 15.8, .24), (.45, 15.4, .2)): malha.bola(M, (x, y, r * .8), r, 'escuro', int(x * 10))
-    return M
+beco = malha.beco      # em mapa/malha.py; as rampas de terreno mais baixo sao do roubo/3y_rampas.py
 
 
 def porta(w, h, m, reforco=False):

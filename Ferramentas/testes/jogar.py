@@ -362,7 +362,7 @@ def vigia21(seg):
 
 def alarme14():
     """caixa desligada = cameras apagadas e nenhuma sirene; com a caixa ligada a camera ainda denuncia; a escolha continua depois de carregar"""
-    yield from comeca(True, None); [p.set_actor_tick_enabled(False) for p in todos(PED)]; T = 'lanche'; al = coisa_em(1, local(T, -1.9, 11.5, 1.3)); cs = [c for c in todos(COI) if g('Tipo', c) == 17 and g('Alarme', c) == al]; diz('cameras ligadas a caixa', len(cs), 'de', sum(g('Tipo', c) == 17 for c in todos(COI)))
+    yield from comeca(True, None); [p.set_actor_tick_enabled(False) for p in todos(PED) + list(g('Viaturas'))]; T = 'lanche'; al = coisa_em(1, local(T, -1.9, 11.5, 1.3)); cs = [c for c in todos(COI) if g('Tipo', c) == 17 and g('Alarme', c) == al]; diz('cameras ligadas a caixa', len(cs), 'de', sum(g('Tipo', c) == 17 for c in todos(COI)))
     vai(local(T, -1.9, 12.9)); olha(al, -5); yield .8; estado('caixa'); yield from aperta('E'); yield from espera_acao(); yield .8; diz('caixa', g('Estado', al), 'cameras', [g('Estado', c) for c in cs], g('Aviso')); yield from foto('a14_desligado')
     pf = coisa_em(2, local(T, -2.5, 11.4, 1), 1.5); vai(local(T, -3, 12.8)); olha(local(T, -3, 11)); yield .7; yield from aperta('E'); yield from vigia21(9); diz('porta dos fundos', g('Estado', pf), g('Aberta', pf))
     for c in cs:
@@ -372,6 +372,20 @@ def alarme14():
     while time.time() - t0 < 14 and g('Estado', c) == 0: yield .3
     diz('controle, caixa LIGADA: camera', g('Estado', c), 'em %.0fs' % (time.time() - t0), 'procurado', g('Procurado'), g('Aviso')); yield from foto('a14_controle')
 
+
+def quem23():
+    """caixa desligada = cameras apagadas e nenhuma sirene; com a caixa ligada a camera ainda denuncia; a escolha continua depois de carregar"""
+    yield from comeca(True, None); [p.set_actor_tick_enabled(False) for p in todos(PED)]; vs = list(g('Viaturas')); diz('viaturas', len(vs), 'a m', sorted(round(dist(v)) for v in vs)[:6]); T = 'lanche'; al = coisa_em(1, local(T, -1.9, 11.5, 1.3)); cs = [c for c in todos(COI) if g('Tipo', c) == 17 and g('Alarme', c) == al]; diz('cameras ligadas a caixa', len(cs), 'de', sum(g('Tipo', c) == 17 for c in todos(COI)))
+    vai(local(T, -1.9, 12.9)); olha(al, -5); yield .8; estado('caixa'); yield from aperta('E'); yield from espera_acao(); yield .8; diz('caixa', g('Estado', al), 'cameras', [g('Estado', c) for c in cs], g('Aviso')); yield from foto('a14_desligado')
+    pf = coisa_em(2, local(T, -2.5, 11.4, 1), 1.5); vai(local(T, -3, 12.8)); olha(local(T, -3, 11)); yield .7; yield from aperta('E'); yield from quem_(9, vs); diz('porta dos fundos', g('Estado', pf), g('Aberta', pf))
+    diz('agora sem viaturas'); [v.set_actor_tick_enabled(False) for v in vs]; chama('SaiProcurado') if False else None; poe_var('Procurado', 0); poe_var('Forca', 0); [x.destroy_actor() for x in todos('/Game/Roubo/BP_Policial')]; poe_var('Crime', g('Agora') + 3); yield from quem_(9, vs); diz('com viaturas paradas: procurado', g('Procurado'))
+
+
+def quem_(seg, vs):
+    t0 = time.time(); fim = False
+    while time.time() - t0 < seg:
+        if g('Procurado') and not fim: fim = True; diz('PROCURADO aos %.1f s' % (time.time() - t0), 'crime ate', round(g('Crime') - g('Agora'), 1), 'viaturas (m, susp)', sorted((round(dist(v)), round(g('SuspT', v), 2)) for v in vs)[:5], 'gente andando perto', [(round(dist(p)), g('Estado', p), g('Olho', p), g('Pm', p)) for p in sorted(todos(PED), key=dist)[:5] if p.is_actor_tick_enabled()], 'cameras e caixas perto', [(c.get_actor_label(), g('Tipo', c), g('Estado', c)) for c in todos(COI) if g('Tipo', c) in (1, 17) and dist(c) < 25], g('Aviso'))
+        yield .1
 
 def lojas14():
     """uma foto de cada tipo de loja por dentro, da porta e de tras do balcao; e mede se da para andar"""
@@ -1673,6 +1687,34 @@ def placa22():
             if r: h = r.to_tuple(); vistos.add((h[9].get_actor_label() if h[9] else '?', str(h[10].get_name()) if h[10] else '?'))
     diz('pisos por perto', sorted(vistos))
     for k, (dx, dy) in enumerate(((0, 0), (500, 500), (-500, 500), (500, -500))): v_ = foto_de(o + unreal.Vector(dx, dy, 350), o + unreal.Vector(0, 0, -60)) if k else foto_de(o + unreal.Vector(10, 0, 1500), o); yield .2; yield from foto('pl22_%d' % k); v_()
+
+def rampas23():
+    """rampas dos becos: vao entre a rampa e o chao na ponta; desce e sobe andando as que foram refeitas; fotos"""
+    yield from comeca(False, None, False); quieto17(); TT = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1; ML_ = unreal.MathLibrary; B = [a for a in G.get_all_actors_of_class(W, unreal.StaticMeshActor) if a.static_mesh_component.static_mesh and a.static_mesh_component.static_mesh.get_name().startswith('SM_beco')]; confere17('becos', len(B) > 30, True); ruins = []
+    def pisa(p, ig):
+        r = unreal.SystemLibrary.line_trace_single(W, p + unreal.Vector(0, 0, 150), p - unreal.Vector(0, 0, 450), TT, True, ig, unreal.DrawDebugTrace.NONE, True); h = r.to_tuple() if r else None; return (h[4].z, h[9].get_actor_label() if h[9] else '?') if h else (None, None)
+    for a in B:
+        t = a.get_actor_transform()
+        for q in (-1, 1):
+            u = ML_.normal(ML_.transform_direction(t, unreal.Vector(q, 0, 0)))
+            for y in (1160, 1400, 1640):
+                p0 = ML_.transform_location(t, unreal.Vector(q * 895, y, 0)); ant = None; fim = None
+                for i in range(2, 40):
+                    p = p0 + u * (25 * i); z, n = pisa(p, [J])
+                    if z is None: break
+                    if n == a.get_actor_label(): ant = z
+                    else: fim = (z, n); break
+                if ant is not None and fim and ant - fim[0] > 25: ruins.append((a.get_actor_label(), q, y, 'degrau de %d cm' % (ant - fim[0]), fim[1]))
+        yield 0
+    confere17('degrau no fim da rampa', ruins, []); k = 0
+    for a in B:
+        if a.static_mesh_component.static_mesh.get_name() == 'SM_beco': continue
+        t = a.get_actor_transform()
+        for q in (-1, 1):
+            u = ML_.normal(ML_.transform_direction(t, unreal.Vector(q, 0, 0))); s = ML_.transform_location(t, unreal.Vector(q * 700, 1400, 100)); vai(s); g_ = math.degrees(math.atan2(u.y, u.x)); PC.set_control_rotation(unreal.Rotator(0, -10, g_)); yield .4; yield from anda(4.2); p = J.get_actor_location(); d1 = (p - s).dot(u)
+            PC.set_control_rotation(unreal.Rotator(0, -10, g_ + 180)); yield .3; yield from anda(4.6); d2 = (J.get_actor_location() - s).dot(u); confere17('%s lado %d desce e sobe' % (a.get_actor_label(), q), d1 > 480 and d2 < d1 - 480, True); diz('  desceu ate', round(d1), 'altura', round(p.z - s.z), 'voltou a', round(d2), 'altura', round(J.get_actor_location().z - s.z))
+            m_ = ML_.transform_location(t, unreal.Vector(q * 1150, 1400, -60)); l_ = ML_.normal(ML_.transform_direction(t, unreal.Vector(0, -1, 0))); v_ = foto_de(m_ + u * 180 + l_ * 520 + unreal.Vector(0, 0, 260), m_ + unreal.Vector(0, 0, -40)); yield .3; yield from foto('r23_%d' % k); v_(); k += 1
+
 
 def movimento15():
     """camera so no mouse; andar enquanto come, passa bandagem e recarrega; pegar do chao; armario junta iguais; loja abre as 6h"""
@@ -2987,7 +3029,7 @@ def becos17():
     yield from comeca(False); TT = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1; ruim, n = {}, 0
     for a in G.get_all_actors_of_class(W, unreal.StaticMeshActor):
         m = a.static_mesh_component.static_mesh
-        if not m or m.get_name() not in ('beco', 'SM_beco'): continue
+        if not m or not m.get_name().startswith(('beco', 'SM_beco')): continue
         n += 1; t = a.get_actor_transform()
         for i in range(36):
             for j in range(9):

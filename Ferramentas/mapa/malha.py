@@ -204,6 +204,21 @@ def quadro():
     M = Malha(); M.face([(0, -.5, 1), (0, .5, 1), (0, .5, 0), (0, -.5, 0)], 'fx', (1, 0, 0), [(0, 0), (1, 0), (1, 1), (0, 1)]); return M
 
 
+def beco(rampas=None):
+    """piso, muro e bueiro; y de 11,5 a 16,5, rampas nas duas pontas. rampas = {lado: (comprimento, descida)} troca a rampa padrao por uma macica"""
+    M = Malha(); M.caixa(0, 14.0, -2.6, 18, 5.0, 2.6, 'concreto')
+    for q in (-1, 1):
+        if q not in (rampas or {}): M.face([(q * 9, 11.5, 0), (q * 9, 16.5, 0), (q * 15, 16.5, -1.8), (q * 15, 11.5, -1.8)], 'concreto', (q * .3, 0, 1)); continue
+        c, h = rampas[q]; x, F = q * (9 + c), -2.7; M.face([(q * 9, 11.5, 0), (q * 9, 16.5, 0), (x, 16.5, -h), (x, 11.5, -h)], 'concreto', (q * h / c, 0, 1))      # macica: sem vao embaixo
+        for y, n in ((11.5, -1), (16.5, 1)): M.face([(q * 9, y, 0), (x, y, -h), (x, y, F), (q * 9, y, F)], 'concreto', (0, n, 0))
+        M.face([(x, 11.5, -h), (x, 16.5, -h), (x, 16.5, F), (x, 11.5, F)], 'concreto', (q, 0, 0))
+    M.caixa(0, 16.4, -2.6, 18, .25, 5.3, 'cont_laranja'); M.caixa(0, 16.4, 2.7, 18.1, .35, .1, 'concreto', fundo=True)
+    for x in (-9, -3, 3, 9): M.caixa(x, 16.4, -2.6, .4, .4, 5.45, 'concreto')
+    M.caixa(0, 14.0, .0, .7, .7, .015, 'escuro'); M.caixa(-7.6, 15.9, 0, .8, .6, .5, 'cobre'); M.caixa(-6.9, 15.95, 0, .5, .5, .35, 'branco')
+    for x, y, r in ((.2, 15.9, .3), (.75, 15.8, .24), (.45, 15.4, .2)): bola(M, (x, y, r * .8), r, 'escuro', int(x * 10))
+    return M
+
+
 PORTA_FUNDOS = (-1.35, 1.0)      # casa_roubo: onde comeca e a largura da porta dos fundos (quarto, entre o armario e a comoda)
 
 

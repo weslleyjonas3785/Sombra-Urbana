@@ -286,3 +286,4 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 - Animações em `Pessoas/Animacoes`: `A_m_*` e `A_f_*` (homem e mulher).
 | Freio ao parar de correr (não deslizar) | `roubo/2_blueprints.py`: `braking_deceleration_walking`, `ground_friction` | `BP_Ladrao` | `para22` |
 | O que sai da lixeira (nunca dinheiro; sucata em 6 de 10) | `roubo/jogador.bp`: `AchaLixo` | `BP_Ladrao` | `lixo17` |
+| Rampas dos becos onde o chão é mais baixo | depois de `3_becos.py`: `roubo/ue_mede_rampas.py` (mede, grava `rampas.json`) e `roubo/3y_rampas.py`; desenho em `mapa/malha.py` (`beco`) | `Roubo/Modelos/SM_beco_NN` | `rampas23`, `becos17` |

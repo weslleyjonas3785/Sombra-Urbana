@@ -138,6 +138,7 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] [V21] Preencher as áreas verdes vazias do mapa (Centro e em volta do lago leste), para ficar como na imagem do usuário
 - [x] [V21] (achado nos testes) Jogo lento: câmeras de segurança refaziam a navegação a cada quadro
 - [x] [V21] Poder cancelar enquanto arromba ou rouba: "se for arrombando cofre e tá fazendo barulho, cancelo e espero o ouvido baixar, depois continua de onde parou; se for porta, a polícia ou alguém chegar e ver, posso cancelar e fugir"
-- [ ] [V22] Quando o personagem corre e para, ele desliza: corrigir
-- [ ] [V22] Agachado parado: usar "Female Crouch Pose.fbx" (Mixamo) no lugar da pose de um joelho no chão
-- [ ] [V22] Lixeiras: sem dinheiro, e nem sempre têm sucata
+- [x] [V22] Quando o personagem corre e para, ele desliza: corrigir
+- [x] [V22] Agachado parado: usar "Female Crouch Pose.fbx" (Mixamo) no lugar da pose de um joelho no chão
+- [x] [V22] Lixeiras: sem dinheiro, e nem sempre têm sucata
+- [ ] [V23] Rampas dos becos com a ponta no ar (ex.: loja de roupas da Vila da Colina): conferir todas e corrigir
