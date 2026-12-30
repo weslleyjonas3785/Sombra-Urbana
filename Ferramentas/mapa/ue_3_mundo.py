@@ -6,6 +6,9 @@ import unreal
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 import malha
+PECAS = []; _salvar = malha.salvar
+def _anota(M, caminho, *a, **k): PECAS.append(caminho); return _salvar(M, caminho, *a, **k)
+malha.salvar = _anota      # ue_4_nivel.py so poe no nivel as pecas desta lista e apaga as da cidade anterior
 from malha import Malha
 E = unreal.EditorAssetLibrary
 D = '/Game/Mapa/Mundo/SM_'
@@ -13,6 +16,7 @@ L = json.load(open(os.path.join(AQUI, 'layout.json'), encoding='utf-8'))
 MW, MH = L['tam']
 OX, OY = MW / 2, MH / 2          # origem da Unreal = centro do mapa
 t0 = time.time()
+ALT_CALCADA = .05      # a pista fica em .03: sem degrau (o mesmo valor esta em cidade/relevo.py)
 log = lambda *a: unreal.log('MAPA %5.1fs ' % (time.time() - t0) + ' '.join(str(x) for x in a))
 MATS = lambda n: E.load_asset('/Game/Mapa/Materiais/' + (n if n.startswith('M_') else 'MI_' + n))
 
@@ -188,7 +192,7 @@ def tapete(lista, dz, mat, nome):
 mr = tapete(pista, .03, 'rua', 'pista')
 for k, M in mr.items(): malha.salvar(M, D + 'Rua_%02d_%02d' % k, MATS)
 log('pista', len(mr), 'blocos')
-mp = tapete(passeio, .17, 'passeio', 'calcada')
+mp = tapete(passeio, ALT_CALCADA, 'passeio', 'calcada')
 # laterais do meio-fio
 for an in aneis(passeio):
     for i in range(len(an)):
@@ -201,7 +205,7 @@ for an in aneis(passeio):
             q = (a[0] + (b[0] - a[0]) * (j + 1) / n, a[1] + (b[1] - a[1]) * (j + 1) / n)
             k = (int(p[0] // TIL), int(p[1] // TIL))
             M = mp.setdefault(k, Malha())
-            zp, zq = altura(*p) + .17, altura(*q) + .17
+            zp, zq = altura(*p) + ALT_CALCADA, altura(*q) + ALT_CALCADA
             # interior do anel fica a esquerda (area > 0) -> fora = direita
             M.face([(p[0] - OX, p[1] - OY, zp), (q[0] - OX, q[1] - OY, zq), (q[0] - OX, q[1] - OY, zq - .8), (p[0] - OX, p[1] - OY, zp - .8)], 'concreto', (q[1] - p[1], p[0] - q[0], 0))
 for k, M in mp.items(): malha.salvar(M, D + 'Calcada_%02d_%02d' % k, MATS)
@@ -374,3 +378,5 @@ M.mats = ['M_Terreno']
 M.tm = [0] * len(M.tm)
 malha.salvar(M, D + 'FundoDoMar', MATS)
 log('mundo ok')
+if not os.environ.get('MAPA_PARTE'): json.dump(PECAS, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mundo_pecas.json'), 'w'), indent=0); log('pecas', len(PECAS))
+if os.environ.get('MAPA_SAIR') == '1': unreal.SystemLibrary.quit_editor()

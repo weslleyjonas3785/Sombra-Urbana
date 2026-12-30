@@ -8,6 +8,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 MAPA = os.path.join(os.path.dirname(AQUI), 'mapa')
 sys.path.insert(0, MAPA)
 import malha
+import escala
 
 # 1a passada: so abre o nivel. O resto roda 4 s depois, quando a fisica (raios no chao) ja esta pronta.
 if not globals().get('_PRONTO'):
@@ -117,14 +118,16 @@ def comp(a, classe):
     return a.get_component_by_class(classe)
 
 
-# ------------------------------------------------ carros parados, com duas rodas na calcada
+# ------------------------------------------------ carros parados, com duas rodas na calcada (que fica na altura da rua: carro reto)
 frota = collections.defaultdict(list); tipos = [(c, k) for c, v in CIVIS.items() for k in v]; fila = []
 for x, y, z, a, k, c in L['carros']:
-    if abs(x - 772.4) < 25 and abs(y - 426) < 10: continue      # frente da delegacia (DELEGACIA em roubo/3_becos.py)
-    if abs(x - 658) < 9 and abs(y - 454.7) < 9: continue      # entrada do condominio (SITIO em roubo/3_becos.py)
+    q = L['delegacia']; dx, dy, ca, sa = x - q['x'], y - q['y'], math.cos(q['ang']), math.sin(q['ang'])
+    if abs(dx * ca + dy * sa) < 25 and abs(-dx * sa + dy * ca + 16.3) < 10: continue      # frente da delegacia
+    q = L['condominio']; dx, dy, ca, sa = x - q['x'], y - q['y'], math.cos(q['ang']), math.sin(q['ang'])
+    if abs(dx * ca + dy * sa + 4.1) < 9 and abs(-dx * sa + dy * ca) < 9: continue      # entrada do condominio
     o = .8                                  # quanto sobe na calcada em relacao ao layout, para o transito passar
     if not fila: fila = random.sample(tipos, len(tipos))
-    frota[fila.pop()].append(unreal.Transform(V(x - math.sin(a) * o, y + math.cos(a) * o, z + .1), unreal.Rotator(-5.5, 0, math.degrees(a)), unreal.Vector(1, 1, 1)))
+    frota[fila.pop()].append(unreal.Transform(V(x - math.sin(a) * o, y + math.cos(a) * o, z + .045), unreal.Rotator(0, 0, math.degrees(a)), unreal.Vector(1, 1, 1)))
 for l in L['locais']:
     if l['tema'] == 'carro':
         ca, sa = math.cos(l['ang']), math.sin(l['ang'])
@@ -278,7 +281,7 @@ def jeito(a, quem):
 def fuga(a, l=None, z=0.0):
     # por onde a pessoa sai correndo: porta (Saida1), calcada (Saida2) e a rota de pedestre mais perto
     if l:
-        ca, sa = math.cos(l['ang']), math.sin(l['ang']); px = l.get('porta', 0); p = lambda y, h: V(l['x'] + px * ca - y * sa, l['y'] + px * sa + y * ca, l['z'] + h)
+        ca, sa = math.cos(l['ang']), math.sin(l['ang']); px = l.get('porta', 0); ID = lambda y: escala.ida(l, px, y); p = lambda y, h: V(l['x'] + ID(y)[0] * ca - ID(y)[1] * sa, l['y'] + ID(y)[0] * sa + ID(y)[1] * ca, l['z'] + h)
         s1, s2 = (p(-4.6, z), p(-7.4, z)) if l['tipo'] == 'loja' else (p(-4.6, z), p(-7.0, z))
     else: s1 = s2 = a.get_actor_location()
     r = min(grupos['pedestres'], key=lambda g: (g[0][1].find_location_closest_to_world_location(s2, unreal.SplineCoordinateSpace.WORLD) - s2).length())[0][0]
@@ -367,7 +370,7 @@ log('transito', len(pts))
 # ------------------------------------------------ LOCAIS: quem trabalha e quem esta la dentro
 def parado(l, lx, ly, lz, olha, quem, an, pasta, corte=6500.0):
     """pessoa fixa no local l, em coordenadas do predio; olha = graus (0 = +x, 90 = fundo, -90 = porta)"""
-    ca, sa = math.cos(l['ang']), math.sin(l['ang'])
+    ca, sa = math.cos(l['ang']), math.sin(l['ang']); lx, ly = escala.ida(l, lx, ly)
     x, y, z = l['x'] + lx * ca - ly * sa, l['y'] + lx * sa + ly * ca, l['z'] + lz
     if lz < 0:                              # na rua: procura o chao
         h = raio(x, y, l['z'] + 2.2, l['z'] - 3); z = h[1] if h else l['z']
@@ -381,11 +384,28 @@ def parado(l, lx, ly, lz, olha, quem, an, pasta, corte=6500.0):
 
 def volta(l, pts, z, nome, quantos, olha, pasta):
     ca, sa = math.cos(l['ang']), math.sin(l['ang'])
-    q = [(l['x'] + x * ca - y * sa, l['y'] + x * sa + y * ca, l['z'] + z) for x, y in pts]
+    q = [(l['x'] + x * ca - y * sa, l['y'] + x * sa + y * ca, l['z'] + z) for x, y in [escala.ida(l, *k) for k in pts]]
     ra, s = rota(q, nome, 'RotaInterna', pasta); quantos = quantos if l['tema'] == 'banco' else (quantos + 1) // 2      # menos gente nas lojas
     for i in range(quantos):
         a = pedestre(ra, s, *q[i * len(q) // quantos], alguem(), 'Cliente %s %d' % (l['nome'], i + 1), pasta, True, olha, 'walk_stroll_01', random.choice(('idle_look_around_01', 'documents_idle', 'idle_waiting_01')))
         fuga(a, l, z); a.set_editor_property('Lado', 0.0); a.set_editor_property('Fecha', l['tema'] not in DE24H)
+
+
+# loterica (moveis em roubo/3p_lojas.py): lugar x, y, para onde olha, quem, animacao, hora em que chega, caminho por dentro, abre a porta?
+_ATRAS = lambda x: [(0, -3.9), (4.75, -3.9), (4.75, .9), (5.8, 1.9), (5.8, 4.2), (x, 4.2)]      # pela ponta direita do balcao: na esquerda fica a sala do cofre (roubo/3s_sala.py)
+_FILA = lambda x, y: [(x, -3.9), (x, y - .4)]
+LOTERICA = [(1.5, 3.7, -90, 'Business_Female_01', 'idle_neutral_01', 7.93, _ATRAS(1.5), True), (-.83, 3.7, -90, 'Female_Adult_05', 'gestic_talk_neutral_01', 8.03, _ATRAS(-.83), False), (3.83, 3.7, -90, 'Business_Male_01', 'idle_neutral_01', 8.06, _ATRAS(3.83), False),
+            (-.83, 1.55, 90, None, 'gestic_listen_neutral_01', 8.16, [(-.83, -3.0)], False), (3.95, 1.55, 90, None, 'gestic_talk_neutral_01', 8.22, [(4.3, -3.7), (4.3, .8)], False),
+            (2.05, .3, 90, None, 'idle_waiting_01', 8.30, _FILA(2.05, .3), False), (2.05, -.7, 90, None, 'cell_phone_textmessage', 8.38, _FILA(2.05, -.7), False), (2.05, -1.7, 90, None, 'idle_look_around_01', 8.52, _FILA(2.05, -1.7), False),
+            (3.05, .3, 90, None, 'idle_waiting_01', 8.45, _FILA(3.05, .3), False), (3.05, -.7, 90, None, 'documents_idle', 8.60, _FILA(3.05, -.7), False), (-5.15, -1.9, 180, None, 'documents_idle', 8.34, [(-2.6, -2.6)], False)]
+
+
+def monta_loterica(l, ind, pasta):
+    ca, sa = math.cos(l['ang']), math.sin(l['ang']); g = lambda q0: (lambda q: V(l['x'] + q[0] * ca - q[1] * sa, l['y'] + q[0] * sa + q[1] * ca, l['z'] + .12))(escala.ida(l, *q0))
+    for x, y, olha, quem, an, chega, via, abre in LOTERICA:
+        a = parado(l, x, y, .12, olha, quem or alguem(), an, pasta)
+        for k, w in dict(Fecha=True, Recinto=ind, ChegaH=chega, Abridor=abre, ChaveSala=abre, Caminho=[g(q) for q in via]).items(): a.set_editor_property(k, w)
+    a = parado(l, -1.8, -4.6, .12, 60, 'Security_Male_01', 'idle_look_around_01', pasta); a.set_editor_property('Banco', 3); a.set_editor_property('Recinto', ind); return len(LOTERICA) + 1
 
 
 def troca_malha(a, nova):
@@ -405,7 +425,7 @@ for a in atores:
     if 'Local' in [str(t) for t in a.tags]: por_nome[(round(a.get_actor_location().x), round(a.get_actor_location().y))] = a
 feitos = collections.Counter()
 for l in L['locais']:
-    v = V(l['x'], l['y'], 0); a = por_nome.get((round(v.x), round(v.y)))
+    v = V(*escala.centro(l), 0); a = por_nome.get((round(v.x), round(v.y)))
     if a is None and l['tema'] == 'casa': continue      # virou casa de verdade em roubo/3_becos.py
     pasta = 'Pessoas nos locais/%s %s' % (l['nome'], l['bairro'] or 'Orla')
     fecha = l['tema'] not in DE24H
@@ -419,6 +439,9 @@ for l in L['locais']:
         for x, y in malha.MESAS:
             for q in (-1, 1):
                 if random.random() < .72: P(x + q * malha.CADEIRA, y, .12, 180 if q > 0 else 0, alguem(), random.choice(('sit_comendo', 'sit_comendo', 'sit_table_idle_neutral_01', 'sit_table_idle_look_around')))
+    elif l['tema'] == 'loterica':
+        a.tags = [t for t in a.tags if str(t) != 'Fundos']; troca_malha(a, '/Game/Mapa/Modelos/SM_loja')      # nunca tem porta dos fundos
+        feitos['loterica'] += monta_loterica(l, L['locais'].index(l), pasta)
     elif l['tipo'] == 'loja':
         troca_malha(a, '/Game/Mapa/Modelos/SM_loja' + ('_fundos' if a.actor_has_tag('Fundos') else ''))
         P(1.5, 3.7, .12, -90, alguem(), 'idle_neutral_01')

@@ -2,6 +2,8 @@
 """Construtor simples de malhas (em metros) e todos os modelos do mapa.
 Frente dos predios = lado -Y. Nao importa 'unreal' ate salvar."""
 import math
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+import escala
 
 V = lambda a, b: (a[0] - b[0], a[1] - b[1], a[2] - b[2])
 X = lambda a, b: (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
@@ -174,19 +176,19 @@ def casa_4():
 
 def casa_nossa():
     """casa que o jogador compra: sala (frente), quarto (fundo) e garagem (direita, x de 2,4 a 7). Porta em x -4 a -3; garagem em x 2,9 a 6,5"""
-    M = Malha(); e, h, z = .22, 3.0, .15; y0 = -5 + e / 2
+    M = Malha(); e, h, z = .22, escala.H_CASA, .15; y0 = -5 + e / 2
     M.caixa(0, 0, -1.6, 14.2, 10.2, 1.75, 'piso_loja')
     P = lambda a, b, y, m='parede', z0=z, zh=h: M.caixa((a + b) / 2, y, z0, b - a, e, zh, m, fundo=True)
     P(-7, 7, 5 - e / 2)
     for x in (-7 + e / 2, 7 - e / 2): M.caixa(x, 0, z, e, 10, h, 'parede', fundo=True)
     for a, b in ((-7, -4), (-3, 2.9), (6.5, 7)): P(a, b, y0)
-    P(-4, -3, y0, z0=2.25, zh=.9); P(2.9, 6.5, y0, z0=2.65, zh=.5)
+    P(-4, -3, y0, z0=2.25, zh=h - 2.1); P(2.9, 6.5, y0, z0=2.65, zh=h - 2.5)
     for a, b in ((-5, -2.5), (-1.5, 5)): M.caixa(2.4, (a + b) / 2, z, .15, b - a, h, 'branco', fundo=True)
-    M.caixa(2.4, -2.0, 2.25, .15, 1.0, .9, 'branco', fundo=True)
+    M.caixa(2.4, -2.0, 2.25, .15, 1.0, h - 2.1, 'branco', fundo=True)
     for a, b in ((-7, -.6), (.4, 2.4)): M.caixa((a + b) / 2, 1.2, z, b - a, .15, h, 'branco', fundo=True)
-    M.caixa(-.1, 1.2, 2.25, 1.0, .15, .9, 'branco', fundo=True)
-    M.caixa(0, 0, 3.15, 14, 10, .2, 'branco', fundo=True); M.telhado4(0, 0, 3.35, 14, 10, 2.4, 'telha')
-    for x, y in ((-2.3, -1.9), (-2.3, 3.1), (4.7, 0)): M.caixa(x, y, 3.08, 1.6, .4, .07, 'luz', fundo=True)
+    M.caixa(-.1, 1.2, 2.25, 1.0, .15, h - 2.1, 'branco', fundo=True)
+    M.caixa(0, 0, z + h, 14, 10, .2, 'branco', fundo=True); M.telhado4(0, 0, z + h + .2, 14, 10, 2.4, 'telha')
+    for x, y in ((-2.3, -1.9), (-2.3, 3.1), (4.7, 0)): M.caixa(x, y, z + h - .07, 1.6, .4, .07, 'luz', fundo=True)
     M.janela(-.2, -5, 1.1, 2.2, 1.4, 'S'); M.janela(-5.6, -5, 1.1, 1.4, 1.4, 'S')
     for y in (-2.2, 3.0): M.janela(-7, y, 1.1, 1.6, 1.3, 'W')
     for x in (-4.5, .4): M.janela(x, 5, 1.1, 1.5, 1.3, 'N')
@@ -200,6 +202,47 @@ def casa_nossa():
 
 def quadro():
     M = Malha(); M.face([(0, -.5, 1), (0, .5, 1), (0, .5, 0), (0, -.5, 0)], 'fx', (1, 0, 0), [(0, 0), (1, 0), (1, 1), (0, 1)]); return M
+
+
+PORTA_FUNDOS = (-1.35, 1.0)      # casa_roubo: onde comeca e a largura da porta dos fundos (quarto, entre o armario e a comoda)
+
+
+def casa_roubo():
+    """a casa_nossa das casas que dao para roubar: mesma planta, com porta nos fundos (quarto) e vaos de verdade nas janelas, com vidro transparente. Os degraus dos fundos descem 1,6 m: o que passa do chao fica enterrado"""
+    M = Malha(); e, h, z = .22, escala.H_CASA, .15; pf, pl = PORTA_FUNDOS
+    M.caixa(0, 0, -1.6, 14.2, 10.2, 1.75, 'piso_loja')
+
+    def parede(lado, a, b, vaos):
+        """vaos: (meio, largura, z de baixo, altura, tem vidro)"""
+        fx = {'S': -5 + e / 2, 'N': 5 - e / 2, 'W': -7 + e / 2, 'E': 7 - e / 2}[lado]; deit = lado in 'SN'
+        def cx(c, w, z0, al, m, esp=e): M.caixa(*((c, fx) if deit else (fx, c)), z0, *((w, esp) if deit else (esp, w)), al, m, fundo=True)
+        p = a
+        for c, w, z0, al, vid in sorted(vaos):
+            cx((p + c - w / 2) / 2, c - w / 2 - p, z, h, 'parede'); p = c + w / 2
+            if z0 > z: cx(c, w, z, z0 - z, 'parede')
+            cx(c, w, z0 + al, z + h - z0 - al, 'parede')
+            if vid:
+                for q in (-1, 1): cx(c + q * (w / 2 - .035), .07, z0, al, 'branco', .3)
+                for zz in (z0, z0 + al - .07): cx(c, w, zz, .07, 'branco', .3)
+                cx(c, .05, z0, al, 'branco', .1); cx(c, w - .14, z0 + .07, al - .14, 'vidro_loja', .02)
+        cx((p + b) / 2, b - p, z, h, 'parede')
+    parede('S', -7, 7, [(-3.5, 1.0, z, 2.1, 0), (4.7, 3.6, z, 2.5, 0), (-.2, 2.2, 1.1, 1.4, 1), (-5.6, 1.4, 1.1, 1.4, 1)])
+    parede('N', -7, 7, [(pf + pl / 2, pl, z, 2.1, 0), (-4.5, 1.5, 1.1, 1.3, 1), (.95, 1.4, 1.1, 1.3, 1)])
+    parede('W', -5, 5, [(-2.2, 1.6, 1.1, 1.3, 1), (3.0, 1.6, 1.1, 1.3, 1)]); parede('E', -5, 5, [])
+    for a, b in ((-5, -2.5), (-1.5, 5)): M.caixa(2.4, (a + b) / 2, z, .15, b - a, h, 'branco', fundo=True)
+    M.caixa(2.4, -2.0, 2.25, .15, 1.0, h - 2.1, 'branco', fundo=True)
+    for a, b in ((-7, -.6), (.4, 2.4)): M.caixa((a + b) / 2, 1.2, z, b - a, .15, h, 'branco', fundo=True)
+    M.caixa(-.1, 1.2, 2.25, 1.0, .15, h - 2.1, 'branco', fundo=True)
+    M.caixa(0, 0, z + h, 14, 10, .2, 'branco', fundo=True); M.telhado4(0, 0, z + h + .2, 14, 10, 2.4, 'telha')
+    for x, y in ((-2.3, -1.9), (-2.3, 3.1), (4.7, 0)): M.caixa(x, y, z + h - .07, 1.6, .4, .07, 'luz', fundo=True)
+    M.caixa(-3.5, -5.6, -1.4, 1.8, 1.2, 1.45, 'concreto'); M.caixa(-3.5, -6.45, -1.4, 1.8, .5, 1.3, 'concreto')
+    M.telhado2(-3.5, -5.72, 2.75, 2.2, 1.2, .5, 'telha', 'branco', .15)
+    for q in (-1, 1): M.caixa(-3.5 + q * .95, -6.2, -.4, .14, .14, 3.15, 'branco')
+    M.face([(2.9, -5.1, .15), (6.5, -5.1, .15), (6.5, -8.6, -.75), (2.9, -8.6, -.75)], 'concreto', (0, -.2, 1))
+    for x, q in ((2.9, -1), (6.5, 1)): M.face([(x, -5.1, .15), (x, -8.6, -.75), (x, -8.6, -1.5), (x, -5.1, -1.5)], 'concreto', (q, 0, 0))
+    m = pf + pl / 2; M.caixa(m, 5.6, -1.6, 1.6, 1.0, 1.73, 'concreto'); M.caixa(m, 5.45, 2.4, 1.7, .9, .08, 'telha', fundo=True)      # patamar e cobertura da porta dos fundos
+    for k in range(1, 9): M.caixa(m, 6.1 + .3 * k - .15, -1.6, 1.6, .3, 1.73 - .17 * k, 'concreto')
+    return M
 
 
 def cortina():
@@ -305,7 +348,7 @@ def telhado(M, w, d, h): M.caixa(-w * .25, 1.5, h + .35, 1.6, 1.3, 1.0, 'chapa')
 def loja(comida=False, fundos=False, moveis=False):
     """loja com interior: da para entrar"""
     M = Malha()
-    w, d, h = 14.0, 11.0, 4.4
+    w, d, h = 14.0, 11.0, escala.H_LOJA
     M.caixa(0, 0, -1.6, w + .3, d + .3, 1.72, 'piso_loja')
     e = .3
     if fundos:                               # vao da porta que da no corredor dos fundos (x de -3,5 a -2,5)
@@ -389,10 +432,10 @@ def dentro_banco(M):
         y = -3.6 + i * 1.5
         M.caixa(-14.1, y, z, .8, .85, 1.75, 'azul_claro'); M.caixa(-13.68, y, z + 1.05, .05, .5, .4, 'escuro'); M.caixa(-13.6, y, z + .85, .25, .6, .06, 'chapa', fundo=True)
     # sala do cofre, atras do saguao: a porta gigante fica na parede de x=3,9 (y de 12,25 a 14,55), virada para a antessala
-    M.caixa(-3.9, 13.0, z - .02, .3, 5.0, 3.4, 'concreto', fundo=True)
-    for a, b in ((10.5, 12.25), (14.55, 15.5)): M.caixa(3.9, (a + b) / 2, z - .02, .4, b - a, 3.4, 'aco', fundo=True)
-    M.caixa(3.9, 13.4, z + 2.6, .4, 2.3, .78, 'aco', fundo=True); parede_redonda(M, 3.7, 4.1, 4.28, 12.25, 14.55, z - .02, z + 2.6, 13.355, z + 1.265, 1.08, 1.2, 'aco')      # a porta redonda (roubo/3_becos.py, cofre_banco) encosta no aro
-    M.caixa(0, 15.4, z - .02, 8.1, .3, 3.4, 'concreto', fundo=True); M.caixa(0, 13.0, z + 3.38, 8.1, 5.0, .25, 'concreto', fundo=True); M.caixa(0, 13.0, -1.6, 8.1, 5.0, 2.82, 'concreto')
+    M.caixa(-3.9, 13.0, z - .02, .3, 5.0, 4.2, 'concreto', fundo=True)
+    for a, b in ((10.5, 12.25), (14.55, 15.5)): M.caixa(3.9, (a + b) / 2, z - .02, .4, b - a, 4.2, 'aco', fundo=True)
+    M.caixa(3.9, 13.4, z + 2.6, .4, 2.3, 1.58, 'aco', fundo=True); parede_redonda(M, 3.7, 4.1, 4.28, 12.25, 14.55, z - .02, z + 2.6, 13.355, z + 1.265, 1.08, 1.2, 'aco')      # a porta redonda (roubo/3_becos.py, cofre_banco) encosta no aro
+    M.caixa(0, 15.4, z - .02, 8.1, .3, 4.2, 'concreto', fundo=True); M.caixa(0, 13.0, z + 4.18, 8.1, 5.0, .25, 'concreto', fundo=True); M.caixa(0, 13.0, -1.6, 8.1, 5.0, 2.82, 'concreto')
     for h in (.45, 1.1, 1.75):              # prateleiras nas tres paredes, tampo a z + h + .05
         M.caixa(-3.45, 13.0, z + h, .6, 4.5, .05, 'aco', fundo=True); M.caixa(.0, 14.95, z + h, 6.3, .6, .05, 'aco', fundo=True); M.caixa(.0, 10.8, z + h, 6.3, .6, .05, 'aco', fundo=True)
     for x in (-3.13, -1.05, 1.05, 3.13):
@@ -401,7 +444,7 @@ def dentro_banco(M):
     M.caixa(-.6, 12.9, z + .8, 2.6, 1.3, .06, 'aco', fundo=True)                                    # mesa do dinheiro, tampo a z + .86
     for a in (-1.2, 1.2):
         for b in (-.55, .55): M.caixa(-.6 + a, 12.9 + b, z, .08, .08, .8, 'aco')
-    M.caixa(-.6, 12.9, z + 3.3, 2.4, .4, .07, 'luz', fundo=True)
+    M.caixa(-.6, 12.9, z + 4.1, 2.4, .4, .07, 'luz', fundo=True)
 
 
 def dentro_museu(M):
@@ -485,10 +528,10 @@ def dentro_hospital(M):
         M.caixa(q * 3.75, -4.15, z + .34, .08, 2.1, .08, 'chapa', fundo=True)
         for y in (-5.0, -3.3): M.caixa(q * 3.75, y, z, .3, .06, .36, 'chapa')
         M.cilindro(q * 3.65, -5.8, z, .2, .4, 'branco', 14); M.cilindro(q * 3.65, -5.8, z + .4, .28, .55, 'folha', 9, .08)
-    M.caixa(0, -6.6, z + 2.66, 8.0, .12, .6, 'azul_claro', fundo=True)
+    M.caixa(0, -6.6, z + 2.66, 8.0, .12, 1.55, 'azul_claro', fundo=True)
     M.caixa(0, -1.2, z, 8.4, .7, 1.05, 'branco'); M.caixa(0, -1.55, z + .3, 8.4, .02, .16, 'vermelho', fundo=True); M.caixa(0, -1.2, z + 1.05, 8.4, .84, .05, 'madeira_clara', fundo=True)
-    for q in (-1, 1): M.caixa(q * 2.475, -1.2, z + 1.1, 3.45, .04, 2.15, 'vidro_loja', fundo=True); M.caixa(q * .75, -1.2, z + 1.1, .05, .07, 2.15, 'chapa')
-    M.caixa(0, -1.2, z + 1.72, 1.5, .04, 1.53, 'vidro_loja', fundo=True)
+    for q in (-1, 1): M.caixa(q * 2.475, -1.2, z + 1.1, 3.45, .04, 3.1, 'vidro_loja', fundo=True); M.caixa(q * .75, -1.2, z + 1.1, .05, .07, 3.1, 'chapa')
+    M.caixa(0, -1.2, z + 1.72, 1.5, .04, 2.48, 'vidro_loja', fundo=True)
     M.caixa(1.1, -.98, z + 1.1, .5, .05, .36, 'escuro', fundo=True); M.caixa(1.1, -.98, z + 1.1, .12, .16, .03, 'escuro')      # monitor da recepcionista
     for zz in (.5, 1.0, 1.5, 2.0): M.caixa(-2.6, 1.3, z + zz, 2.2, .36, .04, 'madeira_clara', fundo=True)      # remedios
     for x in (-3.7, -1.5): M.caixa(x, 1.3, z, .05, .36, 2.3, 'branco')
@@ -496,15 +539,17 @@ def dentro_hospital(M):
         for k in range(7): M.caixa(-3.5 + k * .3, 1.28, z + zz, .22, .2, .22 + .05 * ((k + i) % 3), ('branco', 'azul_claro', 'vermelho')[(k + 2 * i) % 3])
     M.caixa(2.4, 1.46, z, 1.0, .06, 2.1, 'porta', fundo=True); M.caixa(2.05, 1.41, z + 1.0, .1, .06, .04, 'chapa', fundo=True)
     M.caixa(.3, 1.46, z + 1.95, .8, .05, .24, 'vermelho', fundo=True); M.caixa(.3, 1.46, z + 1.67, .24, .055, .8, 'vermelho', fundo=True)
-    for x, y in ((-2.2, -4.2), (2.2, -4.2), (0, .3)): M.caixa(x, y, 3.33, 1.6, .5, .07, 'luz', fundo=True)
+    for x, y in ((-2.2, -4.2), (2.2, -4.2), (0, .3)): M.caixa(x, y, 4.28, 1.6, .5, .07, 'luz', fundo=True)
 
 
 def delegacia():
-    """20 x 12, dois andares, frente em -y. Recepcao aberta no meio do terreo (x -4,2 a 4,2; y -6 a 2,4; z ,1 a 3,45), balcao em y -,6; o resto e fechado"""
+    """20 x 12, dois andares, frente em -y. Recepcao aberta no meio do terreo (x -4,2 a 4,2; y -6 a 2,4; z ,1 a 4,4), balcao em y -,6; o resto e fechado"""
     M = Malha()
-    for q in (-1, 1): M.caixa(q * 7.1, 0, 0, 5.8, 12, 3.45, 'branco'); M.caixa(q * 7.15, 0, 0, 5.82, 12.12, .7, 'concreto', fundo=True)
-    M.caixa(0, 4.2, 0, 8.4, 3.6, 3.45, 'branco'); M.caixa(0, 6.0, 0, 8.6, .12, .7, 'concreto', fundo=True); M.caixa(0, -1.8, 0, 8.4, 8.4, .1, 'concreto'); M.caixa(0, 0, 3.45, 20, 12, 3.55, 'branco', fundo=True)
-    M.caixa(0, 0, 3.47, 20.16, 12.16, .43, 'azul_claro', fundo=True); M.caixa(0, 0, 7.0, 20.5, 12.5, .35, 'concreto', fundo=True)
+    for q in (-1, 1): M.caixa(q * 7.1, 0, 0, 5.8, 12, 4.4, 'branco'); M.caixa(q * 7.15, 0, 0, 5.82, 12.12, .7, 'concreto', fundo=True)
+    M.caixa(0, 4.2, 0, 8.4, 3.6, 4.4, 'branco'); M.caixa(0, 6.0, 0, 8.6, .12, .7, 'concreto', fundo=True); M.caixa(0, -1.8, 0, 8.4, 8.4, .1, 'concreto'); M.caixa(0, 0, 4.4, 20, 12, 2.6, 'branco', fundo=True)
+    
+    for q in (-1, 1): M.caixa(0, q * 6.03, 3.47, 20.16, .1, .43, 'azul_claro', fundo=True); M.caixa(q * 10.03, 0, 3.47, .1, 12.16, .43, 'azul_claro', fundo=True)      # faixa so por fora: a recepcao passa dela
+    M.caixa(0, 0, 7.0, 20.5, 12.5, .35, 'concreto', fundo=True)
     for z in (1.1, 4.5):
         for x in (-8, -5.4, 5.4, 8): M.caixa(x, -6.03, z, 1.7, .08, 1.5, 'vidro', fundo=True); M.caixa(x, -6.08, z - .1, 1.9, .16, .1, 'concreto', fundo=True)
         for q in (-1, 1):
@@ -521,10 +566,10 @@ def delegacia():
         M.caixa(q * 3.85, -3.85, z + .34, .08, 2.1, .08, 'chapa', fundo=True)
         for y in (-4.7, -3.0): M.caixa(q * 3.85, y, z, .3, .06, .36, 'chapa')
         M.caixa(q * 4.17, -1.8, z + 1.0, .05, 8.3, .16, 'azul_claro', fundo=True)
-    M.caixa(0, -5.9, z + 2.66, 8.4, .12, .7, 'azul_claro', fundo=True)
+    M.caixa(0, -5.9, z + 2.66, 8.4, .12, 1.65, 'azul_claro', fundo=True)
     M.caixa(0, -.6, z, 8.4, .7, 1.05, 'branco'); M.caixa(0, -.96, z + .3, 8.4, .02, .16, 'azul_claro', fundo=True); M.caixa(0, -.6, z + 1.05, 8.4, .84, .05, 'madeira_clara', fundo=True)
-    for q in (-1, 1): M.caixa(q * 2.475, -.6, z + 1.1, 3.45, .04, 2.25, 'vidro_loja', fundo=True); M.caixa(q * .75, -.6, z + 1.1, .05, .07, 2.25, 'chapa')
-    M.caixa(0, -.6, z + 1.8, 1.5, .04, 1.55, 'vidro_loja', fundo=True)
+    for q in (-1, 1): M.caixa(q * 2.475, -.6, z + 1.1, 3.45, .04, 3.2, 'vidro_loja', fundo=True); M.caixa(q * .75, -.6, z + 1.1, .05, .07, 3.2, 'chapa')
+    M.caixa(0, -.6, z + 1.8, 1.5, .04, 2.5, 'vidro_loja', fundo=True)
     M.caixa(1.1, -.38, z + 1.1, .5, .05, .36, 'escuro', fundo=True); M.caixa(1.1, -.38, z + 1.1, .12, .16, .03, 'escuro')
     M.caixa(-4.17, -2.4, z + 1.25, .05, 1.7, 1.2, 'madeira_clara', fundo=True)      # quadro de procurados, com 4 cartazes
     for k in range(4): y = -3.0 + k * .4; M.caixa(-4.13, y, z + 1.45, .03, .3, .42, 'branco', fundo=True); M.caixa(-4.11, y, z + 1.58, .03, .17, .22, 'escuro', fundo=True)
@@ -535,14 +580,14 @@ def delegacia():
 def hospital():
     M = Malha()
     M.caixa(0, 2, -1.6, 36.3, 15.3, 1.75, 'concreto')
-    # recepcao aberta no meio do terreo (x -4,2 a 4,2; y -6,8 a 1,5; z ,15 a 3,4); o resto do predio e fechado
-    for q in (-1, 1): M.caixa(q * 11.1, 2, .15, 13.8, 15, 3.25, 'branco')
-    M.caixa(0, 5.5, .15, 8.4, 8, 3.25, 'branco'); M.caixa(0, 2, 3.4, 36, 15, 9.95, 'branco', fundo=True)
+    # recepcao aberta no meio do terreo (x -4,2 a 4,2; y -6,8 a 1,5; z ,15 a 4,35); o resto do predio e fechado
+    for q in (-1, 1): M.caixa(q * 11.1, 2, .15, 13.8, 15, 4.2, 'branco')
+    M.caixa(0, 5.5, .15, 8.4, 8, 4.2, 'branco'); M.caixa(0, 2, 4.35, 36, 15, 9.0, 'branco', fundo=True)
     M.v = [(a, b - 2, c) for a, b, c in M.v]
     M.fachada(36, 15, .3, 3.3, 4, 2.2, 1.5, 3.0, mold='chapa', pula=lambda L, k, o: L == 'S' and abs(o) < 4.6)
     M.v = [(a, b + 2, c) for a, b, c in M.v]
-    M.caixa(0, -6, 3.42, 8.4, 1.6, 12.33, 'azul_claro', fundo=True); M.caixa(0, -7.0, -1.6, 8.4, 3.2, 1.75, 'concreto')
-    for q in (-1, 1): M.caixa(q * 4.05, -6, .15, .3, 1.6, 3.25, 'azul_claro', fundo=True)
+    M.caixa(0, -6, 4.37, 8.4, 1.6, 11.38, 'azul_claro', fundo=True); M.caixa(0, -7.0, -1.6, 8.4, 3.2, 1.75, 'concreto')
+    for q in (-1, 1): M.caixa(q * 4.05, -6, .15, .3, 1.6, 4.2, 'azul_claro', fundo=True)
     dentro_hospital(M)
     M.caixa(0, -6.86, 10.6, 1.0, .16, 3.6, 'vermelho', fundo=True)
     M.caixa(0, -6.86, 11.9, 3.6, .16, 1.0, 'vermelho', fundo=True)
@@ -899,6 +944,12 @@ def navio():
     for i in range(5):
         for j in range(4):
             for k in range(1 + (i * 3 + j * 5) % 3): M.caixa(-15 + i * 6.5, -3.8 + j * 2.53, 6 + k * 2.62, 6.1, 2.44, 2.6, cs[(i + j * 2 + k * 3) % 5])
+    return M
+
+
+def tv_led():      # LED de 50 polegadas: tela de 1,107 x 0,623 m virada para -y
+    M = Malha(); M.caixa(0, 0, .06, 1.12, .028, .645, 'escuro', fundo=True); M.caixa(0, -.0145, .079, 1.107, .003, .62, 'tela_led', fundo=True); M.caixa(0, .028, .10, .72, .034, .34, 'escuro', fundo=True); M.caixa(0, -.0165, .063, .06, .004, .008, 'chapa', fundo=True)
+    for x in (-.36, .36): M.viga((x, -.11, .008), (x, 0, .068), .016, 'escuro'); M.viga((x, .11, .008), (x, 0, .068), .016, 'escuro')
     return M
 
 

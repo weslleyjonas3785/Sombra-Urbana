@@ -24,8 +24,8 @@ def faz():
     t = poe(unreal.TextRenderActor, 0, -1.26, 2.75, -90, 'Placa RECEPCAO').text_render
     for k, v in dict(text='RECEPÇÃO', world_size=34.0, horizontal_alignment=unreal.HorizTextAligment.EHTA_CENTER, vertical_alignment=unreal.VerticalTextAligment.EVRTA_TEXT_CENTER, text_render_color=unreal.Color(r=170, g=20, b=20, a=255)).items(): t.set_editor_property(k, v)
     for x, y in ((-2.2, -4.2), (2.2, -4.2), (0, .3)):
-        p = poe(unreal.PointLight, x, y, 3.0, 0, 'Luz da recepcao').point_light_component; p.set_mobility(unreal.ComponentMobility.MOVABLE)
-        for k, v in dict(intensity_units=unreal.LightUnits.CANDELAS, intensity=12.0, attenuation_radius=750.0, cast_shadows=False, max_draw_distance=5000.0, max_distance_fade_range=800.0, light_color=unreal.Color(r=235, g=242, b=255, a=255)).items(): p.set_editor_property(k, v)
+        p = poe(unreal.PointLight, x, y, 3.8, 0, 'Luz da recepcao').point_light_component; p.set_mobility(unreal.ComponentMobility.MOVABLE)
+        for k, v in dict(intensity_units=unreal.LightUnits.CANDELAS, intensity=17.0, attenuation_radius=900.0, cast_shadows=False, max_draw_distance=5000.0, max_distance_fade_range=800.0, light_color=unreal.Color(r=235, g=242, b=255, a=255)).items(): p.set_editor_property(k, v)
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True); log('hospital ok', len(M.tri), 'triangulos')
 
 

@@ -10,7 +10,7 @@ cache = {}
 
 def mats(n):
     if n not in cache:
-        p = '/Game/Mapa/Materiais/' + {'vidro_loja': 'M_VidroLoja', 'folha_coqueiro': 'M_FolhaCoqueiro'}.get(n, 'MI_' + n)
+        p = '/Game/Mapa/Materiais/' + {'vidro_loja': 'M_VidroLoja', 'folha_coqueiro': 'M_FolhaCoqueiro', 'giro_vermelho': 'M_GiroVermelho', 'giro_azul': 'M_GiroAzul'}.get(n, 'MI_' + n)
         cache[n] = E.load_asset(p)
         assert cache[n], p
     return cache[n]

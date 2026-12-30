@@ -56,6 +56,8 @@ var TipoP int = 1
 fn Tipo (t:int)
 ;; seguranca do banco: ja chega mandando ajoelhar
 var Ordena bool
+;; guarda de rua: manda ajoelhar e, em 6 s sem obedecer, atira
+var Rua bool
 var Procura bool
 var Busca Vector
 var ProxBusca float
@@ -69,6 +71,17 @@ var Ao float
 fn Baixa (anda:bool)
 fn Porta () -> onde:Vector
 ;; saindo da viatura (Estado 5): SaiK = lugar  0 motorista  1 carona  2 e 3 atras; -1 = ja saiu. SaiT = tempo da animacao (negativo = esperando a vez); direita = a mesma animacao espelhada
+;; volta para a viatura (Estado 3): Ida 0 andando ate a porta  1 entrando (IdaT = tempo da animacao). IdaAte = hora em que desiste de andar
+var Ida int
+var IdaT float
+var IdaA float
+var IdaAte float
+var IdaP Vector
+var IdaL float
+var IdaC bool
+fn Parte ()
+fn PassoEnt (dt:float)
+fn Some ()
 var SaiK int = -1
 var SaiT float
 var SaiA float
@@ -162,17 +175,17 @@ fn LadoPorta (fx:float lat:float) -> onde:Vector
   (S.Agora (Utilities|Time|GetGameTimeinSeconds))
   (S.CamPerto (< ($vd ($loc) (Camera|GetCameraLocation (Game|GetPlayerCameraManager 0))) 105.0))
   (if (!= G.CamPerto G.Sumido) (S.Sumido G.CamPerto) (Rendering|SetActorHiddenInGame self G.CamPerto))
-  (if (>= G.SaiK 0) (!PassoSai DeltaSeconds)
+  (if (== G.Ida 1) (!PassoEnt DeltaSeconds) (elif (>= G.SaiK 0) (!PassoSai DeltaSeconds)
     (else
       (if (!= G.Estado 4)
         (S.Relogio (+ G.Relogio DeltaSeconds))
         (if (> G.Agora G.FlashAte) (Rendering|SetVisibility G.Clarao false))
         (if (and G.Anda G.Livre) (Pawn|Input|AddMovementInput self G.Dir))
-        (if (> G.Relogio 0.25) (S.Relogio 0.0) (!Pensa))
+        (if (> G.Relogio 0.25) (S.Relogio 0.0) (if (== G.Estado 3) (!Parte) (else (!Pensa))))
         (if (and G.Baixou (> ($tam (Transformation|GetVelocity self)) 40.0))
           (Transformation|SetActorRotation :NewRotation (Math|Interpolation|RInterpTo (Transformation|GetActorRotation) (Math|Rotator|MakeRotator 0.0 0.0 (.yaw (Math|Rotator|MakeRotFromX (Transformation|GetVelocity self)))) DeltaSeconds 7.0))
           (else (if (or G.Ve (not G.Anda)) (!Encara DeltaSeconds))))
-        (!MiraPol)))))
+        (!MiraPol))))))
 
 ;; o cano da pistola aponta para o peito do jogador
 (fn MiraPol ()
@@ -340,10 +353,10 @@ fn LadoPorta (fx:float lat:float) -> onde:Vector
                 (@BP_Ladrao=OrdemEm G.Agora G.Jog)
                 (@BP_Ladrao!Avisa G.Jog (select G.Ordena "DE JOELHOS!  Segure Q para responder" "MÃOS AO ALTO!  Segure Q para responder"))
                 (!Fala (select G.Ordena 2 0))
-                (elif (or (> (- G.Agora (@BP_Ladrao.OrdemEm G.Jog)) (select (@BP_Ladrao.Vermelha G.Jog) 7.0 12.0)) (and (> (- G.Agora (@BP_Ladrao.OrdemEm G.Jog)) 1.4) (or (@BP_Ladrao.Dirigindo G.Jog) (> ($tam (Transformation|GetVelocity G.Jog)) 330.0))))
+                (elif (or (> (- G.Agora (@BP_Ladrao.OrdemEm G.Jog)) (select G.Rua 6.0 (select (@BP_Ladrao.Vermelha G.Jog) 7.0 12.0))) (and (> (- G.Agora (@BP_Ladrao.OrdemEm G.Jog)) 1.4) (or (@BP_Ladrao.Dirigindo G.Jog) (> ($tam (Transformation|GetVelocity G.Jog)) 330.0))))
                   (@BP_Ladrao=Forca 2 G.Jog) (@BP_Ladrao=Resistiu true G.Jog)
                   (!Fala 4)
-                  (elif (and (not G.Falou) (> (- G.Agora (@BP_Ladrao.OrdemEm G.Jog)) (select (@BP_Ladrao.Vermelha G.Jog) 3.5 6.0)))
+                  (elif (and (not G.Falou) (> (- G.Agora (@BP_Ladrao.OrdemEm G.Jog)) (select G.Rua 3.0 (select (@BP_Ladrao.Vermelha G.Jog) 3.5 6.0))))
                     (S.Falou true)
                     (!Fala 2))))
               (else (if G.EmAbr (!Abriga) (else (!VaiAte G.Alvo 200.0 (select (> G.D 1400.0) 560.0 330.0))))))))))))
@@ -382,6 +395,7 @@ fn LadoPorta (fx:float lat:float) -> onde:Vector
 (fn Atira ()
   (S.ProxTiro (+ G.Agora (Math|Random|RandomFloatInRange 0.55 1.3)))
   (S.FlashAte (+ G.Agora 0.06))
+  (@BP_Ladrao=BalaEm (+ (@BP_Ladrao.Agora G.Jog) 1.5) G.Jog) (@BP_Ladrao=BalaPos ($loc) G.Jog)
   (Rendering|SetVisibility G.Clarao true)
   (Audio|PlaySoundatLocation {som:tiro_pistola} (Transformation|GetActorLocation))
   (if (< (Math|Random|RandomFloatInRange 0.0 1.0) (* (select (@BP_Ladrao.Vermelha G.Jog) 1.35 1.0) (select (< G.D 900.0) 0.5 0.28)))
@@ -414,9 +428,46 @@ fn LadoPorta (fx:float lat:float) -> onde:Vector
   (if (and (< G.Estado 3) (< G.D 2500.0)) (!Fala 6)))
 
 (fn VaiEmbora ()
-  (if (!= G.Estado 4)
-    (S.Estado 3)
-    (Actor|SetLifeSpan self 3.0)))
+  (if (and (!= G.Estado 4) (!= G.Estado 3))
+    (if (>= G.SaiK 0) (!FimSai))
+    (S.Estado 3) (S.Ida 0) (S.IdaAte (+ ($agora) 45.0)) (S.EmAbr false) (S.Ve false) (S.IdaC false)
+    (Utilities|IsValid G.Carro
+      (:"Is Valid" (if (and (== (@BP_Carro.Modo G.Carro) 2) (< ($dist self G.Carro) 9000.0)) (S.IdaC true) (@BP_Carro!Tripulante G.Carro 1 -1))))))
+
+;; busca encerrada: guarda a arma, anda ate a porta por onde saiu e entra; sem viatura, vai embora a pe e some quando ninguem ve
+(fn Some ()
+  (if G.IdaC (S.IdaC false) (Utilities|IsValid G.Carro (:"Is Valid" (@BP_Carro!Tripulante G.Carro -1 G.SaiL))))
+  (Actor|DestroyActor))
+
+(fn Parte ()
+  (S.D ($dist self G.Jog))
+  (S.IdaL (select (> G.SaiY 0.0) 1.0 -1.0))
+  (if (and G.IdaC (> (@BP_Ladrao.Procurado G.Jog) 0))
+    ;; o jogador aprontou de novo antes de irem embora: voltam ao trabalho
+    (S.IdaC false) (@BP_Carro!Tripulante G.Carro -1 -1) (S.Baixou false) (S.Pose 0) (S.Estado 0)
+    (Components|Animation|SetPlayRate G.Mesh 1.0)
+    (Components|SkeletalMesh|SetAnimInstanceClass G.Mesh {cls:/Game/Roubo/Anim/ABP_TP_Pistol_RB})
+    (elif (or (> G.D 12000.0) (and (not G.IdaC) (and (> G.D 2500.0) (< ($dot ($norm (- ($loc) ($loc G.Jog))) (Math|Vector|GetForwardVector (Pawn|GetControlRotation G.Jog))) 0.2)))) (!Some)
+      (elif G.IdaC
+        (S.IdaP (+ (+ ($loc G.Carro) (* ($fwd G.Carro) (+ G.SaiX 12.0))) (+ (* ($right G.Carro) (+ G.SaiY (* G.IdaL 165.0))) ($vec 0.0 0.0 97.0))))
+        (if (or (< ($vd (* ($loc) ($vec 1.0 1.0 0.0)) (* G.IdaP ($vec 1.0 1.0 0.0))) 85.0) (> ($agora) G.IdaAte))
+          (!Para) (S.Ida 1) (S.IdaT 0.0) (S.Dir ($loc)) ($vis G.Pistola false) (S.Pose 3)
+          ($col self false) (Pawn|Components|CharacterMovement|DisableMovement G.CharacterMovement)
+          (if (> G.IdaL 0.0) (Transformation|SetRelativeScale3D G.Mesh ($vec -1.0 1.0 1.0)))
+          ($play G.Mesh {obj:/Game/Roubo/Anim/V6/U_entrar_carro} false) (Components|Animation|SetPlayRate G.Mesh 1.3)
+          (else (!VaiAte G.IdaP 20.0 230.0) (!Baixa true)))
+        (else (!VaiAte (+ ($loc) (* ($norm (- ($loc) ($loc G.Jog))) 900.0)) 60.0 200.0) (!Baixa true))))))
+
+(fn PassoEnt (dt)
+  (S.IdaA G.IdaT) (S.IdaT (+ G.IdaT (* dt 1.3)))
+  (Utilities|IsValid G.Carro
+    (:"Is Valid"
+      (S.IdaP (+ (+ ($loc G.Carro) (* ($fwd G.Carro) (+ G.SaiX 12.0))) (+ (* ($right G.Carro) (+ G.SaiY (* G.IdaL 165.0))) ($vec 0.0 0.0 (+ 97.0 (* (- G.SaiZ 75.0) ($clamp (- G.IdaT 2.2) 0.0 1.0)))))))
+      ($go self (Math|Vector|Lerp(Vector) G.Dir G.IdaP ($min 1.0 (* G.IdaT 3.0))) :bTeleport true)
+      (Transformation|SetActorRotation :NewRotation ($rot 0.0 0.0 (- (.yaw (Transformation|GetActorRotation G.Carro)) (* G.IdaL 90.0))))
+      (if (and (>= G.IdaT 0.95) (< G.IdaA 0.95)) (@BP_Carro!Porta G.Carro G.SaiP true) ($snd {som:porta_carro_abre} ($loc)))
+      (if (> G.IdaT 3.35) (@BP_Carro!Porta G.Carro G.SaiP false) ($snd {som:porta_carro} ($loc)) (!Some)))
+    (:"Is Not Valid" (Actor|DestroyActor))))
 
 ;; vai atras do preso e devolve a posicao da porta da viatura
 (fn Levar (dt)

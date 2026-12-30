@@ -50,7 +50,7 @@ try:
             if n != 'andar_agachado' and (not SOU or n in SOU): importa(f, F6 + '/Usuario', n, sk.skeleton)
         fs = {}
         for x in carrega(pasta_toda(F6 + '/Usuario'), unreal.AnimSequence):
-            if x.get_play_length() > .1 and 'Take_001' not in x.get_name(): fs[x.get_name()] = x.get_path_name().split('.')[0]
+            if (x.get_play_length() > .1 or 'pose' in x.get_name()) and 'Take_001' not in x.get_name(): fs[x.get_name()] = x.get_path_name().split('.')[0]
         log('usuario', list(fs)); rt = retargeter('RTG_USUARIO', sk)
         for k, p in fs.items():
             if SOU and not any(k.startswith(x) for x in SOU): continue

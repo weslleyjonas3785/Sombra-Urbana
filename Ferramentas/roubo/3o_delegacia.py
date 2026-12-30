@@ -25,8 +25,8 @@ def faz():
         t = poe(unreal.TextRenderActor, x, y, z, giro, 'Placa ' + txt).text_render
         for k, v in dict(text=txt, world_size=w, horizontal_alignment=unreal.HorizTextAligment.EHTA_CENTER, vertical_alignment=unreal.VerticalTextAligment.EVRTA_TEXT_CENTER, text_render_color=unreal.Color(r=cor[0], g=cor[1], b=cor[2], a=255)).items(): t.set_editor_property(k, v)
     for x, y in ((-2.2, -3.4), (2.2, -3.4), (0, .9)):
-        p = poe(unreal.PointLight, x, y, 3.0, 0, 'Luz da delegacia dentro').point_light_component; p.set_mobility(unreal.ComponentMobility.MOVABLE)
-        for k, v in dict(intensity_units=unreal.LightUnits.CANDELAS, intensity=12.0, attenuation_radius=750.0, cast_shadows=False, max_draw_distance=5000.0, max_distance_fade_range=800.0, light_color=unreal.Color(r=235, g=242, b=255, a=255)).items(): p.set_editor_property(k, v)
+        p = poe(unreal.PointLight, x, y, 3.8, 0, 'Luz da delegacia dentro').point_light_component; p.set_mobility(unreal.ComponentMobility.MOVABLE)
+        for k, v in dict(intensity_units=unreal.LightUnits.CANDELAS, intensity=17.0, attenuation_radius=900.0, cast_shadows=False, max_draw_distance=5000.0, max_distance_fade_range=800.0, light_color=unreal.Color(r=235, g=242, b=255, a=255)).items(): p.set_editor_property(k, v)
     # ---- viaturas: tres modelos
     carros = [a for a in at if a.get_class().get_name().startswith('BP_Carro') and a.get_editor_property('Policia')]; por = {}; [por.setdefault(str(a.get_editor_property('Modelo')), []).append(a) for a in carros]; log('viaturas antes', {k: len(v) for k, v in por.items()})
     for v in [a for a in carros if str(a.get_editor_property('Modelo')) not in FARDA]:

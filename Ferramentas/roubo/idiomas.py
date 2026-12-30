@@ -3,6 +3,51 @@
 Frase nova no jogo: acrescente aqui e rode 2_blueprints.py com $env:SO='hud'. Espacos nas pontas contam (use _ no lugar deles).
 As falas gravadas ficam em sons/1_vozes.py."""
 T = '''
+Arrombar a porta reforçada|Break the reinforced door|Forzar la puerta reforzada
+Arrombar a porta|Break the door open|Forzar la puerta
+Abrir o cadeado|Open the padlock|Abrir el candado
+Abrir a sala do cofre|Open the vault room|Abrir la sala de la caja fuerte
+Abrir a porta do corredor|Open the corridor door|Abrir la puerta del pasillo
+Abrir o armário trancado|Open the locked cabinet|Abrir el armario cerrado
+Desligar o alarme no computador|Disable the alarm on the computer|Desactivar la alarma en el ordenador
+com a chave: na hora|with the key: instantly|con la llave: al instante
+precisa de uma ferramenta|you need a tool|necesitas una herramienta
+Precisa de uma ferramenta: gazua, chave de fenda, alicate, furadeira ou maçarico|You need a tool: lockpick, screwdriver, bolt cutter, drill or blowtorch|Necesitas una herramienta: ganzúa, destornillador, cizalla, taladro o soplete
+Chave da sala do cofre|Vault room key|Llave de la sala de la caja fuerte
++ Chave da sala do cofre desta lotérica|+ Vault room key of this lottery shop|+ Llave de la sala de la caja fuerte de esta lotería
+Revistar o recepcionista|Search the receptionist|Registrar al recepcionista
+Gazua|Lockpick|Ganzúa
+Gazua (portas e cofres: até 25 s)|Lockpick (doors and safes: up to 25 s)|Ganzúa (puertas y cajas: hasta 25 s)
+Furadeira (portas e cofres: até 15 s)|Drill (doors and safes: up to 15 s)|Taladro (puertas y cajas: hasta 15 s)
+Alicate (portas e cofres: até 40 s)|Bolt cutter (doors and safes: up to 40 s)|Cizalla (puertas y cajas: hasta 40 s)
+Maçarico (portas e cofres: até 10 s)|Blowtorch (doors and safes: up to 10 s)|Soplete (puertas y cajas: hasta 10 s)
+Chave de fenda (portas e cofres: até 30 s)|Screwdriver (doors and safes: up to 30 s)|Destornillador (puertas y cajas: hasta 30 s)
+Broca gigante (só o cofre do banco)|Giant drill (bank vault only)|Broca gigante (solo la bóveda del banco)
+Abre porta e cofre comum|Opens doors and common safes|Abre puertas y cajas comunes
+em até 25 segundos.|in up to 25 seconds.|en hasta 25 segundos.
+em até 15 segundos.|in up to 15 seconds.|en hasta 15 segundos.
+em até 40 segundos.|in up to 40 seconds.|en hasta 40 segundos.
+em até 10 segundos.|in up to 10 seconds.|en hasta 10 segundos.
+do banco. Só serve lá.|of the bank. Only works there.|del banco. Solo sirve allí.
+Abre tudo em até 30 segundos.|Opens it in up to 30 seconds.|Abre en hasta 30 segundos.
+Duas viram uma gazua.|Two make a lockpick.|Dos hacen una ganzúa.
+Dormir até as 7h e salvar|Sleep until 7am and save|Dormir hasta las 7h y guardar
+Fechado: abre às 8h|Closed: opens at 8am|Cerrado: abre a las 8h
+Fechado. O horário é das 8h às 19h|Closed. Opening hours are 8am to 7pm|Cerrado. El horario es de 8h a 19h
+Ainda é cedo para dormir. Volte depois das 20h|It is too early to sleep. Come back after 8pm|Aún es temprano para dormir. Vuelve después de las 20h
+Não dá para dormir com a polícia atrás de você|You can't sleep with the police after you|No puedes dormir con la policía detrás de ti
+7h da manhã: você dormiu e o jogo foi salvo|7am: you slept and the game was saved|7 de la mañana: dormiste y el juego se guardó
+Malote do carro-forte: R$ |Armored truck cash: R$ |Dinero del camión blindado: R$ 
+. A polícia foi avisada!|. The police have been called!|. ¡La policía fue avisada!
+EVENTO: um carro-forte está passando pela cidade. Veja no mapa|EVENT: an armored truck is crossing the city. Check the map|EVENTO: un camión blindado cruza la ciudad. Mira el mapa
+EVENTO: a joalheria recebeu uma entrega de joias. Veja no mapa|EVENT: the jewelry store got a delivery. Check the map|EVENTO: la joyería recibió una entrega. Mira el mapa
+EVENTO: um receptador paga o dobro por: |EVENT: a fence is paying double for: |EVENTO: un perista paga el doble por: 
+O carro-forte foi embora|The armored truck is gone|El camión blindado se fue
+A entrega de joias já foi guardada|The jewelry delivery has been put away|La entrega de joyas ya fue guardada
+O receptador parou de pagar o dobro|The fence stopped paying double|El perista dejó de pagar el doble
+CARRO-FORTE|ARMORED TRUCK|CAMIÓN BLINDADO
+ENTREGA DE JOIAS|JEWELRY DELIVERY|ENTREGA DE JOYAS
+PAGA O DOBRO|PAYS DOUBLE|PAGA EL DOBLE
 Você despistou a polícia, mas ela conhece a sua roupa: troque a camisa e a calça na loja|You lost the police, but they know your outfit: change shirt and pants at the store|Despistaste a la policía, pero conoce tu ropa: cambia camisa y pantalón en la tienda
 A polícia conhece a sua roupa: troque a camisa e a calça|The police know your outfit: change your shirt and pants|La policía conoce tu ropa: cambia la camisa y el pantalón
 A polícia ainda reconhece você: troque a calça|The police still recognize you: change your pants|La policía aún te reconoce: cambia el pantalón
@@ -513,6 +558,11 @@ A câmera viu você! Alarme disparado|The camera saw you! Alarm triggered|¡La c
 Clique: pega um    Shift + clique: pega na hora    E: pega tudo    botão direito: sai|Click: take one    Shift + click: take instantly    E: take all    right click: leave|Clic: toma uno    Shift + clic: al instante    E: toma todo    clic derecho: salir
 Barra de ouro|Gold bar|Lingote de oro
 Relógio de luxo|Luxury watch|Reloj de lujo
+Pistola sem munição|Unloaded pistol|Pistola sin munición
+Escopeta sem munição|Unloaded shotgun|Escopeta sin munición
+Fuzil sem munição|Unloaded rifle|Fusil sin munición
+Arma sem munição: compre balas na loja de armas|Unloaded weapon: buy ammo at the gun shop|Arma sin munición: compra balas en la armería
+Você já tem essa arma|You already have this weapon|Ya tienes esa arma
 Documentos valiosos|Valuable documents|Documentos valiosos
 Joias de família|Family jewels|Joyas de familia
 Câmera fotográfica|Photo camera|Cámara de fotos
@@ -707,6 +757,120 @@ Vozes:|Voices:|Voces:
 Motor e armas:|Engine and weapons:|Motor y armas:
 Sons:|Sounds:|Sonidos:
 Carros, árvores e objetos: autores do Sketchfab e Poly Pizza (CC-BY); lista completa em CREDITOS.md|Cars, trees and objects: Sketchfab and Poly Pizza authors (CC-BY); full list in CREDITOS.md|Coches, árboles y objetos: autores de Sketchfab y Poly Pizza (CC-BY); lista completa en CREDITOS.md
+Pegue uma arma primeiro (teclas 1 e 2)|Draw a weapon first (keys 1 and 2)|Saca un arma primero (teclas 1 y 2)
+Pizza|Pizza|Pizza
+Mata 55% da fome.|Eases 55% of hunger.|Quita 55% del hambre.
+Mata 45% da fome.|Eases 45% of hunger.|Quita 45% del hambre.
+Mata 35% da fome.|Eases 35% of hunger.|Quita 35% del hambre.
+Mata 15% da fome.|Eases 15% of hunger.|Quita 15% del hambre.
+Mata 60% da sede.|Quenches 60% of thirst.|Quita 60% de la sed.
+Mata 25% da sede.|Quenches 25% of thirst.|Quita 25% de la sed.
+9 segundos correndo sem|Run for 9 seconds without|9 segundos corriendo sin
+cansar. Mata 10% da sede.|tiring. Quenches 10% of thirst.|cansarte. Quita 10% de la sed.
+Energético: 9 segundos correndo sem cansar|Energy drink: 9 seconds running without tiring|Energizante: 9 segundos corriendo sin cansarte
+Nos espaços só vão armas, comida, bebida, curativos e placas de colete|Slots only take weapons, food, drinks, medical items and vest plates|En los espacios solo van armas, comida, bebida, curas y placas de chaleco
+Aí não vai: 1 pistola, 2 fuzil ou escopeta, 3 e 4 comida ou bebida, 5 curativo, 6 placa|Wrong slot: 1 pistol, 2 rifle or shotgun, 3 and 4 food or drink, 5 medical, 6 plate|Ahí no va: 1 pistola, 2 fusil o escopeta, 3 y 4 comida o bebida, 5 cura, 6 placa
+MODO ROUBO: 1 pistola, 2 fuzil, 3 a 6 comida, curativo e placa. F manda deitar no chão|ROBBERY MODE: 1 pistol, 2 rifle, 3 to 6 food, medical and plate. F orders everyone down|MODO ROBO: 1 pistola, 2 fusil, 3 a 6 comida, cura y placa. F ordena tirarse al suelo
+Espaço_|Slot_|Espacio_
+_vazio. Abra a mochila (Tab) e arraste algo para ele|_is empty. Open the backpack (Tab) and drag something to it|_vacío. Abre la mochila (Tab) y arrastra algo
+Arraste para um espaço, ou para fora da mochila para jogar no chão (Shift: joga todos)      Tab ou botão direito: fecha|Drag to a slot, or out of the backpack to drop it (Shift: drop all)      Tab or right click: close|Arrastra a un espacio, o fuera de la mochila para tirarlo (Shift: todos)      Tab o clic derecho: cerrar
+Você largou no chão:_|You dropped:_|Soltaste en el suelo:_
+FERRAMENTAS|TOOLS|HERRAMIENTAS
+Ferramentas e espaços|Tools and slots|Herramientas y espacios
+SUCATA|SCRAP|CHATARRA
+Sucata eletrônica|Electronic scrap|Chatarra electrónica
+Sucata metálica|Metal scrap|Chatarra metálica
+Sucata comum|Common scrap|Chatarra común
+Sucata: +|Scrap: +|Chatarra: +
+sucata:_|scrap:_|chatarra:_
+_eletrônica,|_electronic,|_electrónica,
+_metálica,|_metal,|_metálica,
+_comum|_common|_común
+_e 1 furadeira|_and 1 drill|_y 1 taladro
+Vasculhe lixeiras, arrombe cofres e portas. Use na aba CRAFT|Search dumpsters, break into safes and doors. Use the CRAFT tab|Registra contenedores, fuerza cajas fuertes y puertas. Usa la pestaña CRAFT
+Falta material. Vasculhe lixeiras ou arrombe cofres e portas para achar sucata|Missing material. Search dumpsters or break into safes and doors to find scrap|Falta material. Registra contenedores o fuerza cajas fuertes y puertas para hallar chatarra
+Vasculhe lixeiras (F), arrombe cofres, alarmes e portas|Search dumpsters (F), break into safes, alarms and doors|Registra contenedores (F), fuerza cajas fuertes, alarmas y puertas
+E   Esconder na lixeira      F   Vasculhar o lixo|E   Hide in the dumpster      F   Search the trash|E   Esconderse en el contenedor      F   Registrar la basura
+E   Esconder na lixeira      (já vasculhada hoje)|E   Hide in the dumpster      (already searched today)|E   Esconderse en el contenedor      (ya registrado hoy)
++ Chave de fenda|+ Screwdriver|+ Destornillador
+Vasculhar o lixo|Search the trash|Registrar la basura
+(já vasculhada hoje)|(already searched today)|(ya registrado hoy)
+Vasculhando o lixo|Searching the trash|Registrando la basura
+Você já vasculhou esta lixeira hoje. Procure outra|You already searched this dumpster today. Find another|Ya registraste este contenedor hoy. Busca otro
+CRAFTAR|CRAFT|FABRICAR
+Falta material|Missing material|Falta material
+Só na bancada|Workbench only|Solo en el banco
++ 1 furadeira|+ 1 drill|+ 1 taladro
+Gazua improvisada|Makeshift lockpick|Ganzúa improvisada
+Chave de fenda improvisada|Makeshift screwdriver|Destornillador improvisado
+Alicate improvisado|Makeshift bolt cutters|Cizalla improvisada
+Furadeira improvisada|Makeshift drill|Taladro improvisado
+Broca gigante com sucata|Giant drill from scrap|Broca gigante con chatarra
+Placa de colete improvisada|Makeshift vest plate|Placa de chaleco improvisada
+Você fez:_|You made:_|Hiciste:_
+MISSÕES DE HOJE|TODAY'S JOBS|MISIONES DE HOY
+Dias seguidos:_|Days in a row:_|Días seguidos:_
+Prêmio: R$_|Reward: R$_|Premio: R$_
+FEITO|DONE|HECHO
+Roube R$_|Steal R$_|Roba R$_
+Roube_|Steal_|Roba_
+_em 4 minutos|_in 4 minutes|_en 4 minutos
+Golpe de R$_|Heist of R$_|Golpe de R$_
+_sem ser visto|_without being seen|_sin ser visto
+Entregue 1 carro roubado no desmanche|Deliver 1 stolen car to the chop shop|Entrega 1 coche robado en el desguace
+Missões novas hoje: veja na mochila (Tab)|New jobs today: check the backpack (Tab)|Misiones nuevas hoy: mira la mochila (Tab)
+Missão contra o relógio:_|Job against the clock:_|Misión contrarreloj:_
+MISSÃO CUMPRIDA|JOB DONE|MISIÓN CUMPLIDA
+Missão cumprida: R$_|Job done: R$_|Misión cumplida: R$_
+_na sua conta do banco|_in your bank account|_en tu cuenta del banco
+REPUTAÇÃO: NÍVEL_|REPUTATION: LEVEL_|REPUTACIÓN: NIVEL_
+Nível máximo|Max level|Nivel máximo
+Nível_|Level_|Nivel_
+Suba de nível com golpes, missões e fugas|Level up with heists, jobs and getaways|Sube de nivel con golpes, misiones y fugas
+O receptador paga 5% a mais|The fence pays 5% more|El perista paga 5% más
+O receptador paga 10% a mais|The fence pays 10% more|El perista paga 10% más
+O receptador paga 20% a mais|The fence pays 20% more|El perista paga 20% más
+A loja de ferragens cobra 10% a menos|The hardware store charges 10% less|La ferretería cobra 10% menos
+As missões pagam 50% a mais|Jobs pay 50% more|Las misiones pagan 50% más
+As missões pagam o dobro|Jobs pay double|Las misiones pagan el doble
+Você arromba 20% mais rápido|You break in 20% faster|Fuerzas 20% más rápido
+A internet cobra 10% a menos|Online stores charge 10% less|Internet cobra 10% menos
+A polícia desiste de você mais cedo|The police give up on you sooner|La policía desiste de ti antes
+pistola|pistol|pistola
+fuzil|rifle|fusil
+comida|food|comida
+curativo|medical|cura
+placa|plate|placa
+Segure X   Furtar em silêncio|Hold X   Pickpocket quietly|Mantén X   Robar en silencio
+Furtando...|Pickpocketing...|Robando...
+Fique atrás e perto|Stay behind and close|Quédate detrás y cerca
+Agache (C) para não ser percebido|Crouch (C) to avoid being noticed|Agáchate (C) para que no te noten
+Você foi percebido!|You were noticed!|¡Te han notado!
++ Balas da pistola do guarda:_|+ Rounds from the guard's pistol:_|+ Balas de la pistola del guardia:_
++ Pistola do guarda. Balas:_|+ Guard's pistol. Rounds:_|+ Pistola del guardia. Balas:_
+Que porra é essa? O que pensa que está fazendo?|What the fuck is this? What do you think you're doing?|¿Qué mierda es esto? ¿Qué crees que estás haciendo?
+Alguém liga pra polícia! Tão me roubando!|Somebody call the police! I'm being robbed!|¡Que alguien llame a la policía! ¡Me están robando!
+Central, preciso de reforço! Levaram a minha arma!|Dispatch, I need backup! They took my gun!|¡Central, necesito refuerzos! ¡Se llevaron mi arma!
+Guardas! Socorro! Pegaram a minha arma!|Guards! Help! They took my gun!|¡Guardias! ¡Ayuda! ¡Me quitaron el arma!
+Parado aí! Tô chegando!|Stop right there! I'm coming!|¡Quieto ahí! ¡Ya voy!
+Cartão de crédito|Credit card|Tarjeta de crédito
+Cartão da vítima: R$_|Victim's card: R$_|Tarjeta de la víctima: R$_
+pagando com ele|paying with it|pagando con ella
+Ouviram o barulho! Alguém vem ver o que é: esconda-se|They heard the noise! Someone is coming to check: hide|¡Oyeron el ruido! Alguien viene a ver qué es: escóndete
+Mas que barulho é esse?|What's that noise?|¿Pero qué ruido es ese?
+Que porra é essa? Socorro, polícia!|What the fuck is this? Help, police!|¿Qué mierda es esto? ¡Socorro, policía!
+CARROS ENCOMENDADOS|CARS ON ORDER|AUTOS ENCARGADOS
+ENCOMENDA ENTREGUE|ORDER DELIVERED|ENCARGO ENTREGADO
+ENCOMENDA: + R$_|ORDER: + R$_|ENCARGO: + R$_
+Encomenda: carro muito batido|Order: car too damaged|Encargo: auto demasiado dañado
+Inteiro paga mais. Leve ao desmanche|Undamaged pays more. Take it to the chop shop|Entero paga más. Llévalo al desguace
+até R$_|up to R$_|hasta R$_
+Sedã moderno|Modern sedan|Sedán moderno
+Sedã de 1983|1983 sedan|Sedán de 1983
+Sedã dos anos 80|80s sedan|Sedán de los 80
+Cupê japonês|Japanese coupe|Cupé japonés
+Picape japonesa|Japanese pickup|Camioneta japonesa
+Picape cabine dupla|Double cab pickup|Camioneta doble cabina
 '''
 
 

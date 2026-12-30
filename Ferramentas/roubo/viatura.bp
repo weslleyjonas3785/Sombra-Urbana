@@ -137,6 +137,34 @@ var FalS float
 var FaseS float
 var NoSinal bool
 var MedoAte float
+;; tiroteio por perto: PanAte = ate quando foge acelerando (Panico); so outro carro na frente faz frear
+var PanAte float
+;; jogador na frente (Encara): JogF = e ele que esta parando o carro; JogT = ha quanto tempo; Cont = contornando, com o carro ContX cm para o lado da faixa; ReAte = dando re ate esta hora
+;; Guina = quanto o bico vira ao mudar de lado; LadoV = o mesmo desvio em vetor, para olhar o caminho por onde vai passar
+var JogF bool
+var JogT float
+var BuzEm float
+var Cont bool
+var ContX float
+var ContN float
+var ReAte float
+var QJ Vector
+var LadoY float
+var Folga float
+var AchaL bool
+var Guina float
+var DesvA float
+var Rgt Vector
+var LadoV Vector
+fn Encara ()
+fn Contorna ()
+fn Livre (x:float a:float ate:float) -> sim:bool
+var Pan bool
+var QuemO Actor
+var Trava bool
+fn SentePan ()
+fn SoCarro () -> sim:bool
+fn AtropelaP ()
 var FarolOn bool
 fn PegaSinais ()
 fn Sinal ()
@@ -184,6 +212,9 @@ fn Chega ()
 fn Desembarca ()
 fn Sai (k:int)
 fn VoltaAoTransito ()
+;; Tripula = policiais desta viatura que estao voltando para ela; so parte quando todos entraram (ou em 60 s)
+var Tripula int
+fn Tripulante (n:int lugar:int)
 fn GiraRodas (dt:float)
 fn MontaPortas ()
 fn DesmontaPortas ()
@@ -219,6 +250,13 @@ fn AchaVaga ()
 fn Ocupa (p:Vector) -> sim:bool
 fn Parada () -> sim:bool
 fn ApagaAlerta ()
+;; carro-forte (evento de mundo.bp): Malote = dinheiro dentro. Luxo = parado num bairro chique (cidade/9_luxo.py), vale 1,8 vez
+var Malote int
+var Forte bool
+var PintAnt MaterialInterface
+var MotAnt SkeletalMesh
+var Luxo bool
+fn ViraForte (sim:bool)
 ---
 (event EventBeginPlay
   (S.Rotas (Actor|GetAllActorsWithTag :Tag "RotaCarro"))
@@ -250,7 +288,7 @@ fn ApagaAlerta ()
     (!PoeFarol)
     (if (!= G.Modo 3) (Class|AudioComponent|SetPitchMultiplier (+ 0.7 (/ ($abs G.Vel) 1500.0)) G.Motor))
     (switch int G.Modo
-      (:0 (!Olha) (!Atropela)
+      (:0 (!Olha) (!Atropela) (!AtropelaP)
         (if (> G.FreiaAte ($agora)) (S.VelAlvo 0.0))
         (if (and (> G.XingaEm 0.0) (> ($agora) G.XingaEm)) (!Xingar))
         (if (and (not G.Policia) (and (not G.Coruja) (and (> (@BP_Ladrao.Noite G.Jog) 0.5) (> ($dist self G.Jog) 8000.0)))) (S.Modo 7) (S.Vel 0.0) (!Mostra false))
@@ -263,7 +301,8 @@ fn ApagaAlerta ()
         (if (or (< G.Falta 120.0) (> G.ModoT 40.0)) (!Chega)))
       (:2 (if (or (== (@BP_Ladrao.Procurado G.Jog) 0) (> (Transformation|GetDistanceTo self G.Jog) 14000.0))
           (S.Parado (+ G.Parado 0.15))
-          (if (> G.Parado 3.0) (!VoltaAoTransito))))
+          (if (and (> G.Parado 3.0) (or (<= G.Tripula 0) (or (> G.Parado 60.0) (> ($dist self G.Jog) 14000.0)))) (S.Tripula 0) (!VoltaAoTransito))
+          (else (S.Parado 0.0))))
       (:5 (S.Queima (+ G.Queima 0.15))
         (if (and (> G.Queima 60.0) (> ($dist self G.Jog) 9000.0))
           (!Limpa)
@@ -307,23 +346,23 @@ fn ApagaAlerta ()
 (fn Move (dt)
   ;; pneu furado: anda bem mais devagar
   (if (> G.NFuros 0) (S.VelAlvo ($min G.VelAlvo (select (== G.Modo 1) 750.0 330.0))))
-  (S.Vel ($reto G.Vel G.VelAlvo dt (select (< G.VelAlvo G.Vel) (select (> G.FreiaAte ($agora)) 1900.0 1000.0) (select (== G.Modo 1) 700.0 300.0))))
-  (S.Dist (Math|Float|%(Float) (+ G.Dist (* G.Vel dt)) G.Comp))
-  (S.Desvio ($reto G.Desvio (+ G.Encosta (* G.Puxa (+ 230.0 (* 110.0 (Math|Trig|Sin(Degrees) (* 150.0 G.ArrT)))))) dt (select (> G.NFuros 0) 75.0 130.0)))
+  (S.Vel ($reto G.Vel G.VelAlvo dt (select (< G.VelAlvo G.Vel) (select (> G.FreiaAte ($agora)) 1900.0 1000.0) (select (== G.Modo 1) 700.0 (select G.Pan 750.0 300.0)))))
+  (S.Dist (Math|Float|%(Float) (+ (+ G.Dist G.Comp) (* G.Vel dt)) G.Comp))
+  (S.DesvA G.Desvio)
+  (S.Desvio ($reto G.Desvio (select (and G.Cont (== G.Modo 0)) G.ContX (+ G.Encosta (* G.Puxa (+ 230.0 (* 110.0 (Math|Trig|Sin(Degrees) (* 150.0 G.ArrT))))))) dt ($min (select (> G.NFuros 0) 75.0 130.0) (* 0.6 ($max 0.0 G.Vel)))))
+  ;; o bico aponta para onde o carro esta indo quando muda de lado
+  (if (> G.Vel 40.0) (S.Guina ($reto G.Guina ($clamp (/ (- G.Desvio G.DesvA) ($max 0.5 (* G.Vel dt))) -0.6 0.6) dt 1.5)))
   (bind fr (!NaCurva (+ G.Dist G.Meio)))
   (bind tr (!NaCurva (- G.Dist G.Meio)))
-  ;; as rodas da frente so viram na curva
-  (if (< ($dist self G.Jog) 6500.0)
-    (bind adiante (!NaCurva (+ G.Dist (+ G.Meio 130.0))))
-    (S.DobraA (* 57.3 ($dot ($right) ($norm (- adiante fr)))))
-    (S.Dobrado ($reto G.Dobrado (select (> ($abs G.DobraA) 4.0) ($clamp G.DobraA -30.0 30.0) 0.0) dt 70.0))
-    (else (S.Dobrado 0.0)))
+  ;; no transito as rodas ficam sempre retas: so viram quando o jogador dobra (Dirige)
+  (S.Dobrado 0.0)
   ;; perto do jogador os pneus seguem o asfalto de verdade
   (bind perto (< ($dist self G.Jog) 6500.0))
   (S.Zf ($reto G.Zf (select perto (- (!Chao fr (.z fr)) (.z fr)) 0.0) dt 60.0))
   (S.Zt ($reto G.Zt (select perto (- (!Chao tr (.z tr)) (.z tr)) 0.0) dt 60.0))
   (bind fr2 (+ fr ($vec 0.0 0.0 (- G.Zf G.AfF)))) (bind tr2 (+ tr ($vec 0.0 0.0 (- G.Zt G.AfT))))
-  (Transformation|SetActorLocationAndRotation :NewLocation (+ (Math|Vector|Lerp(Vector) tr2 fr2 0.5) (* ($right) G.Desvio)) :NewRotation (Math|Rotator|MakeRotFromX (- fr2 tr2)))
+  (S.Rgt ($norm ($vec (* -1.0 (.y (- fr tr))) (.x (- fr tr)) 0.0)))
+  (Transformation|SetActorLocationAndRotation :NewLocation (+ (Math|Vector|Lerp(Vector) tr2 fr2 0.5) (* G.Rgt G.Desvio)) :NewRotation (Math|Rotator|MakeRotFromX (+ (- fr2 tr2) (* G.Rgt (* G.Guina (* 2.0 G.Meio))))))
   (!GiraRodas dt))
 
 ;; a bala que vai de 'de' ate 'ate' pega numa roda antes de andar lim cm? Conta no espaco do carro: onde ela cruza o plano de cada roda
@@ -495,24 +534,88 @@ fn ApagaAlerta ()
   (Transformation|SetRelativeRotation G.Porta4 ($rot 0.0 0.0 (* -1.0 ($get G.PortaAng 3)))))
 
 ;; freia para gente e carro na frente e nas curvas
+;; caminho livre x cm para o lado da faixa, de 'a' ate 'ate' cm a frente do meio do carro? (gente, carro, poste ou carro estacionado)
+(fn Livre (x a ate)
+  (bind i1 (+ (+ (!NaCurva (+ (+ G.Dist G.Comp) a)) ($vec 0.0 0.0 105.0)) (* G.Rgt x)))
+  (bind i2 (+ (+ (!NaCurva (+ (+ G.Dist G.Comp) ate)) ($vec 0.0 0.0 105.0)) (* G.Rgt x)))
+  (bind (h1 tem1) (Collision|SphereTraceForObjects :Start i1 :End i2 :Radius 72.0 :ObjectTypes (Utilities|Array|MakeArray (Utilities|Enum|LiteralenumEObjectTypeQuery "ObjectTypeQuery3"))))
+  (bind (h2 tem2) (Collision|SphereTraceForObjects :Start i1 :End i2 :Radius 60.0 :ObjectTypes (Utilities|Array|MakeArray (Utilities|Enum|LiteralenumEObjectTypeQuery "ObjectTypeQuery1"))))
+  (return (not (or tem1 tem2))))
+
+;; escolhe o lado: pela direita se couber na faixa, senao pela esquerda. Sem lado livre, tenta de novo dali a 1 s
+(fn Contorna ()
+  (S.JogT (- G.JogT 1.0)) (S.AchaL false)
+  (S.LadoY (+ G.Desvio (.y G.QJ))) (S.Folga (select (@BP_Ladrao.Dirigindo G.Jog) 225.0 170.0))
+  (if (<= (+ G.LadoY G.Folga) 130.0) (S.ContN (+ G.LadoY G.Folga)) (bind li (!Livre G.ContN 150.0 1300.0)) (S.AchaL li))
+  (if (and (not G.AchaL) (> (- G.LadoY G.Folga) -390.0)) (S.ContN (- G.LadoY G.Folga)) (bind le (!Livre G.ContN 150.0 1500.0)) (S.AchaL le))
+  (if G.AchaL
+    (S.ContX G.ContN) (S.Cont true) (S.JogT 0.0) (S.FreiaAte 0.0)
+    (if (not G.Policia) (S.XingaEm (+ ($agora) 1.2)))
+    ;; colado no para-choque: da uma re antes, se nao vier ninguem atras
+    (if (< (.x G.QJ) (+ (.x G.Ext) 300.0)) (bind tras (!Livre G.Desvio -330.0 -560.0)) (if tras (S.ReAte (+ ($agora) 1.3))))))
+
+(fn Encara ()
+  (S.QJ (Math|Transform|InverseTransformLocation (Transformation|GetActorTransform self) ($loc G.Jog)))
+  (if (and G.Cont (or G.Pan (or (< (.x G.QJ) (* -1.0 (+ (.x G.Ext) 80.0))) (> ($dist self G.Jog) 2500.0)))) (S.Cont false) (S.JogT 0.0))
+  (if (and G.JogF (and (not G.NoSinal) (< ($abs G.Vel) 60.0)))
+    (S.JogT (+ G.JogT 0.15))
+    (if (> ($agora) G.BuzEm) (S.BuzEm (+ ($agora) 1.7)) ($snd {som:buzina} ($loc)))
+    (if (> G.JogT (select G.Cont 2.0 4.5)) (!Contorna))
+    (else (if (not G.JogF) (S.JogT ($max 0.0 (- G.JogT 0.05))))))
+  (if G.Cont
+    (S.VelAlvo ($min G.VelAlvo (select (> ($abs (- G.Desvio G.ContX)) 60.0) 200.0 480.0)))
+    (if (> G.ReAte ($agora)) (S.VelAlvo -170.0))))
+
+(fn SentePan ()
+  (if (and (> (@BP_Ladrao.BalaEm G.Jog) ($agora)) (< ($vd ($loc) (@BP_Ladrao.BalaPos G.Jog)) 8000.0))
+    (if (not G.Pan) (S.FreiaAte 0.0) (S.XingaEm 0.0) (if (< ($rf 0.0 1.0) 0.4) ($snd {som:buzina} ($loc))))
+    (S.PanAte (+ ($agora) 9.0)) (S.MedoAte (+ ($agora) 9.0)))
+  (S.Pan (and (not G.Policia) (> G.PanAte ($agora)))))
+
+(fn SoCarro ()
+  (bind c (Utilities|Casting|CastToBP_Carro G.QuemO)
+    (:then (return true))
+    (:CastFailed (return false))))
+
+;; motorista em panico nao desvia: pega pedestre e policial que estiver na frente
+(fn AtropelaP ()
+  (if (and G.Pan (> G.Vel 330.0))
+    (for o (@BP_Ladrao.Pessoas G.Jog)
+      (if (< ($dist o self) 420.0)
+        (bind r (Math|Transform|InverseTransformLocation (Transformation|GetActorTransform self) ($loc o)))
+        (if (and (> (.x r) 0.0) (< ($abs (.y r)) (+ (.y G.Ext) 20.0))) (@BP_Pedestre!Atropelado o self G.Vel))))
+    (for w ($todos {cls:/Game/Roubo/BP_Policial})
+      (if (< ($dist w self) 420.0)
+        (bind s (Math|Transform|InverseTransformLocation (Transformation|GetActorTransform self) ($loc w)))
+        (if (and (> (.x s) 0.0) (< ($abs (.y s)) (+ (.y G.Ext) 20.0))) (@BP_Policial!Ferido w (* G.Vel 0.05)) ($snd {som:atropela} ($loc w)))))))
+
 (fn Olha ()
+  (!SentePan)
   (bind alto (Math|Vector|MakeVector 0.0 0.0 90.0))
   (bind p1 (!NaCurva (+ G.Dist 330.0)))
   (bind p2 (!NaCurva (+ G.Dist (+ 650.0 (* G.Vel 0.8)))))
-  (bind (hit bateu) (Collision|SphereTraceForObjects :Start (+ p1 alto) :End (+ p2 alto) :Radius 65.0 :ObjectTypes (Utilities|Array|MakeArray (Utilities|Enum|LiteralenumEObjectTypeQuery "ObjectTypeQuery3"))))
+  (S.LadoV (* G.Rgt (select G.Cont G.ContX 0.0)))
+  (bind (hit bateu) (Collision|SphereTraceForObjects :Start (+ (+ p1 alto) G.LadoV) :End (+ (+ p2 alto) G.LadoV) :Radius 65.0 :ObjectTypes (Utilities|Array|MakeArray (Utilities|Enum|LiteralenumEObjectTypeQuery "ObjectTypeQuery3"))))
   (bind curva (Math|Vector|DotProduct (Transformation|GetActorForwardVector) (Spline|GetDirectionAtDistanceAlongSpline G.Spl (Math|Float|%(Float) (+ G.Dist (+ 300.0 (* G.Vel 0.8))) G.Comp) "World")))
-  (S.VelAlvo (select bateu 0.0 (select (< curva 0.5) 330.0 (select (< curva 0.93) 520.0 G.VelMax))))
+  (S.Trava bateu)
+  (S.JogF false)
+  (if bateu
+    (bind (b1 b2 b3 b4 b5 b6 b7 b8 b9 quem) ($hit hit)) (S.QuemO quem)
+    (if G.Pan (bind sc (!SoCarro)) (S.Trava sc)
+      (else (S.JogF (or (== G.QuemO G.Jog) (and (@BP_Ladrao.Dirigindo G.Jog) (== G.QuemO (@BP_Ladrao.Carro G.Jog))))))))
+  (S.VelAlvo (select G.Trava 0.0 (select (< curva 0.5) (select G.Pan 430.0 330.0) (select (< curva 0.93) (select G.Pan 750.0 520.0) (select G.Pan ($min 1600.0 (* G.VelMax 1.7)) G.VelMax)))))
   ;; sirene chegando: encosta e diminui
   ;; e continua encostado enquanto passa ao lado de uma viatura parada
   (S.PertoV false)
   (if (and (not G.Policia) (> (@BP_Ladrao.Procurado G.Jog) 0))
     (for v (@BP_Ladrao.Viaturas G.Jog) (bind pa (@BP_Carro!Parada v)) (if (and pa (< ($dist self v) 1500.0)) (S.PertoV true))))
   (if (or G.PertoV (and (@BP_Ladrao.TemSirene G.Jog) (and (not G.Policia) (< ($dist self (@BP_Ladrao.Escolhida G.Jog)) 7000.0))))
-    (S.Encosta 105.0) (S.VelAlvo ($min G.VelAlvo 170.0))
+    (S.Encosta 105.0) (if (not G.Pan) (S.VelAlvo ($min G.VelAlvo 170.0)))
     (else (S.Encosta 0.0)))
   (!Sinal)
+  (!Encara)
   ;; na fila do sinal ninguem buzina
-  (if (and (and bateu (not G.NoSinal)) (< G.Vel 30.0))
+  (if (and (and (and bateu (not G.JogF)) (not G.NoSinal)) (< G.Vel 30.0))
     (S.Parado (+ G.Parado 0.15))
     (if (and (> G.Parado 2.5) (< (Transformation|GetDistanceTo self G.Jog) 1100.0))
       (S.Parado -4.0)
@@ -534,7 +637,7 @@ fn ApagaAlerta ()
   (S.NoSinal false)
   (if (and (or (> (@BP_Ladrao.Procurado G.Jog) 0) (> (@BP_Ladrao.Barulho G.Jog) ($agora))) (< ($dist self G.Jog) 9000.0)) (S.MedoAte (+ ($agora) 12.0)))
   (if (or G.Alerta (> G.MedoAte ($agora)))
-    (if (not G.Policia) (S.VelAlvo (* G.VelAlvo 1.2)))
+    (if (and (not G.Policia) (not G.Pan)) (S.VelAlvo (* G.VelAlvo 1.2)))
     (else
       (for k (range ($len G.ParD))
         (S.FalS (Math|Float|%(Float) (+ (- ($get G.ParD k) (+ G.Dist (.x G.Ext))) G.Comp) G.Comp))
@@ -636,6 +739,13 @@ fn ApagaAlerta ()
       (Components|SkeletalMesh|SetSkeletalMeshAsset (Class|Character|GetMesh o) ($get G.Farda3 G.TipoP))
       (@BP_Policial!Desce o k))))
 
+;; lugar 0 volante, 1 carona: aparece sentado quem acabou de entrar
+(fn Tripulante (n lugar)
+  (S.Tripula (+ G.Tripula n))
+  (S.Parado 0.0)
+  (if (== lugar 0) ($vis G.Motorista true))
+  (if (== lugar 1) ($vis G.Carona true)))
+
 (fn VoltaAoTransito ()
   (S.Modo 0) (S.Parado 0.0)
   (Rendering|SetVisibility G.LuzA false)
@@ -677,7 +787,7 @@ fn ApagaAlerta ()
   (Class|AudioComponent|SetPitchMultiplier G.Giro G.Motor)
   (Class|AudioComponent|SetVolumeMultiplier (+ (select (!= G.Gas 0.0) 1.0 0.62) ($min 0.35 (/ vk 6000.0))) G.Motor))
 
-(fn Vale () (return ($i (* ($f G.PrecoC) (* 0.01 ($max 5.0 G.VidaC))))))
+(fn Vale () (return ($i (* (* ($f G.PrecoC) (select G.Luxo 1.8 1.0)) (* 0.01 ($max 5.0 G.VidaC))))))
 
 (fn Chao (p z)
   (bind (h b) ($line (+ p ($vec 0.0 0.0 140.0)) (- p ($vec 0.0 0.0 300.0)) :ActorsToIgnore ($arr G.Jog)))
@@ -760,9 +870,9 @@ fn ApagaAlerta ()
   (if (> G.Vel 330.0)
     (bind q (Math|Transform|InverseTransformLocation (Transformation|GetActorTransform self) ($loc G.Jog)))
     (if (and (and (> (.x q) 0.0) (< (.x q) (+ (.x G.Ext) (+ 40.0 (* G.Vel 0.12))))) (and (< ($abs (.y q)) (+ (.y G.Ext) 25.0)) (< ($abs (.z q)) 210.0)))
-      (if (== (@BP_Ladrao.CaidoAte G.Jog) 0.0) (@BP_Ladrao!Atropelado G.Jog self G.Vel) (if (== G.Modo 0) (!Bravo 5.5)))
+      (if (== (@BP_Ladrao.CaidoAte G.Jog) 0.0) (@BP_Ladrao!Atropelado G.Jog self G.Vel) (if (and (== G.Modo 0) (not G.Pan)) (!Bravo 5.5)))
       ;; quase atropelou: freia, buzina e as vezes xinga
-      (elif (and (and (== G.Modo 0) (> ($agora) G.ProxSusto)) (and (and (> (.x q) 0.0) (< (.x q) (+ (.x G.Ext) (* G.Vel 0.9)))) (and (< ($abs (.y q)) (+ (.y G.Ext) 45.0)) (< ($abs (.z q)) 210.0)))) (!Bravo 1.2)))
+      (elif (and (and (and (== G.Modo 0) (not G.Pan)) (> ($agora) G.ProxSusto)) (and (and (> (.x q) 0.0) (< (.x q) (+ (.x G.Ext) (* G.Vel 0.9)))) (and (< ($abs (.y q)) (+ (.y G.Ext) 45.0)) (< ($abs (.z q)) 210.0)))) (!Bravo 1.2)))
     (if (== G.Modo 1)
       (for p (@BP_Ladrao.Pessoas G.Jog)
         (if (< ($dist p self) 420.0)
@@ -861,3 +971,15 @@ fn ApagaAlerta ()
     (if (and (not G.Achou) (and (@BP_Pedestre!Livre p) (> ($dist p G.Jog) 6000.0)))
       (S.Achou true)
       (@BP_Pedestre!Nasce p (- (- ($loc) (* ($right) 200.0)) (* ($fwd) 190.0))))))
+
+(fn ViraForte (sim)
+  (if (and sim (not G.Forte))
+    (S.Forte true) (S.Malote ($ri 9000 22000))
+    (S.PintAnt G.Pintura) (S.MotAnt (Class|SkeletalMeshComponent|GetSkeletalMeshAsset G.Motorista))
+    (S.Pintura {obj:/Game/Mapa/Materiais/MI_aco})
+    (Components|SkeletalMesh|SetSkeletalMeshAsset G.Motorista {obj:/Game/Pessoas/Modelos/SKM_Security_Male_01})
+    (!Tinge false))
+  (if (and (not sim) G.Forte)
+    (S.Forte false) (S.Malote 0) (S.Pintura G.PintAnt)
+    (Components|SkeletalMesh|SetSkeletalMeshAsset G.Motorista G.MotAnt)
+    (!Tinge false)))

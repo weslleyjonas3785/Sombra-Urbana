@@ -182,6 +182,38 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Receptador compra 3 barras de ouro por dia | `jogador.bp`: `PodeSel`, `VendeSel` (`OuroQ`, `OuroN`) | `BP_Ladrao` | `vende16` |
 | Carrinho no mapa onde ele deixou o carro | `jogador.bp`: `CarroFora`; `hud.bp`: `CarroMapa`; desenho `roubo/carrinho.py` | `T_Carrinho` | `area16` |
 | Loja assaltada reconhece camisa ou calça | `jogador.bp`: `AnotaLoja`, `VeLojaRec`; `pessoa.bp`: `LembraLoja` | `BP_Ladrao` | `loja16` |
+| Mochila, 6 espaços fixos, arrastar para fora | `jogador.bp`: `Cabe`, `Rd`, `SoltaRoda`, `LargaGr`, `PegaLarg`; `hud.bp`: `Inventario`, `CaixaSlot` | `BP_Ladrao`, `BP_MapaHUD` | `mochila17` |
+| Preços, comida, caixa por hora | `jogador.bp`: `PPreco`, `Come`; `coisa.bp`: `ValeHora` | `BP_Ladrao`, `BP_Coisa` | `precos17` |
+| Sucata e receitas da bancada | `jogador.bp`: `SucataCofre`, `BcNome` | `BP_Ladrao` | `sucata17` |
+| Missões do dia e reputação | `jogador.bp`: `CtSoma`, `CtPaga`, `RepMais` | `BP_Ladrao`, `BP_Progresso` | `missoes17` |
+| Furto por trás (segurar X) e reação da vítima | `jogador.bp`: `AchaFurto`, `FurtoVai`; `pessoa.bp`: `Flagra`, `GritaLiga` | `BP_Ladrao`, `BP_Pedestre` | `furto17b`, `flagra17b` |
+| Guarda de rua com e sem arma | `pessoa.bp`: `SemArma`, `Acode`; `jogador.bp`: `FurtaArma` | idem | `guarda17b`, `semarma17b` |
+| Policiais voltam para a viatura e vão embora | `policial.bp`: `VaiEmbora`, `PassoEnt`; `viatura.bp`: `Tripula`, `Parte` | `BP_Policial`, `BP_Carro` | `volta17c` |
+| Tempo de cada ferramenta | `jogador.bp`: comentário "ferramentas que abrem", `MelhorFerr`, `DicaFerr` | `BP_Ladrao` | `ferramentas18b` |
+| Banco 8h às 19h, porta grande | `roubo/3d_banco.py`; `coisa.bp`: `AbreH`, `Levanta` | nível | `banco18` |
+| Lotérica: funcionário abre, fila | `cidade/3_povoar.py` (`LOTERICA`), `roubo/3p_lojas.py` (`t_loterica`); `pessoa.bp`: `AbrePorta` | nível | `loterica18` |
+| Sala do cofre da lotérica (dinheiro só no cofre) | `roubo/3s_sala.py`, depois de 3_becos, 3_povoar, 3p e 3b | nível | `sala18b` |
+| Civis deitam ao render o segurança | `pessoa.bp`: `Ameaca`, `DeitaTodos` | `BP_Pedestre` | `deita18`, `guarda18` |
+| Dormir em casa depois das 20h | `jogador.bp` | `BP_Ladrao` | `dorme18` |
+| Eventos surpresa | `roubo/3r_eventos.py`; `jogador.bp` (`Ev*`) | nível, `BP_Ladrao` | `evento18` |
+| Carros de luxo, calçadas, moitas | `cidade/9_luxo.py`, `cidade/10_calcada.py`, `roubo/3q_moitas.py` | nível | `luxo18`, `calcada18` |
+| Pedras da Fab | `mapa/ue_6_pedras_fab.py`, depois de `ue_4_nivel.py`; arquivos em `mapa/pedras_fab` | `Mapa/PedrasFab` | `pedras17` |
+| Ordem de montagem do mapa (V17) | `ue_3_mundo` (MAPA_PARTE=ruas), `10_calcada`, `3_becos`, `3_povoar`, `3p_lojas`, `3b_caixas`, `3s_sala`, `3d_banco`, `3i_extras`, `3o_delegacia`, `3n_hospital`, `3e_lanches`, `3m_cofre`, `3q_cofre_porta`, `3f_inicio`, `3c_assenta`, `3q_moitas`, `3r_eventos`, `9_luxo`, `5_bancos`, `6_portas`, `8_semaforos`, `7_arvores`, `ue_6_pedras_fab` | nível | |
+| **Cidade nova (V17), ordem completa** | `mapa/layout.py`, `mapa/cava_calcada.py` (python comum), depois `ue_2_modelos`, `ue_3_mundo`, `ue_4_nivel`, `ue_4b_centro`, `ue_5b_mapa`, `ue_6_arvores`, `ue_6_pedras_fab`, `ue_9_imagem` e a ordem da linha de cima. Nunca `ue_5_jogo` | nível `Ilhas` | `mapa20b`, `lugares20b` |
+| Grama que fura a calçada | `mapa/cava_calcada.py`: rebaixa o terreno debaixo das calçadas; rodar sempre depois de `layout.py` | `Terreno_*` | `calcada17` |
+| Lojas e casas novas, forros altos, armas em cofres | `mapa/escala.py`, `mapa/ue_4b_centro.py`, `roubo/3_becos.py`, `roubo/3p_lojas.py` | nível | `lojas21`, `alturas21`, `cofres21` |
+| Bater carteira, cartão da vítima, barulho, carros encomendados, marcadores do mapa | `pessoa.bp`, `jogador.bp`, `hud.bp` | `BP_Pedestre`, `BP_Ladrao` | `bolso20a`, `cartao20a`, `barulho20a`, `carros20a`, `mapa20a` |
+| Andar das pessoas (curvas, meia-volta) | `pessoa.bp`: `Segue`, `Mirada`, `MeiaVolta`, `AndaAte` | `BP_Pedestre` | `andar17` |
+| Vasculhar a lixeira (F) | `jogador.bp`: `NoLixo`, `Vasculha`, `AchaLixo`; `coisa.bp`: `VascDia` | `BP_Ladrao` | `lixo17` |
+| Aba CRAFT do TAB | `hud.bp`: `AbasI`, `Criar`, `Receita`, `Pede`; receitas em `jogador.bp`: `BcNome` | `BP_MapaHUD` | `lixo17` |
+| Pose agachado parado | `personagens/fab_do_usuario/agachado_pose.fbx`; `ue_16_mov6` (PARTE16=u, SOU=agachado_pose) e `ue_17_monta6` (PARTE=ag; `assenta` endireita a pose e põe os pés no chão) | `A6_agacha` | `agacha17`, `movimento15` |
+| Tiroteio: pedestres correm, motoristas aceleram e atropelam (9 s depois do último tiro volta ao normal) | `jogador.bp`/`policial.bp`: `BalaEm`, `BalaPos`; `pessoa.bp`: `Panico`; `viatura.bp`: `SentePan`, `AtropelaP`, `Pan` | - | `tiroteio17` |
+| Jogador parado na frente de um carro: buzina, espera 4,5 s, contorna e xinga (dá ré se estiver colado) | `viatura.bp`: `Encara`, `Contorna`, `Livre`; o carro muda de lado em `Move` (`ContX`, `Guina`) | - | `desvia17` |
+| Casas que dá para roubar (24): porta nos fundos trancada e janelas de vidro | `mapa/malha.py`: `casa_roubo`; `roubo/3w_casas.py -Editor` (sempre depois de `3_becos.py`) | `Roubo/Modelos/SM_casa_roubo` | `casas17` |
+| Camada invisível por baixo da cidade (menos rio, lago e mar); quem encostar nela volta para o último lugar seguro | `roubo/3x_limbo.py -Editor` (refazer se o terreno mudar); `jogador.bp`: `Limbo`, `NoLimbo` | `Mapa/Mundo/SM_Limbo_*` | `limbo17` |
+| Rodas sempre retas no trânsito; só viram quando o jogador dobra | `viatura.bp`: `Move` (Dobrado 0) e `Dirige` | - | `rodas17` |
+| TV LED de 50 polegadas, 6 espaços na mochila (3 x 2) | modelo em `mapa/malha.py`: `tv_led`; `roubo/3v_tv.py -Editor` cria e troca no mapa; tamanho em `jogador.bp`: `EspTam`; desenho em `roubo/fotos.py` (`des`) | `Roubo/Modelos/SM_tv_led` | `tv17` |
+| Corrida do jogador sem arma | `personagens/fab_do_usuario/correr.fbx` (Standard Run); `ue_16_mov6` (SOU=correr), depois `ue_17_monta6` com PARTE=corre, b e c, uma rodada cada | `V6/Q_corre` | `movimento15` |
 | Pagar multa, hospital e reboque com carteira, conta ou as duas | `jogador.bp`: `PagaConta` | `BP_Ladrao` | `hospital11`, `delegacia12` |
 
 ## Sons, vozes, árvores, pés

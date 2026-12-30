@@ -69,6 +69,29 @@ fn Dorme ()
 fn PoeHora (h:float)
 fn PoeChuva (c:float)
 comp Nuvens StaticMeshComponent
+;; eventos surpresa: 0 nenhum  1 carro-forte passando  2 entrega de joias  3 receptador pagando o dobro por um item. EvPos = onde fica no mapa
+var EvTipo int
+var EvAte float
+var EvProx float = 240
+var EvPos Vector
+var EvIni bool
+var EvN int
+var EvK int
+var EvAch bool
+var EvCar BP_Carro
+var EvCoi BP_Coisa
+var EvRec BP_Coisa
+var EvItem string
+var EvLoot string[] = Celular|Relógio|Relógio de luxo|Pulseira de ouro|Joias de família|Tablet|Câmera fotográfica|Perfume|Fone de ouvido
+fn Evento ()
+fn EvSorteia ()
+fn EvSegue ()
+fn EvAcaba (t:string)
+fn EvCarro ()
+fn EvJoia ()
+fn EvDobro ()
+fn EvEsconde (a:Actor)
+fn EvMostra (a:Actor)
 ---
 (event EventBeginPlay
   (!PegaJogador)
@@ -101,7 +124,7 @@ comp Nuvens StaticMeshComponent
   (S.TC (+ G.TC DeltaSeconds)) (S.TL (+ G.TL DeltaSeconds)) (S.T5 (+ G.T5 DeltaSeconds))
   (if (> G.TC (select (== G.Nublado G.NubAlvo) 3.0 0.25)) (S.TC 0.0) (!Ceu))
   (if (> G.TL 0.4) (S.TL 0.0) (!Acende))
-  (if (> G.T5 2.0) (S.T5 0.0) (!Confere)))
+  (if (> G.T5 2.0) (S.T5 0.0) (!Confere) (!Evento)))
 
 (fn Ceu ()
   (bind longe ($abs (- G.Hora 12.5)))
@@ -180,17 +203,79 @@ comp Nuvens StaticMeshComponent
     (if (and (and (!= tp 14) (> (@BP_Coisa.VoltaEm c) 0.0)) (and (> G.Agora (@BP_Coisa.VoltaEm c)) (> ($dist c G.Jog) 3000.0))) (@BP_Coisa!Volta c))
     (if (== tp 14)
       (bind fora (@BP_Coisa!PorFora c ($loc G.Jog)))
-      (if (and (and (or (< G.Hora 6.0) (>= G.Hora 19.0)) (not (@BP_Coisa.Ativo c))) (or (> ($dist c G.Jog) 1100.0) (and fora (> ($dist c G.Jog) 330.0)))) (@BP_Coisa=Loja 1 c) (@BP_Coisa!Volta c))
-      (if (and (and (>= G.Hora 6.0) (< G.Hora 19.0)) (== (@BP_Coisa.Loja c) 1)) (@BP_Coisa=Loja 0 c) (@BP_Coisa!Some c)))
+      (if (and (and (or (< G.Hora (@BP_Coisa.AbreH c)) (>= G.Hora 19.0)) (not (@BP_Coisa.Ativo c))) (or (> ($dist c G.Jog) (select (> (@BP_Coisa.AbreH c) 6.5) 2600.0 1100.0)) (and fora (> ($dist c G.Jog) 330.0)))) (@BP_Coisa=Loja 1 c) (@BP_Coisa!Volta c))
+      (if (and (and (>= G.Hora (@BP_Coisa.AbreH c)) (< G.Hora 19.0)) (== (@BP_Coisa.Loja c) 1)) (@BP_Coisa=Loja 0 c) (if (< ($dist c G.Jog) 6000.0) (@BP_Coisa!Levanta c) (else (@BP_Coisa!Some c)))))
     (if (and (>= (@BP_Coisa.Local c) 0) (or (== tp 0) (or (== tp 3) (>= tp 18))))
       (if (@BP_Coisa.Ativo c)
         ($set G.LugarVal (@BP_Coisa.Local c) (+ ($get G.LugarVal (@BP_Coisa.Local c)) (@BP_Coisa.Valor c)))
         (else ($set G.LugarVolta (@BP_Coisa.Local c) ($max ($get G.LugarVolta (@BP_Coisa.Local c)) (@BP_Coisa.VoltaEm c))))))))
 
-(fn Dorme () (if (>= G.Hora 16.0) (S.DiaS (+ G.DiaS 1))) (!PoeHora (Math|Float|%(Float) (+ G.Hora 8.0) 24.0)))
+(fn Dorme () (if (>= G.Hora 12.0) (S.DiaS (+ G.DiaS 1))) (!PoeHora 7.0))
 (fn PoeHora (h) (S.Hora h) (!Ceu))
 (fn PoeChuva (c) (S.ChuvaAlvo c) (S.Chuva c) (S.Nublado c) (S.NubAlvo c) (S.ProxClima (+ G.Agora 200.0)))
 
 (fn PegaJogador () (bind j (Utilities|Casting|CastToBP_Ladrao (Game|GetPlayerPawn 0)) (:then (S.Jog j))))
 (fn PegaSol (a) (bind c (Utilities|Casting|CastToDirectionalLightComponent (Actor|GetComponentbyClass a "/Script/Engine.DirectionalLightComponent")) (:then (S.Sol c))))
 (fn PegaNev (a) (bind c (Utilities|Casting|CastToExponentialHeightFogComponent (Actor|GetComponentbyClass a "/Script/Engine.ExponentialHeightFogComponent")) (:then (S.Nev c))))
+
+;; ------------------------------------------------------------ eventos surpresa (o mapa mostra onde: hud.bp)
+(fn Evento ()
+  (if (not G.EvIni) (S.EvIni true) (for q ($tag :Tag "EntregaJoias") (!EvEsconde q)))
+  (if (> G.EvTipo 0) (!EvSegue)
+    (elif (and (> G.Agora G.EvProx) (and (== (@BP_Ladrao.Procurado G.Jog) 0) (and (== (@BP_Ladrao.FasePrisao G.Jog) 0) (== (@BP_Ladrao.Tela G.Jog) 1))))
+      (S.EvProx (+ G.Agora 60.0)) (!EvSorteia))))
+
+;; carro-forte e joalheria so de dia; de noite sobra o receptador
+(fn EvSorteia ()
+  (S.EvN ($ri 1 3))
+  (if (or (< G.Hora 8.0) (> G.Hora 16.0)) (S.EvN 3))
+  (if (== G.EvN 1) (!EvCarro))
+  (if (== G.EvN 2) (!EvJoia))
+  (if (== G.EvN 3) (!EvDobro)))
+
+(fn EvSegue ()
+  (if (== G.EvTipo 1)
+    (S.EvPos ($loc G.EvCar))
+    (if (== (@BP_Carro.Malote G.EvCar) 0) (!EvAcaba "")
+      (elif (and (> G.Agora G.EvAte) (== (@BP_Carro.Modo G.EvCar) 0)) (@BP_Carro!ViraForte G.EvCar false) (!EvAcaba "O carro-forte foi embora"))))
+  (if (== G.EvTipo 2)
+    (if (not (@BP_Coisa.Ativo G.EvCoi)) (@BP_Coisa=VoltaEm 0.0 G.EvCoi) (!EvAcaba "")
+      (elif (> G.Agora G.EvAte) (!EvEsconde G.EvCoi) (!EvAcaba "A entrega de joias já foi guardada"))))
+  (if (and (== G.EvTipo 3) (> G.Agora G.EvAte)) (!EvAcaba "O receptador parou de pagar o dobro")))
+
+(fn EvAcaba (t)
+  (S.EvTipo 0) (S.EvProx (+ G.Agora ($rf 300.0 540.0)))
+  (if (not ($eq t "")) (@BP_Ladrao!Avisa G.Jog t)))
+
+(fn EvCarro ()
+  (S.EvAch false)
+  (for q ($todos {cls:/Game/Cidade/BP_Carro})
+    (if (and (not G.EvAch) (and (== (@BP_Carro.Modo q) 0) (and (== (@BP_Carro.Origem q) 0) ($eq (@BP_Carro.Modelo q) "van"))))
+      (S.EvAch true) (S.EvCar q)))
+  (if G.EvAch
+    (@BP_Carro!ViraForte G.EvCar true)
+    (S.EvTipo 1) (S.EvAte (+ G.Agora 300.0)) (S.EvPos ($loc G.EvCar))
+    (@BP_Ladrao!Avisa G.Jog "EVENTO: um carro-forte está passando pela cidade. Veja no mapa")))
+
+(fn EvJoia ()
+  (S.EvAch false)
+  (for q ($tag :Tag "EntregaJoias") (if (not G.EvAch) (!EvMostra q)))
+  (if G.EvAch
+    (S.EvTipo 2) (S.EvAte (+ G.Agora 360.0)) (S.EvPos (@BP_Coisa.Centro G.EvCoi))
+    (@BP_Ladrao!Avisa G.Jog "EVENTO: a joalheria recebeu uma entrega de joias. Veja no mapa")))
+
+(fn EvDobro ()
+  (S.EvN 0)
+  (for q (@BP_Ladrao.Coisas G.Jog) (if (and (== (@BP_Coisa.Tipo q) 5) (== (@BP_Coisa.Loja q) 3)) (S.EvN (+ G.EvN 1))))
+  (if (> G.EvN 0)
+    (S.EvK ($ri 1 G.EvN)) (S.EvN 0)
+    (for q (@BP_Ladrao.Coisas G.Jog)
+      (if (and (== (@BP_Coisa.Tipo q) 5) (== (@BP_Coisa.Loja q) 3)) (S.EvN (+ G.EvN 1)) (if (== G.EvN G.EvK) (S.EvRec q))))
+    (S.EvItem ($get G.EvLoot ($ri 0 (- ($len G.EvLoot) 1))))
+    (S.EvTipo 3) (S.EvAte (+ G.Agora 600.0)) (S.EvPos (@BP_Coisa.Centro G.EvRec))
+    (@BP_Ladrao!Avisa G.Jog (cat "EVENTO: um receptador paga o dobro por: " G.EvItem))))
+
+(fn EvEsconde (a)
+  (bind co (Utilities|Casting|CastToBP_Coisa a) (:then (@BP_Coisa!Some co) (@BP_Coisa=VoltaEm 0.0 co))))
+(fn EvMostra (a)
+  (bind co (Utilities|Casting|CastToBP_Coisa a) (:then (@BP_Coisa!Volta co) (S.EvCoi co) (S.EvAch true))))

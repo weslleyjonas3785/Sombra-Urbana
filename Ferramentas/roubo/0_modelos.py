@@ -34,7 +34,7 @@ def alarme(aberto=False):    # caixa de alarme de parede, frente em -Y, encostad
     M = malha.Malha(); w, h, p = .3, .4, .11; M.caixa(0, -.01, 0, w, .02, h, 'chapa', fundo=True)
     for q in (-1, 1): M.caixa(q * (w / 2 - .008), -p / 2, 0, .016, p, h, 'chapa', fundo=True); M.caixa(0, -p / 2, 0 if q < 0 else h - .016, w, p, .016, 'chapa', fundo=True)
     if aberto:
-        M.caixa(0, -.025, .05, .22, .012, .28, 'folha', fundo=True)                    # placa do circuito
+        M.caixa(0, -.025, .05, .22, .012, .28, 'cont_verde', fundo=True)               # placa do circuito ('folha' balanca com o vento)
         for x, z, a, b, m in ((-.06, .24, .06, .05, 'escuro'), (.05, .25, .05, .07, 'escuro'), (.05, .12, .07, .04, 'cobre'), (-.07, .1, .03, .06, 'azul_claro')): M.caixa(x, -.04, z, a, .025, b, m, fundo=True)
         for k, (x, m) in enumerate(((-.09, 'vermelho'), (-.05, 'amarelo'), (-.01, 'azul_claro'), (.05, 'vermelho'), (.09, 'branco'))):
             M.viga((x, -.04, .3 - .03 * k), (x * 1.2, -.13 - .02 * (k % 2), .17), .009, m); M.viga((x * 1.2, -.13 - .02 * (k % 2), .17), (x * 1.5, -.15, .02 - .04 * (k % 3)), .009, m)
@@ -65,7 +65,7 @@ def tijolo():                # bloco de macos de dinheiro com cinta
     M = malha.Malha()
     for i in range(2):
         for j in range(2):
-            for k in range(5): M.caixa(-.085 + .17 * i, -.04 + .08 * j, k * .03, .162, .074, .028, 'folha_clara', fundo=True); M.caixa(-.085 + .17 * i, -.04 + .08 * j, k * .03 - .0005, .035, .0755, .0295, 'branco', fundo=True)
+            for k in range(5): M.caixa(-.085 + .17 * i, -.04 + .08 * j, k * .03, .162, .074, .028, 'nota', fundo=True); M.caixa(-.085 + .17 * i, -.04 + .08 * j, k * .03 - .0005, .035, .0755, .0295, 'branco', fundo=True)
     return M
 
 
@@ -118,7 +118,7 @@ def fantasma(nome, cor):     # materiais de escolher local: azul pode, vermelho 
 fantasma('M_pode', (.03, .25, 1.6)); fantasma('M_nao_pode', (1.6, .03, .02))
 for n, m, nan in (('chave_fenda', chave_fenda(), False), ('pendrive', pendrive(), False), ('computador', computador(), False), ('bau', bau(), False), ('armario_casa', armario(), False), ('barras', barras(), False), ('tijolo', tijolo(), False), ('expositor', expositor(), False), ('fagulha', fagulha(), False), ('alarme_aberto', alarme(True), False), ('papelao', papelao(), False), ('armario', armario(), False), ('armario_aberto', armario(True), False), ('casa', malha.casa_nossa(), True), ('quadro', malha.quadro(), False), ('chuva', malha.cortina(), False), ('porta_casa', folha(1.0, 2.1, 'madeira'), False), ('porta_garagem', folha(3.6, 2.5, 'chapa'), False), ('porta_enrolar', enrolar(2.7, 3.0), False)):
     malha.salvar(m, '/Game/Roubo/Modelos/SM_' + n, mat, nanite=nan, colisao=n not in ('quadro', 'chuva'))
-for arq, n in (('icone_desmanche', 'T_IconeDesmanche'), ('icone_orelha', 'T_Orelha'), ('icone_condominio', 'T_IconeCondominio'), ('icone_itens', 'T_Itens')):
+for arq, n in (('icone_desmanche', 'T_IconeDesmanche'), ('icone_orelha', 'T_Orelha'), ('icone_condominio', 'T_IconeCondominio'), ('icone_itens', 'T_Itens'), ('icone_locais', 'T_Locais')):
     t = unreal.AssetImportTask(); t.filename, t.destination_path, t.destination_name = os.path.join(A, arq + '.png'), '/Game/Roubo/Fx', n; t.automated = t.replace_existing = True; t.save = False
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([t]); x = E.load_asset('/Game/Roubo/Fx/' + n); x.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_EDITOR_ICON); x.set_editor_property('never_stream', True); E.save_loaded_asset(x, False)
 for n in ('T_Smoke_SubUV', 'T_Fire_SubUV', 'T_Explosion_SubUV'): x = E.load_asset('/Game/Roubo/Fx/' + n); unreal.log('MAPA %s %s' % (n, (x.blueprint_get_size_x(), x.blueprint_get_size_y()) if x else None))

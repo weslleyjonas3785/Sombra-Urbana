@@ -115,6 +115,8 @@ fn Conta (dt:float)
 ;; ninguem na mira tempo demais: um refem pega o celular
 (fn Pula ()
   (S.TmpN 0)
+  ;; seguranca rendido e sem algema: e o primeiro a pegar o telefone
+  (if (not G.Preso) (for p G.Gente (if (and (== G.TmpN 0) (and (== (@BP_Pedestre.Banco p) 3) (== (@BP_Pedestre.Estado p) 2))) (S.TmpN 1) (@BP_Pedestre!Ouve p))))
   (for p G.Gente
     (if (and (== G.TmpN 0) (and (!= (@BP_Pedestre.Estado p) 14) (or (== (@BP_Pedestre.Estado p) 2) (== (@BP_Pedestre.Estado p) 5))))
       (S.TmpN 1) (@BP_Pedestre!Ouve p)))
@@ -124,7 +126,7 @@ fn Conta (dt:float)
 (fn Conta (dt)
   (if (and (>= G.Fase 1) (<= G.Fase 4))
     (if (< ($dist self G.Jog) 1700.0) (@BP_Ladrao=NoBanco (+ ($agora) 2.0) G.Jog))
-    (S.Controle (- G.Controle (* dt (select G.Preso 1.7 2.9))))
+    (S.Controle (- G.Controle (* dt (select G.Preso 1.7 4.2))))
     (if (<= G.Controle 0.0) (!Pula))
     (if (> (@BP_Ladrao.Procurado G.Jog) 0) (S.Fase 6) (S.T 300.0) (@BP_Ladrao!Cerco G.Jog ($loc) 300.0))
     (if (> (@BP_Ladrao.FasePrisao G.Jog) 0) (!Acaba)))

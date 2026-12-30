@@ -3,6 +3,7 @@
 Junta as pecas do kit em SM_hamburguer, SM_xbacon, SM_batata, SM_lata e SM_lanche_mesa (/Game/Roubo/Modelos), poe nas mesas e no balcao de cada LOCAL e cria MI_barra_* em /Game/Roubo/Fx."""
 import json, math, os, sys, traceback, unreal
 A = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(A, '..', 'mapa')); import malha
+import escala
 E, ML = unreal.EditorAssetLibrary, unreal.MaterialEditingLibrary; AS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); LE = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); SE = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
 log = lambda *a: unreal.log('MAPA ' + ' '.join(map(str, a))); K, DE = '/Game/BurgerBuilerKit/Meshes/', '/Game/Roubo/Modelos/'; TEMAS = ('lanche', 'burger'); V = unreal.Vector
 unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(['/Game'], True)
@@ -40,6 +41,7 @@ try:
 
         def poe(m, x, y, z, giro, s=1.0):
             global n
+            x, y = escala.ida(l, x, y)
             a = AS.spawn_actor_from_class(unreal.StaticMeshActor, V((l['x'] + x * ca - y * sa - OX) * 100, (l['y'] + x * sa + y * ca - OY) * 100, (l['z'] + z) * 100), unreal.Rotator(0, 0, g + giro), False); c = a.static_mesh_component
             c.set_static_mesh(m); c.set_collision_profile_name('NoCollision'); a.set_actor_scale3d(V(s, s, s)); c.set_editor_property('ld_max_draw_distance', 2600.0); a.set_folder_path('Lanches/%s %s' % (l['nome'], l['bairro'])); a.set_actor_label('Lanche'); n += 1
         for x, y in malha.MESAS:

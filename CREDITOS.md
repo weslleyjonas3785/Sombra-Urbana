@@ -109,3 +109,6 @@ Lights at Night, de Tsorthan Grove (OpenGameArt), CC0. Toca na tela inicial. "Ch
 - Animações, armas e efeitos dos modelos de projeto da Unreal Engine (Epic Games).
 - Fonte do título: Chakra Petch, licença OFL.
 - Tela inicial: imagem do autor do jogo, separada em camadas com Depth Anything e Real-ESRGAN.
+
+## Pedras do cenário
+- Thai Beach Rocks Pack, de Quixel Megascans, licença de conteúdo do Quixel (Fab, grátis): https://www.fab.com/listings/6970383c-18dc-4c21-b5b7-f7ec7f4f1a92

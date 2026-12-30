@@ -1,0 +1,634 @@
+{
+ "locais": [
+  {
+   "nome": "PIZZARIA",
+   "tipo": "loja",
+   "tema": "pizza",
+   "x": 329.4940243740942,
+   "y": 139.26386705362765,
+   "ang": 5.162192380187741,
+   "bairro": "Alto dos Pinheiros",
+   "erro": 8.2
+  },
+  {
+   "nome": "MUSEU",
+   "tipo": "banco",
+   "tema": "museu",
+   "x": 437.95574410404834,
+   "y": 115.4298748098598,
+   "ang": 4.88916646514499,
+   "bairro": "Alto dos Pinheiros",
+   "erro": 20.1
+  },
+  {
+   "nome": "MINHA CASA",
+   "tipo": "casa_2",
+   "tema": "casa",
+   "x": 548.2431794042793,
+   "y": 162.948016097054,
+   "ang": -0.13401559715314537,
+   "bairro": "Alto dos Pinheiros",
+   "erro": 13.7
+  },
+  {
+   "nome": "LANCHONETE",
+   "tipo": "loja",
+   "tema": "lanche",
+   "x": 633.1488001902053,
+   "y": 155.70254705829547,
+   "ang": 1.5565455232781367,
+   "bairro": "Vila da Colina",
+   "erro": 20.2
+  },
+  {
+   "nome": "LOJA DE ROUPAS",
+   "tipo": "loja",
+   "tema": "roupa",
+   "x": 739.1586735457653,
+   "y": 108.02363949234876,
+   "ang": 1.671890581815348,
+   "bairro": "Vila da Colina",
+   "erro": 4.6
+  },
+  {
+   "nome": "HAMBURGUERIA",
+   "tipo": "loja",
+   "tema": "burger",
+   "x": 851.5194914448508,
+   "y": 141.89942057182736,
+   "ang": -0.06541640541410663,
+   "bairro": "Vila da Colina",
+   "erro": 13.6
+  },
+  {
+   "nome": "JOALHERIA",
+   "tipo": "loja",
+   "tema": "joia",
+   "x": 550.9341885046084,
+   "y": 281.6614626721629,
+   "ang": 3.2076263263442586,
+   "bairro": "Bairro Europa",
+   "erro": 9.4
+  },
+  {
+   "nome": "LOJA DE FERRAGENS",
+   "tipo": "loja",
+   "tema": "ferragem",
+   "x": 660.9952380823469,
+   "y": 331.15187905481037,
+   "ang": 0.030402384886228404,
+   "bairro": "Bairro Europa",
+   "erro": 8.6
+  },
+  {
+   "nome": "MARINA DO LAGO",
+   "tipo": "marina",
+   "tema": "barco",
+   "x": 884.3125392881245,
+   "y": 286.8260718605784,
+   "ang": -0.05758022273246316,
+   "bairro": "Bairro do Lago",
+   "erro": 27.4
+  },
+  {
+   "nome": "CONCESSIONÁRIA",
+   "tipo": "concessionaria",
+   "tema": "carro",
+   "x": 275.5971921057869,
+   "y": 461.12806607834676,
+   "ang": 3.1604287654877865,
+   "bairro": "Costa Oeste",
+   "erro": 1.6
+  },
+  {
+   "nome": "HAMBURGUERIA",
+   "tipo": "loja",
+   "tema": "burger",
+   "x": 361.6619806422521,
+   "y": 497.413392499956,
+   "ang": 0.033881321381087695,
+   "bairro": "Costa Oeste",
+   "erro": 9.9
+  },
+  {
+   "nome": "BANCO CENTRAL",
+   "tipo": "banco",
+   "tema": "banco",
+   "x": 764.5782789586484,
+   "y": 404.0648605882765,
+   "ang": 1.4789384085421073,
+   "bairro": "Centro Historico",
+   "erro": 24.3
+  },
+  {
+   "nome": "LOJA DE BEBIDAS",
+   "tipo": "loja",
+   "tema": "bebida",
+   "x": 634.3114145933865,
+   "y": 526.6357658225386,
+   "ang": -0.01833363236315088,
+   "bairro": "Vila da Sul",
+   "erro": 44.1
+  },
+  {
+   "nome": "RESTAURANTE",
+   "tipo": "loja",
+   "tema": "restaurante",
+   "x": 936.0599210426116,
+   "y": 488.66738337313103,
+   "ang": 3.154051127492388,
+   "bairro": "Centro Historico",
+   "erro": 6.1
+  },
+  {
+   "nome": "FÁBRICA",
+   "tipo": "fabrica",
+   "tema": "fabrica",
+   "x": 485.65368315647294,
+   "y": 612.4690168541774,
+   "ang": 4.742569758775938,
+   "bairro": "Zona Industrial",
+   "erro": 19.5
+  },
+  {
+   "nome": "OFICINA",
+   "tipo": "loja",
+   "tema": "oficina",
+   "x": 275.24714651637714,
+   "y": 697.9856656950265,
+   "ang": 0.033527998589934174,
+   "bairro": "Zona Industrial",
+   "erro": 7.6
+  },
+  {
+   "nome": "LOJA DE ARMAS",
+   "tipo": "loja",
+   "tema": "armas",
+   "x": 793.1500268120941,
+   "y": 623.070197784728,
+   "ang": 0.01196209531981717,
+   "bairro": "Vila da Sul",
+   "erro": 8.2
+  },
+  {
+   "nome": "HAMBURGUERIA",
+   "tipo": "loja",
+   "tema": "burger",
+   "x": 930.9328487480233,
+   "y": 679.7890864565546,
+   "ang": 2.3481280129346422,
+   "bairro": "Vila da Sul",
+   "erro": 1.2
+  },
+  {
+   "nome": "PIZZARIA",
+   "tipo": "loja",
+   "tema": "pizza",
+   "x": 715.3031835864687,
+   "y": 785.0314267407812,
+   "ang": 0.10240148697736393,
+   "bairro": "Praia do Sul",
+   "erro": 1.5
+  },
+  {
+   "nome": "FARMÁCIA",
+   "tipo": "loja",
+   "tema": "farmacia",
+   "x": 595.8368496065685,
+   "y": 792.0784702704784,
+   "ang": 3.2571906433101674,
+   "bairro": "Praia do Sul",
+   "erro": 3.3
+  },
+  {
+   "nome": "FRUTOS DO MAR",
+   "tipo": "loja",
+   "tema": "mar",
+   "x": 897.2768300216544,
+   "y": 939.5792491205777,
+   "ang": 4.764897419364642,
+   "bairro": "Praia do Sul",
+   "erro": 7.5
+  },
+  {
+   "nome": "HOTEL PRAIA DO SUL",
+   "tipo": "hotel",
+   "tema": "hotel",
+   "x": 425.886534848824,
+   "y": 836.603639275162,
+   "ang": 3.0744711781200773,
+   "bairro": "Praia do Sul",
+   "erro": 4.0
+  },
+  {
+   "nome": "FÁBRICA DO PORTO",
+   "tipo": "fabrica",
+   "tema": "fabrica",
+   "x": 1743.8932997556383,
+   "y": 169.21303208496462,
+   "ang": 3.0346196331855437,
+   "bairro": "Porto Novo",
+   "erro": 26.5
+  },
+  {
+   "nome": "RESTAURANTE",
+   "tipo": "loja",
+   "tema": "restaurante",
+   "x": 1834.840058921219,
+   "y": 252.04735149927038,
+   "ang": 2.985789815170235,
+   "bairro": "Porto Novo",
+   "erro": 17.6
+  },
+  {
+   "nome": "PIZZARIA",
+   "tipo": "loja",
+   "tema": "pizza",
+   "x": 1467.8093373223805,
+   "y": 354.2025882993886,
+   "ang": 4.759217658321117,
+   "bairro": "Bairro do Parque",
+   "erro": 5.1
+  },
+  {
+   "nome": "POSTO DE GASOLINA",
+   "tipo": "posto",
+   "tema": "posto",
+   "x": 1743.3475594028132,
+   "y": 384.9503946752196,
+   "ang": 3.645658712641936,
+   "bairro": "Zona do Petroleo",
+   "erro": 7.2
+  },
+  {
+   "nome": "FARMÁCIA",
+   "tipo": "loja",
+   "tema": "farmacia",
+   "x": 1670.7295191999258,
+   "y": 502.7186900953904,
+   "ang": 0.5939469917636567,
+   "bairro": "Jardim Floresta",
+   "erro": 7.1
+  },
+  {
+   "nome": "HOSPITAL",
+   "tipo": "hospital",
+   "tema": "hospital",
+   "x": 1488.510035185939,
+   "y": 484.10916618603665,
+   "ang": -0.03540186961755673,
+   "bairro": "Jardim Floresta",
+   "erro": 16.1
+  },
+  {
+   "nome": "HAMBURGUERIA",
+   "tipo": "loja",
+   "tema": "burger",
+   "x": 1660.328195856855,
+   "y": 556.9888743249563,
+   "ang": 0.011077263338265685,
+   "bairro": "Jardim Floresta",
+   "erro": 27.7
+  },
+  {
+   "nome": "LOJA DE ARMAS",
+   "tipo": "loja",
+   "tema": "armas",
+   "x": 1829.1643800949003,
+   "y": 577.3899607797329,
+   "ang": 1.5478055298261324,
+   "bairro": "Distrito Comercial",
+   "erro": 13.1
+  },
+  {
+   "nome": "LOJA DE BEBIDAS",
+   "tipo": "loja",
+   "tema": "bebida",
+   "x": 1801.3568049536764,
+   "y": 711.8128304001139,
+   "ang": 4.679686471803484,
+   "bairro": "Distrito Comercial",
+   "erro": 12.2
+  },
+  {
+   "nome": "OFICINA",
+   "tipo": "loja",
+   "tema": "oficina",
+   "x": 1691.0514112863718,
+   "y": 811.7348801025433,
+   "ang": 0.13161126786963032,
+   "bairro": "Baia Azul",
+   "erro": 1.6
+  },
+  {
+   "nome": "HAMBURGUERIA",
+   "tipo": "loja",
+   "tema": "burger",
+   "x": 1487.182649855309,
+   "y": 877.4076967082772,
+   "ang": 1.6218146607034285,
+   "bairro": "Baia Azul",
+   "erro": 9.3
+  },
+  {
+   "nome": "PIZZARIA",
+   "tipo": "loja",
+   "tema": "pizza",
+   "x": 1793.8862507322203,
+   "y": 884.6988732342405,
+   "ang": 0.14915808574933684,
+   "bairro": "Baia Azul",
+   "erro": 23.0
+  },
+  {
+   "nome": "LOJA DE DEPARTAMENTOS",
+   "tipo": "loja",
+   "tema": "depart",
+   "x": 880.2025734160339,
+   "y": 486.165405246737,
+   "ang": 3.382176944381216,
+   "bairro": "Centro Historico",
+   "erro": 7.6,
+   "pedido": [
+    850,
+    440
+   ]
+  },
+  {
+   "nome": "LOJA DE DEPARTAMENTOS",
+   "tipo": "loja",
+   "tema": "depart",
+   "x": 346.9947777335396,
+   "y": 700.7594195015421,
+   "ang": 0.04717900009960511,
+   "bairro": "Zona Industrial",
+   "erro": 4.9,
+   "pedido": [
+    330,
+    640
+   ]
+  },
+  {
+   "nome": "LOJA DE DEPARTAMENTOS",
+   "tipo": "loja",
+   "tema": "depart",
+   "x": 1512.4656507202237,
+   "y": 422.576357350835,
+   "ang": 0.0604480569715096,
+   "bairro": "Bairro do Parque",
+   "erro": 6.8,
+   "pedido": [
+    1500,
+    420
+   ]
+  },
+  {
+   "nome": "LOJA DE DEPARTAMENTOS",
+   "tipo": "loja",
+   "tema": "depart",
+   "x": 1809.3757855004085,
+   "y": 633.1278516671553,
+   "ang": 0.043105049866443874,
+   "bairro": "Distrito Comercial",
+   "erro": 9.6,
+   "pedido": [
+    1800,
+    640
+   ]
+  },
+  {
+   "nome": "LOTÉRICA",
+   "tipo": "loja",
+   "tema": "loterica",
+   "x": 709.9530763141481,
+   "y": 183.79907614290002,
+   "ang": 4.736693817074916,
+   "bairro": "Vila da Colina",
+   "erro": 4.5,
+   "pedido": [
+    690,
+    170
+   ]
+  },
+  {
+   "nome": "LOTÉRICA",
+   "tipo": "loja",
+   "tema": "loterica",
+   "x": 654.6199244628147,
+   "y": 831.3877074604297,
+   "ang": 0.12026550240629766,
+   "bairro": "Praia do Sul",
+   "erro": 0.6,
+   "pedido": [
+    660,
+    830
+   ]
+  },
+  {
+   "nome": "LOTÉRICA",
+   "tipo": "loja",
+   "tema": "loterica",
+   "x": 1681.3269074595175,
+   "y": 557.2214920977348,
+   "ang": 0.011077263338265276,
+   "bairro": "Jardim Floresta",
+   "erro": 24.2,
+   "pedido": [
+    1620,
+    620
+   ]
+  },
+  {
+   "nome": "IMOBILIÁRIA",
+   "tipo": "loja",
+   "tema": "imob",
+   "x": 642.4137447166545,
+   "y": 368.2446868352058,
+   "ang": 2.7043633003271097,
+   "bairro": "Bairro Europa",
+   "erro": 3.5,
+   "pedido": [
+    600,
+    360
+   ]
+  }
+ ],
+ "desmanches": [
+  {
+   "nome": "DESMANCHE VEICULAR",
+   "tipo": "loja",
+   "tema": "desmanche",
+   "x": 933.2044207041042,
+   "y": 636.0754662813894,
+   "ang": 3.183613883230093,
+   "bairro": "Vila da Sul",
+   "erro": 6.1,
+   "pedido": [
+    930,
+    620
+   ]
+  },
+  {
+   "nome": "DESMANCHE VEICULAR",
+   "tipo": "loja",
+   "tema": "desmanche",
+   "x": 1801.8539367983099,
+   "y": 325.537359183645,
+   "ang": 3.1881902288872914,
+   "bairro": "Zona do Petroleo",
+   "erro": 10.5,
+   "pedido": [
+    1740,
+    300
+   ]
+  },
+  {
+   "nome": "DESMANCHE VEICULAR",
+   "tipo": "loja",
+   "tema": "desmanche",
+   "x": 1565.1284046946423,
+   "y": 868.8501911176553,
+   "ang": 4.8302215473329335,
+   "bairro": "Baia Azul",
+   "erro": 9.9,
+   "pedido": [
+    1600,
+    860
+   ]
+  },
+  {
+   "nome": "DESMANCHE VEICULAR",
+   "tipo": "loja",
+   "tema": "desmanche",
+   "x": 266.737731997888,
+   "y": 737.8316810394952,
+   "ang": 3.4257013283740747,
+   "bairro": "Zona Industrial",
+   "erro": 14.0,
+   "pedido": [
+    290,
+    720
+   ]
+  }
+ ],
+ "casas": [
+  {
+   "nome": "Minha Casa",
+   "bairro": "Alto dos Pinheiros",
+   "x": 548.2431794042793,
+   "y": 162.948016097054,
+   "ang": -0.13401559715314537,
+   "casa": 0
+  },
+  {
+   "nome": "Casa do Lago",
+   "bairro": "Bairro do Lago",
+   "x": 933.689767699392,
+   "y": 287.3102100300336,
+   "ang": 0.04575692864783754,
+   "casa": 1
+  },
+  {
+   "nome": "Casa do Parque",
+   "bairro": "Jardim Floresta",
+   "x": 1646.625989682496,
+   "y": 524.8470676395434,
+   "ang": 3.1490815106882537,
+   "casa": 2
+  },
+  {
+   "nome": "Casa da Praia",
+   "bairro": "Praia do Sul",
+   "x": 331.86219332920183,
+   "y": 877.626376410035,
+   "ang": 6.271200730450293,
+   "casa": 3
+  },
+  {
+   "nome": "Casa em Vila da Sul",
+   "bairro": "Vila da Sul",
+   "x": 783.3129846684035,
+   "y": 700.358989113613,
+   "ang": 4.793623908083962,
+   "casa": -1
+  },
+  {
+   "nome": "Casa em Distrito Comercial",
+   "bairro": "Distrito Comercial",
+   "x": 1758.774591938105,
+   "y": 635.0558387117479,
+   "ang": 0.014738213053982388,
+   "casa": -1
+  },
+  {
+   "nome": "Casa em Bairro do Parque",
+   "bairro": "Bairro do Parque",
+   "x": 1666.5523043662924,
+   "y": 337.96223470854403,
+   "ang": 3.207696430027146,
+   "casa": -1
+  },
+  {
+   "nome": "Casa em Costa Oeste",
+   "bairro": "Costa Oeste",
+   "x": 428.2720531715127,
+   "y": 501.38948082364976,
+   "ang": 2.9035486230372927,
+   "casa": -1
+  },
+  {
+   "nome": "Casa em Vila da Colina",
+   "bairro": "Vila da Colina",
+   "x": 810.4945175138287,
+   "y": 73.98935535778367,
+   "ang": -0.37497075252856427,
+   "casa": -1
+  },
+  {
+   "nome": "Casa em Bairro Europa",
+   "bairro": "Bairro Europa",
+   "x": 594.8808160974154,
+   "y": 326.95303485582366,
+   "ang": 0.04810901664525818,
+   "casa": -1
+  },
+  {
+   "nome": "Casa em Baía Azul",
+   "bairro": "Baía Azul",
+   "x": 1530.6103933811503,
+   "y": 809.361910478027,
+   "ang": 3.3153867824016365,
+   "casa": -1
+  }
+ ],
+ "receptadores": [
+  {
+   "x": 889.7910944288808,
+   "y": 811.7052581186174,
+   "ang": 1.2342377269221683,
+   "cor": 3,
+   "bairro": "Praia do Sul"
+  },
+  {
+   "x": 152.87028142327722,
+   "y": 198.30497282624427,
+   "ang": 5.5439543294875,
+   "cor": 0,
+   "bairro": "Alto dos Pinheiros"
+  },
+  {
+   "x": 1381.0953560762914,
+   "y": 447.08825161870493,
+   "ang": 3.157426154050999,
+   "cor": 0,
+   "bairro": "Bairro do Parque"
+  },
+  {
+   "x": 1694.8880651982024,
+   "y": 935.7343708465188,
+   "ang": 3.284682420387281,
+   "cor": 5,
+   "bairro": "Baia Azul"
+  }
+ ]
+}

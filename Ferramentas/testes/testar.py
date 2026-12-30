@@ -18,11 +18,11 @@ def local(tema, lx, ly, olha, k=0):
 
 
 CENAS = [('rua_da_casa', None, None, None, 9, True), ('pizzaria', *local('pizza', .3, -2.6, 118), 3, False), ('banco', *local('banco', 2, -3.0, 100), 3, False), ('museu', *local('museu', 0, -2.6, 90), 3, False),
-         ('loja', *local('roupa', 0, -3.6, 60), 14, False), ('centro', 780, 607, 0, 12, False), ('avenida', 640, 212, 0, 12, False)]
+         ('loja', *local('roupa', 0, -3.6, 60), 14, False), ('centro', 780, 607, 0, 12, False), ('avenida', 650, 136, 0, 12, False)]
 # cenas de camera: ('nome', 'segue', classe, filtro, (atras, lado, alto), segundos) e ('nome', 'fixa', de, para, None, segundos)
 _a = local('pizza', -2.6, -4.6, 0); _b = local('pizza', -4.7, -1.1, 0); _z = next(l['z'] for l in L['locais'] if l['tema'] == 'pizza')
 CENAS += [('viatura', 'segue', 'BP_Carro', 'Policia', (150, 620, 190), 6), ('viatura_esq', 'segue', 'BP_Carro', 'Policia', (120, -560, 190), 4), ('viatura_topo', 'segue', 'BP_Carro', 'Policia', (150, 420, 640), 4), ('pedestre', 'segue', 'BP_Pedestre', 'Rua', (330, 190, 160), 6), ('comendo', 'fixa', (_a[0], _a[1], _z + 1.75), (_b[0], _b[1], _z + .85), None, 5)]
-CENAS += [('entrar_banco', *local('banco', 0, -13.5, 90), 4, True), ('entrar_museu', *local('museu', 0, -13.5, 90), 4, True), ('entrar_pizzaria', *local('pizza', 0, -9.0, 90), 2, True), ('frear', 640, 212, 0, 13, False)]
+CENAS += [('entrar_banco', *local('banco', 0, -13.5, 90), 4, True), ('entrar_museu', *local('museu', 0, -13.5, 90), 4, True), ('entrar_pizzaria', *local('pizza', 0, -9.0, 90), 2, True), ('frear', 650, 136, 0, 13, False)]
 so = os.environ.get('CENAS', '')
 if so: CENAS = [c for c in CENAS if c[0] in so.split(',')]
 e = dict(t0=time.time(), fase=0, i=-1, dts=[])

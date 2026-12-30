@@ -128,9 +128,25 @@ def recalcula(nomes):      # obriga a Unreal a refazer os triangulos da tabela a
     for n in nomes: p = pasta + 'Roubo/Anim/' + n + '.uasset'; b = bytearray(open(p, 'rb').read()); i = b.find(marca); assert i > 0; b[i + 16:i + 20] = struct.pack('<i', 47); open(p, 'wb').write(b)
 
 
-def agachado():      # do usuario: andar_baixo.fbx (Crouched Walking) e parado_baixo.fbx (Crouching Idle)
-    for sai, n in (('A6_agacha_anda', 'U_andar_baixo'), ('A6_agacha', 'U_parado_baixo')):
-        F = fonte(n); fr = [F.quadro(f) for f in range(F.n + 1)]; c = [corpo_de(fr[f]) for f in range(0, F.n + 1, max(1, F.n // 6))]; log(sai, n, VEL.get(n), 'quadril', [round(x['Bip01-Pelvis'][0][2]) for x in c], 'cabeca y,z', [(round(x['Bip01-Head'][0][1]), round(x['Bip01-Head'][0][2])) for x in c], 'pes z', [(round(x['Bip01-L-Foot'][0][2]), round(x['Bip01-R-Foot'][0][2])) for x in c]); grava(sai, fr, fps=round(F.n / F.seg))
+def respira(p, seg=3.2, graus=1.3):      # pose parada (um quadro so): o peito sobe e desce, a cabeca compensa; volta certinho ao comeco
+    fr = []; n = round(seg * 30)
+    for i in range(n + 1):
+        g = graus * math.sin(2 * math.pi * i / n); q = dict(p)
+        for b, k in (('Bip01-Spine1', -g), ('Bip01-Neck', g * .8)): c = corpo_de(q); q[b] = (q[b][0], un(mul(inv(c[PAI[b]][1]), mul((-math.sin(math.radians(k) / 2), 0, 0, math.cos(math.radians(k) / 2)), c[b][1]))))
+        fr.append(q)
+    return fr
+
+
+def assenta(p):      # a pose do usuario vem do FBX caida para a frente (um pe dentro do chao, o outro no ar): endireita ate as pontas dos dois pes ficarem na mesma altura e poe no chao
+    def inclina(g): a = math.radians(g) / 2; q = dict(p); t, r = q['Bip01-Pelvis']; b = q['Bip01'][1]; q['Bip01-Pelvis'] = (t, un(mul(inv(b), mul((math.sin(a), 0, 0, math.cos(a)), mul(b, r))))); return q
+    pes = lambda c: [c['Bip01-%s-Toe0' % k][0][2] for k in 'LR']; g = min((k / 2 for k in range(91)), key=lambda k: abs(pes(corpo_de(inclina(k)))[0] - pes(corpo_de(inclina(k)))[1])); q = inclina(g); d = min(pes(corpo_de(q))) - min(pes(corpo_de(fonte('A_MM_Idle_RB').quadro(0))))
+    t, r = q['Bip01-Pelvis']; q['Bip01-Pelvis'] = (som(t, gv(inv(q['Bip01'][1]), (0, 0, -d))), r); log('agachado: endireitou', g, 'graus, desceu', round(d, 1), 'pontas dos pes', [round(x, 1) for x in pes(corpo_de(q))]); return q
+
+
+def agachado():      # do usuario: andar_baixo.fbx (Crouched Walking) e agachado_pose.fbx (Male Crouch Pose)
+    for sai, n in (('A6_agacha_anda', 'U_andar_baixo'), ('A6_agacha', 'U_agachado_pose')):
+        F = fonte(n); fr = [F.quadro(f) for f in range(F.n + 1)] if F.seg > .5 else respira(assenta(F.quadro(0)))
+        c = [corpo_de(fr[f]) for f in range(0, len(fr), max(1, len(fr) // 6))]; log(sai, n, VEL.get(n), 'quadril', [round(x['Bip01-Pelvis'][0][2]) for x in c], 'cabeca y,z', [(round(x['Bip01-Head'][0][1]), round(x['Bip01-Head'][0][2])) for x in c], 'pes z', [(round(x['Bip01-L-Foot'][0][2]), round(x['Bip01-R-Foot'][0][2])) for x in c]); grava(sai, fr, fps=round(F.n / F.seg) if F.seg > .5 else 30)
 
 
 # faz uma coisa com os bracos e anda com as pernas: (sai, de onde vem o tronco, passos inteiros ou meio, onde comeca o passo)
@@ -267,6 +283,9 @@ def mede_nova():      # animacoes novas do usuario: lugar do quadril, da cabeca,
 try:
     if '15' in PARTE: parte_15()
     if '15p' in PARTE: pulo()
+    if 'tira' in PARTE: json.dump(dict(pose=fonte('U_agachado_pose').quadro(0), pe=fonte('A_MM_Idle_RB').quadro(0), pai=PAI, ord=ORD), open(_a + '/pose_tirada.json', 'w'))      # para acertar a pose fora da Unreal
+    if 'ag' in PARTE: agachado()
+    if 'corre' in PARTE: grava('Q_corre', passo('U_correr', fonte('U_andar').fase())); log('correr', VEL.get('U_correr'))      # depois PARTE=b e, noutra rodada, PARTE=c
     if 'n' in PARTE: mede_nova()
     if 'f' in PARTE: parte_f()
     if 'j' in PARTE: mede_pulo()

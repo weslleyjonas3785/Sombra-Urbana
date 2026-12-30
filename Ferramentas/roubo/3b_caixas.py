@@ -6,6 +6,7 @@ import json, math, os, random, sys, time
 import unreal
 A0 = os.path.dirname(os.path.abspath(__file__)); MAPA = os.path.join(os.path.dirname(A0), 'mapa'); sys.path.insert(0, MAPA)
 import malha
+import escala
 if not globals().get('_PRONTO'):
     unreal.EditorLoadingAndSavingUtils.load_map('/Game/Mapa/Ilhas'); _t, _arq = time.time(), os.path.abspath(__file__)
 
@@ -39,7 +40,7 @@ def atm(aberto=False):
     M.caixa(.3, -.24, 1.12, .12, .06, .03, 'cobre', fundo=True)
     if aberto:                          # porta de baixo arrombada, com as gavetas de notas
         M.caixa(0, -.455, .1, .74, .02, .64, 'escuro', fundo=True); M.caixa(-.55, -.62, .1, .05, .5, .64, 'chapa', yaw=0, fundo=True)
-        for k in range(3): M.caixa(0, -.5, .14 + k * .2, .6, .1, .15, 'chapa', fundo=True); M.caixa(0, -.555, .17 + k * .2, .3, .02, .09, 'folha_clara', fundo=True)
+        for k in range(3): M.caixa(0, -.5, .14 + k * .2, .6, .1, .15, 'chapa', fundo=True); M.caixa(0, -.555, .17 + k * .2, .3, .02, .09, 'nota', fundo=True)
     else: M.caixa(0, -.46, .1, .74, .03, .64, 'chapa', fundo=True); M.caixa(.27, -.485, .38, .05, .03, .12, 'escuro', fundo=True); M.caixa(0, -.47, .74, .46, .05, .04, 'escuro', fundo=True)
     return M
 
@@ -50,7 +51,7 @@ def registradora(aberta=False):
         for j in range(3): M.caixa(-.18 + i * .07, -.06 + j * .06, .26, .05, .04, .015, 'branco')
     if aberta:
         M.caixa(0, -.36, .02, .5, .3, .1, 'chapa', fundo=True)
-        for i in range(4): M.caixa(-.18 + i * .12, -.36, .12, .09, .2, .02, 'folha_clara', fundo=True)
+        for i in range(4): M.caixa(-.18 + i * .12, -.36, .12, .09, .2, .02, 'nota', fundo=True)
     else: M.caixa(0, -.235, .03, .48, .02, .1, 'chapa', fundo=True)
     return M
 
@@ -72,12 +73,12 @@ rotas = [a.get_component_by_class(unreal.SplineComponent) for a in atores if 'Ro
 
 class Local:
     def __init__(s, l): s.l = l; s.ca, s.sa = math.cos(l['ang']), math.sin(l['ang']); s.g = math.degrees(l['ang'])
-    def v(s, x, y, z): return V(s.l['x'] + x * s.ca - y * s.sa, s.l['y'] + x * s.sa + y * s.ca, s.l['z'] + z)
+    def v(s, x, y, z): x, y = escala.ida(s.l, x, y); return V(s.l['x'] + x * s.ca - y * s.sa, s.l['y'] + x * s.sa + y * s.ca, s.l['z'] + z)
 
 
 def coisa(o, i, tipo, nome, m, p, giro, centro, valor, alarme=None):
     a = AS.spawn_actor_from_class(CO, p, unreal.Rotator(0, 0, o.g + giro), False); a.set_actor_label('%s %s' % (nome, o.l['nome'])); a.set_folder_path('Caixas'); c = next(q for q in a.get_components_by_class(unreal.StaticMeshComponent) if q.get_name() == 'Malha'); c.set_static_mesh(A(PM + m))
-    for k, w in dict(Tipo=tipo, Nome=nome, Centro=centro, Valor=int(valor * (1.8 if o.l.get('bairro') in VERM else 1)), Local=i, Alcance=230.0, **(dict(Alarme=alarme) if alarme else {})).items(): a.set_editor_property(k, w)
+    for k, w in dict(Tipo=tipo, Nome=nome, Centro=centro, Valor=int(valor * escala.valor(o.l.get('bairro'))), Local=i, Alcance=230.0, **(dict(Alarme=alarme) if alarme else {})).items(): a.set_editor_property(k, w)
     return a
 
 
@@ -97,6 +98,9 @@ for i, l in enumerate(L['locais']):
         al = next((a for a in coisas if a.get_editor_property('Tipo') == 1 and (a.get_actor_location() - o.v(7.4, 15.3, 2.5)).length() < 300), None)
         for k in range(4): coisa(o, i, 18, 'Caixa eletronico', 'caixa_eletronico', o.v(-14.06, -3.6 + 1.5 * k, 1.22), 90, o.v(-13.6, -3.6 + 1.5 * k, 2.2), random.randint(3500, 8000), al)
         feitos.append(nome + ' x4'); continue
+    if l['tema'] == 'loterica':
+        for y in (-3.2, -1.9, -.6): coisa(o, i, 18, 'Caixa eletronico', 'caixa_eletronico', o.v(-6.24, y, .12), 90, o.v(-5.79, y, 1.1), random.randint(2500, 6000))
+        feitos.append(nome + ' x3'); continue
     if l['tema'] in ('bebida', 'farmacia', 'roupa', 'ferragem', 'burger', 'surf'):      # dentro da loja, encostado na parede
         for x, y, g, dx in ((-6.24, 3.1, 90, 1), (6.24, 3.1, -90, -1), (-6.24, -4.4, 90, 1), (6.24, -4.4, -90, -1)):
             if x > 0 and y > 0: continue            # atras do balcao
@@ -107,9 +111,9 @@ for i, l in enumerate(L['locais']):
         for x in (6.45, -6.45, 5, -5, 8, -8, 10, -10, 3.5, -3.5, 12, -12):
             hs = [raio(o.v(x + d, -26, 1.5), o.v(x + d, 6, 1.5)) for d in (-.42, 0, .42)]
             if None in hs: continue
-            ys = [-(h.x - o.v(0, 0, 0).x) * o.sa / 100 + (h.y - o.v(0, 0, 0).y) * o.ca / 100 for h in hs]
+            ys = [escala.vinda(l, 0, q)[1] for q in [-(h.x - o.v(0, 0, 0).x) * o.sa / 100 + (h.y - o.v(0, 0, 0).y) * o.ca / 100 for h in hs]]
             if max(ys) - min(ys) > .04: continue
-            y = min(ys) - .47; c = raio(o.v(x, y - .1, 1.4), o.v(x, y - .1, -2.5)); c2 = raio(o.v(x, y - 1.1, 1.4), o.v(x, y - 1.1, -2.5))
+            y = min(ys) - .47 / escala.f(l); c = raio(o.v(x, y - .1, 1.4), o.v(x, y - .1, -2.5)); c2 = raio(o.v(x, y - 1.1, 1.4), o.v(x, y - 1.1, -2.5))
             if c is None or c2 is None or abs(c.z - c2.z) > 18: continue
             p = o.v(x, y, 0); p.z = c.z; meio = p + unreal.Vector(0, 0, 105)
             if longe(p) < 95 or cheio(meio + (o.v(0, -.04, 0) - o.v(0, 0, 0)), unreal.Vector(44, 42, 85), o.g) or cheio(meio + (o.v(0, -1.1, 0) - o.v(0, 0, 0)), unreal.Vector(35, 35, 75), o.g): continue

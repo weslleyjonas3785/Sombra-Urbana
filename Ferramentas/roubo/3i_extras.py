@@ -15,7 +15,7 @@ if not globals().get('_PRONTO'):          # as colisoes do mapa so respondem alg
         if os.environ.get('MAPA_SAIR') == '1': unreal.SystemLibrary.quit_editor()
     _h = unreal.register_slate_post_tick_callback(_depois)
     raise SystemExit
-A0 = os.path.dirname(os.path.abspath(__file__)); L = json.load(open(os.path.join(os.path.dirname(A0), 'mapa', 'layout.json'), encoding='utf-8')); OX, OY = L['tam'][0] / 2, L['tam'][1] / 2
+A0 = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(A0), 'mapa')); import escala; L = json.load(open(os.path.join(os.path.dirname(A0), 'mapa', 'layout.json'), encoding='utf-8')); OX, OY = L['tam'][0] / 2, L['tam'][1] / 2
 E = unreal.EditorAssetLibrary; unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(['/Game'], True)
 AS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); W = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world(); log = lambda *a: unreal.log('MAPA ' + ' '.join(map(str, a)))
 V = lambda x, y, z: unreal.Vector((x - OX) * 100, (y - OY) * 100, z * 100); R = lambda g: unreal.Rotator(0, 0, g); A = lambda p: E.load_asset(p) or (_ for _ in ()).throw(AssertionError(p))
@@ -24,8 +24,8 @@ T = [a for a in AS.get_all_level_actors() if a]; PM = '/Game/Roubo/Modelos/SM_';
 
 class Local:
     def __init__(s, l): s.l = l; s.ca, s.sa = math.cos(l['ang']), math.sin(l['ang']); s.g = math.degrees(l['ang']); s.nome = '%s %s' % (l['nome'], l['bairro'] or 'Orla')
-    def v(s, x, y, z): return V(s.l['x'] + x * s.ca - y * s.sa, s.l['y'] + x * s.sa + y * s.ca, s.l['z'] + z)
-    def dentro(s, p): x, y = p.x / 100 + OX - s.l['x'], p.y / 100 + OY - s.l['y']; return x * s.ca + y * s.sa, -x * s.sa + y * s.ca
+    def v(s, x, y, z): x, y = escala.ida(s.l, x, y); return V(s.l['x'] + x * s.ca - y * s.sa, s.l['y'] + x * s.sa + y * s.ca, s.l['z'] + z)
+    def dentro(s, p): x, y = p.x / 100 + OX - s.l['x'], p.y / 100 + OY - s.l['y']; return escala.vinda(s.l, x * s.ca + y * s.sa, -x * s.sa + y * s.ca)
 
 
 def poe(a, nome, pasta): a.set_actor_label(nome); a.set_folder_path(pasta); return a
@@ -64,7 +64,7 @@ def dist_rua(p):
     return m
 
 
-def cantos(p, w, d): c, s = math.cos(p['ang']), math.sin(p['ang']); return [(p['x'] + a * c - b * s, p['y'] + a * s + b * c) for a in (-w / 2, 0, w / 2) for b in (-d / 2, 0, d / 2)]
+def cantos(p, w, d): w, d = w * p.get('f', 1.0), d * p.get('f', 1.0); c, s = math.cos(p['ang']), math.sin(p['ang']); return [(p['x'] + a * c - b * s, p['y'] + a * s + b * c) for a in (-w / 2, 0, w / 2) for b in (-d / 2, 0, d / 2)]
 def no_eixo(p, x, y): c, s = math.cos(p['ang']), math.sin(p['ang']); return (x - p['x']) * c + (y - p['y']) * s, -(x - p['x']) * s + (y - p['y']) * c
 
 
@@ -107,14 +107,14 @@ for o in novos:
     malha(o, A(PM + 'casa'), 0, 0, 0, 0, 'Casa do receptador', p); malha(o, A(PM + 'receptador_moveis'), 0, 0, 0, 0, 'Balcao do receptador', p)
     coisa(o, 2, 'Porta', A(PM + 'porta_casa'), -4, -4.9, .16, 0, (-3.5, -5.0, 1.2), colide=True, rot='Porta do receptador', Abre=100.0); coisa(o, 2, 'Porta', A(PM + 'porta_garagem'), 2.9, -4.95, .16, 0, (4.7, -5.0, 1.2), colide=True, rot='Garagem do receptador', Abre=-100.0, Alcance=300.0)
     coisa(o, 5, 'RECEPTADOR', None, -3.4, -1.4, 1.15, 0, (-3.4, -1.7, 1.3), rot='RECEPTADOR ' + o.l['nome'], Loja=3, Alcance=260.0); coisa(o, 23, 'Notebook do receptador', MO('notebook'), -5.7, -1.4, 1.03, 180, (-5.7, -1.7, 1.25), esc=1.9, rot='NOTEBOOK DO RECEPTADOR ' + o.l['nome'], Alcance=230.0)
-    for n_, x, y, z, g, e in (('tv', -5.6, .85, 1.25, 180, 1), ('notebook', -2.2, .85, 1.25, 180, 1.5), ('mala', -5.8, .85, .65, 0, .6), ('mala', -2.0, .85, .65, 0, .6), ('celular', -3.2, .85, 1.25, 0, 1), ('furadeira', -5.8, .85, 1.85, 0, 1), ('tv', -2.6, .85, 1.85, 180, .7), ('colar', -4.6, -1.4, 1.03, 0, 1), ('tv', 6.2, 4.2, .16, 180, 1), ('mala', 3.2, 4.3, .16, 0, 1), ('mala', 3.3, 3.5, .16, 40, .9)):
-        q = malha(o, MO(n_), x, y, z, g, 'Mercadoria do receptador', p, False); q.set_actor_scale3d(unreal.Vector(e, e, e))
+    for n_, x, y, z, g, e in (('tv', -5.6, .85, 1.85, 0, 1), ('notebook', -2.2, .85, 1.25, 180, 1.5), ('mala', -5.8, .85, .65, 0, .6), ('mala', -2.0, .85, .65, 0, .6), ('celular', -3.2, .85, 1.25, 0, 1), ('furadeira', -5.8, .85, 1.25, 0, 1), ('tv', -2.6, .85, 1.85, 0, 1), ('colar', -4.6, -1.4, 1.03, 0, 1), ('tv', 6.0, 4.2, .16, 0, 1), ('mala', 3.2, 4.3, .16, 0, 1), ('mala', 3.3, 3.5, .16, 40, .9)):
+        q = malha(o, A(PM + 'tv_led') if n_ == 'tv' else MO(n_), x, y, z, g, 'Mercadoria do receptador', p, False); q.set_actor_scale3d(unreal.Vector(e, e, e))
     for n_, x, y, z, g in (('sofa', .6, -4.1, .16, -90), ('cama', -5.7, 3.2, .16, 0), ('caixa', 5.9, 2.6, .16, 10), ('caixa', 4.9, 4.2, .16, -8)): malha(o, MO(n_), x, y, z, g, 'Movel do receptador', p)
     a = poe(AS.spawn_actor_from_class(unreal.SkeletalMeshActor, o.v(-3.4, -.55, .17), R(o.g + 180), False), 'Receptador', p); c = a.skeletal_mesh_component; c.set_skeletal_mesh_asset(A('/Game/Pessoas/Modelos/SKM_Male_Adult_18')); c.set_editor_property('animation_mode', unreal.AnimationMode.ANIMATION_SINGLE_NODE)
     c.set_editor_property('animation_data', unreal.SingleAnimationPlayData(A('/Game/Pessoas/Animacoes/A_m_idle_waiting_01'), True, True, 0, 1)); c.set_editor_property('ld_max_draw_distance', 6000.0)
     for x, y in ((-2.3, -1.9), (-2.3, 3.1), (4.7, 0)):
-        q = poe(AS.spawn_actor_from_class(unreal.PointLight, o.v(x, y, 2.75), R(0), False), 'Luz do receptador', p).point_light_component; q.set_mobility(unreal.ComponentMobility.MOVABLE)
-        for k, v in dict(intensity_units=unreal.LightUnits.CANDELAS, intensity=15.0, attenuation_radius=800.0, cast_shadows=False, max_draw_distance=4000.0, max_distance_fade_range=800.0, light_color=unreal.Color(r=255, g=232, b=200, a=255)).items(): q.set_editor_property(k, v)
+        q = poe(AS.spawn_actor_from_class(unreal.PointLight, o.v(x, y, escala.H_CASA - .4), R(0), False), 'Luz do receptador', p).point_light_component; q.set_mobility(unreal.ComponentMobility.MOVABLE)
+        for k, v in dict(intensity_units=unreal.LightUnits.CANDELAS, intensity=20.0, attenuation_radius=950.0, cast_shadows=False, max_draw_distance=4000.0, max_distance_fade_range=800.0, light_color=unreal.Color(r=255, g=232, b=200, a=255)).items(): q.set_editor_property(k, v)
     log(o.l['nome'], o.l['bairro'], round(o.l['x']), round(o.l['y']), 'loja mais perto a', round(loja(o.l)), 'm')
 # ---- mapa: simbolo dos receptadores e o nome da casa que agora se compra
 m = next(a for a in T if a.get_actor_label() == 'Mundo'); q = {k: list(m.get_editor_property(k)) for k in ('Lugar', 'LugarPos', 'LugarTipo', 'LugarVal', 'LugarVolta')}

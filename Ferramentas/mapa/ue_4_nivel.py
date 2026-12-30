@@ -19,6 +19,8 @@ mundo = unreal.EditorLoadingAndSavingUtils.new_blank_map(False)
 _c = {}
 
 
+sys.path.insert(0, AQUI); import escala      # tamanho de cada predio (f) e a conta que leva a planta para o tamanho real
+
 def A(p):
     if p not in _c:
         _c[p] = unreal.load_asset(p)
@@ -107,14 +109,16 @@ for a, n in ((sol, 'Sol'), (at, 'Atmosfera'), (cl, 'LuzDoCeu'), (nv, 'Nuvens'), 
     a.set_actor_label(n); a.set_folder_path('Ceu')
 
 # ------------------------------------------------------------------ mundo
+PECAS = set(json.load(open(os.path.join(AQUI, 'mundo_pecas.json')))); VELHAS = []      # escrita por ue_3_mundo.py
 for p in sorted(E.list_assets('/Game/Mapa/Mundo', False)):
+    if p.split('.')[0] not in PECAS: VELHAS.append(p.split('.')[0]); continue
     n = p.split('.')[-1][3:]
     pasta = 'Mundo/' + n.split('_')[0]
     a = por(A(p.split('.')[0]), OX, OY, 0, 0, n, pasta)
     if n.startswith(('Mar', 'Lago', 'Faixas')):
         a.static_mesh_component.set_collision_profile_name('NoCollision')
         a.static_mesh_component.set_editor_property('cast_shadow', False)
-log('mundo no lugar')
+log('mundo no lugar; pecas', len(PECAS), 'da cidade antiga', len(VELHAS))
 
 # ------------------------------------------------------------------ construcoes
 nomeb = {b['id']: b['nome'] for b in L['bairros']}
@@ -125,24 +129,28 @@ for p in L['predios']:
     k = (b, p['tipo'])
     cont[k] = cont.get(k, 0) + 1
     a = por(A('/Game/Mapa/Modelos/SM_' + p['tipo']), p['x'], p['y'], p['z'], p['ang'], '%s_%s_%03d' % (p['tipo'], b.replace(' ', ''), cont[k]), 'Bairros/%s/Construcoes' % b)
+    if p.get('f', 1.0) != 1.0: a.set_actor_scale3d(unreal.Vector(p['f'], p['f'], escala.fz(p)))
     troca(a, 'parede', mat('parede_%d' % p['cor']))
     troca(a, 'toldo', mat(toldos[p['cor']]))
 log('construcoes', len(L['predios']))
 for i, l in enumerate(L['locais']):
     b = nomeb.get(l['bairro'], 'Orla')
     pasta = 'Bairros/%s/Locais' % b
-    a = por(A('/Game/Mapa/Modelos/SM_' + l['tipo']), l['x'], l['y'], l['z'], l['ang'], '%s - %s' % (l['nome'], b), pasta)
-    a.tags = ['Local', l['tema']]
-    troca(a, 'parede', mat('parede_%d' % (i % 6)))
+    a = por(A('/Game/Mapa/Modelos/SM_' + l['tipo']), *escala.centro(l), l['z'], l['ang'], '%s - %s' % (l['nome'], b), pasta)
+    a.tags = ['Local', l['tema']]; escala.cresce(a, l)
+    troca(a, 'parede', mat('parede_%d' % dict(depart=0, loterica=1, imob=3).get(l['tema'], i % 6)))
     tm = '/Game/Mapa/Materiais/MI_toldo_' + l['tema']
     if E.does_asset_exist(tm): troca(a, 'toldo', A(tm))
+    elif l['tema'] in ('depart', 'loterica', 'imob'): troca(a, 'toldo', mat(dict(depart='toldo', loterica='toldo_generico', imob='toldo_surf')[l['tema']]))
     ca, sa = math.cos(l['ang']), math.sin(l['ang'])
     fy, z, tam = dict(loja=(-5.85, 4.42, 100), banco=(-8.35, 9.92, 66), hospital=(-9.95, 3.7, 80), posto=(-7.62, 5.45, 48), concessionaria=(-5.76, 6.25, 105), hotel=(-10.95, 4.0, 70), fabrica=(-13.4, 7.6, 170), marina=(-2.32, 3.15, 62)).get(l['tipo'], (None, 0, 0))
+    if l['tipo'] == 'loja' and len(l['nome']) > 13: tam = 66
     if fy is not None:
+        fy = escala.ida(l, 0, fy)[1]
         px = {'marina': -2, 'concessionaria': -2, 'fabrica': 4}.get(l['tipo'], 0)
         texto(l['nome'], l['x'] + px * ca - fy * sa, l['y'] + px * sa + fy * ca, l['z'] + z, math.degrees(l['ang']) - 90, tam, (20, 20, 22) if l['tipo'] == 'banco' else (255, 246, 225), 'Placa ' + l['nome'], pasta)
     if l['tipo'] == 'loja':
-        lz = AS.spawn_actor_from_class(unreal.PointLight, V(l['x'], l['y'], l['z'] + 3.5), R(0), False)
+        lz = AS.spawn_actor_from_class(unreal.PointLight, V(*escala.centro(l), l['z'] + 3.5 + escala.SOBE), R(0), False)
         lc = lz.point_light_component
         lc.set_mobility(unreal.ComponentMobility.MOVABLE)
         for k, v in dict(intensity_units=unreal.LightUnits.CANDELAS, intensity=45.0, attenuation_radius=1300.0, source_length=300.0, cast_shadows=False, max_draw_distance=9000.0, max_distance_fade_range=1500.0, light_color=unreal.Color(r=255, g=236, b=205, a=255)).items(): lc.set_editor_property(k, v)
@@ -159,14 +167,14 @@ log('locais', len(L['locais']))
 
 # ------------------------------------------------------------------ marcos
 S = lambda n: A('/Game/Mapa/Modelos/SM_' + n)
-f = L['farol']
-por(S('farol'), f[0], f[1], f[2], math.pi, 'Farol', 'Marcos')
+f = L.get('farol')
+if f: por(S('farol'), f[0], f[1], f[2], math.pi, 'Farol', 'Marcos')
 r = L['rotatorias'][0]
 por(S('monumento'), *r['c'], r['z'], 0, 'Monumento da Praca', 'Marcos')
 for i, (x, y, z, a) in enumerate(L['guindastes']): por(S('guindaste'), x, y, z if y > 100 else 3.9, math.radians(a), 'Guindaste_%d' % i, 'Marcos/Porto')
-por(S('navio'), 1690, 92, 0, math.radians(3), 'Navio_1', 'Marcos/Porto')
-por(S('navio'), 1562, 1010, 0, math.radians(92), 'Navio_2', 'Marcos/Porto')
-bs = [(75, 385, 20), (140, 370, 80), (128, 430, 100), (1475, 1000, 85), (1625, 985, 92), (1675, 1000, 80), (1715, 1010, 95), (1760, 1000, 88), (1800, 995, 85), (1590, 1050, 60), (1985, 865, 5), (1935, 215, 0)]
+por(S('navio'), 1904, 40, 0, math.radians(175), 'Navio_1', 'Marcos/Porto')
+por(S('navio'), 1696, 1104, 0, math.radians(92), 'Navio_2', 'Marcos/Porto')
+bs = [(20, 348, 80), (56, 330, 100), (110, 384, 75), (1460, 1026, 92), (1484, 1062, 88), (1532, 1032, 95), (1574, 1044, 85), (1628, 66, 20), (1664, 1020, 92), (1712, 1044, 95), (1790, 1026, 88), (1826, 1056, 80), (1952, 174, 10), (1982, 222, 5)]      # agua funda ao lado dos pieres
 instancias('Barcos', S('barco'), [T(x, y, 0, a) for x, y, a in bs], 'Marcos')
 l = L['lagos'][0]
 instancias('BarcosDoLago', S('barco'), [T(l['c'][0] + 14, l['c'][1] + 8, l['z'], 30), T(l['c'][0] - 8, l['c'][1] - 6, l['z'], 140)], 'Marcos')
@@ -201,7 +209,7 @@ def folga(x, y, predios=True):
         t = max(0, min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / max(1e-6, dx * dx + dy * dy)))
         m = min(m, math.dist((x, y), (a[0] + dx * t, a[1] + dy * t)) - l)
     for q in (L['predios'] + L['locais']) if predios else ():
-        if abs(q['x'] - x) < 40 and abs(q['y'] - y) < 40: m = min(m, math.dist((x, y), (q['x'], q['y'])) - math.hypot(*L['tam_predios'][q['tipo']]) / 2)
+        if abs(q['x'] - x) < 40 and abs(q['y'] - y) < 40: m = min(m, math.dist((x, y), (q['x'], q['y'])) - math.hypot(*L['tam_predios'][q['tipo']]) * q.get('f', 1.0) / 2)
     return m
 
 
@@ -227,7 +235,7 @@ def na_porta(x, y):
     return False
 
 
-instancias('Postes', S('poste'), [T(x, y, z + .17, math.degrees(a)) for x, y, z, a in L['postes'] if not na_porta(x, y)], 'Rua')
+instancias('Postes', S('poste'), [T(x, y, z + .05, math.degrees(a)) for x, y, z, a in L['postes'] if not na_porta(x, y)], 'Rua')
 zp = min(L['postes'], key=lambda p: math.dist(p[:2], pq['c']))[2]
 instancias('BancosDoParque', S('banco_praca'), [T(x, y, zp, math.degrees(a) + 90) for x, y, a in bc], 'Rua')
 for q in ('SportsCar/Materials/M_SportsCar_Lights', 'SportsCar/Materials/M_SportsCar_Wheel', 'SportsCar/Materials/M_SportsCarBase', 'SportsCar/Materials/M_SportsCarChasis', 'OffroadCar/Materials/M_OffroadCar_Wheel'):
@@ -252,3 +260,8 @@ log('carros', len(esp), len(jip))
 
 unreal.EditorLoadingAndSavingUtils.save_map(mundo, NIVEL)
 log('nivel salvo, atores:', len(AS.get_all_level_actors()))
+# pecas da cidade antiga (ruas, calcadas, terreno): fora do nivel novo, saem tambem da pasta
+for v in VELHAS:
+    if v.startswith('/Game/Mapa/Mundo/SM_'): E.delete_asset(v)
+log('pecas antigas apagadas', len(VELHAS))
+if os.environ.get('MAPA_SAIR') == '1': unreal.SystemLibrary.quit_editor()

@@ -1,6 +1,8 @@
 ;; PESSOAS da cidade: anda na calcada, fica na loja, levanta as maos, deita, foge gritando, liga para a policia.
 ;; Estado: 0 anda  1 para  2 maos ao alto  3 foge  4 ligando  5 deitado  6 morto  7 encolhido  10 parado no lugar (loja)
-;;         8 atropelado  9 corre para se abrigar da chuva  11 abrigado na parede  12 fora de cena (dentro do predio ou dormindo)
+;;         8 atropelado  9 corre para se abrigar da chuva  11 abrigado na parede  12 fora de cena (dentro do predio ou dormindo)  15 chegando ao trabalho ou a fila
+;;         18 ouviu um barulho e vai ver o que e (VaiVer)
+;;         16 guarda correndo para ajudar outro guarda  17 pegou o jogador furtando: encara, reclama e grita
 classe BP_Pedestre : Actor
 pasta /Game/Cidade
 var Rota Actor
@@ -65,6 +67,10 @@ var FerAte float
 var Emp Vector
 var LadoEx float
 var LadoAlvo float
+var AlvoP Vector
+var Olhe float
+var Alinha float
+var LongeP float
 var Dir Vector
 var Preso float
 var Rumo float = 1
@@ -105,7 +111,11 @@ fn Assaltado ()
 fn Ferido (d:float)
 fn LargaTelefone ()
 fn ViraPolicial ()
+fn ViraPol0 ()
 fn Livre () -> sim:bool
+fn Mirada ()
+fn Segue (dt:float vel:float gira:float)
+fn MeiaVolta ()
 fn AndaAte (onde:Vector vel:float dt:float) -> chegou:bool
 fn Pisa (v:float dt:float)
 fn Sumir ()
@@ -120,6 +130,7 @@ fn Pisada ()
 fn Frase (i:int)
 fn Esbarra ()
 fn Susto ()
+fn Panico ()
 fn Estranha ()
 fn Ouve ()
 fn Barra ()
@@ -152,6 +163,48 @@ var RecT float
 var RecEm float
 var RecV bool
 fn DaParaAssaltar () -> sim:bool
+;; ---- furto por tras (jogador.bp, Furto). Desarm = guarda que ja ficou sem a arma; Balas = quantas havia nela
+var Desarm bool
+var Balas int = 8
+fn DaParaFurtar () -> sim:bool
+fn Flagra ()
+fn BolsoVazio ()
+fn GritaLiga ()
+fn OuveJa ()
+fn PodeLigar () -> sim:bool
+fn GuardaArmado () -> sim:bool
+fn EhGuarda () -> sim:bool
+fn SemArma ()
+fn Acode (onde:Vector)
+fn AcodeVe ()
+var QuemG BP_Pedestre
+var TemG bool
+var MelG float
+var Gritou bool
+var NGua int
+var AlvoAc Vector
+var AcodeR float
+var ChegAc bool
+;; falas do flagrante, 4 por tipo na ordem m1 m2 f1 f2: 0 reclama  1 grita para ligarem  2 guarda pede reforco no telefone  3 guarda sem arma grita pelos outros  4 guarda que vem ajudar  5 ouviu um barulho  6 achou o jogador arrombando.
+;; vazia = so a legenda. Quando os sons existirem: = /Game/Roubo/Sons/voz_flagra_m1|... (28 nomes, na ordem acima)
+var FtSons SoundWave[]
+var FtLeg string[] = Que porra é essa? O que pensa que está fazendo?|Alguém liga pra polícia! Tão me roubando!|Central, preciso de reforço! Levaram a minha arma!|Guardas! Socorro! Pegaram a minha arma!|Parado aí! Tô chegando!|Mas que barulho é esse?|Que porra é essa? Socorro, polícia!
+var VozI int = -1
+var FalaI int
+fn DizF (k:int)
+;; barulho: BarF 0 indo ver  1 olhando em volta  2 voltando para PosB
+var BarOnde Vector
+var BarF int
+var PosB Vector
+var GirB Rotator
+var BarR float
+var BarC bool
+var BarVe bool
+fn VaiVer (onde:Vector)
+fn VeBarulho (dt:float)
+fn OlhaBar ()
+fn AndaBar ()
+fn VoltaBar ()
 fn Rouba (costas:bool)
 fn Reconhece ()
 ;; gente da loja assaltada: o ladrao voltou com a mesma roupa (LojaRec). Olha por 1,5 s e liga para a policia
@@ -190,6 +243,27 @@ fn FechaGC ()
 fn MexeGC ()
 fn OlhaTeto ()
 var TetoGC bool
+;; expediente (banco e loterica): ChegaH = hora em que chega para o seu lugar (0 = nao usa); Abridor levanta a porta; Caminho = pontos por dentro, da porta ate o lugar
+var ChegaH float
+var Abridor bool
+var Caminho Vector[]
+var PosCasa Vector
+var GirCasa Rotator
+var TemCasa bool
+var NaHora bool
+var EtChega int
+var AlvoA Vector
+;; lugar (numero em layout.json) onde a pessoa esta: quem aborda o seguranca de um lugar deita todos dele
+var Recinto int = -1
+fn Expediente ()
+fn ComecaChegar ()
+fn Chegando (dt:float)
+fn AbrePorta ()
+fn Chegou ()
+fn DeitaCivil (r:int)
+fn DeitaTodos ()
+;; recepcionista da loterica: leva a chave da sala do cofre (cidade/3_povoar.py)
+var ChaveSala bool
 ---
 (event EventBeginPlay
   (S.Rotas (Actor|GetAllActorsWithTag :Tag "RotaPedestre"))
@@ -202,6 +276,7 @@ var TetoGC bool
     (:then (S.Jog j))))
 
 (fn Comeca ()
+  (if (and (> G.ChegaH 0.0) (not G.TemCasa)) (S.TemCasa true) (S.PosCasa ($loc)) (S.GirCasa (Transformation|GetActorRotation)))
   (if G.Fixo
     (S.Estado 10)
     (Components|Animation|PlayAnimation G.Corpo G.AnimFixo true)
@@ -222,6 +297,8 @@ var TetoGC bool
     (if (and (and G.Pm (< G.Estado 2)) (@BP_Ladrao.RoupaVista G.Jog)) (!Reconhece))
     (if (and (and (@BP_Ladrao.LojaRec G.Jog) (or G.Fixo G.Interno)) (and (not G.Pm) (or (< G.Estado 2) (or (== G.Estado 10) (== G.Estado 11))))) (!LembraLoja))
     (if (or (== G.Estado 0) (or (== G.Estado 1) (or (== G.Estado 11) (== G.Estado 10)))) (!Vigia) (if (or (< G.Estado 2) (and (> G.Estado 9) (and (!= G.Estado 14) (!= G.Estado 12)))) (!Susto)) (if (or (< G.Estado 2) (and (> G.Estado 9) (and (!= G.Estado 14) (!= G.Estado 12)))) (!Esbarra) (!Papo)))
+    (!Panico)
+    (if G.TemCasa (!Expediente))
     (if (== G.Estado 12) (!Acorda))
     (if (and G.Virou (and (== G.Banco 3) (and (and (== (@BP_Ladrao.Procurado G.Jog) 0) (== (@BP_Ladrao.FasePrisao G.Jog) 0)) (> ($dist self G.Jog) 6000.0))))
       (S.Virou false) (!Refaz G.PosV G.GirV) (!Ganha "Pistola do segurança" 900))
@@ -253,7 +330,8 @@ var TetoGC bool
         (if (and (or G.Fixo G.Interno) (and (not (@BP_Ladrao.Ligando G.Jog)) (and (== (@BP_Ladrao.Procurado G.Jog) 0) (not G.DeCostas)))) (!Ouve) (else (!Foge true) (if G.DeFrente (S.T 4.5) (S.LigaDepois true))))))
     (:3 (!Corre dt))
     ;; digita, chama, a atendente do 190 atende e pergunta, a pessoa conta o que viu; so no fim a viatura e mandada
-    (:4 (S.T (+ G.T dt))
+    ;; o seguranca solto e treinado: digita e completa a ligacao no dobro da velocidade
+    (:4 (S.T (+ G.T (* dt (select (and (== G.Banco 3) (< G.T 7.5)) 2.0 1.0))))
       (!ViraPara (Transformation|GetActorLocation G.Jog) dt)
       (if (and (> G.LigEt 0) (< G.T 0.3)) (S.LigEt 0)
         (if G.Mulher ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_f_cell_phone_textmessage} true) (else ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_m_cell_phone_textmessage} true))))
@@ -282,6 +360,18 @@ var TetoGC bool
       (if (and (and (== G.Banco 0) (> G.T 90.0)) (> (Transformation|GetDistanceTo self G.Jog) 6000.0)) (!Foge false)))
     (:7 (S.T (- G.T dt))
       (if (< G.T 0.0) (if (!Refem) (!Poe 5 G.AnDeita false 30.0) (else (!Foge true)))))
+    (:15 (!Chegando dt))
+    ;; guarda que ouviu o grito do colega: corre ate la; se vir o jogador, saca a arma
+    (:16 (S.T (- G.T dt)) (S.AcodeR (+ G.AcodeR dt)) (S.ChegAc false)
+      (if (!AndaAte G.AlvoAc G.VelCorre dt) (S.ChegAc true))
+      (if (> G.AcodeR 0.3) (S.AcodeR 0.0) (!AcodeVe))
+      (if (and (== G.Estado 16) (or G.ChegAc (< G.T 0.0))) (!Foge false) (S.T 2.0) (S.Viu false)))
+    (:18 (!VeBarulho dt))
+    (:17 (S.T (- G.T dt)) (!ViraPara ($loc G.Jog) dt)
+      (if (and (not G.Gritou) (< G.T 2.4)) (S.Gritou true) (!DizF 1) (!GritaLiga))
+      (if (< G.T 0.0) (!Foge false)
+        ;; ninguem por perto para ligar: ela mesma liga quando se afastar
+        (if (not G.TemG) (S.T 4.5) (S.LigaDepois true))))
     (:Default)))
 
 (fn PegaCurva (r)
@@ -290,14 +380,16 @@ var TetoGC bool
 
 ;; o que a pessoa leva no bolso
 (fn Renova ()
-  (S.Roubado false) (S.Viu false) (S.Vida 100.0) (S.LigaDepois false) (S.DeFrente false) (S.DeCostas false) (S.Reparou false) (S.MedoEm 0.0) (S.RecT 0.0)
+  (S.Roubado false) (S.Viu false) (S.Vida 100.0) (S.LigaDepois false) (S.DeFrente false) (S.DeCostas false) (S.Reparou false) (S.MedoEm 0.0) (S.RecT 0.0) (S.Desarm false) (S.Balas ($ri 5 12))
   (Utilities|Array|Clear G.ItNomes) (Utilities|Array|Clear G.ItValores)
   (Utilities|Array|Add G.ItNomes "Dinheiro") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 20 260))
   (if (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.85) (Utilities|Array|Add G.ItNomes "Celular") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 250 900)))
   (if (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.35) (Utilities|Array|Add G.ItNomes "Relógio") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 150 1200)))
   (if (and G.Mulher (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.6)) (Utilities|Array|Add G.ItNomes "Colar de ouro") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 300 1500)))
   (if (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.25) (Utilities|Array|Add G.ItNomes "Anel") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 200 900)))
-  (if (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.3) (Utilities|Array|Add G.ItNomes "Fone de ouvido") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 60 300))))
+  (if (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.3) (Utilities|Array|Add G.ItNomes "Fone de ouvido") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 60 300)))
+  (if (< ($rf 0.0 1.0) 0.45) (!Ganha "Cartão de crédito" ($ri 150 1600)))
+  (if G.ChaveSala (!Ganha "Chave da sala do cofre" 0)))
 
 (fn Poe (e an volta tempo)
   (if (and G.GC (> e 1)) (!FechaGC))
@@ -324,14 +416,40 @@ var TetoGC bool
 
 (fn Anda (dt)
   (if (> G.Comp 100.0)
-    (S.Dist (Math|Float|%(Float) (+ (+ G.Dist G.Comp) (* (* (* G.VelBase G.Fator) G.Sentido) dt)) G.Comp))
     (S.DZ ($reto G.DZ G.DZalvo dt 90.0))
     (S.LadoEx ($reto G.LadoEx G.LadoAlvo dt 110.0))
-    (!Pisa G.VelBase dt)
-    (bind lado (* (Spline|GetRightVectorAtDistanceAlongSpline G.Spl G.Dist "World") (* (+ G.Lado G.LadoEx) G.Sentido)))
-    (bind dir (* (Spline|GetDirectionAtDistanceAlongSpline G.Spl G.Dist "World") (Math|Vector|MakeVector G.Sentido G.Sentido 0.0)))
-    (Transformation|SetActorLocationAndRotation :NewLocation (+ (Spline|GetLocationAtDistanceAlongSpline G.Spl G.Dist "World") (+ lado ($vec 0.0 0.0 G.DZ))) :NewRotation (Math|Interpolation|RInterpTo (Transformation|GetActorRotation) (Math|Rotator|MakeRotFromX dir) dt 5.0))
+    (!Segue dt (* G.VelBase G.Fator) 3.6)
     (if (> G.Relogio 0.3) (!Passo))))
+
+;; andar de gente: mira um ponto da calcada um pouco a frente, vira o corpo aos poucos e anda para onde o corpo aponta, entao a esquina sai em curva
+(fn Mirada ()
+  (bind lado (* (Spline|GetRightVectorAtDistanceAlongSpline G.Spl G.Dist "World") (* (+ G.Lado G.LadoEx) G.Sentido)))
+  (S.AlvoP (+ (Spline|GetLocationAtDistanceAlongSpline G.Spl G.Dist "World") (+ lado ($vec 0.0 0.0 G.DZ))))
+  (S.LongeP ($tam (* (- G.AlvoP ($loc)) ($vec 1.0 1.0 0.0)))))
+
+(fn Segue (dt vel gira)
+  (S.Olhe (select G.Interno 45.0 (select (> vel 300.0) 190.0 120.0)))
+  (!Mirada)
+  (if (< G.LongeP G.Olhe)
+    (S.Dist (Math|Float|%(Float) (+ (+ G.Dist G.Comp) (* (* (* vel 1.8) G.Sentido) dt)) G.Comp))
+    (!Mirada))
+  (S.Dir ($norm (* (- G.AlvoP ($loc)) ($vec 1.0 1.0 0.0))))
+  ;; longe demais (acabou de surgir em outra rua): vai direto para o lugar
+  (if (> G.LongeP 500.0)
+    ($go self G.AlvoP)
+    (Transformation|SetActorRotation :NewRotation (Math|Rotator|MakeRotFromX (* (Spline|GetDirectionAtDistanceAlongSpline G.Spl G.Dist "World") ($vec G.Sentido G.Sentido 0.0))))
+    (else
+      (S.Alinha ($clamp ($dot ($fwd) G.Dir) 0.22 1.0))
+      (Transformation|SetActorRotation :NewRotation (Math|Interpolation|RInterpTo (Transformation|GetActorRotation) (Math|Rotator|MakeRotFromX G.Dir) dt gira))
+      (!Pisa (* vel G.Alinha) dt)
+      (S.Emp (+ ($loc) (* ($fwd) (* (* vel G.Alinha) dt))))
+      ($go self ($vec (.x G.Emp) (.y G.Emp) ($reto (.z ($loc)) (.z G.AlvoP) dt 120.0)))
+      ;; o passo acompanha a velocidade na curva
+      (if (and (< vel 300.0) (< ($dist self G.Jog) 3000.0)) (Components|Animation|SetPlayRate G.Corpo (* ($max 0.45 G.Alinha) (/ vel G.VelNatural)))))))
+
+(fn MeiaVolta ()
+  (S.Preso 0.0) (S.LadoAlvo 0.0) (S.Sentido (* G.Sentido -1.0))
+  (S.Dist (Math|Float|%(Float) (+ (+ G.Dist G.Comp) (* G.Sentido (* 2.0 G.Olhe))) G.Comp)))
 
 ;; olha 1 m a frente: espera quem esta no caminho; de vez em quando para e mexe no celular
 (fn Quieto () (return (or (== G.Estado 1) (== G.Estado 10))))
@@ -349,13 +467,13 @@ var TetoGC bool
   (S.TmpE ($vd (+ ($loc) ($vec 0.0 0.0 95.0)) ($loc G.Jog)))
   (if (or (and bateu (< (Transformation|GetDistanceTo self G.Jog) 260.0)) (and (< G.TmpE 125.0) (> ($dot ($fwd) ($norm (- ($loc G.Jog) ($loc)))) 0.15)))
     (S.Estado 1) (S.Tempo 1.6) (S.Preso (+ G.Preso 1.4))
-    (if (> G.Preso 2.6) (S.Preso 0.0) (S.LadoAlvo 0.0) (S.Sentido (* G.Sentido -1.0)))
+    (if (> G.Preso 2.6) (!MeiaVolta))
     (Components|Animation|PlayAnimation G.Corpo G.AnimPara true)
     (else
       ;; desvia para a direita de quem vier; sem espaco, para e da meia-volta
       (S.LadoAlvo (select (or bateu G.Junto) ($min 110.0 (+ G.LadoAlvo 60.0)) ($max 0.0 (- G.LadoAlvo 12.0))))
       (S.Preso (select (or bateu G.Junto) (+ G.Preso 0.3) 0.0))
-      (if (> G.Preso 2.6) (S.Preso 0.0) (S.LadoAlvo 0.0) (S.Sentido (* G.Sentido -1.0)))
+      (if (> G.Preso 2.6) (!MeiaVolta))
       (if (!= (select (or bateu G.Junto) (select (> G.Preso 0.7) 0.0 0.5) 1.0) G.Fator)
         (S.Fator (select (or bateu G.Junto) (select (> G.Preso 0.7) 0.0 0.5) 1.0))
         (Components|Animation|SetPlayRate G.Corpo (* G.Fator (/ G.VelBase G.VelNatural))))
@@ -423,7 +541,6 @@ var TetoGC bool
         (S.Fixo false) (S.Interno false) (S.LadoEx 0.0)
         (S.Dist (Spline|GetDistanceAlongSplineatSplineInputKey G.Spl (Spline|FindInputKeyClosesttoWorldLocation G.Spl G.Saida2)))))
     (else
-      (!Pisa G.VelCorre dt)
       (S.DZ ($reto G.DZ G.DZalvo dt 140.0))
       (S.LadoEx ($reto G.LadoEx G.LadoAlvo dt 260.0))
       (if (> G.Relogio 0.28)
@@ -431,10 +548,7 @@ var TetoGC bool
         (bind ponta (+ ($loc) ($vec 0.0 0.0 95.0)))
         (bind (h b) (Collision|SphereTraceByChannel :Start (+ ponta (* ($fwd) 60.0)) :End (+ ponta (* ($fwd) 260.0)) :Radius 26.0))
         (S.LadoAlvo (select (or b G.Junto) ($min 120.0 (+ G.LadoAlvo 80.0)) 0.0)))
-      (S.Dist (Math|Float|%(Float) (+ (+ G.Dist G.Comp) (* (* G.VelCorre G.Sentido) dt)) G.Comp))
-      (bind lado (* (Spline|GetRightVectorAtDistanceAlongSpline G.Spl G.Dist "World") (* (+ G.Lado G.LadoEx) G.Sentido)))
-      (bind dir (* (Spline|GetDirectionAtDistanceAlongSpline G.Spl G.Dist "World") ($vec G.Sentido G.Sentido 0.0)))
-      (Transformation|SetActorLocationAndRotation :NewLocation (Math|Interpolation|VInterpTo ($loc) (+ (Spline|GetLocationAtDistanceAlongSpline G.Spl G.Dist "World") (+ lado ($vec 0.0 0.0 G.DZ))) dt 9.0) :NewRotation (Math|Interpolation|RInterpTo (Transformation|GetActorRotation) (Math|Rotator|MakeRotFromX dir) dt 8.0))
+      (!Segue dt G.VelCorre 5.5)
       (if (< G.T 0.0)
         (S.LadoAlvo 0.0)
         (if (and G.LigaDepois (and (not (@BP_Ladrao.Ligando G.Jog)) (== (@BP_Ladrao.Procurado G.Jog) 0)))
@@ -483,26 +597,137 @@ var TetoGC bool
         (!Poe 4 G.AnLiga true 0.0)
         ($snd {som:digitando} ($loc))))))
 
+;; ouviu o jogador trabalhando: reclama, vai ate o barulho e abre a porta do caminho. Policial e gente do banco reagem na hora
+(fn VaiVer (onde)
+  (if (or (or G.Pm (> G.Banco 0)) (or (@BP_Ladrao.Ligando G.Jog) (> (@BP_Ladrao.Procurado G.Jog) 0))) (!Ouve)
+    (else
+      (S.PosB ($loc)) (S.GirB (Transformation|GetActorRotation)) (S.BarOnde onde) (S.BarF 0) (S.BarR 0.0) (S.Preso 0.0)
+      (!Poe 18 G.AnimAnda true 25.0) (!AndaBar)
+      (if (<= ($len G.FtSons) 20) (!Fala G.SomOuviu))
+      (!DizF 5))))
+
+(fn AndaBar ()
+  ($play G.Corpo G.AnimAnda true)
+  (Components|Animation|SetPlayRate G.Corpo (/ 175.0 ($max 40.0 G.VelNatural))))
+
+(fn VeBarulho (dt)
+  (S.T (- G.T dt)) (S.BarR (+ G.BarR dt)) (S.BarC false)
+  (if (!= G.BarF 1)
+    (if (!AndaAte (select (== G.BarF 0) G.BarOnde G.PosB) 175.0 dt) (S.BarC true))
+    (if (and (== G.BarF 0) (< ($vd ($loc) G.BarOnde) 170.0)) (S.BarC true)))
+  (if (and (== G.BarF 0) (or G.BarC (< G.T 0.0)))
+    (S.BarF 1) (S.T 5.0) ($play G.Corpo G.AnimPara true) (Components|Animation|SetPlayRate G.Corpo 1.0)
+    (elif (and (== G.BarF 1) (< G.T 0.0))
+      (S.BarF 2) (S.T 30.0) (S.Preso 0.0) (!AndaBar)
+      (elif (and (== G.BarF 2) (or G.BarC (< G.T 0.0))) (!VoltaBar))))
+  (if (and (== G.Estado 18) (> G.BarR 0.3)) (S.BarR 0.0) (@BP_Ladrao!AbrePorta G.Jog ($loc)) (!OlhaBar)))
+
+;; viu o ladrao: grita e liga
+(fn OlhaBar ()
+  (S.BarVe (> (@BP_Ladrao.Barulho G.Jog) ($agora)))
+  (if (and (and (or (@BP_Ladrao.Modo G.Jog) (> (@BP_Ladrao.Crime G.Jog) ($agora))) (not (or (@BP_Ladrao.Oculto G.Jog) (@BP_Ladrao.Escondido G.Jog)))) (and (< ($dist self G.Jog) 1500.0) (> ($dot ($fwd) ($norm (- ($loc G.Jog) ($loc)))) 0.0)))
+    (bind (h tapado) (Collision|LineTraceByChannel (+ ($loc) ($vec 0.0 0.0 160.0)) (+ ($loc G.Jog) ($vec 0.0 0.0 (select (@BP_Ladrao.Agachado G.Jog) -15.0 55.0))) :ActorsToIgnore ($arr G.Jog)))
+    (if (not tapado) (S.BarVe true)))
+  (if G.BarVe
+    (S.Reparou true) (!Ouve)
+    (if (<= ($len G.FtSons) 24) (!Fala G.SomSocorro))
+    (!DizF 6)))
+
+;; nao achou ninguem: esta de volta ao lugar de antes
+(fn VoltaBar ()
+  ($go self G.PosB) (Transformation|SetActorRotation :NewRotation G.GirB)
+  (S.Preso 0.0) (S.Viu false)
+  (if G.Fixo (S.Estado 10) ($play G.Corpo G.AnimFixo true) (Components|Animation|SetPlayRate G.Corpo 1.0) (Actor|Tick|SetActorTickInterval self 0.3)
+    (else (S.Estado 0) ($play G.Corpo G.AnimAnda true) (Components|Animation|SetPlayRate G.Corpo (/ G.VelBase G.VelNatural)))))
+
 (fn Conta190 ()
-  (if (and (== (@BP_Ladrao.Idioma G.Jog) 0) (>= ($len G.SonsLiga) 4))
+  (if G.Desarm (!DizF 2)
+  (elif (and (== (@BP_Ladrao.Idioma G.Jog) 0) (>= ($len G.SonsLiga) 4))
     (!Fala ($get G.SonsLiga (select (>= G.ViArma 4) 3 (select (> G.ViArma 0) (select (== G.ViArma 1) 1 2) 0))))
-    (else (!Fala G.SomLiga))))
+    (else (!Fala G.SomLiga)))))
 
 (fn Ameaca ()
   (!AvisaBanco 5.0)
-  (if G.Pm (!ViraPolicial)
+  (if (and G.Pm (not G.Desarm)) (!ViraPolicial)
     (elif (== G.Estado 2) (S.T 7.0)
       (elif (and (and (!= G.Estado 14) (and (!= G.Estado 5) (!= G.Estado 6))) (not (and (== G.Estado 7) (< ($agora) G.MedoAte))))
         (!LargaTelefone)
         (S.Viu true) (S.Reparou true)
         (if (or G.Fixo G.Interno) (@BP_Ladrao!AnotaLoja G.Jog ($loc)))
-        (!Poe 2 G.AnMaos true 7.0)
+        (!Poe 2 G.AnMaos true (select (== G.Banco 3) 4.0 7.0))
+        (!DeitaTodos)
         (if (Math|Random|RandomBool) (!Fala G.SomMedo))))))
 
 ;; civil comum, solto e ainda nao roubado: da para assaltar com E
 (fn DaParaAssaltar ()
   (bind e G.Estado)
   (return (and (and (not G.Roubado) (== G.Banco 0)) (and (not (or G.Pm G.Fixo)) (or (or (< e 2) (== e 3)) (or (== e 4) (or (== e 10) (or (== e 11) (== e 13)))))))))
+
+;; ------------------------------------------------------------ furto por tras
+;; andando, parada na rua ou na loja; atendente atras do balcao nao, guarda sim
+(fn DaParaFurtar ()
+  (bind ef G.Estado)
+  (return (and (and (not G.Roubado) (== G.Banco 0)) (and (or G.Pm (not G.Fixo)) (or (< ef 2) (or (== ef 10) (== ef 11)))))))
+
+;; guarda com o bolso vazio mas ainda armado continua valendo
+(fn BolsoVazio () (if (or (not G.Pm) G.Desarm) (S.Roubado true)))
+
+;; a voz sai sempre com a legenda; cada pessoa tem uma voz so (VozI)
+(fn DizF (k)
+  (if (< G.VozI 0) (S.VozI ($ri 0 1)))
+  (S.FalaI (+ (* k 4) (+ (select G.Mulher 2 0) G.VozI)))
+  (if (< ($dist self G.Jog) 3500.0) (@BP_Ladrao!Legenda G.Jog ($get G.FtLeg k)))
+  (if (< G.FalaI ($len G.FtSons)) (!Fala ($get G.FtSons G.FalaI))))
+
+;; virou e viu o jogador com a mao no bolso dela
+(fn Flagra ()
+  (S.Perigo ($loc G.Jog)) (S.Reparou true)
+  (if G.Pm (!ViraPolicial)
+    (else
+      (S.Viu true) (S.Olho 0.0) (S.LigaDepois false) (S.Gritou false) (S.TemG false) (S.ProxEsb (+ ($agora) 10.0))
+      (if G.Mulher (!Poe 17 {obj:/Game/Pessoas/Animacoes/A_f_gestic_talk_angry_01} true 5.2) (else (!Poe 17 {obj:/Game/Pessoas/Animacoes/A_m_gestic_talk_angry_01} true 5.2)))
+      (!DizF 0))))
+
+;; quem estiver mais perto (26 m) pega o celular; Ouve ja garante que so uma pessoa liga por vez
+(fn OuveJa () (S.Reparou true) (!Ouve))
+(fn PodeLigar () (return (and (and (not G.Pm) (== G.Banco 0)) (or (< G.Estado 2) (or (== G.Estado 10) (== G.Estado 11))))))
+(fn GuardaArmado () (return (and (and G.Pm (not G.Desarm)) (or (< G.Estado 2) (or (== G.Estado 10) (== G.Estado 11))))))
+(fn EhGuarda () (return G.Pm))
+
+(fn GritaLiga ()
+  (S.TemG (or (@BP_Ladrao.Ligando G.Jog) (> (@BP_Ladrao.Procurado G.Jog) 0)))
+  (if (not G.TemG)
+    (S.MelG 2600.0)
+    (for q (@BP_Ladrao.Pessoas G.Jog)
+      (bind lq (@BP_Pedestre!PodeLigar q))
+    (if (and (and (!= q self) (< ($dist q self) G.MelG)) lq)
+        (S.MelG ($dist q self)) (S.QuemG q) (S.TemG true)))
+    (if G.TemG (@BP_Pedestre!OuveJa G.QuemG))))
+
+;; guarda que perdeu a arma: chama os guardas de rua que estiverem a menos de 65 m, ou liga pedindo reforco
+(fn SemArma ()
+  (S.Viu true) (S.Reparou true) (S.Perigo ($loc G.Jog)) (S.NGua 0)
+  (for q (@BP_Ladrao.Pessoas G.Jog)
+    (bind ga (@BP_Pedestre!GuardaArmado q)) (if (and ga (< ($dist q self) 6500.0)) (S.NGua (+ G.NGua 1))))
+  (bind ocupado (or (@BP_Ladrao.Ligando G.Jog) (> (@BP_Ladrao.Procurado G.Jog) 0)))
+  (if (and (> G.NGua 0) (or ocupado (Math|Random|RandomBool)))
+    (!Foge false) (!DizF 3)
+    (for q (@BP_Ladrao.Pessoas G.Jog) (bind gp (@BP_Pedestre!EhGuarda q)) (if (and gp (< ($dist q self) 6500.0)) (@BP_Pedestre!Acode q G.Perigo)))
+    (elif (not ocupado)
+      (@BP_Ladrao=Ligando true G.Jog) (S.Ligou false) (S.ViArma (Math|Integer|Max(Integer) 1 (@BP_Ladrao.Arma G.Jog)))
+      (!Poe 4 G.AnLiga true 0.0) ($snd {som:digitando} ($loc))
+      (else (!Foge true)))))
+
+(fn Acode (onde)
+  (if (and (and G.Pm (not G.Desarm)) (or (< G.Estado 2) (or (== G.Estado 10) (== G.Estado 11))))
+    (S.AlvoAc onde) (S.AcodeR 0.0) (S.Preso 0.0) (S.Viu false) (S.ProxEsb (+ ($agora) 20.0))
+    (!Poe 16 G.AnCorre true 25.0)
+    (!DizF 4)))
+
+(fn AcodeVe ()
+  (if (and (< ($dist self G.Jog) 1600.0) (not (or (@BP_Ladrao.Oculto G.Jog) (@BP_Ladrao.Escondido G.Jog))))
+    (bind (h tapado) (Collision|LineTraceByChannel (+ ($loc) ($vec 0.0 0.0 160.0)) (+ ($loc G.Jog) ($vec 0.0 0.0 (select (@BP_Ladrao.Agachado G.Jog) -15.0 55.0))) :ActorsToIgnore ($arr G.Jog)))
+    (if (not tapado) (S.Reparou true) (!ViraPolicial))))
 
 (fn Rouba (costas)
   (!LargaTelefone)
@@ -544,12 +769,13 @@ var TetoGC bool
 
 (fn Deita ()
   (!AvisaBanco 12.0)
-  (if G.Pm (!ViraPolicial)
-    (elif (and (!= G.Estado 14) (and (!= G.Estado 5) (!= G.Estado 6)))
+  (if (and G.Pm (not G.Desarm)) (!ViraPolicial)
+    (elif (and (and (!= G.Estado 14) (!= G.Estado 12)) (and (!= G.Estado 5) (!= G.Estado 6)))
       (!LargaTelefone)
       (S.Viu true)
       (if (or G.Fixo G.Interno) (@BP_Ladrao!AnotaLoja G.Jog ($loc)))
-      (!Poe 5 G.AnDeita false (Math|Random|RandomFloatInRange 25.0 40.0))
+      (!DeitaTodos)
+      (if (and (>= G.Recinto 0) (!= G.Banco 3)) (!DeitaCivil G.Recinto) (else (!Poe 5 G.AnDeita false (Math|Random|RandomFloatInRange 25.0 40.0))))
       (if (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.3) (!Fala G.SomMedo)))))
 
 (fn Perde (i)
@@ -564,7 +790,7 @@ var TetoGC bool
 (fn Ferido (d)
   (if (and (!= G.Estado 6) (!= G.Estado 12))
     (S.Vida (- G.Vida d)) (S.FerAte (+ ($agora) 5.0)) (S.Perigo ($loc G.Jog))
-    (if G.Pm (!ViraPolicial)
+    (if (and G.Pm (not G.Desarm)) (!ViraPolicial)
       (elif (<= G.Vida 0.0)
         (!LargaTelefone)
         (if G.Mulher (!Poe 6 {obj:/Game/Roubo/Anim/V6/A6_morre_F} false 0.0) (else (!Poe 6 {obj:/Game/Roubo/Anim/V6/A6_morre} false 0.0)))
@@ -574,7 +800,8 @@ var TetoGC bool
         (else (!Foge true))))))
 
 ;; policial a pe que ve o crime vira policial de verdade
-(fn ViraPolicial ()
+(fn ViraPolicial () (if G.Desarm (!SemArma) (else (!ViraPol0))))
+(fn ViraPol0 ()
   (S.PosV ($loc)) (S.GirV (Transformation|GetActorRotation)) (S.Virou true)
   (S.Pm false)
   (S.Roubado true)
@@ -582,7 +809,7 @@ var TetoGC bool
   (Rendering|SetActorHiddenInGame self true)
   (Collision|SetActorEnableCollision self false)
   (bind o (Utilities|Casting|CastToBP_Policial (Game|SpawnActorfromClass {cls:/Game/Roubo/BP_Policial} (Math|Transform|MakeTransform (+ (Transformation|GetActorLocation) (Math|Vector|MakeVector 0.0 0.0 100.0)) (Transformation|GetActorRotation)) "AlwaysSpawn"))
-    (:then (@BP_Policial=Ordena (== G.Banco 3) o) (Components|SkeletalMesh|SetSkeletalMeshAsset (Class|Character|GetMesh o) (Class|SkeletalMeshComponent|GetSkeletalMeshAsset G.Corpo))
+    (:then (@BP_Policial=Ordena true o) (@BP_Policial=Rua (!= G.Banco 3) o) (Components|SkeletalMesh|SetSkeletalMeshAsset (Class|Character|GetMesh o) (Class|SkeletalMeshComponent|GetSkeletalMeshAsset G.Corpo))
       (@BP_Ladrao!ChamaPolicia G.Jog (Transformation|GetActorLocation G.Jog)))))
 
 ;; quem ficou longe do jogador reaparece em outra calcada, fora da vista
@@ -622,9 +849,10 @@ var TetoGC bool
     (if (== G.Preso 0.0) (S.Rumo (select (> ($dot lisa G.Dir) 0.0) 1.0 -1.0)))
     (S.Preso (+ G.Preso dt))
     (S.Dir ($norm (+ (* lisa G.Rumo) (* n 0.3)))))
-  (S.Emp (+ eu (* G.Dir (* vel dt))))
-  (!Pisa vel dt)
-  (!ViraPara (+ eu (* G.Dir 100.0)) (* dt 2.0))
+  (S.Alinha ($clamp ($dot ($fwd) G.Dir) 0.3 1.0))
+  (!ViraPara (+ eu (* G.Dir 100.0)) (* dt (select (> vel 300.0) 1.5 1.0)))
+  (S.Emp (+ eu (* ($norm (+ (* ($fwd) 0.55) (* G.Dir 0.45))) (* (* vel G.Alinha) dt))))
+  (!Pisa (* vel G.Alinha) dt)
   (!Pisada)
   ($go self ($vec (.x G.Emp) (.y G.Emp) ($reto (.z eu) G.ChaoZ dt 140.0)))
   (return (< ($vd ($loc) onde) 50.0)))
@@ -647,11 +875,12 @@ var TetoGC bool
 
 ;; volta a cena quando amanhece ou para de chover
 (fn Acorda ()
-  (if (and (< (@BP_Ladrao.Chuva G.Jog) 0.3) (or (and G.Coruja (not G.Fecha)) (< (@BP_Ladrao.Noite G.Jog) 0.45)))
+  (if (or G.NaHora (and (not G.TemCasa) (and (< (@BP_Ladrao.Chuva G.Jog) 0.3) (or (and G.Coruja (not G.Fecha)) (< (@BP_Ladrao.Noite G.Jog) 0.45)))))
     (Actor|Tick|SetActorTickInterval self 0.0)
     ($some self false) ($col self true)
     (if G.Fixo
       (S.Estado 10) ($play G.Corpo G.AnimFixo true) (Actor|Tick|SetActorTickInterval self 0.3)
+      (if (and G.TemCasa (< ($dist self G.Jog) 6000.0)) (!ComecaChegar))
       (elif (or G.Interno (not G.AbrigoPorta)) (S.Estado 0) ($play G.Corpo G.AnimAnda true) (if (not G.Interno) (!Recicla))
         (else (S.AbrigoPorta false) ($go self G.Abrigo) (!VoltaCalcada))))))
 
@@ -688,7 +917,7 @@ var TetoGC bool
     (S.Emp (* ($fwd c) ($clamp (* vel 0.9) 320.0 850.0)))
     (Transformation|SetActorRotation :NewRotation ($rot 0.0 0.0 (.yaw (Transformation|GetActorRotation c))))
     (S.Vida (- G.Vida (* vel 0.06))) (S.FerAte (+ ($agora) 6.0)) (S.Perigo ($loc c))
-    (if (@BP_Ladrao.Dirigindo G.Jog) (@BP_Ladrao=Crime (+ ($agora) 6.0) G.Jog))
+    (if (and (@BP_Ladrao.Dirigindo G.Jog) (== (@BP_Ladrao.Carro G.Jog) c)) (@BP_Ladrao=Crime (+ ($agora) 6.0) G.Jog))
     (if (<= G.Vida 0.0) (if G.Mulher (!Poe 6 {obj:/Game/Roubo/Anim/V6/A6_atropelado_morre_F} false 0.0) (else (!Poe 6 {obj:/Game/Roubo/Anim/V6/A6_atropelado_morre} false 0.0)))
       (else (if G.Mulher (!Poe 8 {obj:/Game/Roubo/Anim/V6/A6_atropelado_F} false 4.85) (else (!Poe 8 {obj:/Game/Roubo/Anim/V6/A6_atropelado} false 4.85))) (!Fala G.SomMedo)))))
 
@@ -737,7 +966,7 @@ var TetoGC bool
 
 ;; o jogador encostou (ou passou perto estando sujo com a policia): a pessoa para, olha e reclama
 (fn Esbarra ()
-  (if (and (> ($agora) G.ProxEsb) (not (or (@BP_Ladrao.Dirigindo G.Jog) (@BP_Ladrao.Rendido G.Jog))))
+  (if (and (> ($agora) G.ProxEsb) (not (or (and (@BP_Ladrao.FtAtivo G.Jog) (== (@BP_Ladrao.FtP G.Jog) self)) (or (@BP_Ladrao.Dirigindo G.Jog) (@BP_Ladrao.Rendido G.Jog)))))
     (S.TmpE ($vd (+ ($loc) ($vec 0.0 0.0 95.0)) ($loc G.Jog)))
     (if (and (< G.TmpE 95.0) (or (> ($tam (Transformation|GetVelocity G.Jog)) 60.0) (> ($tam (Pawn|Input|GetLastMovementInputVector G.Jog)) 0.1)))
       (S.ProxEsb (+ ($agora) 7.0))
@@ -774,11 +1003,22 @@ var TetoGC bool
       (if (== G.Estado 0) ($play G.Corpo G.AnimPara true) (Components|Animation|SetPlayRate G.Corpo 1.0))
       (S.Estado 1) (S.Tempo 1.2) (S.OlhaJog (+ ($agora) 0.9)))
     (if (>= G.Olho 1.0)
-      ;; so uma pessoa liga por vez; as outras fogem
-      (!Ouve) (S.Olho 0.0))
+      ;; quem passa na rua e ve o arrombamento corre e liga mais longe
+      (if (and (not (or G.Fixo G.Interno)) (or (== (@BP_Ladrao.Acao G.Jog) 2) (== (@BP_Ladrao.Acao G.Jog) 3)))
+        (S.Olho 0.0) (!Foge true) (S.T 4.5) (S.LigaDepois true)
+        ;; so uma pessoa liga por vez; as outras fogem
+        (else (!Ouve) (S.Olho 0.0))))
     (else (S.Olho ($max 0.0 (- G.Olho (/ G.OlhoDt 5.0)))))))
 
 ;; policial a pe ou gente do banco viu alguem de balaclava: reage na hora
+;; tiro por perto: quem esta na rua sai correndo para longe dele, e quem ja corre continua
+(fn Panico ()
+  (if (and (> (@BP_Ladrao.BalaEm G.Jog) ($agora)) (and (not G.Pm) (and (not G.Fixo) (not G.Interno))))
+    (if (< ($vd ($loc) (@BP_Ladrao.BalaPos G.Jog)) 6000.0)
+      (if (< G.Estado 2)
+        (S.Perigo (@BP_Ladrao.BalaPos G.Jog)) (!Foge (< ($rf 0.0 1.0) 0.4))
+        (elif (== G.Estado 3) (S.T ($max G.T 7.0)))))))
+
 (fn Susto ()
   (if (and (and (@BP_Ladrao.Modo G.Jog) (or G.Pm (> G.Banco 0))) (and (not G.Viu) (and (== (@BP_Ladrao.Procurado G.Jog) 0) (not (@BP_Ladrao.Oculto G.Jog)))))
     (if (and (< ($dist self G.Jog) (select (@BP_Ladrao.Agachado G.Jog) 450.0 800.0)) (> ($dot ($fwd) ($norm (- ($loc G.Jog) ($loc)))) 0.25))
@@ -827,6 +1067,7 @@ var TetoGC bool
 ;; o banco reabre: todos voltam ao lugar
 (fn Refaz (onde giro)
   (!LargaTelefone) (!Renova) ($vis G.Algemas false)
+  (if G.TemCasa (S.Fixo true))
   ($some self false) ($col self true)
   ($go self onde) (Transformation|SetActorRotation :NewRotation giro)
   (Components|Animation|SetPlayRate G.Corpo 1.0)
@@ -867,3 +1108,59 @@ var TetoGC bool
   (if G.GC
     (S.GC false) ($vis G.Guarda false)
     (S.AnimAnda G.AndaG) (S.AnimPara G.ParaG) (S.VelNatural G.VelG)))
+
+;; ------------------------------------------------------------ expediente do banco e da loterica (abre as 8h, fecha as 19h)
+;; fora de hora e longe do jogador, volta ao lugar e sai de cena; Acorda traz de volta quando der a hora
+(fn Expediente ()
+  (bind hr (@BP_Mundo.Hora (@BP_Ladrao.Mundo G.Jog)))
+  (S.NaHora (and (>= hr G.ChegaH) (< hr 19.0)))
+  (if (and (and (not G.NaHora) (or (!= G.Estado 12) (not G.Fixo))) (and (not (!Refem)) (> ($dist self G.Jog) 2600.0)))
+    (!Refaz G.PosCasa G.GirCasa) (!Sumir)))
+
+;; aparece na calcada, a uns 12 m da porta, e vem andando
+(fn ComecaChegar ()
+  (!PegaCurva G.RotaFuga)
+  (S.TmpD (Spline|GetDistanceAlongSplineatSplineInputKey G.Spl (Spline|FindInputKeyClosesttoWorldLocation G.Spl G.Saida2)))
+  (S.TmpD (Math|Float|%(Float) (+ (+ G.TmpD G.Comp) (select (Math|Random|RandomBool) 1200.0 -1200.0)) G.Comp))
+  ($go self (Spline|GetLocationAtDistanceAlongSpline G.Spl G.TmpD "World"))
+  (S.EtChega 0) (S.Preso 0.0)
+  (!Poe 15 G.AnimAnda true 45.0))
+
+;; EtChega: 0 ate a frente da porta  1 levantando a porta  2 passa a porta  3 em diante pontos de Caminho e, por fim, o lugar
+(fn Chegando (dt)
+  (S.T (- G.T dt))
+  (S.AlvoA G.PosCasa)
+  (if (== G.EtChega 0) (S.AlvoA G.Saida2))
+  (if (== G.EtChega 2) (S.AlvoA G.Saida1))
+  (if (and (>= G.EtChega 3) (< (- G.EtChega 3) ($len G.Caminho))) (S.AlvoA ($get G.Caminho (- G.EtChega 3))))
+  (if (== G.EtChega 1)
+    (if (< G.T 0.0) (S.EtChega 2) (S.T 45.0) ($play G.Corpo G.AnimAnda true))
+    (elif (< G.T 0.0) (!Chegou)
+      (elif (!AndaAte G.AlvoA G.VelNatural dt)
+        (S.Preso 0.0)
+        (if (>= (- G.EtChega 3) ($len G.Caminho)) (!Chegou)
+          (elif (and G.Abridor (== G.EtChega 0)) (!AbrePorta)
+            (else (S.EtChega (select (== G.EtChega 0) 2 (+ G.EtChega 1))))))))))
+
+(fn AbrePorta ()
+  (S.EtChega 1) (S.T 2.8)
+  ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_m_work_mid} true)
+  (for q (@BP_Ladrao.Coisas G.Jog)
+    (if (and (== (@BP_Coisa.Tipo q) 14) (< ($dist q self) 700.0)) (@BP_Coisa=Loja 0 q) (@BP_Coisa!Levanta q))))
+
+(fn Chegou ()
+  ($go self G.PosCasa) (Transformation|SetActorRotation :NewRotation G.GirCasa)
+  (S.Estado 10) ($play G.Corpo G.AnimFixo true) (Components|Animation|SetPlayRate G.Corpo 1.0)
+  (Actor|Tick|SetActorTickInterval self 0.3))
+
+;; seguranca abordado: todo mundo daquele banco ou loterica se joga no chao
+(fn DeitaTodos ()
+  (if (and (== G.Banco 3) (>= G.Recinto 0)) (for q (@BP_Ladrao.Pessoas G.Jog) (@BP_Pedestre!DeitaCivil q G.Recinto))))
+
+(fn DeitaCivil (r)
+  (bind e G.Estado)
+  (if (and (and (== r G.Recinto) (not (or G.Pm (== G.Banco 3)))) (and (and (!= e 5) (!= e 6)) (and (!= e 8) (and (!= e 12) (!= e 14)))))
+    (!LargaTelefone)
+    (S.Viu true) (S.Reparou true) (S.Olho 0.0) (S.Perigo ($loc G.Jog))
+    (if G.Mulher (!Poe 5 {obj:/Game/Roubo/Anim/V6/A6_caido_F} true ($rf 45.0 70.0)) (else (!Poe 5 {obj:/Game/Roubo/Anim/V6/A6_caido} true ($rf 45.0 70.0))))
+    (if (< ($rf 0.0 1.0) 0.2) (!Fala G.SomMedo))))

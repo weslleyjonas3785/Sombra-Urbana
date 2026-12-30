@@ -50,10 +50,29 @@ var CarroLig bool
 var CarroCor MaterialInterface
 ;; roupa vestida e se a policia sabe como ela e
 var RoupaNum int
+;; sucata, reputacao e missoes do dia
+var SucQt int[]
+var Rep int
+var CtDia int
+var CtUlt int
+var CtSeq int
+var CtTipo int[]
+var CtAlvo string[]
+var CtMeta int[]
+var CtPro int[]
+var CtPre int[]
+var CtOk bool[]
+;; encomenda de carros
+var PcDia int = -1
+var PcId int[]
+var PcVal int[]
+var PcOk bool[]
 var RoupaVista bool
 var TrocouCam bool
 var TrocouCal bool
 ;; lojas que lembram da roupa dele
 var RlOnde Vector[]
 var RlRoupa int[]
+;; cidade em que o jogo foi salvo: 20 = mapa novo. Menor: CarregaJogo volta para casa e leva carro e moveis para os lugares novos
+var MapaV int
 ---

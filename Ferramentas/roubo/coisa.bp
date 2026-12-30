@@ -3,9 +3,10 @@
 ;;       16 armario (Trancada = precisa de gazua e guarda coisa boa; Valor = porcentagem)  17 camera de seguranca (Estado 0 vigiando  2 deu alarme  3 quebrada  4 desligada)
 ;;       20 computador do banco (um deles desliga o alarme)
 ;;       22 computador de estabelecimento (pendrive)  23 notebook do receptador  24 armario e 25 bau que o jogador pos em casa (ItNomes e ItValores = o que tem dentro)
+;;       26 coisa que o jogador largou no chao (jogador.bp, PoeNoChao)
 ;;       18 caixa eletronico  19 caixa registradora (Estado 1 = ja aberto, com o dinheiro dentro)
 ;; Casa: numero da casa que se compra (-1 = nao e de casa). Local: numero em layout.json, para o valor no mapa. VoltaEm: hora em que o roubo volta (20 min)
-;; Reforco da porta: 0 gazua  1 furadeira  2 alicate corta-aco       Loja: 1 ferragens  2 armas  3 receptador
+;; Reforco da porta (qualquer ferramenta abre; muda o tempo, FerrPeso em jogador.bp): 0 comum  1 reforcada  2 cadeado       Loja: 1 ferragens  2 armas  3 receptador
 classe BP_Coisa : Actor
 var Tipo int
 var Nome string
@@ -32,6 +33,8 @@ var ValorBase int
 var VoltaEm float
 var EraTrancada bool
 var FuraT float
+;; lixeira: dia do jogo em que ja foi vasculhada (enche de novo no dia seguinte)
+var VascDia int = -1
 var ItNomes string[]
 var ItValores int[]
 var T0 float
@@ -54,6 +57,7 @@ fn Cala ()
 fn CalaSe (caixa:BP_Coisa)
 fn Fura ()
 fn Enche ()
+fn ValeHora ()
 fn Mexe (DeltaSeconds:float)
 fn Poe (n:string a:int b:int chance:float)
 fn Tira (i:int)
@@ -69,13 +73,27 @@ comp Fagulha StaticMeshComponent
 comp Ponta StaticMeshComponent
 var BroG float
 comp FagLuz PointLightComponent
+;; porta de aco (14): AbreH = hora em que o lugar abre (banco 8, loterica 8.1: o funcionario abre antes); AltP = altura do vao em cm; SobeT = falta para terminar de subir
+var AbreH float = 6
+var AltP float = 300
+var SobeT float
+fn Levanta ()
+fn SobePorta (dt:float)
+;; 27 computador que desliga o alarme (loterica). Reforco 3 = porta do corredor do banco (chave de um funcionario)  4 = sala do cofre da loterica (chave do recepcionista de la: mesmo Local)
+;; CofMalhas: cofre com tres modelos: fechado, aberto com dinheiro, aberto e vazio (roubo/3s_sala.py). Lista vazia = cofre comum
+var CofMalhas StaticMesh[]
+fn PoeCofre (k:int)
+;; quanto valem as joias e o ouro deste cofre (roubo/3_becos.py poe conforme o bairro: mapa/escala.py); SorteA: sorteio da arma
+var Fator float = 1.0
+var SorteA float
+fn PoeArma ()
 ---
 (event EventBeginPlay
   (S.EraTrancada G.Trancada) (S.ValorBase G.Valor) (S.T0 ($rf 0.0 12.0))
   (if (== G.Tipo 17) ($tick self true))
-  (if (and (> G.Valor 0) (!= G.Tipo 16)) (S.Valor ($i (* ($f G.Valor) ($rf 0.7 1.4))))))
+  (if (and (> G.Valor 0) (!= G.Tipo 16)) (S.Valor ($i (* ($f G.Valor) ($rf (select (and (== G.Tipo 0) (not (or ($eq G.Nome "Dinheiro") ($eq G.Nome "Barra de ouro")))) 0.45 0.7) (select (and (== G.Tipo 0) (not (or ($eq G.Nome "Dinheiro") ($eq G.Nome "Barra de ouro")))) 0.8 1.4)))))))
 
-(event EventTick (DeltaSeconds) (if (== G.Tipo 17) (!Gira DeltaSeconds) (else (!Mexe DeltaSeconds))))
+(event EventTick (DeltaSeconds) (if (== G.Tipo 17) (!Gira DeltaSeconds) (elif (> G.SobeT 0.0) (!SobePorta DeltaSeconds) (else (!Mexe DeltaSeconds)))))
 
 (fn Mexe (DeltaSeconds)
   (S.Giro (Math|Interpolation|FInterpToConstant G.Giro (select G.Aberta G.Abre 0.0) DeltaSeconds (select (== G.Tipo 6) 22.0 190.0)))
@@ -107,12 +125,12 @@ comp FagLuz PointLightComponent
     (:0 (return (Utilities|String|Append "Roubar " G.Nome)))
     (:1 (return "Desligar o alarme"))
     (:2 (if G.Trancada
-        (return (select (== G.Reforco 0) "Arrombar a porta (gazua)" (select (== G.Reforco 1) "Furar a porta reforçada (furadeira)" (select (== G.Reforco 2) "Cortar o cadeado (alicate)" "Abrir a porta trancada (chave do corredor)"))))
+        (return (select (== G.Reforco 0) "Arrombar a porta" (select (== G.Reforco 1) "Arrombar a porta reforçada" (select (== G.Reforco 2) "Abrir o cadeado" (select (== G.Reforco 4) "Abrir a sala do cofre" "Abrir a porta do corredor")))))
         (else (return (select G.Aberta "Fechar a porta" "Abrir a porta")))))
     (:3 (return (select (== G.Estado 1) "Ver o cofre" "Abrir o cofre")))
     (:18 (return (select (== G.Estado 1) "Pegar o dinheiro" "Arrombar o caixa eletrônico")))
     (:19 (return "Pegar o dinheiro da registradora"))
-    (:16 (return (select (== G.Estado 1) "Ver o armário" (select G.Trancada "Abrir o armário trancado (gazua)" "Abrir o armário"))))
+    (:16 (return (select (== G.Estado 1) "Ver o armário" (select G.Trancada "Abrir o armário trancado" "Abrir o armário"))))
     (:4 (return "Esconder na lixeira"))
     (:20 (return "Procurar o alarme no computador"))
     (:6 (return "Furar o cofre gigante (broca)"))
@@ -121,10 +139,12 @@ comp FagLuz PointLightComponent
     (:23 (return "Colocar o pendrive no notebook"))
     (:24 (return "Abrir o armário"))
     (:25 (return "Abrir o baú"))
+    (:26 (return (cat "Pegar " G.Nome)))
+    (:27 (return "Desligar o alarme no computador"))
     (:14 (return "Levantar a porta de aço"))
     (:8 (return "Pegar a caixa"))
     (:11 (return "Usar a bancada"))
-    (:12 (return "Dormir e salvar"))
+    (:12 (return "Dormir até as 7h e salvar"))
     (:Default (return G.Nome))))
 
 (fn Some ()
@@ -141,7 +161,7 @@ comp FagLuz PointLightComponent
 
 (fn Dispara ()
   (if (== G.Estado 0)
-    (S.Estado 2)
+    (S.Estado 2) (!Demora)
     (Audio|Components|Audio|SetSound G.Som {som:alarme_loop})
     (Audio|Components|Audio|Play G.Som)
     (Audio|Components|Audio|StopDelayed G.Som 45.0)
@@ -164,20 +184,27 @@ comp FagLuz PointLightComponent
   (!Demora) (!Enche)
   (S.Estado 1)
   (if (== G.Tipo 16) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_armario_aberto}) ($snd {som:porta_abre} G.Centro)
-    (else ($snd {som:cofre_abre} G.Centro)
+    (else ($snd {som:cofre_abre} G.Centro) (!PoeCofre 1)
       (if (== G.Tipo 18) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_caixa_eletronico_aberto}) (Utilities|IsValid G.Alarme (:"Is Valid" (@BP_Coisa!Dispara G.Alarme))))
       (if (== G.Tipo 19) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_registradora_aberta})))))
 
 ;; o que tem dentro do cofre (3) ou do armario (16), sorteado na hora de abrir
 (fn Poe (n a b chance)
   (if (< ($rf 0.0 1.0) chance)
-    ($add G.ItNomes n) ($add G.ItValores ($i (* (select (== G.Tipo 16) (* 0.01 ($f G.Valor)) 1.0) ($rf ($f a) ($f b)))))))
+    ($add G.ItNomes n) ($add G.ItValores ($i (* (select (== G.Tipo 16) (* 0.01 ($f G.Valor)) (select (and (== G.Tipo 3) (not ($eq n "Dinheiro"))) G.Fator 1.0)) ($rf ($f a) ($f b)))))))
+
+;; registradora: uns 1000 quando a loja abre (6h), crescendo ate 8000 no fim do dia (19h). Depois de fechar, fica o dinheiro do dia
+(fn ValeHora ()
+  (for mu ($todos {cls:/Game/Roubo/BP_Mundo})
+    (bind ho (@BP_Mundo.Hora mu))
+    (S.Valor ($i ($clamp (* (+ 1000.0 (* 538.0 (select (or (< ho 6.0) (> ho 19.0)) 13.0 (- ho 6.0)))) ($rf 0.8 1.2)) 900.0 8000.0)))))
 
 (fn Enche ()
   ($clear G.ItNomes) ($clear G.ItValores)
+  (if (== G.Tipo 19) (!ValeHora))
   (if (>= G.Tipo 18) (!Poe "Dinheiro" G.Valor G.Valor 2.0) (if (== G.Tipo 19) (!Poe "Chave de cofre" 0 0 0.35))
    (elif (== G.Tipo 3)
-    (!Poe "Dinheiro" G.Valor G.Valor 2.0) (!Poe "Barra de ouro" 900 2200 0.5) (!Poe "Relógio de luxo" 700 1900 0.45) (!Poe "Documentos valiosos" 300 900 0.4)
+    (!Poe "Dinheiro" G.Valor G.Valor 2.0) (!Poe "Barra de ouro" 900 2200 0.5) (!Poe "Relógio de luxo" 700 1900 0.45) (!Poe "Documentos valiosos" 300 900 0.4) (!PoeArma)
     (elif G.EraTrancada
       (!Poe "Joias de família" 700 2100 0.8) (!Poe "Dinheiro" 300 1300 0.75) (!Poe "Câmera fotográfica" 500 1200 0.5) (!Poe "Relógio de luxo" 700 1900 0.35) (!Poe "Tablet" 400 900 0.5) (!Poe "Chave de cofre" 0 0 0.25)
       (else
@@ -185,6 +212,7 @@ comp FagLuz PointLightComponent
 
 (fn Tira (i)
   (Utilities|Array|RemoveIndex G.ItNomes i) (Utilities|Array|RemoveIndex G.ItValores i)
+  (if (< (Utilities|Array|FindItem G.ItNomes "Dinheiro") 0) (!PoeCofre 2))
   (if (== ($len G.ItNomes) 0) (S.Ativo false)))
 
 ;; camera: vira devagar de um lado para o outro; tiro quebra (volta depois de 20 minutos)
@@ -212,10 +240,11 @@ comp FagLuz PointLightComponent
 (fn Demora () (if (< G.Casa 0) (S.VoltaEm (+ ($agora) 1200.0))))
 
 (fn Volta ()
+  (if (== G.Tipo 14) (S.SobeT 0.0) (Transformation|SetRelativeLocation G.Malha ($vec 0.0 0.0 0.0)) (Transformation|SetRelativeScale3D G.Malha ($vec 1.0 1.0 1.0)))
   (S.VoltaEm 0.0) (S.Ativo true) (S.Estado 0) (S.Aberta false) (S.Trancada G.EraTrancada)
-  (S.Valor (select (== G.Tipo 16) G.ValorBase ($i (* ($f G.ValorBase) ($rf 0.7 1.4)))))
+  (S.Valor (select (== G.Tipo 16) G.ValorBase ($i (* ($f G.ValorBase) ($rf (select (and (== G.Tipo 0) (not (or ($eq G.Nome "Dinheiro") ($eq G.Nome "Barra de ouro")))) 0.45 0.7) (select (and (== G.Tipo 0) (not (or ($eq G.Nome "Dinheiro") ($eq G.Nome "Barra de ouro")))) 0.8 1.4))))))
   ($clear G.ItNomes) ($clear G.ItValores)
-  (!CaixaAlarme false)
+  (!CaixaAlarme false) (!PoeCofre 0)
   (if (== G.Tipo 16) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_armario}))
   (if (== G.Tipo 18) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_caixa_eletronico}))
   (if (== G.Tipo 19) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_registradora}))
@@ -229,6 +258,7 @@ comp FagLuz PointLightComponent
 
 (fn JaRoubado (falta)
   (if (== G.Tipo 17) (!Cala))
+  (!PoeCofre 2)
   (if (== G.Tipo 0) (!Some) (elif (or (== G.Tipo 1) (or (== G.Tipo 3) (or (== G.Tipo 16) (>= G.Tipo 18)))) (S.Estado 1) (S.Ativo false) (!CaixaAlarme true) (elif (== G.Tipo 2) (S.Trancada false) (elif (== G.Tipo 6) (S.Ativo false) (S.Aberta true) ($tick self true)))))
   (S.VoltaEm (+ ($agora) falta)))
 
@@ -251,3 +281,25 @@ comp FagLuz PointLightComponent
 ;; o ponto p esta dentro da casa de 14 x 10 m onde este notebook fica? (Centro guarda o meio da casa)
 (fn Dentro (p)
   (return (< ($vd p G.Centro) 620.0)))
+
+;; a porta de aco enrola para cima em 2,4 s e some
+(fn Levanta ()
+  (if (and G.Ativo (<= G.SobeT 0.0))
+    (S.SobeT 2.4) ($tick self true) ($snd {som:porta_abre} ($loc))))
+
+(fn SobePorta (dt)
+  (S.SobeT (- G.SobeT dt))
+  (bind q ($clamp (/ G.SobeT 2.4) 0.04 1.0))
+  (Transformation|SetRelativeScale3D G.Malha ($vec 1.0 1.0 q))
+  (Transformation|SetRelativeLocation G.Malha ($vec 0.0 0.0 (* G.AltP (- 1.0 q))))
+  (if (<= G.SobeT 0.0) (S.SobeT 0.0) (!Some) ($tick self false)))
+
+(fn PoeCofre (k) (if (> ($len G.CofMalhas) 2) (Components|StaticMesh|SetStaticMesh G.Malha ($get G.CofMalhas k))))
+
+;; 15 em cada 100 cofres tem uma arma sem municao: 9 pistola, 4 escopeta, 2 fuzil. O cofre da loterica so tem dinheiro
+(fn PoeArma ()
+  (S.SorteA ($rf 0.0 1.0))
+  (if (> ($len G.CofMalhas) 2) (S.SorteA 1.0))
+  (if (< G.SorteA 0.09) (!Poe "Pistola sem munição" 0 0 2.0)
+    (elif (< G.SorteA 0.13) (!Poe "Escopeta sem munição" 0 0 2.0)
+      (elif (< G.SorteA 0.15) (!Poe "Fuzil sem munição" 0 0 2.0)))))

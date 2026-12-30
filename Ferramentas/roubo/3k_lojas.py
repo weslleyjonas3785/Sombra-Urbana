@@ -58,7 +58,7 @@ def dist_rua(p):
 
 def xy(p, x, y): c, s = math.cos(p['ang']), math.sin(p['ang']); return p['x'] + x * c - y * s, p['y'] + x * s + y * c
 def inv(p, x, y): c, s = math.cos(p['ang']), math.sin(p['ang']); return (x - p['x']) * c + (y - p['y']) * s, -(x - p['x']) * s + (y - p['y']) * c
-def pontos(p): w, d = L['tam_predios'][p['tipo']]; return [xy(p, a, b) for a in (-w / 2, 0, w / 2) for b in (-d / 2, 0, d / 2)]
+def pontos(p): w, d = [q * p.get('f', 1.0) for q in L['tam_predios'][p['tipo']]]; return [xy(p, a, b) for a in (-w / 2, 0, w / 2) for b in (-d / 2, 0, d / 2)]
 T = [a for a in AS.get_all_level_actors() if a]; por_xy = {(round(a.get_actor_location().x), round(a.get_actor_location().y)): a for a in T if isinstance(a, unreal.StaticMeshActor) and not str(a.get_folder_path()).startswith('Becos')}
 def ator(p): v = V(p['x'], p['y'], 0); return por_xy.get((round(v.x), round(v.y)))
 def raio(x, y, z, ig):
@@ -66,29 +66,32 @@ def raio(x, y, z, ig):
     return (h.to_tuple()[4].z / 100 - z, h.to_tuple()[9].get_actor_label() if h.to_tuple()[9] else '?') if h else None
 
 
-casas = json.load(open(os.path.join(A0, 'casas.json'), encoding='utf-8')); condo = (662.07, 454.73); dele = (772.44, 442.34)
+casas = json.load(open(os.path.join(A0, 'casas.json'), encoding='utf-8')); condo = (L['condominio']['x'], L['condominio']['y']); dele = (L['delegacia']['x'], L['delegacia']['y'])
 gente = [a for a in T if str(a.get_folder_path()).startswith('Cidade')]
 def longe(x, y): return all(math.dist((x, y), (q['x'], q['y'])) > 44 for q in L['locais'] + casas + L['desmanches']) and not (condo[0] - 14 < x < condo[0] + 92 and abs(y - condo[1]) < 42) and math.dist((x, y), dele) > 42
 tenho = [(q['tema'], q.get('pedido')) for q in L['locais'] + L['desmanches']]; feitos = 0
 for nome, tema, ax, ay in NOVOS:
-    if (tema, [ax, ay]) in tenho: log('ja existe', nome, ax, ay); continue
-    fundo = 16.6 if tema in ('depart', 'imob') else 6.2; por_que = {}
-    for p in sorted((p for p in L['predios'] if p['tipo'] in ('casa_1', 'casa_2', 'casa_3', 'casa_4', 'sobrado')), key=lambda p: math.dist((p['x'], p['y']), (ax, ay)))[:170]:
-        def nao(m): por_que[m] = por_que.get(m, 0) + 1
-        if ator(p) is None: nao('ja tirada'); continue
-        d = L['tam_predios'][p['tipo']][1]; fr = dist_rua(xy(p, 0, -d / 2)); a, b = xy(p, 0, -(fr - 5.0) - (d / 2 - 5.5)); n = dict(x=a, y=b, ang=p['ang'], z=p['z'], tipo='loja')
-        if fr > 12 or not longe(a, b): nao('longe da rua ou perto de outro local'); continue
-        if not 4.6 < dist_rua(xy(n, -6, -5.5)) < 5.6 or not 4.6 < dist_rua(xy(n, 6, -5.5)) < 5.6: nao('rua torta'); continue
-        if min(dist_rua(xy(n, x, y)) for x in (-8.5, 0, 8.5) for y in (0, 6, fundo)) < 1.0: nao('fundo na rua'); continue
-        viz = [q for q in L['predios'] if abs(q['x'] - a) < 40 and abs(q['y'] - b) < 40 and ator(q) is not None and (any(abs(inv(n, *c)[0]) < 8.3 and -7 < inv(n, *c)[1] < fundo for c in pontos(q)) or any(abs(inv(q, *xy(n, x, y))[0]) < L['tam_predios'][q['tipo']][0] / 2 + .3 and abs(inv(q, *xy(n, x, y))[1]) < L['tam_predios'][q['tipo']][1] / 2 + .3 for x in (-8, -4, 0, 4, 8) for y in (-5.5, 0, 6, fundo - 3, fundo)))]
-        if len(viz) > (4 if fundo > 7 else 3): nao('muita casa'); continue
-        ig = [ator(q) for q in viz] + gente; hs = [raio(*xy(n, x, y), p['z'], ig) for x in (-7, 0, 7) for y in (-6.4, 0, 5.5)]; hf = [raio(*xy(n, x, y), p['z'], ig) for x in (-7, 0, 7) for y in (9, 12, 16)] if fundo > 7 else []
-        if not all(hs) or not all(hf): nao('sem chao'); continue
-        fz = [h[0] for h in hs[::3]]; z = max(fz) + .03       # piso na altura da calcada
-        if max(fz) - min(fz) > .3 or max(h[0] for h in hs) - z > .3 or min(h[0] for h in hs) - z < -1.4 or (hf and (max(h[0] for h in hf) - z > .3 or min(h[0] for h in hf) - z < -1.4)): nao('ladeira'); continue
-        break
-    else: log('SEM LUGAR', nome, ax, ay, por_que); continue
-    b_ = nomeb.get(p['bairro'], 'Orla'); novo = dict(nome=nome, tipo='loja', tema=tema, x=a, y=b, ang=p['ang'], bairro=p['bairro'], erro=0.0, z=p['z'] + z, pedido=[ax, ay]); pasta = 'Bairros/%s/Locais' % b_
+    ja = next((q for q in L['locais'] + L['desmanches'] if (q['tema'], q.get('pedido')) == (tema, [ax, ay])), None)
+    if ja and (tema != 'desmanche' or any(q.actor_has_tag('PatioDesmanche') and (q.get_actor_location() - V(ja['x'], ja['y'], ja['z'])).length() < 300 for q in T)): log('ja existe', nome, ax, ay); continue
+    if ja: p = n = ja; a, b, z, viz = ja['x'], ja['y'], 0.0, []      # o layout ja escolheu o lugar: so monta o patio
+    if not ja:
+        fundo = 16.6 if tema in ('depart', 'imob') else 6.2; por_que = {}
+        for p in sorted((p for p in L['predios'] if p['tipo'] in ('casa_1', 'casa_2', 'casa_3', 'casa_4', 'sobrado')), key=lambda p: math.dist((p['x'], p['y']), (ax, ay)))[:170]:
+            def nao(m): por_que[m] = por_que.get(m, 0) + 1
+            if ator(p) is None: nao('ja tirada'); continue
+            d = L['tam_predios'][p['tipo']][1]; fr = dist_rua(xy(p, 0, -d / 2)); a, b = xy(p, 0, -(fr - 5.0) - (d / 2 - 5.5)); n = dict(x=a, y=b, ang=p['ang'], z=p['z'], tipo='loja')
+            if fr > 12 or not longe(a, b): nao('longe da rua ou perto de outro local'); continue
+            if not 4.6 < dist_rua(xy(n, -6, -5.5)) < 5.6 or not 4.6 < dist_rua(xy(n, 6, -5.5)) < 5.6: nao('rua torta'); continue
+            if min(dist_rua(xy(n, x, y)) for x in (-8.5, 0, 8.5) for y in (0, 6, fundo)) < 1.0: nao('fundo na rua'); continue
+            viz = [q for q in L['predios'] if abs(q['x'] - a) < 40 and abs(q['y'] - b) < 40 and ator(q) is not None and (any(abs(inv(n, *c)[0]) < 8.3 and -7 < inv(n, *c)[1] < fundo for c in pontos(q)) or any(abs(inv(q, *xy(n, x, y))[0]) < L['tam_predios'][q['tipo']][0] / 2 + .3 and abs(inv(q, *xy(n, x, y))[1]) < L['tam_predios'][q['tipo']][1] / 2 + .3 for x in (-8, -4, 0, 4, 8) for y in (-5.5, 0, 6, fundo - 3, fundo)))]
+            if len(viz) > (4 if fundo > 7 else 3): nao('muita casa'); continue
+            ig = [ator(q) for q in viz] + gente; hs = [raio(*xy(n, x, y), p['z'], ig) for x in (-7, 0, 7) for y in (-6.4, 0, 5.5)]; hf = [raio(*xy(n, x, y), p['z'], ig) for x in (-7, 0, 7) for y in (9, 12, 16)] if fundo > 7 else []
+            if not all(hs) or not all(hf): nao('sem chao'); continue
+            fz = [h[0] for h in hs[::3]]; z = max(fz) + .03       # piso na altura da calcada
+            if max(fz) - min(fz) > .3 or max(h[0] for h in hs) - z > .3 or min(h[0] for h in hs) - z < -1.4 or (hf and (max(h[0] for h in hf) - z > .3 or min(h[0] for h in hf) - z < -1.4)): nao('ladeira'); continue
+            break
+        else: log('SEM LUGAR', nome, ax, ay, por_que); continue
+    b_ = nomeb.get(p['bairro'], 'Orla'); novo = ja or dict(nome=nome, tipo='loja', tema=tema, x=a, y=b, ang=p['ang'], bairro=p['bairro'], erro=0.0, z=p['z'] + z, pedido=[ax, ay]); pasta = 'Bairros/%s/Locais' % b_
     AS.destroy_actors([ator(q) for q in viz]); L['predios'] = [q for q in L['predios'] if q not in viz]; por_xy = {k: v for k, v in por_xy.items() if v and unreal.SystemLibrary.is_valid(v)}
     o = AS.spawn_actor_from_class(unreal.StaticMeshActor, V(a, b, novo['z']), R(math.degrees(p['ang'])), False); c = o.static_mesh_component; o.set_actor_label('%s - %s' % (nome, b_)); o.set_folder_path(pasta)
     c.set_static_mesh(A(PM + 'desmanche') if tema == 'desmanche' else A('/Game/Mapa/Modelos/SM_loja')); o.tags = ['PatioDesmanche'] if tema == 'desmanche' else ['Local', tema]
@@ -102,5 +105,6 @@ for nome, tema, ax, ay in NOVOS:
             k = AS.spawn_actor_from_class(unreal.StaticMeshActor, V(*xy(n, x, y), novo['z'] + .08 + h), R(math.degrees(p['ang']) + g), False); k.static_mesh_component.set_static_mesh(A('/Game/Modelos/%s/SM_%s' % (m, m))); k.set_actor_label('Carcaca'); k.set_folder_path(pasta)
     t = AS.spawn_actor_from_class(unreal.TextRenderActor, V(*xy(n, 0, fy), novo['z'] + tz), R(math.degrees(p['ang']) - 90), False); t.set_actor_label('Placa ' + nome); t.set_folder_path(pasta); t.text_render.set_text(nome); t.text_render.set_world_size(tam)
     for k, v in dict(horizontal_alignment=unreal.HorizTextAligment.EHTA_CENTER, vertical_alignment=unreal.VerticalTextAligment.EVRTA_TEXT_CENTER, text_render_color=unreal.Color(r=255, g=246, b=225, a=255), cast_shadow=False).items(): t.text_render.set_editor_property(k, v)
-    (L['desmanches'] if tema == 'desmanche' else L['locais']).append(novo); feitos += 1; log(nome, b_, round(a), round(b), 'a', round(math.dist((a, b), (ax, ay))), 'm do pedido; casas tiradas', len(viz), 'altura', round(z, 2))
+    if not ja: (L['desmanches'] if tema == 'desmanche' else L['locais']).append(novo)
+    feitos += 1; log(nome, b_, round(a), round(b), 'a', round(math.dist((a, b), (ax, ay))), 'm do pedido; casas tiradas', len(viz), 'altura', round(z, 2))
 unreal.EditorLoadingAndSavingUtils.save_map(W, '/Game/Mapa/Ilhas'); json.dump(L, open(LJ, 'w', encoding='utf-8'), ensure_ascii=False); log('lugares novos', feitos)

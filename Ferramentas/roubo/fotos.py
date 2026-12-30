@@ -37,6 +37,9 @@ def des(n):
     elif n.startswith('Tablet'): d.rounded_rectangle((90, 30, 422, 482), 34, fill=K); d.rounded_rectangle((116, 66, 396, 446), 12, fill=(40, 96, 190, 255) if n == 'Tablet' else (30, 150, 130, 255)); [d.rounded_rectangle((140 + a * 82, 96 + b * 86, 200 + a * 82, 156 + b * 86), 14, fill=W if (a + b) % 2 else O) for a in range(3) for b in range(4)]
     elif n == 'Celular': d.rounded_rectangle((136, 20, 376, 492), 38, fill=K); d.rounded_rectangle((152, 38, 360, 474), 26, fill=(58, 92, 210, 255)); d.rounded_rectangle((216, 50, 296, 66), 8, fill=K); [d.rounded_rectangle((172 + a * 60, 250 + b * 70, 220 + a * 60, 298 + b * 70), 12, fill=[(70, 200, 110, 255), W, O, (230, 90, 80, 255)][(a + b) % 4]) for a in range(3) for b in range(3)]; d.rectangle((182, 120, 330, 142), fill=W); d.rectangle((212, 160, 300, 172), fill=P_)
     elif n == 'Caixa de som': d.rounded_rectangle((130, 30, 382, 482), 26, fill=K); d.ellipse((190, 66, 322, 198), fill=(96, 100, 110, 255)); d.ellipse((160, 230, 352, 422), fill=(96, 100, 110, 255)); d.ellipse((216, 286, 296, 366), fill=K)
+    elif n == 'TV':
+        d.rounded_rectangle((8, 100, 504, 382), 8, fill=(22, 23, 27, 255)); [d.line([(16, y), (496, y)], fill=(24 + (y - 108) // 5, 74 + (y - 108) // 4, 150 + (y - 108) // 4, 255)) for y in range(108, 370)]; d.polygon([(16, 108), (200, 108), (90, 370), (16, 370)], fill=(96, 156, 226, 255)); d.rectangle((236, 373, 276, 377), fill=(210, 60, 50, 255))
+        for x in (110, 402): d.polygon([(x - 7, 382), (x + 7, 382), (x + 34, 412), (x - 34, 412)], fill=(60, 62, 70, 255))
     elif n == 'Livro': d.polygon([(110, 90), (150, 50), (420, 50), (420, 420), (380, 460), (110, 460)], fill=W); d.rounded_rectangle((96, 84, 372, 464), 16, fill=(36, 84, 160, 255)); d.rectangle((96, 84, 134, 464), fill=(24, 56, 112, 255)); d.rounded_rectangle((166, 136, 340, 226), 10, fill=O); [d.line([(384 + k * 11, 80 - k * 9 + 8), (384 + k * 11, 446 - k * 9)], fill=(170, 174, 182, 255), width=4) for k in range(3)]
     elif n == 'Munição': [(d.pieslice((x, 60, x + 84, 260), 180, 360, fill=(196, 110, 60, 255)), d.rectangle((x, 160, x + 84, 400), fill=O), d.rectangle((x + 12, 160, x + 26, 400), fill=(250, 226, 140, 255)), d.rounded_rectangle((x - 6, 410, x + 90, 446), 8, fill=(200, 156, 50, 255))) for x in (90, 214, 338)]
     else: return None
@@ -45,7 +48,7 @@ def des(n):
 
 T = Image.new('RGBA', (8 * C, 8 * C), (0, 0, 0, 0)); ic = Image.open(os.path.join(A, 'icone_itens.png')).convert('RGBA'); falta = []
 for k, n in enumerate(NOMES):
-    t = TAM.get(n, 1); w, h = C, {3: C // 3, 2: C // 2}.get(t, C); im = des(n)
+    t = TAM.get(n, 1); w, h = C, {3: C // 3, 2: C // 2, 6: C * 2 // 3}.get(t, C); im = des(n)
     if im is None and n in ICONE: q = ICONE[n]; e = ic.width // 6; im = ic.crop((q % 6 * e, q // 6 * e, q % 6 * e + e, q // 6 * e + e)); im = im.crop(im.getchannel('A').getbbox())
     if im is None:
         de, cor = OUTRO.get(n, (n, (1, 1, 1)))

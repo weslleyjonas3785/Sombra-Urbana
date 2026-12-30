@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 """ROUBO 3p (rodar.ps1 roubo/3p_lojas.py -Editor, depois de 3_becos.py e ANTES de 3b_caixas.py): mobilia o interior das lojas, um ambiente por tipo (tema), com as pecas
 gratis da Fab em /Game/Lojas (modelos/ue_8_lojas.py). Apaga e refaz so a pasta 'Interiores' do Outliner. SO_PREPARA=1 so acerta colisao e Nanite das pecas.
-Medidas em metros no eixo da loja: x = largura (-6,7 a 6,7), y = fundo (porta da rua em -5,2; parede do fundo em 5,2), chao em z .12, forro em 3,4.
+Medidas em metros no eixo da loja: x = largura (-6,7 a 6,7), y = fundo (porta da rua em -5,2; parede do fundo em 5,2), chao em z .12, forro em TETO (mapa/escala.py). As medidas sao da planta; Loja.v leva para o tamanho de cada loja e as pecas grandes crescem junto (poe).
 Balcao (mapa/malha.py): x -2 a 5, y 2,1 a 3,1. Porta dos fundos: x -3,5 a -2,5. Deixe livre: y -5,2 a 2 em x -1,3 a 1,3; o caminho dos clientes (cidade/3_povoar.py) e o lado esquerdo do balcao."""
 import collections, json, math, os, random, sys, time, traceback, unreal
-A0 = os.path.dirname(os.path.abspath(__file__)); MAPA = os.path.join(os.path.dirname(A0), 'mapa'); sys.path.insert(0, MAPA); import malha
+A0 = os.path.dirname(os.path.abspath(__file__)); MAPA = os.path.join(os.path.dirname(A0), 'mapa'); sys.path.insert(0, MAPA); import malha, escala
 E = unreal.EditorAssetLibrary; AS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); SE = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem); t0 = time.time()
 log = lambda *a: unreal.log('MAPA %5.1fs ' % (time.time() - t0) + ' '.join(map(str, a))); PM = '/Game/Roubo/Modelos/SM_'; V3 = unreal.Vector
 unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(['/Game'], True)
 L = json.load(open(os.path.join(MAPA, 'layout.json'), encoding='utf-8')); OX, OY = L['tam'][0] / 2, L['tam'][1] / 2
-Z, TETO, X, Y = .12, 3.4, 6.7, 5.2
+Z, TETO, X, Y = .12, escala.TETO, 6.7, 5.2
 _mc = {}
 
 
@@ -38,13 +38,22 @@ def peca(n):
     return _pc[n]
 
 
+_gr = {}
+def grande(m, esc=1.0):
+    """peca de 1 m ou mais no chao cresce junto com a loja (senao abriria fresta entre as estantes); as pequenas ficam no tamanho delas"""
+    k = m.get_path_name()
+    if k not in _gr: b = m.get_bounding_box(); _gr[k] = max(b.max.x - b.min.x, b.max.y - b.min.y) / 100
+    return _gr[k] * esc >= 1.0 and not any(q in k for q in ('SM_ak47', 'SM_escopeta'))
+
+
 class Loja:
     def __init__(s, l): s.l = l; s.ca, s.sa = math.cos(l['ang']), math.sin(l['ang']); s.g = math.degrees(l['ang']); s.nome = '%s %s' % (l['nome'], l['bairro'] or 'Orla'); s.n = 0; s.rnd = random.Random(int(l['x'] * 7 + l['y']))
-    def v(s, x, y, z): return V3((s.l['x'] + x * s.ca - y * s.sa - OX) * 100, (s.l['y'] + x * s.sa + y * s.ca - OY) * 100, (s.l['z'] + z) * 100)
+    def v(s, x, y, z): x, y = escala.ida(s.l, x, y); return V3((s.l['x'] + x * s.ca - y * s.sa - OX) * 100, (s.l['y'] + x * s.sa + y * s.ca - OY) * 100, (s.l['z'] + z) * 100)
 
     def poe(s, m, x, y, z, giro, nome, esc=1.0, colide=False, corte=3600.0):
         a = AS.spawn_actor_from_class(unreal.StaticMeshActor, s.v(x, y, z), unreal.Rotator(0, 0, s.g + giro), False); c = a.static_mesh_component; c.set_static_mesh(m); a.set_actor_label(nome); a.set_folder_path('Interiores/' + s.nome); s.n += 1
         if esc != 1.0: a.set_actor_scale3d(V3(esc, esc, esc))
+        if grande(m, esc): escala.cresce(a, s.l)
         if not colide: c.set_collision_profile_name('NoCollision')
         c.set_editor_property('ld_max_draw_distance', corte); return a
 
@@ -52,9 +61,10 @@ class Loja:
         """peca n com a frente virada para 'olha' (0 = +x, 90 = fundo, -90 = rua). anc 'b': x,y e o meio das costas (encostada na parede); 'c': o meio da peca. z acima do chao; topo: pendurada no forro"""
         m, b = peca(n); fr = next((v for k, v in FRENTE.items() if n.startswith('m:' + k)), -90) if n[0] == 'm' else 90; g = olha - fr; r = math.radians(g); mx = (b.min.x + b.max.x) / 200; my = ((b.max.y if fr == -90 else b.min.y) if anc == 'b' else (b.min.y + b.max.y) / 2) / 100
         zz = TETO - b.max.z / 100 * esc if topo else Z + z - (b.min.z / 100 * esc if anc != 'z' else 0); dx, dy = mx * esc * math.cos(r) - my * esc * math.sin(r), mx * esc * math.sin(r) + my * esc * math.cos(r)
-        alto = (b.max.z - b.min.z) / 100 * esc; return s.poe(m, x - dx, y - dy, zz, g, n[2:], esc, alto > .45 and z < .3 and not topo and not any(q in n for q in SOLTAS), 3600.0 if alto > .4 else 2200.0)
+        alto = (b.max.z - b.min.z) / 100 * esc; k = 1.0 if grande(m, esc) else 1 / escala.f(s.l); return s.poe(m, x - dx * k, y - dy * k, zz, g, n[2:], esc, alto > .45 and z < .3 and not topo and not any(q in n for q in SOLTAS), 3600.0 if alto > .4 else 2200.0)
 
     def luz(s, x, y, z, forca, raio, cor, corte=4200.0):
+        z, forca, raio = z + escala.SOBE, forca * 1.4, raio * 1.25      # o forro subiu e a loja cresceu
         q = AS.spawn_actor_from_class(unreal.PointLight, s.v(x, y, z), unreal.Rotator(0, 0, 0), False); q.set_actor_label('Luz do salao'); q.set_folder_path('Interiores/' + s.nome); c = q.point_light_component; c.set_mobility(unreal.ComponentMobility.MOVABLE)
         for k, v in dict(intensity_units=unreal.LightUnits.CANDELAS, intensity=forca, attenuation_radius=raio, cast_shadows=False, max_draw_distance=corte, max_distance_fade_range=800.0, light_color=unreal.Color(r=cor[0], g=cor[1], b=cor[2], a=255)).items(): c.set_editor_property(k, v)
 
@@ -72,6 +82,7 @@ CASCA = dict(
     armas=(('concreto', None, 0), 'madeira', 'escuro', 'concreto', 'escuro', 'madeira', 'aco'),
     roupa=(('madeira_clara', None, 0), 'branco', 'madeira_clara', 'marmore', 'branco', 'madeira_clara', 'branco'),
     oficina=(('concreto', None, 0), 'cont_azul', 'amarelo', 'concreto', 'escuro', 'chapa', 'aco'),
+    loterica=(('branco', 'azul_claro', .9), 'cont_verde', 'amarelo', 'branco', 'branco', 'cont_verde', 'marmore'),
     escritorio=(('madeira_clara', None, 0), 'azul_navio', 'madeira_clara', 'branco', 'branco', 'porta', 'marmore'))
 
 
@@ -88,7 +99,7 @@ def casca(k, fundos):
         cx, cy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2; lado = abs(a[0] - b[0]) < 1e-6; q = -1 if (cx if lado else cy) > 0 else 1
         M.caixa(cx + (q * e / 2 if lado else 0), cy + (0 if lado else q * e / 2), za, e if lado else abs(b[0] - a[0]), abs(b[1] - a[1]) if lado else e, zb - za, m, fundo=True)
     fund = [((-X, Y), (-3.56, Y)), ((-2.44, Y), (X, Y))] if fundos else [((-X, Y), (X, Y))]
-    for a, b in [((-X, -Y), (-X, Y)), ((X, -Y), (X, Y))] + fund: pano(a, b, Z, .24, 'escuro', .03); pano(a, b, .24, 1.2, baixo); pano(a, b, 1.2, 1.27, friso, .035); pano(a, b, 1.27, TETO, cima); pano(a, b, TETO - .1, TETO, friso, .05)
+    for a, b in [((-X, -Y), (-X, Y)), ((X, -Y), (X, Y))] + fund: pano(a, b, Z, .24, 'escuro', .03); pano(a, b, .24, 1.2, baixo); pano(a, b, 1.2, 1.27, friso, .035); pano(a, b, 1.27, TETO, cima); pano(a, b, 3.3, 3.36, friso, .03); pano(a, b, TETO - .1, TETO, friso, .05)
     if fundos: pano((-3.56, Y), (-2.44, Y), 2.28, TETO, cima)
     for c in (-1, 1): pano((c * 1.68, -Y), (c * X, -Y), Z, .82, baixo)
     pano((-X, -Y), (X, -Y), 3.12, TETO, cima)
@@ -232,7 +243,7 @@ FRENTE = {'Gondola_B': 90, 'Fridge_': 90, 'PrintRack_': 90, 'VendingMachine_': 9
 def faz_modelos():
     for k in CASCA:
         for f in (0, 1): salva('casca_%s_%d' % (k, f), casca(k, bool(f)))
-    for n, M in (('vitrine_luxo', vitrine(corpo='azul_navio')), ('vitrine', vitrine(borda='aco')), ('arara_0', arara(0)), ('arara_1', arara(3)), ('estante_roupa', estante()), ('painel_ferramentas', painel()), ('escrivaninha', escrivaninha()), ('pneus', pneus()), ('quadro_joia', quadro_joia()), ('quadro_casas', quadro_casas()), ('quadro_loteria', quadro_loteria()), ('quadro_moda', quadro_moda()), ('adega', adega()), ('gondola_ferragem', gondola_ferragem())): MOV[n] = salva(n, M, col=True)
+    for n, M in (('vitrine_luxo', vitrine(corpo='azul_navio')), ('vitrine', vitrine(borda='aco')), ('arara_0', arara(0)), ('arara_1', arara(3)), ('estante_roupa', estante()), ('painel_ferramentas', painel()), ('escrivaninha', escrivaninha()), ('pneus', pneus()), ('quadro_joia', quadro_joia()), ('quadro_casas', quadro_casas()), ('quadro_loteria', quadro_loteria()), ('quadro_moda', quadro_moda()), ('adega', adega()), ('gondola_ferragem', gondola_ferragem()), ('guiche_1', guiche(1)), ('guiche_2', guiche(2)), ('guiche_3', guiche(3)), ('corda_amarela', corda('amarelo', FILA_Y[1] - FILA_Y[0])), ('corda_azul', corda('azul_claro', FILA_Y[1] - FILA_Y[0]))): MOV[n] = salva(n, M, col=True)
     log('modelos ok')
 
 
@@ -340,13 +351,44 @@ def t_roupa(s):
     s.p('p:Doormat_Brass_Edge', 0, -4.5); s.p('m:Bench_A', -4.3, -4.6, 90); quadro(s, 'moda', 5.2, Y - .03, -90); quadro(s, 'moda', 6.15, Y - .03, -90); s.luz(-3.2, -1.3, 2.9, 28, 850, (255, 236, 210)); s.luz(3.2, -1.3, 2.9, 28, 850, (255, 236, 210)); s.luz(1.5, 3.6, 2.9, 20, 700, (255, 236, 210))
 
 
+# loterica: 3 guiches no balcao, fila comum e preferencial separadas por cordas, caixas eletronicos na parede esquerda (3b_caixas.py). As pessoas estao em cidade/3_povoar.py (LOTERICA)
+GUICHES, CORDAS, FILA_Y = (-.83, 1.5, 3.83), (1.55, 2.55, 3.55), (-3.0, .6)
+
+
+def guiche(n):          # vidro do guiche em cima do balcao, com o numero: 2,2 m de largura, origem no tampo; frente em -Y
+    M = malha.Malha(); w, h = 2.2, 1.0
+    for q in (-1, 1): M.caixa(q * w / 2, 0, 0, .05, .5, h + .32, 'cont_verde', fundo=True); M.caixa(q * .72, 0, .2, .74, .02, h - .2, 'vidro_loja', fundo=True)
+    M.caixa(0, 0, h, w, .1, .32, 'cont_verde', fundo=True); M.caixa(0, 0, .5, .7, .02, h - .5, 'vidro_loja', fundo=True)
+    for i in range(n): M.caixa(-.09 * (n - 1) + .18 * i, -.06, h + .07, .07, .02, .18, 'amarelo', fundo=True)
+    M.caixa(-.72, -.06, h + .1, .3, .02, .12, 'luz', fundo=True); return M
+
+
+def corda(cor, comp):   # separador de fila ao longo de y: pedestais a cada 1,2 m
+    M = malha.Malha(); n = round(comp / 1.2)
+    for i in range(n + 1):
+        y = comp * i / n; M.cilindro(0, y, 0, .15, .03, 'escuro', 14); M.cilindro(0, y, .03, .025, .9, 'aco', 10); M.cilindro(0, y, .93, .04, .06, 'aco', 10)
+        if i < n: M.caixa(0, y + comp / n / 2, .84, .01, comp / n, .06, cor, fundo=True)
+    return M
+
+
+def letreiro(s, texto, x, y, z, olha, tam, cor):
+    q = AS.spawn_actor_from_class(unreal.TextRenderActor, s.v(x, y, z), unreal.Rotator(0, 0, s.g + olha), False); q.set_actor_label('Letreiro ' + texto); q.set_folder_path('Interiores/' + s.nome)
+    for k, v in dict(text=texto, world_size=tam, horizontal_alignment=unreal.HorizTextAligment.EHTA_CENTER, vertical_alignment=unreal.VerticalTextAligment.EVRTA_TEXT_CENTER, text_render_color=unreal.Color(r=cor[0], g=cor[1], b=cor[2], a=255)).items(): q.text_render.set_editor_property(k, v)
+    q.text_render.set_editor_property('ld_max_draw_distance', 3500.0)
+
+
 def t_loterica(s):
-    for y in (-3.6, -1.7, .2): s.p('m:Bench_A', X - .5, y, 180); s.p('m:PrintRack_C', -X + .05, y, 0, 0, 'b')
-    for y in (-2.65, -.75): quadro(s, 'loteria', X - .03, y, 180)
-    for i, x in enumerate((-1.6, -.2, 1.2, 2.6)): s.p('m:PrintRack_A', x, Y - .04, -90, 0, 'b')
-    for x in (-1.6, -.2, 1.2, 2.6): quadro(s, 'loteria', x, Y - .03, -90, 1.95)
-    s.poe(MOV['escrivaninha'], -3.4, -1.2, Z, 90, 'Mesa para preencher', colide=True); s.p('m:NoticeBoard_A', 5.7, Y - .03, -90, 1.4, 'b'); s.p('m:VendingMachine_A', -4.6, -4.95, 90, 0, 'b'); s.p('m:TrashBin_A', -3.7, -4.9, 90); s.p('p:Plant_Aspidistra_Pot', 5.9, -4.6, 90, esc=.8)
-    s.p('m:WallClock_A', 4.4, Y - .05, -90, 2.45, 'b'); s.p('m:DoorMat_A', 0, -4.6); s.luz(-3.2, -1.3, 2.9, 26, 850, (255, 246, 232)); s.luz(3.2, -1.3, 2.9, 26, 850, (255, 246, 232)); s.luz(1.5, 3.6, 2.9, 18, 700, (255, 246, 232))
+    for i, x in enumerate(GUICHES): s.poe(MOV['guiche_%d' % (i + 1)], x, 2.45, 1.125, 0, 'Guiche', colide=True); letreiro(s, 'CAIXA %d' % (i + 1), x, 2.3, 2.62, -90, 17.0, (20, 110, 60))
+    for i, x in enumerate(CORDAS): s.poe(MOV['corda_%s' % ('azul' if i == 2 else 'amarela')], x, FILA_Y[0], Z, 0, 'Separador da fila', colide=True)
+    letreiro(s, 'FILA COMUM', (CORDAS[0] + CORDAS[1]) / 2, FILA_Y[0], 2.75, -90, 13.0, (200, 120, 0)); letreiro(s, 'PREFERENCIAL', (CORDAS[1] + CORDAS[2]) / 2, FILA_Y[0], 2.75, -90, 13.0, (20, 70, 170))
+    letreiro(s, 'CAIXA ELETRÔNICO', -X + .04, -1.9, 2.75, 0, 20.0, (20, 70, 170))
+    for y in (-3.3, -1.2): s.p('m:Bench_A', X - .5, y, 180)
+    for y in (-2.25, .4): quadro(s, 'loteria', X - .03, y, 180)
+    quadro(s, 'loteria', -X + .03, .45, 0)
+    for x in (-1.0, .33, 2.67, 4.6): quadro(s, 'loteria', x, Y - .03, -90, 1.75)
+    for x in (-4.1, -2.9): s.p('m:PrintRack_A', x, 1.06, -90, 0, 'b')      # na parede da sala do cofre (3s_sala.py); atras do balcao fica livre para chegar na porta dela
+    s.p('m:NoticeBoard_A', 5.8, Y - .03, -90, 1.4, 'b'); s.p('m:VendingMachine_A', -3.0, -4.95, 90, 0, 'b'); s.p('m:TrashBin_A', -4.1, -4.9, 90); s.p('p:Plant_Aspidistra_Pot', 5.9, -4.7, 90, esc=.8)
+    s.p('m:WallClock_A', 5.8, Y - .05, -90, 2.45, 'b'); s.p('m:DoorMat_A', 0, -4.6); s.luz(-3.2, -1.3, 2.9, 28, 850, (255, 250, 238)); s.luz(3.2, -1.3, 2.9, 28, 850, (255, 250, 238)); s.luz(1.5, 3.6, 2.9, 20, 700, (255, 250, 238))
 
 
 def t_imob(s):
@@ -407,7 +449,7 @@ def t_padaria(s, forno=True, peixe=False):
 
 
 TEMA = dict(burger=('diner', t_diner), lanche=('diner', t_diner), pizza=('padaria', t_padaria), restaurante=('padaria', lambda s: t_padaria(s, False)), mar=('mar', lambda s: t_padaria(s, False, True)), bebida=('mercado', t_bebida), farmacia=('farmacia', t_farmacia), depart=('mercado', t_depart),
-            ferragem=('oficina', t_ferragem), oficina=('oficina', t_oficina), joia=('luxo', t_joia), armas=('armas', t_armas), roupa=('roupa', t_roupa), loterica=('escritorio', t_loterica), imob=('escritorio', t_imob))
+            ferragem=('oficina', t_ferragem), oficina=('oficina', t_oficina), joia=('luxo', t_joia), armas=('armas', t_armas), roupa=('roupa', t_roupa), loterica=('loterica', t_loterica), imob=('escritorio', t_imob))
 
 try:
     faz_modelos()
@@ -416,7 +458,7 @@ try:
     pred = {(round(a.get_actor_location().x), round(a.get_actor_location().y)): a for a in al if isinstance(a, unreal.StaticMeshActor) and a.actor_has_tag('Local')}; soma = collections.Counter(); lamp = [a for a in al if isinstance(a, unreal.PointLight) and not str(a.get_folder_path()).startswith('Interiores')]; mexidas = 0
     for l in L['locais']:
         if l['tipo'] != 'loja': continue
-        s = Loja(l); a = pred.get((round((l['x'] - OX) * 100), round((l['y'] - OY) * 100)))
+        s = Loja(l); cx, cy = escala.centro(l); a = pred.get((round((cx - OX) * 100), round((cy - OY) * 100)))
         if a is None: log('SEM PREDIO', s.nome); continue
         c = a.static_mesh_component; fundos = 'fundos' in c.static_mesh.get_name(); k, f = TEMA.get(l['tema'], ('escritorio', t_imob)); s.poe(E.load_asset(PM + 'casca_%s_%d' % (k, fundos)), 0, 0, 0, 0, 'Interior', corte=5000.0)
         for slot, m in (('porta', CASCA[k][5]), ('marmore', CASCA[k][6])):
@@ -424,7 +466,7 @@ try:
             if i >= 0: c.set_material(i, mat(m))
         f(s); soma[l['tema']] += s.n
         for q in lamp:      # lampada antiga da loja (mapa/ue_4_nivel.py, 3k_lojas.py): o tubo de 3 m aparecia refletido na vitrine como um risco branco
-            if q.get_distance_to(a) < 550: c = q.point_light_component; c.set_editor_property('source_length', 0.0); c.set_editor_property('intensity', 14.0); mexidas += 1
+            if q.get_distance_to(a) < 620: c = q.point_light_component; c.set_editor_property('source_length', 0.0); c.set_editor_property('intensity', 14.0); mexidas += 1
     log('lampadas antigas', mexidas); log('interiores', len(soma), 'pecas', sum(soma.values()), dict(soma)); log('salvo', unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True))
 except SystemExit: pass
 except Exception: unreal.log_error('MAPA ' + traceback.format_exc())

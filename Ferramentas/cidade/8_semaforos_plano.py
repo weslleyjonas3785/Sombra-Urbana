@@ -69,7 +69,7 @@ for j, r in enumerate(RT):
                 n['ok'] += 1; c['paradas'].append(dict(rota=j, x=q[0], y=q[1], grupo=b['grupo'], braco=c['bracos'].index(b)))
 C = [c for c in C if c['paradas']]
 json.dump(C, open(A + '/semaforos.json', 'w')); print('cruzamentos', len(cand), 'com semaforo', len(C), 'bracos', collections.Counter(len(c['bracos']) for c in C), 'paradas', sum(len(c['paradas']) for c in C), dict(n), 'rotas com semaforo', len({q['rota'] for c in C for q in c['paradas']}), 'de', len(RT))
-ini = (700, 222); print('ate 170 m do inicio', sum(math.dist(c['p'], ini) < 170 for c in C))
+ini = (710, 132); print('ate 170 m do inicio', sum(math.dist(c['p'], ini) < 170 for c in C))
 im = Image.new('RGB', (2016, 1100), (25, 30, 35)); dr = ImageDraw.Draw(im)
 for r in ruas: dr.line([tuple(q) for q in r['p']], fill=(120, 120, 120), width=int(r['larg'] / 2))
 for c in C:
