@@ -147,6 +147,6 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] [V24] Casa comprada aparece no mapa como uma casinha de cor diferente
 - [x] [V24] Baús e armários: cada coisa ocupa os seus espaços ("tv, 6 slots, arma, 3 slots, etc...")
 - [x] [V24] Não precisa se abaixar para roubar alguém sem ninguém ver
-- [ ] [V25] De vez em quando NPCs andando sozinhos, indo sentar em banco de praça e etc.
-- [ ] [V25] "quando tiver roubando, ele fica parado, e o player faz o movimento de procurar"
+- [x] [V25] De vez em quando NPCs andando sozinhos, indo sentar em banco de praça e etc.
+- [x] [V25] "quando tiver roubando, ele fica parado, e o player faz o movimento de procurar"
 - [ ] [V26] "quando o veículo dobrar, os pneus dianteiros têm que virar para o lado" (carro do jogador, trânsito e viaturas)

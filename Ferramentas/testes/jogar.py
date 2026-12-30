@@ -1852,17 +1852,20 @@ def busca25():
 def vira26():
     """transito e viaturas: as rodas da frente viram para o lado da curva e ficam retas na reta; o carro do jogador tambem"""
     yield from comeca(False, None, False); CAR = '/Game/Cidade/BP_Carro'; vai(chao(710, 132)); yield 2; H = {}; certo = errado = reta = torta = 0; mx = 0; fez = 0; lados = set()
+    cs = [c for c in todos(CAR) if g('Modo', c) == 0]; diz('carros no transito', len(cs), 'sem rota', len([c for c in cs if not isinstance(g('Rota', c), unreal.Actor)]), 'girando 1 passo', [(round(g('Dobrado', c), 1), round(g('DobQ', c), 1), round(g('Vel', c))) for c in cs[:8]])
     dif = lambda a, b: (a - b + 180) % 360 - 180; t0 = time.time()
     while time.time() - t0 < 50:
         ag = time.time()
         for c in todos(CAR):
             if g('Modo', c) != 0 or c.get_editor_property('hidden'): continue
-            h = H.setdefault(c.get_name(), []); h.append((ag, c.get_actor_rotation().yaw, g('Vel', c), g('Dobrado', c))); h[:] = [q for q in h if ag - q[0] < .8]
+            h = H.setdefault(c, []); po = c.get_actor_location(); h[:] = h if h and (po - h[-1][4]).length() < 500 else []; h.append((ag, c.get_actor_rotation().yaw, g('Vel', c), g('Dobrado', c), po)); h[:] = [q for q in h if ag - q[0] < .8]
             if ag - h[0][0] < .6 or min(q[2] for q in h) < 150: continue
             giro = dif(h[-1][1], h[0][1]); d = h[len(h) // 2 + 1 if len(h) > 2 else -1][3]; mx = max(mx, abs(d))
             if abs(giro) > 14:
                 if d * giro > 0 and abs(d) > 5: certo += 1; lados.add(d > 0)
-                else: errado += 1
+                else:
+                    errado += 1
+                    if errado % 200 == 1: diz('  errado', g('Modelo', c), 'girou %.0f' % giro, 'rodas', [round(q[3]) for q in h[::max(1, len(h) // 6)]], 'giros', [round(q[1]) for q in h[::max(1, len(h) // 6)]], 'vel', round(g('Vel', c)), 'guina', round(g('Guina', c), 2), 'desvio', round(g('Desvio', c)), 'amostras', len(h))
                 if fez < 4 and abs(d) > 18 and dist(c) < 7000: q = c.get_actor_location(); f = c.get_actor_forward_vector(); r = c.get_actor_right_vector(); cam = foto_de(q + f * 480 + r * (260 if d > 0 else -260) + unreal.Vector(0, 0, 130), q + unreal.Vector(0, 0, 50)); yield from foto('v26_%d' % fez); cam(); fez += 1; H.clear(); break
             elif max(abs(dif(q[1], h[0][1])) for q in h) < .3:
                 if abs(h[-1][3]) < 1.5: reta += 1

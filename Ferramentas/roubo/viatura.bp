@@ -104,7 +104,8 @@ var PortaMexe bool
 var RodaA float
 var Dobrado float
 var DobQ float
-var RotA Rotator
+var CvA Vector
+var CvB Vector
 var DobraA float
 ;; pneus furados a tiro, na ordem TD FD TE FE: RodaP = lugar de cada roda, RodaIn/RodaAro = roda inteira / so o aro (cidade/6_portas.py grava)
 ;; NFuros = quantos; Puxa = para que lado o carro puxa; AfF/AfT = quanto a frente / a traseira arriou (cm)
@@ -361,7 +362,6 @@ fn Leva (p:Vector g:float)
   (if (> G.Vel 40.0) (S.Guina ($reto G.Guina ($clamp (/ (- G.Desvio G.DesvA) ($max 0.5 (* G.Vel dt))) -0.6 0.6) dt 1.5)))
   (bind fr (!NaCurva (+ G.Dist G.Meio)))
   (bind tr (!NaCurva (- G.Dist G.Meio)))
-  (S.RotA (Transformation|GetActorRotation))
   ;; perto do jogador os pneus seguem o asfalto de verdade
   (bind perto (< ($dist self G.Jog) 6500.0))
   (S.Zf ($reto G.Zf (select perto (- (!Chao fr (.z fr)) (.z fr)) 0.0) dt 60.0))
@@ -369,11 +369,13 @@ fn Leva (p:Vector g:float)
   (bind fr2 (+ fr ($vec 0.0 0.0 (- G.Zf G.AfF)))) (bind tr2 (+ tr ($vec 0.0 0.0 (- G.Zt G.AfT))))
   (S.Rgt ($norm ($vec (* -1.0 (.y (- fr tr))) (.x (- fr tr)) 0.0)))
   (Transformation|SetActorLocationAndRotation :NewLocation (+ (Math|Vector|Lerp(Vector) tr2 fr2 0.5) (* G.Rgt G.Desvio)) :NewRotation (Math|Rotator|MakeRotFromX (+ (- fr2 tr2) (* G.Rgt (* G.Guina (* 2.0 G.Meio))))))
-  ;; as rodas da frente viram conforme o quanto o carro girou neste passo; na reta (menos de 4 graus) e parado, ficam retas
-  (S.DobQ 0.0)
-  (if (> G.Vel 40.0)
-    (S.DobQ ($clamp (* 57.3 (/ (* (/ (.yaw (Math|Rotator|Delta(Rotator) (Transformation|GetActorRotation) G.RotA)) 57.3) (* 2.0 G.Meio)) ($max 0.5 (* G.Vel dt)))) -32.0 32.0))
-    (if (< ($abs G.DobQ) 4.0) (S.DobQ 0.0)))
+  ;; as rodas da frente viram conforme a curva do caminho (3,5 m para tras e para a frente) e a mudanca de lado; menos de 3 graus = reta
+  (bind aqui (!NaCurva G.Dist))
+  (S.CvA ($norm (* (- aqui (!NaCurva (- G.Dist 350.0))) ($vec 1.0 1.0 0.0))))
+  (S.CvB ($norm (* (- (!NaCurva (+ G.Dist 350.0)) aqui) ($vec 1.0 1.0 0.0))))
+  (S.DobQ (* 57.3 (* (- (* (.x G.CvA) (.y G.CvB)) (* (.y G.CvA) (.x G.CvB))) (/ (* 2.0 G.Meio) 350.0))))
+  (if (> G.Vel 40.0) (S.DobQ (+ G.DobQ (* 57.3 (- ($clamp (/ (- G.Desvio G.DesvA) ($max 0.5 (* G.Vel dt))) -0.6 0.6) G.Guina)))))
+  (S.DobQ (select (< ($abs G.DobQ) 3.0) 0.0 ($clamp G.DobQ -32.0 32.0)))
   (S.Dobrado ($reto G.Dobrado G.DobQ dt 90.0))
   (!GiraRodas dt))
 
