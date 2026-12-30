@@ -114,6 +114,7 @@ fn VeLojaRec ()
 ;; assalto a civil: AssP = vitima, AssT = quanto falta para abrir a mochila dela
 var AssP BP_Pedestre
 var AssT float
+var AssIndo bool
 var DeCosta bool
 fn Rende ()
 fn Assalta ()
@@ -133,7 +134,7 @@ var TmpO int
 var BauNome string[]
 var TmN string[]
 ;; coisas que se faz andando (recarregar, comer, bandagem): 0 comer 1 bandagem 2 pistola 3 fuzil 4 a 6 escopeta 7 cartucho no outro pe. AnMv = pernas andando (personagens/ue_17_monta6.py, andando)
-var AnPa AnimSequence[] = /Game/Pessoas/Animacoes/A_m_comer_mao|/Game/Pessoas/Animacoes/A_m_bandagem_mao|/Game/Roubo/Anim/MM_Pistol_Reload_RB|/Game/Roubo/Anim/V6/U_recarrega|/Game/Roubo/Anim/V6/U_escopeta_abre|/Game/Roubo/Anim/V6/U_escopeta_cartucho|/Game/Roubo/Anim/V6/U_escopeta_bomba|/Game/Roubo/Anim/V6/U_escopeta_cartucho|/Game/Pessoas/Animacoes/A_m_coletar_mao
+var AnPa AnimSequence[] = /Game/Pessoas/Animacoes/A_m_comer_mao|/Game/Pessoas/Animacoes/A_m_bandagem_mao|/Game/Roubo/Anim/MM_Pistol_Reload_RB|/Game/Roubo/Anim/V6/U_recarrega|/Game/Roubo/Anim/V6/U_escopeta_abre|/Game/Roubo/Anim/V6/U_escopeta_cartucho|/Game/Roubo/Anim/V6/U_escopeta_bomba|/Game/Roubo/Anim/V6/U_escopeta_cartucho|/Game/Pessoas/Animacoes/A_m_work_mid
 var AnMv AnimSequence[] = /Game/Roubo/Anim/V6/M_come|/Game/Roubo/Anim/V6/M_bandagem|/Game/Roubo/Anim/V6/M_pistola|/Game/Roubo/Anim/V6/M_fuzil|/Game/Roubo/Anim/V6/M_abre|/Game/Roubo/Anim/V6/M_cartucho|/Game/Roubo/Anim/V6/M_bomba|/Game/Roubo/Anim/V6/M_cartucho2|/Game/Roubo/Anim/V6/M_bolso
 var MvI int = -1
 var MvDur float[] = 1.700|1.000|2.000|3.300|0.300|0.600|0.500|0.600|0.600
@@ -197,6 +198,14 @@ var TmpV int[]
 ;; interacao
 var Pessoas BP_Pedestre[]
 var Coisas BP_Coisa[]
+;; lugares de sentar (roubo/3w_bancos.py): onde fica o corpo, para onde olha e ate quando esta ocupado
+var AsP Vector[]
+var AsF Vector[]
+var AsUso float[]
+var AsK int
+var AsD float
+fn AchaAs (onde:Vector) -> k:int
+fn ReservaAs (k:int t:float)
 var RelAlvo float
 var TemAlvo int
 var AlvoPessoa BP_Pedestre
@@ -402,6 +411,11 @@ fn SaqueDe (nome:string v:int) -> r:int
 ;; a mao no bolso durante o furto
 var FtMv bool
 fn FtMao ()
+;; revistando alguem (furto ou assalto): o jogador chega perto, nao anda e mexe nos bolsos da pessoa
+var Revistando bool
+fn ComecaBusca ()
+fn SoltaBusca ()
+fn Encosta (p:BP_Pedestre)
 ;; furadeira trabalhando: barulho que se ouve de longe, ate na rua
 fn FazObra () -> sim:bool
 fn AbrePorta (p:Vector)
@@ -1143,6 +1157,7 @@ fn Falta22 (t:string)
   (S.Pessoas (Actor|GetAllActorsOfClass {cls:/Game/Cidade/BP_Pedestre}))
   (S.Coisas (Actor|GetAllActorsOfClass {cls:/Game/Roubo/BP_Coisa}))
   (S.NCo ($len G.Coisas))
+  (for as ($tag :Tag "Assento") ($add G.AsP ($loc as)) ($add G.AsF (Transformation|GetActorForwardVector as)) ($add G.AsUso 0.0))
   (S.Assaltos (Actor|GetAllActorsOfClass {cls:/Game/Roubo/BP_Assalto}))
   (for c G.Coisas (if (== (@BP_Coisa.Tipo c) 15) ($add G.Moitas c)) (if (== (@BP_Coisa.Tipo c) 17) ($add G.Cams c)) (if (== (@BP_Coisa.Tipo c) 18) ($add G.CxLista c)) (if (and (== (@BP_Coisa.Tipo c) 7) (>= (@BP_Coisa.Casa c) 0)) ($add G.Notes c)))
   (for c (Actor|GetAllActorsOfClass {cls:/Game/Cidade/BP_Carro}) (if (@BP_Carro.Policia c) ($add G.Viaturas c)) (if (> (@BP_Carro.Origem c) 0) ($add G.Moldes c)))
@@ -1207,7 +1222,7 @@ fn Falta22 (t:string)
       (if (and (and (== G.Tela 1) (== G.FasePrisao 0)) (and (== G.CaidoAte 0.0) (not G.Dirigindo))) (!MudaTela 10) (else (!FechaMala)))))
   (if (and G.Jogou (and (== G.TelaQ 1) (== G.FasePrisao 0))) (!Vitais DeltaSeconds) (if (> G.PrF 0) (!Proibido DeltaSeconds)))
   (!Musica DeltaSeconds)
-  (if (> G.AssT 0.0) (!PassoAssalto DeltaSeconds))
+  (if (or (> G.AssT 0.0) (and G.Revistando (and (== G.Tela 1) (not G.FtAtivo)))) (!PassoAssalto DeltaSeconds))
   (if (> G.Procurado 0) (S.LojaRec false) (S.SujoAte (+ G.Agora 480.0)) (!Perseguicao DeltaSeconds)
     (else (S.RelRec (+ G.RelRec DeltaSeconds)) (if (> G.RelRec 0.5) (S.RelRec 0.0) (!VeLojaRec))))
   (S.Sujo (or (or G.RoupaVista (< G.Agora G.SujoAte)) (> ($len G.ApCarros) 0)))
@@ -1501,7 +1516,7 @@ fn Falta22 (t:string)
     (S.RdA (select G.aUm 1 (select G.aDois 2 (select G.aTres 3 (select G.aQuatro 4 (select G.aCinco 5 (select G.aSeis 6 0)))))))
     (if (> G.RdA 0) (!UsaRoda G.RdA)))
   ;; mirar e atirar
-  (bind quer (and (and G.sMira (== G.CaidoAte 0.0)) (and G.Modo (and (> G.Arma 0) (and (not G.Rendido) (and (== G.Acao 0) (and (not G.Escondido) (and (not G.Recarregando) (not (or G.RodaI G.RodaAberta))))))))))
+  (bind quer (and (and G.sMira (== G.CaidoAte 0.0)) (and G.Modo (and (> G.Arma 0) (and (not G.Rendido) (and (== G.Acao 0) (and (not G.Escondido) (and (not (or G.Recarregando (or G.Revistando G.FtAtivo))) (not (or G.RodaI G.RodaAberta))))))))))
   (if (!= quer G.Mirando)
     (S.Mirando quer)
     (if (and G.Agachado quer) (!PoeAnim))
@@ -1844,7 +1859,7 @@ fn Falta22 (t:string)
 ;; comecou ou parou de andar no meio: troca as pernas sem perder o ponto do movimento dos bracos
 (fn PassoMv (dt)
   (S.Lento (or G.Recarregando (or (and (>= G.Acao 10) (<= G.Acao 12)) (or (== G.Acao 14) (== G.Acao 17)))))
-  (if (and (>= G.MvI 0) (not (or G.Lento G.FtAtivo))) (S.MvI -1))
+  (if (and (>= G.MvI 0) (not (or G.Lento (or G.FtAtivo G.Revistando)))) (S.MvI -1))
   (if (>= G.MvI 0)
     (S.MvT (+ G.MvT (* dt G.MvRt)))
     (bind vm ($tam (Transformation|GetVelocity self)))
@@ -2088,6 +2103,7 @@ fn Falta22 (t:string)
     (elif (> G.FtF 0.15) (!FurtoFlagra)
       (else
         (S.Crime ($max G.Crime (+ G.Agora 0.5)))
+        (@BP_Pedestre!Espera G.FtP) (!Encosta G.FtP)
         (S.FtT (+ G.FtT (* dt (select (< G.FtD 165.0) 1.0 (select (< G.FtD 240.0) 0.7 0.4)))))
         (S.FtSus (+ G.FtSus dt))
         (S.FtRisco (* 0.035 (+ 1.0 (* 0.35 G.FtSus))))
@@ -2140,8 +2156,23 @@ fn Falta22 (t:string)
 ;; comecou: o braco vai ao bolso, com as pernas andando ou paradas (TocaMv troca sozinho); acabou: volta ao normal
 (fn FtMao ()
   (S.FtMv G.FtAtivo)
-  (if G.FtAtivo ($vis G.MalhaArma false) (!TocaMv 8 0.7 true)
-    (else (S.MvI -1) (if (and (== G.Acao 0) (not (or G.Dirigindo G.Nadando))) ($vis G.MalhaArma (> G.Arma 0)) (!PoeAnim)))))
+  (if G.FtAtivo (!ComecaBusca) (else (!SoltaBusca))))
+
+(fn ComecaBusca ()
+  (S.Revistando true) (S.Mirando false)
+  (Input|SetIgnoreMoveInput G.PC true)
+  ($vis G.MalhaArma false) (!TocaMv 8 1.0 true))
+
+(fn SoltaBusca ()
+  (S.Revistando false) (S.MvI -1)
+  (if (and (== G.Tela 1) (and (== G.Acao 0) (and (not G.Rendido) (== G.FasePrisao 0)))) (Input|ResetIgnoreMoveInput G.PC))
+  (if (and (== G.Acao 0) (not (or G.Dirigindo G.Nadando))) ($vis G.MalhaArma (> G.Arma 0)) (!PoeAnim)))
+
+;; da os ultimos passos ate alcancar a pessoa e fica de frente para ela
+(fn Encosta (p)
+  (bind ve (* (- ($loc p) ($loc)) ($vec 1.0 1.0 0.0)))
+  (if (> ($tam ve) 82.0) (Pawn|Input|AddMovementInput self ($norm ve) 1.0 true))
+  (Transformation|SetActorRotation :NewRotation ($rot 0.0 0.0 (.yaw (Math|Rotator|MakeRotFromX ve)))))
 
 (fn Interage (dt)
   (!Furto dt)
@@ -2580,6 +2611,15 @@ fn Falta22 (t:string)
         (else
           (!Avisa (cat "Não cabe: precisa de " (num n) " espaço(s). Guarde coisas no porta-malas ou compre uma mochila maior."))
           (return false))))))))))
+
+;; banco livre mais perto (ate 9 m); -1 = nenhum
+(fn AchaAs (onde)
+  (S.AsK -1) (S.AsD 900.0)
+  (for k (range ($len G.AsP))
+    (if (and (< ($get G.AsUso k) ($agora)) (< ($vd ($get G.AsP k) onde) G.AsD)) (S.AsD ($vd ($get G.AsP k) onde)) (S.AsK k)))
+  (return G.AsK))
+
+(fn ReservaAs (k t) (if (< k ($len G.AsUso)) ($set G.AsUso k (+ ($agora) t))))
 
 ;; quantos espacos uma coisa ocupa
 (fn Espaco (nome)
@@ -3657,7 +3697,7 @@ fn Falta22 (t:string)
       (S.PassoD 0.0)
       ($snd ($get G.SonsPasso ($ri 0 5)) (- ($loc) ($vec 0.0 0.0 90.0)) :VolumeMultiplier (select G.Agachado 0.1 (select (> v 340.0) 0.75 (select G.Furt 0.2 0.45))) :PitchMultiplier ($rf 0.92 1.08))))
   ;; agachado: parado e andando
-  (if (and (and (and G.Agachado (== G.PuloF 0)) (== G.CaidoAte 0.0)) (and (and (== G.Acao 0) (not (or G.FtAtivo G.Recarregando))) (and (not G.Mirando) (not G.Nadando))))
+  (if (and (and (and G.Agachado (== G.PuloF 0)) (== G.CaidoAte 0.0)) (and (and (== G.Acao 0) (not (or (or G.FtAtivo G.Revistando) G.Recarregando))) (and (not G.Mirando) (not G.Nadando))))
     (if (!= G.AnimNado (select (> v 25.0) 5 6))
       (S.AnimNado (select (> v 25.0) 5 6))
       (if (== G.AnimNado 5)
@@ -4148,13 +4188,17 @@ fn Falta22 (t:string)
   (bind ov (Math|Rotator|FindLookatRotation ($loc) ($loc G.AlvoPessoa)))
   (Transformation|SetActorRotation :NewRotation ($rot 0.0 0.0 (.yaw ov)))
   ($snd2 (!Vz {som:voz_jogador_passa}))
-  (@BP_Pedestre!Rouba G.AlvoPessoa G.DeCosta))
+  (@BP_Pedestre!Rouba G.AlvoPessoa G.DeCosta)
+  (!ComecaBusca))
 
 (fn PassoAssalto (dt)
-  (S.AssT (- G.AssT dt))
+  (S.AssIndo (> G.AssT 0.0))
+  (S.AssT ($max 0.0 (- G.AssT dt)))
+  (if (and (> G.AssT 0.0) (and (not G.Rendido) (== (@BP_Pedestre.Estado G.AssP) 2))) (!Encosta G.AssP))
   (if (<= G.AssT 0.0)
-    (if (and (and (== G.Tela 1) (== G.FasePrisao 0)) (and (== (@BP_Pedestre.Estado G.AssP) 2) (< ($dist G.AssP self) 380.0)))
-      (S.AlvoPessoa G.AssP) (S.Fonte false) (!MudaTela 4))))
+    (if (and (and (and G.AssIndo (== G.Tela 1)) (== G.FasePrisao 0)) (and (== (@BP_Pedestre.Estado G.AssP) 2) (< ($dist G.AssP self) 380.0)))
+      (S.AlvoPessoa G.AssP) (S.Fonte false) (!MudaTela 4)
+      (else (!SoltaBusca)))))
 
 (fn Rende ()
   (@BP_Pedestre!Ameaca G.AlvoPessoa)

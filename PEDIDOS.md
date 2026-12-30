@@ -1,4 +1,4 @@
-﻿# Pedidos em andamento (lista de 28/12/2026)
+# Pedidos em andamento (lista de 28/12/2026)
 
 Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e publicado.
 
@@ -142,10 +142,11 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] [V22] Agachado parado: usar "Female Crouch Pose.fbx" (Mixamo) no lugar da pose de um joelho no chão
 - [x] [V22] Lixeiras: sem dinheiro, e nem sempre têm sucata
 - [x] [V23] Rampas dos becos com a ponta no ar (ex.: loja de roupas da Vila da Colina): conferir todas e corrigir
-- [ ] [V24] Três peças soltas no céu perto da Orla: descobrir e corrigir (conferir a cidade toda)
-- [ ] [V24] Aba CRAFT: tirar broca gigante, maçarico e placa de colete; ficam gazua, chave de fenda, alicate e furadeira improvisada, feitas na mão, sem bancada
-- [ ] [V24] Casa comprada aparece no mapa como uma casinha de cor diferente
-- [ ] [V24] Baús e armários: cada coisa ocupa os seus espaços ("tv, 6 slots, arma, 3 slots, etc...")
-- [ ] [V24] Não precisa se abaixar para roubar alguém sem ninguém ver
+- [x] [V24] Três peças soltas no céu perto da Orla: descobrir e corrigir (conferir a cidade toda)
+- [x] [V24] Aba CRAFT: tirar broca gigante, maçarico e placa de colete; ficam gazua, chave de fenda, alicate e furadeira improvisada, feitas na mão, sem bancada
+- [x] [V24] Casa comprada aparece no mapa como uma casinha de cor diferente
+- [x] [V24] Baús e armários: cada coisa ocupa os seus espaços ("tv, 6 slots, arma, 3 slots, etc...")
+- [x] [V24] Não precisa se abaixar para roubar alguém sem ninguém ver
 - [ ] [V25] De vez em quando NPCs andando sozinhos, indo sentar em banco de praça e etc.
 - [ ] [V25] "quando tiver roubando, ele fica parado, e o player faz o movimento de procurar"
+- [ ] [V26] "quando o veículo dobrar, os pneus dianteiros têm que virar para o lado" (carro do jogador, trânsito e viaturas)

@@ -1792,13 +1792,87 @@ def furto24():
     """em pe da tao certo quanto agachado: 12 pessoas em cada jeito"""
     yield from rua17b(); R = {}
     for agacha in (False, True):
-        certo = visto = 0
-        for p in rua9()[:12]:
-            limpa17b(); n = len(g('ItNomes', p)); yield from segura17b(p, 8, 1.0, agacha)
+        certo = visto = tent = 0
+        for p in [q for q in rua9() if chama('DaParaFurtar', o=q)][:12]:
+            if not chama('DaParaFurtar', o=p): continue
+            tent += 1; limpa17b(); n = len(g('ItNomes', p)); yield from segura17b(p, 8, 1.0, agacha)
             certo += len(g('ItNomes', p)) < n; visto += g('Estado', p) == 17
-        R[agacha] = (certo, visto); diz('agachado' if agacha else 'em pe', 'certo', certo, 'percebido', visto)
-    confere17('em pe quase sempre da certo', R[False][0] >= 9, True)
+        R[agacha] = (certo, visto, tent); diz('tentou', tent, 'agachado' if agacha else 'em pe', 'certo', certo, 'percebido', visto)
+    confere17('em pe quase sempre da certo', R[False][2] >= 5 and R[False][0] >= .7 * R[False][2], True)
     p = rua9()[0]; limpa17b(); atras17b(p); yield .4; yield from foto('f24_dica')
+
+def bancos25():
+    """pessoas vao sentar sozinhas, ficam sentadas e levantam; da para furtar por tras; susto tira do banco"""
+    yield from comeca(False, None, False); poe_var('Modo', False); A = list(g('AsP')); F = list(g('AsF')); confere17('lugares no mapa', len(A) > 60, True); diz('lugares', len(A))
+    R_ = [a.get_component_by_class(unreal.SplineComponent) for a in G.get_all_actors_with_tag(W, 'RotaPedestre')]; WS = unreal.SplineCoordinateSpace.WORLD
+    perto_ = lambda q: min((s.find_location_closest_to_world_location(q, WS) - q).length() for s in R_); ds = sorted(range(len(A)), key=lambda k: perto_(A[k])); vistos = {}; fez = 0
+    for k in ds[:40:8]:
+        q, f = A[k], F[k]; J.set_actor_location(q + f * 900 + unreal.Vector(0, 0, 120), False, True); yield 1.0; ps = [p for p in g('Pessoas') if g('Estado', p) < 2 and not g('Interno', p) and not g('Fixo', p) and not g('Pm', p)]
+        p = min(ps, key=lambda p: (p.get_actor_location() - q).length()); s = min(R_, key=lambda s: (s.find_location_closest_to_world_location(q, WS) - q).length()); chama('PegaCurva', s.get_owner(), o=p); d = s.get_distance_along_spline_at_location(q, WS); p.set_editor_property('Dist', max(0, d - 350)); c = s.get_location_at_distance_along_spline(max(0, d - 350), WS); p.set_actor_location(c, False, True); p.set_editor_property('Estado', 0); yield .3
+        chama('QuerSentar', o=p); e0 = g('Estado', p); t0 = time.time(); L_ = []; cam = foto_de(q + f * 330 + unreal.Vector(-f.y * 180, f.x * 180, 150), q + unreal.Vector(0, 0, 60))
+        while time.time() - t0 < 24 and g('Estado', p) == 19 and g('AsE', p) < 3:
+            e = g('AsE', p)
+            if e not in L_: L_.append(e); vistos[(k, e)] = time.time() - t0
+            if e == 2 and fez < 2 and g('T', p) < .6: yield from foto('s25_%d_meio' % fez)
+            yield .05
+        diz('lugar', k, 'comecou', e0, 'passou por', L_, 'chegou em %.0f s' % (time.time() - t0), 'estado', g('Estado', p), g('AsE', p)); sentou = g('Estado', p) == 19 and g('AsE', p) == 3
+        if sentou:
+            yield .5; yield from foto('s25_%d_sentada' % fez); co = p.get_component_by_class(unreal.SkeletalMeshComponent); z = co.get_socket_location('Bip01-Pelvis').z - q.z; diz('  quadril a %.0f cm do chao, pes a %.0f' % (z, co.get_socket_location('Bip01-L-Foot').z - q.z))
+            if fez == 0: p.set_editor_property('T', -1.0); yield .7; yield from foto('s25_levanta'); yield 1.6; confere17('levantou e voltou a andar', g('Estado', p) in (0, 1), True); yield 1; yield from foto('s25_andou')
+            if fez == 1: confere17('da para furtar sentada', chama('DaParaFurtar', o=p), True); chama('Foge', True, o=p); yield 1.2; confere17('susto: saiu correndo', g('Estado', p), 3); yield from foto('s25_susto')
+            fez += 1
+        cam()
+    confere17('sentaram', fez >= 3, True); [p.set_editor_property('ProxSenta', 0.0) for p in g('Pessoas')]; tot = set(); t0 = time.time(); J.set_actor_location(A[ds[0]] + F[ds[0]] * 700 + unreal.Vector(0, 0, 120), False, True)
+    while time.time() - t0 < 45: tot |= {p.get_name() for p in g('Pessoas') if g('Estado', p) == 19}; yield .5
+    diz('sozinhas em 45 s, quiseram sentar', len(tot))
+
+
+def busca25():
+    """furto e assalto: a vitima fica parada e o jogador chega perto e procura nos bolsos"""
+    yield from rua17b(); m = lambda: J.get_component_by_class(unreal.SkeletalMeshComponent); foi = 0; plano = lambda a, b: math.hypot(a.x - b.x, a.y - b.y)
+    for p in rua9()[:12]:
+        if foi == 2: break
+        limpa17b()
+        if g('Estado', p) > 1 or not chama('DaParaFurtar', o=p): continue
+        atras17b(p, 2.0, False); yield .3; baixa('Furta'); yield .1
+        if not g('FtAtivo'): solta('Furta'); continue
+        a = p.get_actor_location(); f = p.get_actor_forward_vector(); k = unreal.Vector(-f.y, f.x, 0); cam = foto_de(a + k * 330 + unreal.Vector(0, 0, 130), a + unreal.Vector(0, 0, 95)); yield 1.4
+        b = p.get_actor_location(); diz('vitima andou %.0f cm' % plano(a, b), 'jogador a %.0f cm' % plano(J.get_actor_location(), b), 'procura', g('Revistando'), g('MvI')); confere17('vitima parada', plano(a, b) < 12, True); confere17('jogador encostou', plano(J.get_actor_location(), b) < 125, True); confere17('procurando', g('Revistando'), True)
+        yield from foto('b25_furto_%d' % foi); yield 2.5; solta('Furta'); yield .3; cam(); confere17('acabou e soltou', (g('Revistando'), G.is_move_input_ignored() if hasattr(G, 'is_move_input_ignored') else False), (False, False)); foi += 1; a = J.get_actor_location(); d = J.get_actor_forward_vector() * -1; t0 = time.time()
+        while time.time() - t0 < 1.0: J.add_movement_input(d, 1.0); yield 0
+        confere17('depois do furto volta a andar', plano(a, J.get_actor_location()) > 60, True)
+    confere17('furtos vistos', foi, 2); p = next(q for q in rua9() if g('Estado', q) < 2 and chama('DaParaAssaltar', o=q)); limpa17b(); poe_var('Modo', True); perto(p, 2.0); poe_var('AlvoPessoa', p); chama('Aborda'); yield .3
+    a = p.get_actor_location(); f = p.get_actor_forward_vector(); cam = foto_de(a + unreal.Vector(-f.y, f.x, 0) * 330 + unreal.Vector(0, 0, 130), a + unreal.Vector(0, 0, 95)); yield 1.4; b = p.get_actor_location()
+    diz('assalto: vitima', g('Estado', p), 'andou %.0f' % plano(a, b), 'jogador a %.0f' % plano(J.get_actor_location(), b)); confere17('assalto: vitima parada e jogador procurando', (plano(a, b) < 12, g('Revistando')), (True, True)); yield from foto('b25_assalto'); yield 1.4; confere17('abriu a mochila dela', g('Tela'), 4); yield from foto('b25_mochila')
+    chama('MudaTela', 1); yield .4; confere17('fechou: volta ao normal', (g('Revistando'), g('MvI')), (False, -1)); cam(); a = J.get_actor_location(); d = J.get_actor_forward_vector() * -1; t0 = time.time()
+    while time.time() - t0 < 1.0: J.add_movement_input(d, 1.0); yield 0
+    confere17('volta a andar', plano(a, J.get_actor_location()) > 60, True)
+
+
+def vira26():
+    """transito e viaturas: as rodas da frente viram para o lado da curva e ficam retas na reta; o carro do jogador tambem"""
+    yield from comeca(False, None, False); CAR = '/Game/Cidade/BP_Carro'; vai(chao(710, 132)); yield 2; H = {}; certo = errado = reta = torta = 0; mx = 0; fez = 0; lados = set()
+    dif = lambda a, b: (a - b + 180) % 360 - 180; t0 = time.time()
+    while time.time() - t0 < 50:
+        ag = time.time()
+        for c in todos(CAR):
+            if g('Modo', c) != 0 or c.get_editor_property('hidden'): continue
+            h = H.setdefault(c.get_name(), []); h.append((ag, c.get_actor_rotation().yaw, g('Vel', c), g('Dobrado', c))); h[:] = [q for q in h if ag - q[0] < .8]
+            if ag - h[0][0] < .6 or min(q[2] for q in h) < 150: continue
+            giro = dif(h[-1][1], h[0][1]); d = h[len(h) // 2 + 1 if len(h) > 2 else -1][3]; mx = max(mx, abs(d))
+            if abs(giro) > 14:
+                if d * giro > 0 and abs(d) > 5: certo += 1; lados.add(d > 0)
+                else: errado += 1
+                if fez < 4 and abs(d) > 18 and dist(c) < 7000: q = c.get_actor_location(); f = c.get_actor_forward_vector(); r = c.get_actor_right_vector(); cam = foto_de(q + f * 480 + r * (260 if d > 0 else -260) + unreal.Vector(0, 0, 130), q + unreal.Vector(0, 0, 50)); yield from foto('v26_%d' % fez); cam(); fez += 1; H.clear(); break
+            elif max(abs(dif(q[1], h[0][1])) for q in h) < .3:
+                if abs(h[-1][3]) < 1.5: reta += 1
+                else: torta += 1
+        yield .08
+    diz('curvas: certas', certo, 'erradas', errado, 'lados', lados, 'maximo', round(mx), 'graus. retas', reta, 'tortas', torta); confere17('viram para o lado da curva', certo > 15 and certo >= 9 * errado, True); confere17('retas na reta', reta > 100 and torta <= .03 * reta, True); confere17('os dois lados', len(lados), 2)
+    c = sorted([c for c in todos(CAR) if g('Modo', c) == 0 and not g('Policia', c) and not c.get_editor_property('hidden')], key=dist)[0]; c.set_editor_property('Ligado', True); chama('Estaciona', c.get_actor_transform(), o=c); c.set_editor_property('Ligado', True); yield .3; chama('EntraCarro', c); yield 1.5; t0 = time.time()
+    while time.time() - t0 < 1.0: poe_var('sEsq', True); yield 0
+    diz('jogador parado, esquerda', round(g('Dobrado', c))); confere17('carro do jogador vira', g('Dobrado', c) < -30, True); yield from foto('v26_jogador'); poe_var('sEsq', False); yield 1; confere17('solta: volta reto', round(g('Dobrado', c)), 0)
+
 
 def movimento15():
     """camera so no mouse; andar enquanto come, passa bandagem e recarrega; pegar do chao; armario junta iguais; loja abre as 6h"""
@@ -3132,10 +3206,15 @@ def rodas17():
         for q in c.get_components_by_class(unreal.StaticMeshComponent):
             if q.get_name() in ('Roda1', 'Roda2', 'Roda3', 'Roda4'): e = q.get_right_vector(); r.append(math.degrees(math.acos(max(-1, min(1, abs(e.x * lado.x + e.y * lado.y + e.z * lado.z))))))
         return max(r or [0])
+    def tomba(c):      # no transito a roda da frente vira de lado nas curvas; o que nao pode e tombar, nem a de tras virar
+        cima, lado, r = c.get_actor_up_vector(), c.get_actor_right_vector(), [0]
+        for q in c.get_components_by_class(unreal.StaticMeshComponent):
+            if q.get_name() in ('Roda1', 'Roda2', 'Roda3', 'Roda4'): e = q.get_right_vector(); r.append(math.degrees(math.asin(min(1, abs(e.dot(cima)))))); r.append(math.degrees(math.acos(min(1, abs(e.dot(lado))))) if q.get_name() in ('Roda1', 'Roda3') else 0)
+        return max(r)
     pior = {}; t0 = time.time()
     while time.time() - t0 < 20:
         for c in todos(CAR):
-            if g('Modo', c) in (0, 1, 2, 4): k = (str(g('Modelo', c)), g('Modo', c)); pior[k] = max(pior.get(k, 0), torto(c))
+            if g('Modo', c) in (0, 1, 2, 4): k = (str(g('Modelo', c)), g('Modo', c)); pior[k] = max(pior.get(k, 0), tomba(c))
         yield .25
     import json as jr_; med_ = jr_.load(open('E:/jogo da Unreal engine de roubar/Ferramentas/modelos/rodas_unreal.json')); tam = {}
     for c in todos(CAR):

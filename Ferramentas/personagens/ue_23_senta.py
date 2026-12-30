@@ -2,7 +2,7 @@
 """PERSONAGENS 23 (rodar.ps1 personagens/ue_23_senta.py -Editor): pessoa em pe senta no banco de praca. Faz /Game/Roubo/Anim/V6/A6_senta (homem) e A6_senta_F (mulher), 1,2 s; ao contrario, levanta.
 O corpo fica no lugar do assento desde o comeco: no primeiro quadro ele esta em pe, D cm a frente (os pes nao saem do lugar). Mostra D e a altura do quadril: D vai em pessoa.bp (QuerSentar) e o quadril em roubo/3w_bancos.py."""
 import os
-_b = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); _s = open(_b + '/ue_17_monta6.py', encoding='utf-8').read(); exec(_s[:_s.index("if '15' in PARTE")])
+_b = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); _s = open(_b + '/ue_17_monta6.py', encoding='utf-8').read(); exec(_s[:_s.index("\ntry:", _s.index('def mede_nova'))])
 AN = '/Game/Pessoas/Animacoes/A_'; DUR = 1.2; meio = lambda c, k: tuple(sum(c['Bip01-%s-%s' % (l, k)][0][i] for l in 'LR') / 2 for i in range(3))
 for g, sai in (('m', 'A6_senta'), ('f', 'A6_senta_F')):
     pe, se = Fonte(AN + g + '_idle_neutral_01').quadro(0), Fonte(AN + g + '_sit_chair_idle_relaxed_01').quadro(0); cp, cs = corpo_de(pe), corpo_de(se); a, b = meio(cp, 'Foot'), meio(cs, 'Foot'); d = (b[0] - a[0], b[1] - a[1], 0)

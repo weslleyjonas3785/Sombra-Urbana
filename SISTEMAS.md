@@ -287,3 +287,8 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 | Freio ao parar de correr (não deslizar) | `roubo/2_blueprints.py`: `braking_deceleration_walking`, `ground_friction` | `BP_Ladrao` | `para22` |
 | O que sai da lixeira (nunca dinheiro; sucata em 6 de 10) | `roubo/jogador.bp`: `AchaLixo` | `BP_Ladrao` | `lixo17` |
 | Rampas dos becos onde o chão é mais baixo | depois de `3_becos.py`: `roubo/ue_mede_rampas.py` (mede, grava `rampas.json`) e `roubo/3y_rampas.py`; desenho em `mapa/malha.py` (`beco`) | `Roubo/Modelos/SM_beco_NN` | `rampas23`, `becos17` |
+| Interior das casas da imobiliária (a 600 m de altura) invisível de longe | `roubo/3z_alto.py` (depois de `3u_casas.py`); `jogador.bp`: `IniciaIm`, `CriaMovel` | `Ilhas`, `BP_Ladrao` | `ceu24`, `alto24` |
+| Casinha verde das casas compradas no mapa | `hud.bp`: `CasaMapa`, `CasaMini`; desenho em `roubo/casinha.py`, entra com `roubo/3h_roda.py` | `T_Casinha` | `mapa24` |
+| Espaços no baú e no armário (toda arma 3, TV 6) | `jogador.bp`: `EspTam`, `PesoArma`; `hud.bp`: `Foto`, `FoDe`, `FoPara` | `BP_Ladrao`, `BP_MapaHUD` | `bau24` |
+| Furtar em pé; vítima parada e jogador revistando (furto e assalto) | `jogador.bp`: `ComecaBusca`, `SoltaBusca`, `Encosta`, `PassoAssalto`; `pessoa.bp`: `Espera` | `BP_Ladrao`, `BP_Pedestre` | `furto24`, `busca25` |
+| Bancos na calçada e pessoas que sentam (estado 19) | lugares: `roubo/3w_bancos.py -Editor` (depois de `10_calcada` e `3_becos`; marca `Assento`); `pessoa.bp`: `QuerSentar`, `Sentado`, `SaiDoBanco`; `jogador.bp`: `AchaAs`, `ReservaAs`; movimento `personagens/ue_23_senta.py` | pasta `Bancos`, `A6_senta*` | `bancos25` |

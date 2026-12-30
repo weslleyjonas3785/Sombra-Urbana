@@ -103,6 +103,8 @@ var PortaMexe bool
 ;; rodas: RodaA = quanto ja rolaram (graus); Dobrado = quanto as da frente estao viradas. Angulo sempre calculado do zero, para nunca entortar
 var RodaA float
 var Dobrado float
+var DobQ float
+var RotA Rotator
 var DobraA float
 ;; pneus furados a tiro, na ordem TD FD TE FE: RodaP = lugar de cada roda, RodaIn/RodaAro = roda inteira / so o aro (cidade/6_portas.py grava)
 ;; NFuros = quantos; Puxa = para que lado o carro puxa; AfF/AfT = quanto a frente / a traseira arriou (cm)
@@ -359,8 +361,7 @@ fn Leva (p:Vector g:float)
   (if (> G.Vel 40.0) (S.Guina ($reto G.Guina ($clamp (/ (- G.Desvio G.DesvA) ($max 0.5 (* G.Vel dt))) -0.6 0.6) dt 1.5)))
   (bind fr (!NaCurva (+ G.Dist G.Meio)))
   (bind tr (!NaCurva (- G.Dist G.Meio)))
-  ;; no transito as rodas ficam sempre retas: so viram quando o jogador dobra (Dirige)
-  (S.Dobrado 0.0)
+  (S.RotA (Transformation|GetActorRotation))
   ;; perto do jogador os pneus seguem o asfalto de verdade
   (bind perto (< ($dist self G.Jog) 6500.0))
   (S.Zf ($reto G.Zf (select perto (- (!Chao fr (.z fr)) (.z fr)) 0.0) dt 60.0))
@@ -368,6 +369,12 @@ fn Leva (p:Vector g:float)
   (bind fr2 (+ fr ($vec 0.0 0.0 (- G.Zf G.AfF)))) (bind tr2 (+ tr ($vec 0.0 0.0 (- G.Zt G.AfT))))
   (S.Rgt ($norm ($vec (* -1.0 (.y (- fr tr))) (.x (- fr tr)) 0.0)))
   (Transformation|SetActorLocationAndRotation :NewLocation (+ (Math|Vector|Lerp(Vector) tr2 fr2 0.5) (* G.Rgt G.Desvio)) :NewRotation (Math|Rotator|MakeRotFromX (+ (- fr2 tr2) (* G.Rgt (* G.Guina (* 2.0 G.Meio))))))
+  ;; as rodas da frente viram conforme o quanto o carro girou neste passo; na reta (menos de 4 graus) e parado, ficam retas
+  (S.DobQ 0.0)
+  (if (> G.Vel 40.0)
+    (S.DobQ ($clamp (* 57.3 (/ (* (/ (.yaw (Math|Rotator|Delta(Rotator) (Transformation|GetActorRotation) G.RotA)) 57.3) (* 2.0 G.Meio)) ($max 0.5 (* G.Vel dt)))) -32.0 32.0))
+    (if (< ($abs G.DobQ) 4.0) (S.DobQ 0.0)))
+  (S.Dobrado ($reto G.Dobrado G.DobQ dt 90.0))
   (!GiraRodas dt))
 
 ;; a bala que vai de 'de' ate 'ate' pega numa roda antes de andar lim cm? Conta no espaco do carro: onde ela cruza o plano de cada roda
@@ -844,7 +851,7 @@ fn Leva (p:Vector g:float)
     (elif (== G.Gas 0.0) (S.Vel ($reto G.Vel 0.0 dt 380.0))
       (elif (< (* G.Gas G.Vel) 0.0) (S.Vel ($reto G.Vel 0.0 dt 1900.0))
         (else (S.Vel ($reto G.Vel (* (- 1.0 (* 0.18 ($f G.NFuros))) (select (> G.Gas 0.0) (* (* 2700.0 (+ 1.0 (* 0.1 ($f G.MotorN)))) (+ 0.45 (* 0.0055 G.VidaC))) -700.0)) dt (select (> G.Gas 0.0) (* 620.0 (+ 1.0 (* 0.2 ($f G.MotorN)))) 450.0)))))))
-  (S.Dobrado (/ (* G.Volante 33.0) (+ 1.0 (/ ($abs G.Vel) 900.0))))
+  (S.Dobrado (/ (* G.Volante 33.0) (+ 1.0 (/ ($abs G.Vel) 2600.0))))
   (S.GiroV (* (* (/ G.Vel (* 2.0 G.Meio)) (Math|Trig|Tan(Degrees) (/ (* (+ G.Volante G.Puxa) 33.0) (+ 1.0 (/ ($abs G.Vel) 900.0))))) (* 57.3 dt)))
   (bind eu ($loc))
   (bind rot (Transformation|GetActorRotation))
