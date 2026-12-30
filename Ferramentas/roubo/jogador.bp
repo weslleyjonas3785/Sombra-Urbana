@@ -127,7 +127,7 @@ var Abriu bool
 var Usado int
 var EspNome string[] = TV|Micro-ondas|Caixa de som|Mala|Mala de couro|Caixa de mercadoria|Notebook|Notebook da oficina|Furadeira da vitrine|Escopeta da vitrine|Pistola da vitrine|Bolsa de grife|Mochila impermeavel|Bancada|Armário|Baú|Pistola|Escopeta|Fuzil
 ;; 4 = 2x2, 3 = 3x1, 2 = 2x1
-var EspTam int[] = 6|2|2|4|4|4|2|2|2|3|2|2|2|4|4|4|2|3|3
+var EspTam int[] = 6|2|2|4|4|4|2|2|2|3|3|2|2|4|4|4|3|3|3
 var TmpE int
 var TmpO int
 var BauNome string[]
@@ -1749,7 +1749,7 @@ fn Falta22 (t:string)
 ;; (comida, curativo e placa ocupam 1; ferramenta nao ocupa nada: tem o lugar dela)
 (fn PesoArma (id)
   (bind cb (!Cabe id))
-  (return (select (== id 5) 2 (select (and (>= id 6) (<= id 8)) 3 (select cb 1 0)))))
+  (return (select (and (>= id 5) (<= id 8)) 3 (select cb 1 0))))
 ;; espacos fixos: 1 pistola  2 escopeta ou fuzil  3 e 4 agua ou comida  5 bandagem ou kit medico  6 placa de colete
 (fn Aceita (id s)
   (bind co (!EhCom id))
@@ -2079,7 +2079,7 @@ fn Falta22 (t:string)
         (bind armado (and (@BP_Pedestre.Pm G.FtP) (not (@BP_Pedestre.Desarm G.FtP))))
         (S.FtDur (select armado 4.0 2.6)) (S.FtT 0.0) (S.FtAtivo true)))))
 
-;; soltou o X ou ficou para tras: so para. Ela virou: viu. Quanto mais perto, mais rapido; em pe, correndo ou demorando, ela sente
+;; soltou o X ou ficou para tras: so para. Ela virou: viu. Quanto mais perto, mais rapido; correndo ou demorando, ela sente. Nao precisa agachar
 (fn FurtoVai (dt)
   (S.FtVe G.Agora)
   (bind dv (@BP_Pedestre!DaParaFurtar G.FtP))
@@ -2090,7 +2090,7 @@ fn Falta22 (t:string)
         (S.Crime ($max G.Crime (+ G.Agora 0.5)))
         (S.FtT (+ G.FtT (* dt (select (< G.FtD 165.0) 1.0 (select (< G.FtD 240.0) 0.7 0.4)))))
         (S.FtSus (+ G.FtSus dt))
-        (S.FtRisco (* (select G.Agachado 0.035 0.28) (+ 1.0 (* 0.35 G.FtSus))))
+        (S.FtRisco (* 0.035 (+ 1.0 (* 0.35 G.FtSus))))
         (if (> ($tam (Transformation|GetVelocity self)) 280.0) (S.FtRisco (+ G.FtRisco 1.2)))
         (if (@BP_Pedestre.Pm G.FtP) (S.FtRisco (* G.FtRisco 1.4)))
         (if (< ($rf 0.0 1.0) (* dt G.FtRisco)) (!FurtoFlagra)
@@ -2106,7 +2106,7 @@ fn Falta22 (t:string)
   (S.FtAtivo false) (S.FtT 0.0)
   (bind armado (and (@BP_Pedestre.Pm G.FtP) (not (@BP_Pedestre.Desarm G.FtP))))
   (bind coisas ($len (@BP_Pedestre.ItNomes G.FtP)))
-  (if (and armado (or (== coisas 0) (< ($rf 0.0 1.0) (select G.Agachado 0.65 0.35)))) (!FurtaArma) (else (!FurtaItem))))
+  (if (and armado (or (== coisas 0) (< ($rf 0.0 1.0) 0.65))) (!FurtaArma) (else (!FurtaItem))))
 
 ;; a pistola do guarda, com as balas que estavam nela; quem ja tem pistola fica so com as balas
 (fn FurtaArma ()
@@ -4342,6 +4342,7 @@ fn Falta22 (t:string)
       (@BP_Coisa=Tipo (select (== id 16) 11 (select (== id 38) 24 25)) c) (@BP_Coisa=Nome ($get G.Curto id) c)
       (@BP_Coisa=Centro (+ p ($vec 0.0 0.0 75.0)) c) (@BP_Coisa=SoRoubo false c) (@BP_Coisa=Alcance 235.0 c)
       (Components|StaticMesh|SetStaticMesh (@BP_Coisa.Malha c) (!MalhaMov id))
+      (if (> (.z p) 30000.0) (LOD|SetMaxDrawDistance (@BP_Coisa.Malha c) 15000.0))
       ($add G.Moveis c) ($add G.MvId id) ($add G.Coisas c) (!PoeDono p))))
 
 ;; armario ou bau aberto: usa a tela do porta-malas (10) com as coisas dele em BauNome e BauValor; o porta-malas fica guardado em TrN e TrV
@@ -4564,7 +4565,9 @@ fn Falta22 (t:string)
 (fn IniciaIm ()
   (for c G.Coisas
     (if (== (@BP_Coisa.Tipo c) 28) ($add G.Im0 c))
-    (if (== (@BP_Coisa.Imovel c) 99) (S.CxIm c) (S.TemCxI true)))
+    (if (== (@BP_Coisa.Imovel c) 99) (S.CxIm c) (S.TemCxI true))
+    ;; o que fica nos interiores, a 600 m de altura, so aparece de perto
+    (if (> (.z ($loc c)) 30000.0) (LOD|SetMaxDrawDistance (@BP_Coisa.Malha c) 15000.0)))
   (for k (range ($len G.Im0)) (for d G.Im0 (if (== (@BP_Coisa.Imovel d) k) ($add G.ImC d))))
   ($add G.InP ($vec 0.0 0.0 0.0))
   (for k (range 1 4) (for v ($tag :Tag (Utilities|String|StringToName (cat "Interior" (num k)))) ($add G.InP ($loc v))))

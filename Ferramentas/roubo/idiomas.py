@@ -870,7 +870,7 @@ placa|plate|placa
 Segure X   Furtar em silêncio|Hold X   Pickpocket quietly|Mantén X   Robar en silencio
 Furtando...|Pickpocketing...|Robando...
 Fique atrás e perto|Stay behind and close|Quédate detrás y cerca
-Agache (C) para não ser percebido|Crouch (C) to avoid being noticed|Agáchate (C) para que no te noten
+Fique atrás e perto, sem correr|Stay behind and close, no running|Quédate detrás y cerca, sin correr
 Você foi percebido!|You were noticed!|¡Te han notado!
 + Balas da pistola do guarda:_|+ Rounds from the guard's pistol:_|+ Balas de la pistola del guardia:_
 + Pistola do guarda. Balas:_|+ Guard's pistol. Rounds:_|+ Pistola del guardia. Balas:_
@@ -1031,6 +1031,7 @@ Preparar|Prepare|Preparar
 Desistir|Give up|Desistir
 COLEÇÕES|COLLECTIONS|COLECCIONES
 CONQUISTAS|ACHIEVEMENTS|LOGROS
+Sua casa|Your house|Tu casa
 LUXO|LUXURY|LUJO
 TECNOLOGIA|TECHNOLOGY|TECNOLOGÍA
 RELÍQUIAS|RELICS|RELIQUIAS

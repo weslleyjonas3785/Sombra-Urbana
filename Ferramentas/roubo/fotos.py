@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import label
 A = os.path.dirname(os.path.abspath(__file__)); F = sys.argv[1]; C = 256; le = lambda f: open(os.path.join(A, f), encoding='utf-8').read()
 NOMES = re.search(r'^var FoNome string\[\] = (.+)$', le('hud.bp'), re.M)[1].split('|'); J = le('jogador.bp')
-TAM = dict(zip(re.search(r'^var EspNome string\[\] = (.+)$', J, re.M)[1].split('|'), map(int, re.search(r'^var EspTam int\[\] = (.+)$', J, re.M)[1].split('|')))); TAM.update({'Pistola': 2, 'Escopeta': 3, 'Fuzil de assalto': 3})
+TAM = dict(zip(re.search(r'^var EspNome string\[\] = (.+)$', J, re.M)[1].split('|'), map(int, re.search(r'^var EspTam int\[\] = (.+)$', J, re.M)[1].split('|')))); TAM.update({'Pistola': 2, 'Pistola da vitrine': 2, 'Escopeta': 3, 'Fuzil de assalto': 3})
 # mesmo modelo com outra cor: nome -> (foto, cor que multiplica)
 OUTRO = {'Notebook da oficina': ('Notebook', (.75, .8, 1)), 'Furadeira da vitrine': ('Furadeira', (1, 1, 1)), 'Pistola da vitrine': ('Pistola', (1, 1, 1)), 'Escopeta da vitrine': ('Escopeta', (1, 1, 1)), 'Colar de brilhantes': ('Colar de perolas', (.75, .95, 1.25)), 'Colar historico': ('Colar de perolas', (1.1, .8, .45)),
          'Colar de ouro': ('Colar de perolas', (1.3, 1, .35)), 'Joias de família': ('Colar de perolas', (1.25, .5, .6)), 'Pulseira de prata': ('Pulseira de ouro', None), 'Pulseira antiga': ('Pulseira de ouro', (.8, .7, .6))}

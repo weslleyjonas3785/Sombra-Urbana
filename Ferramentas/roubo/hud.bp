@@ -20,8 +20,8 @@ var Sob int
 var Arr int = -1
 var ArrR int
 ;; fotos dos itens em T_Fotos (8 x 8), nesta ordem: roubo/3j_fotos.py e fotos.py leem esta linha
-var FoDe string[] = Pendrive com dados|Notebook da oficina|Tablet da farmacia|Mala de couro|Pistola da vitrine|Escopeta da vitrine|Livro: elétrica|Livro: chaveiro|Livro: passos leves|Cartão de crédito|Pistola sem munição|Escopeta sem munição|Fuzil sem munição
-var FoPara string[] = Pendrive|Notebook|Tablet|Mala|Pistola|Escopeta|Livro|Livro|Livro|Documentos valiosos|Pistola|Escopeta|Fuzil de assalto
+var FoDe string[] = Pendrive com dados|Notebook da oficina|Tablet da farmacia|Mala de couro|Pistola da vitrine|Escopeta da vitrine|Livro: elétrica|Livro: chaveiro|Livro: passos leves|Cartão de crédito|Pistola sem munição|Escopeta sem munição|Fuzil sem munição|Fuzil
+var FoPara string[] = Pendrive|Notebook|Tablet|Mala|Pistola|Escopeta|Livro|Livro|Livro|Documentos valiosos|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto
 var FoNm string
 var FoNome string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Bandagem|Sanduíche|Água|Energético|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco|Café|Colete médio|Colete pesado|Placa de colete|Dinheiro|Pistola|Escopeta|Fuzil de assalto|TV|Micro-ondas|Caixa de som|Notebook|Mochila grande|Tablet|Munição|Celular|Mala|Bancada|Caixa de mercadoria|Bolsa de grife|Mochila impermeavel|Furadeira da vitrine|Livro|Mochila média|Colar de perolas|Colar de brilhantes|Colar historico|Colar de ouro|Pulseira de ouro|Pulseira de prata|Pulseira antiga|Relógio|Relógio de luxo|Anel|Barra de ouro|Fone de ouvido|Documentos valiosos|Joias de família|Câmera fotográfica|Roupas|Perfume|Moedas|Chave de fenda|Pendrive|Armário|Baú
 var FoI int
@@ -219,6 +219,8 @@ fn NetNg (x0:float)
 fn NetGo (x0:float)
 fn MarcasIm (x0:float y0:float w:float a:float)
 fn MiniIm ()
+fn CasaMapa (x:float y:float t:float)
+fn CasaMini (p:Vector)
 fn GolpeHud ()
 ---
 (event EventReceiveDrawHUD (SizeX SizeY)
@@ -606,7 +608,8 @@ fn GolpeHud ()
   (!Sucatas xe (* e 184.0) (* e 86.0))
   (!Texto "Vasculhe lixeiras (F), arrombe cofres, alarmes e portas" (+ xe (* e 580.0)) (* e 196.0) 0.95 false "(R=0.7,G=0.72,B=0.76,A=1.0)")
   (if (>= G.IdF 0) (!Texto (cat G.NomeF "  x" (num G.QtF)) (+ xe (* e 580.0)) (* e 232.0) 1.1 false "(R=1.0,G=0.85,B=0.4,A=1.0)"))
-  (for b (range ($len (@BP_Ladrao.BcNome G.J)))
+  ;; so as quatro improvisadas, feitas na mao; broca gigante, macarico e placa (as seguintes) so aparecem na bancada
+  (for b (range 4)
     (!Receita b (+ xe (* e (* 632.0 ($f (% b 2))))) (* e (+ 300.0 (* 160.0 ($f (/ b 2)))))))
   (!AvisoTela (* e 944.0))
   (!Texto "Tab ou botão direito: fecha" (/ G.X 2.0) (- G.Y (* e 70.0)) 1.05 true "(R=0.8,G=0.8,B=0.8,A=1.0)"))
@@ -633,12 +636,10 @@ fn GolpeHud ()
   (!Pede 2 ($get (@BP_Ladrao.BcC G.J) b) (+ x (* e 358.0)) (+ y (* e 54.0)))
   (if (> ($get (@BP_Ladrao.BcF G.J) b) 0) (!Texto "+ 1 furadeira" (+ x (* e 358.0)) (+ y (* e 64.0)) 1.0 false "(R=0.85,G=0.85,B=0.85,A=1.0)"))
   (!Bloco x y (* e 5.0) al (select G.FaltaR (Math|Color|MakeColor 0.35 0.36 0.4 1.0) (Math|Color|MakeColor 0.15 0.8 0.25 1.0)))
-  ;; as quatro improvisadas saem na mao; as grandes so na bancada
-  (if (> b 3) (!Texto "Só na bancada" (+ x (* e 146.0)) (+ y (* e 108.0)) 0.95 false "(R=1.0,G=0.7,B=0.2,A=1.0)")
-    (elif G.FaltaR (!Texto "Falta material" (+ x (* e 146.0)) (+ y (* e 108.0)) 0.95 false "(R=0.6,G=0.62,B=0.66,A=1.0)")
-      (else
-        (bind faz (!Tecla "CRAFTAR" (+ x (* e 440.0)) (+ y (* e 84.0)) (* e 154.0) (* e 50.0)))
-        (if faz (@BP_Ladrao!FazSuc G.J b))))))
+  (if G.FaltaR (!Texto "Falta material" (+ x (* e 146.0)) (+ y (* e 108.0)) 0.95 false "(R=0.6,G=0.62,B=0.66,A=1.0)")
+    (else
+      (bind faz (!Tecla "CRAFTAR" (+ x (* e 440.0)) (+ y (* e 84.0)) (* e 154.0) (* e 50.0)))
+      (if faz (@BP_Ladrao!FazSuc G.J b)))))
 
 (fn Missoes (x y)
   (bind e G.E)
@@ -818,9 +819,12 @@ fn GolpeHud ()
   (S.FoNm nome) (S.TrK (Utilities|Array|FindItem G.FoDe nome)) (if (>= G.TrK 0) (S.FoNm ($get G.FoPara G.TrK)))
   (S.TrK (Utilities|Array|FindItem G.FoNome G.FoNm))
   (bind pr (select (== n 3) 0.3333 (select (== n 2) 0.5 (select (== n 6) 0.6667 1.0))))
-  (if (>= G.TrK 0)
+  ;; a pistola ocupa 3 quadrados, mas a foto dela tem a forma de 2: fica no meio
+  (if (and (>= G.TrK 0) (and (== n 3) (or ($eq nome "Pistola") ($eq nome "Pistola da vitrine"))))
+    (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Fotos.T_Fotos" :ScreenX (+ x (/ w 6.0)) :ScreenY y :ScreenW (* w 0.6667) :ScreenH (* w 0.3333) :TextureU (/ ($f (% G.TrK 8)) 8.0) :TextureV (/ ($f (/ G.TrK 8)) 8.0) :TextureUWidth 0.125 :TextureVHeight 0.0625 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
+  (elif (>= G.TrK 0)
     (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Fotos.T_Fotos" :ScreenX x :ScreenY y :ScreenW w :ScreenH (* w pr) :TextureU (/ ($f (% G.TrK 8)) 8.0) :TextureV (/ ($f (/ G.TrK 8)) 8.0) :TextureUWidth 0.125 :TextureVHeight (* 0.125 pr) :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
-    (else (!Ic (!IcDe id) x y (* w pr)))))
+    (else (!Ic (!IcDe id) x y (* w pr))))))
 
 ;; letreiro PROCURADO (procurado.py, T_Procurado): placa, luzes piscando como giroscopio (t = 0 a 0.9 s) e o texto no idioma
 (fn Letreiro (t)
@@ -904,13 +908,13 @@ fn GolpeHud ()
   (bind fa (@BP_Ladrao.FtAtivo G.J))
   (if (and (and (or fa (@BP_Ladrao.FtTem G.J)) (< (- (@BP_Ladrao.Agora G.J) (@BP_Ladrao.FtVe G.J)) 0.5)) (not (or (@BP_Ladrao.Dirigindo G.J) (@BP_Ladrao.Rendido G.J))))
     (bind (sp naTela) (Camera|ProjectWorldtoScreen G.PC (+ ($loc (@BP_Ladrao.FtP G.J)) ($vec 0.0 0.0 112.0))))
-    (bind e G.E) (bind ag (@BP_Ladrao.Agachado G.J))
+    (bind e G.E)
     (!Bloco (- (.x sp) (* e 185.0)) (- (.y sp) (* e 6.0)) (* e 370.0) (* e 68.0) "(R=0.0,G=0.0,B=0.0,A=0.72)")
     (!Texto (select fa "Furtando..." "Segure X   Furtar em silêncio") (.x sp) (.y sp) 1.2 true "(R=1.0,G=0.85,B=0.2,A=1.0)")
     (if fa
       (!Bloco (- (.x sp) (* e 150.0)) (+ (.y sp) (* e 38.0)) (* e 300.0) (* e 12.0) "(R=0.05,G=0.06,B=0.08,A=1.0)")
-      (!Bloco (- (.x sp) (* e 150.0)) (+ (.y sp) (* e 38.0)) (* (* e 300.0) ($clamp (/ (@BP_Ladrao.FtT G.J) (@BP_Ladrao.FtDur G.J)) 0.0 1.0)) (* e 12.0) (select ag (Math|Color|MakeColor 0.2 0.85 0.3 1.0) (Math|Color|MakeColor 1.0 0.2 0.1 1.0)))
-      (else (!Texto (select ag "Fique atrás e perto" "Agache (C) para não ser percebido") (.x sp) (+ (.y sp) (* e 33.0)) 0.9 true "(R=0.85,G=0.85,B=0.85,A=1.0)")))))
+      (!Bloco (- (.x sp) (* e 150.0)) (+ (.y sp) (* e 38.0)) (* (* e 300.0) ($clamp (/ (@BP_Ladrao.FtT G.J) (@BP_Ladrao.FtDur G.J)) 0.0 1.0)) (* e 12.0) "(R=0.2,G=0.85,B=0.3,A=1.0)")
+      (else (!Texto "Fique atrás e perto, sem correr" (.x sp) (+ (.y sp) (* e 33.0)) 0.9 true "(R=0.85,G=0.85,B=0.85,A=1.0)")))))
 
 (fn Legendas ()
   (if (> (@BP_Ladrao.LegAte G.J) (@BP_Ladrao.Agora G.J)) (!Dizer (@BP_Ladrao.Leg G.J) (- G.Y (* G.E 430.0)))))
@@ -1500,7 +1504,15 @@ fn GolpeHud ()
 (fn CorCls (k)
   (if (== k 0) (S.CorI (Math|Color|MakeColor 1.0 0.08 0.05 1.0)) (elif (== k 1) (S.CorI (Math|Color|MakeColor 1.0 0.75 0.02 1.0)) (elif (== k 2) (S.CorI (Math|Color|MakeColor 0.05 0.35 1.0 1.0)) (else (S.CorI (Math|Color|MakeColor 0.02 0.75 0.12 1.0)))))))
 
-;; casas dele no mapa grande, na cor da classe
+;; casas dele: casinha verde-limao (casinha.py), no mapa grande e no pequeno
+(fn CasaMapa (x y t)
+  (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Casinha.T_Casinha" :ScreenX (- x (/ t 2.0)) :ScreenY (- y (/ t 2.0)) :ScreenW t :ScreenH t :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)"))
+
+(fn CasaMini (p)
+  (bind d (- p G.EuV)) (bind m (/ G.MiT 2.0))
+  (S.AX (* m (/ (.x d) G.MiR))) (S.AY (* m (/ (.y d) G.MiR)))
+  (if (< ($tam ($vec G.AX G.AY 0.0)) (- m (* G.E 12.0))) (!CasaMapa (+ (+ G.MiX m) G.AX) (+ (+ G.MiY m) G.AY) (* G.E 34.0))))
+
 (fn MarcasIm (x0 y0 w a)
   (for i (range (+ 4 ($len (@BP_Ladrao.ImC G.J))))
     (S.ImDn false)
@@ -1509,12 +1521,14 @@ fn GolpeHud ()
       (else (S.ImDn ($get (@BP_Ladrao.ImTem G.J) (- i 4))) (S.ImP (@BP_Coisa.Pe ($get (@BP_Ladrao.ImC G.J) (- i 4)))) (!CorCls (+ 1 (/ (- i 4) 10)))))
     (if G.ImDn
       (S.AX (+ x0 (* w (/ (+ (.x G.ImP) %OX%) %LX%)))) (S.AY (+ y0 (* a (/ (+ (.y G.ImP) %OY%) %LY%))))
-      (!Bloco (- G.AX (* G.E 12.0)) (- G.AY (* G.E 12.0)) (* G.E 24.0) (* G.E 24.0) "(R=1.0,G=1.0,B=1.0,A=1.0)")
-      (!Bloco (- G.AX (* G.E 9.0)) (- G.AY (* G.E 9.0)) (* G.E 18.0) (* G.E 18.0) G.CorI))))
+      (!CasaMapa G.AX G.AY (* G.E 46.0))
+      (if (and (< ($abs (- G.MX G.AX)) (* G.E 23.0)) (< ($abs (- G.MY G.AY)) (* G.E 23.0)))
+        (!Bloco (- G.AX (* G.E 70.0)) (- G.AY (* G.E 62.0)) (* G.E 140.0) (* G.E 34.0) "(R=0.0,G=0.0,B=0.0,A=0.9)")
+        (!Texto "Sua casa" G.AX (- G.AY (* G.E 58.0)) 1.1 true "(R=0.45,G=1.0,B=0.1,A=1.0)")))))
 
 (fn MiniIm ()
-  (for i (range ($len (@BP_Ladrao.CasaPos G.J))) (if ($get (@BP_Ladrao.Casas G.J) i) (!CorCls 0) (!Ponto ($get (@BP_Ladrao.CasaPos G.J) i) G.CorI 11.0 false)))
-  (for i (range ($len (@BP_Ladrao.ImC G.J))) (if ($get (@BP_Ladrao.ImTem G.J) i) (!CorCls (+ 1 (/ i 10))) (!Ponto (@BP_Coisa.Pe ($get (@BP_Ladrao.ImC G.J) i)) G.CorI 11.0 false))))
+  (for i (range ($len (@BP_Ladrao.CasaPos G.J))) (if ($get (@BP_Ladrao.Casas G.J) i) (!CasaMini ($get (@BP_Ladrao.CasaPos G.J) i))))
+  (for i (range ($len (@BP_Ladrao.ImC G.J))) (if ($get (@BP_Ladrao.ImTem G.J) i) (!CasaMini (@BP_Coisa.Pe ($get (@BP_Ladrao.ImC G.J) i))))))
 
 ;; etapa do golpe grande, a esquerda
 (fn GolpeHud ()
