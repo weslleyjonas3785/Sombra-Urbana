@@ -28,7 +28,7 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 
 ## V18: barulho e alarme
 - [x] Furadeira faz muito barulho, NPCs ouvem mais fácil
-- [ ] Orelha vai ficando vermelha; no vermelho o NPC diz "Mas que barulho é esse?", vai até o barulho, abre a porta e, se vir o jogador, grita "Que porra é essa? Socorro, polícia!" e liga
+- [x] Orelha vai ficando vermelha; no vermelho o NPC diz "Mas que barulho é esse?", vai até o barulho, abre a porta e, se vir o jogador, grita "Que porra é essa? Socorro, polícia!" e liga
 - [x] Porta dos fundos abre com chave de fenda, gazua ou furadeira; furadeira deixa quem passa desconfiado; quem vê o arrombamento corre e liga
 - [x] Defeito visual do alarme (negócio verde passando)
 
@@ -88,7 +88,7 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] [V18] Tirar todas as moitas ao redor do banco; esconderijos só longe
 - [x] [V18] Calçada ligando a rua à casa, na altura da rua, sem degrau; frente dos estabelecimentos toda calçada (`frente_calcada`)
 - [x] [V18] Dormir na cama de casa a partir das 20h com E; acorda às 7h, gastando um pouco de comida e sede
-- [ ] [V19] Vozes ainda robotizadas em alguns NPCs; as boas estão lentas
+- [x] [V19] Vozes ainda robotizadas em alguns NPCs; as boas estão lentas
 - [x] [V16] Cofre do banco: tudo lá dentro é roubável; dinheiro até 1,5 milhão; muitas barras de ouro, joias etc.
 - [x] [V16] Ouro: cada receptador compra no máximo 3 barras; o resto tem de ir para outros receptadores
 - [x] [V16] Notebook da mesa do jogador e da mesa do receptador maiores (um deles está pequeno demais)
@@ -105,8 +105,8 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] [V18] Carros de luxo nos bairros chiques: nas garagens das casas ricas ou parados na calçada (dá para roubar; valem mais)
 - [x] [V16] Ao sair do carro que estava dirigindo, mostrar um desenho pequeno de carro no mapa, no lugar onde ele ficou
 - [x] [V16] Loja que ele assaltou abordando lembra da roupa: se voltar com a mesma roupa, reconhecem e ligam para a polícia; trocando camisa e calça, não reconhecem
-- [ ] [V19] Fala de esbarrão na rua: "Ô irmão, olha por onde anda, tá cego?" (tom coloquial de exemplo; talvez mande a própria voz como modelo de ritmo e emoção)
-- [ ] [V19] Vozes: usar vozes próprias dos personagens, NUNCA a voz do usuário; copiar só o ritmo e a emoção dos áudios que ele mandou (6 exemplos), para ficar mais humano
+- [x] [V19] Fala de esbarrão na rua: "Ô irmão, olha por onde anda, tá cego?" (tom coloquial de exemplo; talvez mande a própria voz como modelo de ritmo e emoção)
+- [x] [V19] Vozes: usar vozes próprias dos personagens, NUNCA a voz do usuário; copiar só o ritmo e a emoção dos áudios que ele mandou (6 exemplos), para ficar mais humano
 - [x] [V17] Bater carteira: chegar por trás do NPC e roubar; se ele virar e vir, fala "Que porra é essa? O que pensa que está fazendo?" e grita para alguém ligar para a polícia
 - [x] [V17] Guarda de rua: roubando por trás, há chance de pegar a arma dele. Se ele vir o roubo ou o capuz: com arma, saca e manda ajoelhar, senão atira; sem arma, liga pedindo reforço ou corre gritando e chamando os outros guardas de rua
 - [x] [V18] Lotérica: salinha com cofre cheio de dinheiro (até 100 mil); só entra pela frente; render todos, pegar a chave da sala com o recepcionista e desligar o alarme no computador dele
@@ -134,4 +134,7 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] [V17] Camada de colisão por baixo do mapa inteiro (menos rio, lago e mar) para ninguém cair no limbo. Foto: jogador caiu por baixo do Bairro Europa.
 - [x] [V17] Pneus: usuário viu um carro passar com os pneus tortos DURANTE o meu teste, depois da correção. O teste rodas17 não pegou: achar o que ele não mede e corrigir.
 - [x] [V17] Vender só 2 mochilas, média e grande: a pequena o jogador já tem.
-- [ ] [V20] Falas que ainda faltam gravar: usar frases curtas (ex.: no esbarrão, "Ei!"), para não demorar
+- [x] [V20] Falas que ainda faltam gravar: usar frases curtas (ex.: no esbarrão, "Ei!"), para não demorar
+- [ ] [V21] Preencher as áreas verdes vazias do mapa (Centro e em volta do lago leste), para ficar como na imagem do usuário
+- [ ] [V21] (achado nos testes) Jogo lento: câmeras de segurança refaziam a navegação a cada quadro
+- [ ] [V21] Poder cancelar enquanto arromba ou rouba: "se for arrombando cofre e tá fazendo barulho, cancelo e espero o ouvido baixar, depois continua de onde parou; se for porta, a polícia ou alguém chegar e ver, posso cancelar e fugir"

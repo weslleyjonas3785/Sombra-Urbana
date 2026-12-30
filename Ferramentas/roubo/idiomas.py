@@ -544,6 +544,10 @@ Você não tem essa arma. A loja de armas vende.|You don't have that weapon. The
 Pegue uma arma primeiro (segure Tab)|Draw a weapon first (hold Tab)|Saca un arma primero (mantén Tab)
 E___Roubar|E___Rob|E___Robar
 Cancelado|Canceled|Cancelado
+Você parou em|You stopped at|Paraste en
+%. Aperte E de novo para continuar|%. Press E again to continue|%. Pulsa E de nuevo para continuar
+E   Parar|E   Stop|E   Parar
+já fez|done|hecho
 Desligando o alarme|Disabling the alarm|Desactivando la alarma
 Esta casa está à venda. Compre pelo notebook da sua casa.|This house is for sale. Buy it on the laptop at your home.|Esta casa está en venta. Cómprala en el portátil de tu casa.
 Arrombando a porta|Picking the lock|Forzando la puerta

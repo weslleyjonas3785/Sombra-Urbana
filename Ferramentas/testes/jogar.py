@@ -352,13 +352,21 @@ def musica14():
     yield from comeca(False, None, False); som = lambda: (round(g('AdrV'), 2), g('SomAdr').is_playing(), g('SomAdr').get_editor_property('sound').get_name() if g('SomAdr').get_editor_property('sound') else None); diz('antes', som()); chama('BotaMascara', True); yield 2.5; diz('com a mascara', som()); chama('BotaMascara', False)
     for k in range(6): yield 1; diz('sem a mascara, %d s' % (k + 1), som())
 
+def vigia21(seg):
+    """acompanha e diz na hora em que virou procurado, com o aviso e as viaturas perto"""
+    t0 = time.time(); a, p = g('Aviso'), g('Procurado')
+    while time.time() - t0 < seg:
+        if (g('Aviso'), g('Procurado')) != (a, p): a, p = g('Aviso'), g('Procurado'); diz('  %.1f s' % (time.time() - t0), 'procurado', p, 'aviso', a, 'ligando', g('Ligando'), 'viaturas', [(round((v.get_actor_location() - J.get_actor_location()).length() / 100), round(g('SuspT', v), 1)) for v in todos('/Game/Roubo/BP_Viatura')][:4])
+        yield .1
+
+
 def alarme14():
     """caixa desligada = cameras apagadas e nenhuma sirene; com a caixa ligada a camera ainda denuncia; a escolha continua depois de carregar"""
-    yield from comeca(True, None); T = 'lanche'; al = coisa_em(1, local(T, -1.9, 11.5, 1.3)); cs = [c for c in todos(COI) if g('Tipo', c) == 17 and g('Alarme', c) == al]; diz('cameras ligadas a caixa', len(cs), 'de', sum(g('Tipo', c) == 17 for c in todos(COI)))
+    yield from comeca(True, None); [p.set_actor_tick_enabled(False) for p in todos(PED)]; T = 'lanche'; al = coisa_em(1, local(T, -1.9, 11.5, 1.3)); cs = [c for c in todos(COI) if g('Tipo', c) == 17 and g('Alarme', c) == al]; diz('cameras ligadas a caixa', len(cs), 'de', sum(g('Tipo', c) == 17 for c in todos(COI)))
     vai(local(T, -1.9, 12.9)); olha(al, -5); yield .8; estado('caixa'); yield from aperta('E'); yield from espera_acao(); yield .8; diz('caixa', g('Estado', al), 'cameras', [g('Estado', c) for c in cs], g('Aviso')); yield from foto('a14_desligado')
-    pf = coisa_em(2, local(T, -2.5, 11.4, 1), 1.5); vai(local(T, -3, 12.8)); olha(local(T, -3, 11)); yield .7; yield from aperta('E'); yield from espera_acao(); yield 1.5; diz('porta dos fundos', g('Estado', pf), g('Aberta', pf))
+    pf = coisa_em(2, local(T, -2.5, 11.4, 1), 1.5); vai(local(T, -3, 12.8)); olha(local(T, -3, 11)); yield .7; yield from aperta('E'); yield from vigia21(9); diz('porta dos fundos', g('Estado', pf), g('Aberta', pf))
     for c in cs:
-        q = c.get_actor_location(); f = c.get_actor_forward_vector(); vai(unreal.Vector(q.x + f.x * 260, q.y + f.y * 260, local(T, 0, 0, .12).z)); olha(c, 5); yield 6; diz('6 s na frente da camera: procurado', g('Procurado'), 'camera', g('Estado', c)); yield from foto('a14_camera_%d' % cs.index(c))
+        q = c.get_actor_location(); f = c.get_actor_forward_vector(); vai(unreal.Vector(q.x + f.x * 260, q.y + f.y * 260, local(T, 0, 0, .12).z)); olha(c, 5); yield from vigia21(6); diz('6 s na frente da camera: procurado', g('Procurado'), 'camera', g('Estado', c)); yield from foto('a14_camera_%d' % cs.index(c))
     diz('sirene tocando', [str(c.get_editor_property('Som').get_editor_property('sound')) for c in [al] + cs][:1], 'ESPERADO procurado 0:', g('Procurado'))
     T = 'roupa'; al = coisa_em(1, local(T, -1.9, 11.5, 1.3)); c = next(k for k in todos(COI) if g('Tipo', k) == 17 and g('Alarme', k) == al); q = c.get_actor_location(); f = c.get_actor_forward_vector(); vai(unreal.Vector(q.x + f.x * 260, q.y + f.y * 260, local(T, 0, 0, .12).z)); olha(c, 5); t0 = time.time()
     while time.time() - t0 < 14 and g('Estado', c) == 0: yield .3
@@ -3182,6 +3190,102 @@ def falas20():
                     yield .05; tocou += voz.is_playing()
         confere17('idioma %d: 28 falas certas' % lng, erros, []); diz('tocando', tocou, 'de 28')
     poe_var('Idioma', 0); h = [p for p in todos(PED) if not g('Mulher', p) and len(g('SonsEsb', p)) == 7]; e = [chama('Vz', g('SonsEsb', p)[6]).get_name() for p in h[:3]]; confere17('esbarrao novo nos homens', len(h) > 100, True); diz(len(h), e)
+
+def verde21():
+    """areas verdes preenchidas: anda por todos os caminhos novos, casas no chao, postes acendem; fotos de cima e do chao"""
+    yield from rua17b(); D = json.load(open('E:/jogo da Unreal engine de roubar/Ferramentas/cidade/verde.json', encoding='utf-8')); X = lambda x, y, z=0: unreal.Vector((x - 1008) * 100, (y - 567) * 100, z * 100); N0 = unreal.DrawDebugTrace.NONE; CH = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1
+    gente = [a for a in todos(PED)] + [J] + [a for a in todos(CAR)]; tot = tap = 0; deg = 0; pega = []
+    for c in D['caminhos']:
+        z0 = None; ant = None
+        for x, y in c['p']:
+            h = unreal.SystemLibrary.line_trace_single(W, X(x, y, 7.2), X(x, y, -5), CH, False, gente, N0, True); tot += 1
+            if not h: z0 = None; continue
+            h = h.to_tuple(); nome = h[9].get_actor_label() if h[9] else '?'; tap += nome.startswith(('Terreno Verde', 'Calcada', 'Terreno Frente')); z = h[4].z
+            if not nome.startswith(('Terreno', 'Calcada')): pega.append((round(x), round(y), nome))
+            if z0 is not None: deg = max(deg, abs(z - z0) / max(1, math.dist((x, y), ant)))
+            if ant and unreal.SystemLibrary.sphere_trace_single(W, X(*ant, z / 100 + 1.1), X(x, y, z / 100 + 1.1), 40, CH, False, gente, N0, True): pega.append((round(x), round(y), 'no caminho'))
+            z0, ant = z, (x, y)
+        yield .02
+    confere17('caminhos inteiros', (tap >= tot * .97, pega), (True, [])); diz('pontos', tot, 'no tapete', tap, 'maior inclinacao cm por metro %.0f' % deg)
+    ruins = []
+    for p in D['casas']:
+        s, c = math.sin(p['ang']), math.cos(p['ang']); d = dict(casa_1=10, casa_2=10, casa_3=12, casa_4=11, mansao=13, sobrado=12)[p['tipo']] / 2 + 2.6; h = unreal.SystemLibrary.line_trace_single(W, X(p['x'] + s * d, p['y'] - c * d, p['z'] + 3), X(p['x'] + s * d, p['y'] - c * d, p['z'] - 6), CH, False, gente, N0, True)
+        if not h or abs(h.to_tuple()[4].z / 100 - p['z']) > .6: ruins.append((round(p['x']), round(p['y']), p['tipo']))
+    confere17('casas na altura do chao', ruins, []); m = todos('/Game/Roubo/BP_Mundo')[0]
+    def olha21(n, de, para): vai(chao(*de[:2])); v_ = foto_de(X(*de), X(*para)); yield 1.2; yield from foto('v21_' + n); v_()
+    for n, de, para in (('lago_alto', (1565, 790, 75), (1565, 665, 4)), ('centro_alto', (700, 520, 70), (690, 425, 5)), ('leste_alto', (1850, 780, 80), (1850, 620, 5)), ('costa_alto', (1000, 480, 45), (945, 420, 5)), ('alameda', (1565, 727.5, 6.6), (1520, 714, 5.4)), ('praca', (692, 409, 7), (692, 432, 5.6)), ('casas', (633, 404, 7.5), (655, 402, 6.5))): yield from olha21(n, de, para)
+    chama('PoeHora', 22.0, o=m); vai(chao(1565, 724)); yield 2; q = min(D['postes'], key=lambda p: math.dist(p[:2], (1565, 724))); ac = [c for c in m.get_components_by_class(unreal.LightComponent) if c.is_visible() and (c.get_world_location() - X(q[0], q[1], q[2] + 7.8)).length() < 300]; confere17('poste da alameda aceso', len(ac) > 0, True)
+    yield from olha21('noite', (1565, 727.5, 6.6), (1520, 714, 5.4))
+
+def fps21():
+    """quadros por segundo com e sem as areas verdes novas, nos mesmos lugares e com a mesma camera"""
+    SL21 = unreal.SystemLibrary; yield from rua17b(); [SL21.execute_console_command(W, c) for c in ('t.MaxFPS 0', 'r.VSync 0', 't.IdleWhenNotForeground 0')]; X = lambda x, y, z=0: unreal.Vector((x - 1008) * 100, (y - 567) * 100, z * 100); V21 = [a for a in unreal.GameplayStatics.get_all_actors_of_class(W, unreal.Actor) if 'erde' in a.get_actor_label()]; diz('atores verdes', len(V21))
+    for n, de, para in (('praca', (692, 448, 7), (692, 420, 6)), ('lago', (1565, 727, 6.6), (1520, 714, 5.4)), ('costa', (1000, 440, 7), (945, 420, 6)), ('rua antiga', (650, 136, 14), (700, 150, 12))):
+        vai(chao(*de[:2])); v_ = foto_de(X(*de), X(*para)); r = {}
+        for volta in range(2):
+            for ver in (True, False):
+                [a.set_actor_hidden_in_game(not ver) for a in V21]; yield 1.5; t0 = time.time(); k = SL21.get_frame_count(); yield 2.5; r.setdefault(ver, []).append(round((SL21.get_frame_count() - k) / (time.time() - t0)))
+        v_(); diz(n, 'com', r[True], 'sem', r[False])
+    [a.set_actor_hidden_in_game(False) for a in V21]
+
+def custo21():
+    """tempo real de cada quadro (placa de video e processador) com e sem as areas verdes: grava CSV do perfilador, que nao depende do limite de quadros"""
+    SL21 = unreal.SystemLibrary; yield from rua17b(); X = lambda x, y, z=0: unreal.Vector((x - 1008) * 100, (y - 567) * 100, z * 100); V21 = [a for a in unreal.GameplayStatics.get_all_actors_of_class(W, unreal.Actor) if 'erde' in a.get_actor_label()]
+    for n, de, para in (('praca', (692, 448, 7), (692, 420, 6)), ('lago', (1565, 727, 6.6), (1520, 714, 5.4)), ('rua', (650, 136, 14), (700, 150, 12))):
+        vai(chao(*de[:2])); v_ = foto_de(X(*de), X(*para))
+        for ver in (True, False):
+            [a.set_actor_hidden_in_game(not ver) for a in V21]; yield 2; SL21.execute_console_command(W, 'csvprofile start'); yield 4; SL21.execute_console_command(W, 'csvprofile stop'); diz('trecho', n, 'com' if ver else 'sem'); yield 1.5
+        v_()
+    [a.set_actor_hidden_in_game(False) for a in V21]
+
+
+def nav21():
+    """registro interno da navegacao durante 1 s: quem entra na fila a cada quadro (ler no log do teste)"""
+    SL21 = unreal.SystemLibrary; yield from rua17b(); vai(chao(650, 136)); yield 3; cats = ('LogNavigation', 'LogNavigationDirtyArea', 'LogNavOctree', 'LogNavigationDataBuild', 'LogNavInvokers')
+    [SL21.execute_console_command(W, 'log %s VeryVerbose' % c) for c in cats]; k = SL21.get_frame_count(); yield 1.2; diz('quadros', SL21.get_frame_count() - k); [SL21.execute_console_command(W, 'log %s Warning' % c) for c in cats]; yield .5
+
+
+def cancela21():
+    """parar o arrombamento com E e continuar de onde parou: cofre com furadeira, porta e carro parado; andar logo depois de parar"""
+    yield from comeca(True, None, False); T = todos(COI); [p.set_actor_tick_enabled(False) for p in list(g('Pessoas'))]
+    def parte(n, k, q, id, porta):
+        chama('Ganha', id); vai(q, 100 if not porta else 60); olha(g('Centro', k), -8); yield 1.0; estado(n); yield from aperta('E'); yield .3; confere17(n + ': comecou', g('Acao') in (2, 3), True); a = g('Acao'); t0 = time.time()
+        lim = .12 if a == 3 else .4; o0 = g('Ouvido')
+        while g('Acao') and g('Barra') < lim and time.time() - t0 < 20: yield .02
+        diz('ouvido subiu de', round(o0), 'para', round(g('Ouvido')), 'em %.1f s' % (time.time() - t0))
+        yield from (foto('c21_' + n + '_barra') if a == 2 else iter(())); c0 = g('Crime') - g('Agora'); yield from aperta('E'); b_ = g('Feito', k); o = g('Ouvido'); tem = chama('Tenho', id); diz('parou em %.2f' % b_, g('Aviso'), 'crime ainda por %.1f s, antes %.1f' % (g('Crime') - g('Agora'), c0))
+        confere17(n + ': parou', (g('Acao'), lim - .02 < b_ < lim + .4, tem, g('Crime') - g('Agora') < .5, PC.is_move_input_ignored()), (0, True, 1, True, False)); p0 = J.get_actor_location(); v_ = []; t1 = time.time()
+        while time.time() - t1 < 1: J.add_movement_input(J.get_actor_forward_vector() if v_ and max(v_) > 60 else (p0 - g('Centro', k)).normal(), 1.0); v_.append(round(J.get_velocity().length())); yield 0
+        v_ = v_[::12]; diz('andou', round((J.get_actor_location() - p0).length()), 'cm vel', v_, 'caido', g('CaidoAte'), 'tela', g('Tela')); confere17(n + ': anda', (J.get_actor_location() - p0).length() > 30, True); o = g('Ouvido'); yield 2.5
+        if a == 3: confere17('ouvido baixou', g('Ouvido') < o, True); diz('ouvido', round(o), '->', round(g('Ouvido')))
+        vai(q, 100 if not porta else 60); olha(g('Centro', k), -8); yield 1.0; diz('dica', g('Dica'), g('FrTx')); yield from foto('c21_' + n + '_dica'); yield from aperta('E', .05); r = g('AcaoT') / g('AcaoDur'); confere17(n + ': continuou de onde parou', b_ <= r < b_ + .15, True); yield from espera_acao(30)
+        confere17(n + ': abriu', (g('Estado', k) == 1 if a == 3 else not g('Trancada', k), g('Feito', k) if a == 2 else 0, chama('Tenho', id)), (True, 0, 0))
+        if g('Tela') != 1: yield from aperta('E'); yield .4
+    k = next(k for k in T if g('Tipo', k) == 3 and not g('Estado', k)); w = k.get_actor_forward_vector(); yield from parte('cofre', k, k.get_actor_location() + unreal.Vector(w.y, -w.x, 0) * 100, 1, False)
+    d = next(k for k in T if g('Tipo', k) == 2 and g('Trancada', k) and g('Reforco', k) == 0 and g('Casa', k) < 0); ce = g('Centro', d); yield from parte('porta', d, unreal.Vector(ce.x, ce.y, d.get_actor_location().z) - d.get_actor_right_vector() * 110, 0, True)
+    P = [(a, c) for a in unreal.GameplayStatics.get_all_actors_with_tag(W, 'Parado') for c in a.get_components_by_class(unreal.InstancedStaticMeshComponent) if c.get_instance_count()]; diz('grupos de carros parados', len(P)); chama('Muda', 15, 1); ok = False
+    for a, c in P[:6]:
+        t = c.get_instance_transform(0, True); t = t[-1] if isinstance(t, tuple) else t; vai(t.transform_location(unreal.Vector(0, -190, 0)), 100); olha(t.translation, -12); yield .9
+        if g('TemAlvo') == 4: ok = True; break
+    confere17('achou carro parado', ok, True)
+    if ok: yield from aperta('E'); yield 1.6; yield from aperta('E'); p = g('PfT'); confere17('carro: parou', (g('Acao'), .3 < p < .7), (0, True)); yield 1; yield from aperta('E', .05); confere17('carro: continuou', p <= g('AcaoT') / 4 < p + .15, True); yield from espera_acao(); diz(g('Aviso'))
+
+
+def caixa21():
+    """registradora roubada pelo lado certo, parar e continuar guardando o dinheiro; comprar cada ferramenta na loja de ferragens"""
+    yield from comeca(True, None, False); [p.set_actor_tick_enabled(False) for p in todos(PED)]; R_ = [k for k in todos(COI) if g('Tipo', k) == 19]; ok = None
+    for k in R_[:4]:
+        w_ = k.get_actor_forward_vector(); s_ = k.get_actor_right_vector(); z = k.get_actor_location()
+        for n, v in (('frente', w_), ('tras', w_ * -1), ('direita', s_), ('esquerda', s_ * -1)):
+            vai(z + v * 95, 20); olha(k, -10); yield .7
+            if g('TemAlvo') == 2 and g('AlvoCoisa') == k: ok = (k, n); break
+        if ok: break
+    confere17('registradora oferece o roubo', ok is not None, True)
+    if ok:
+        k = ok[0]; diz('lado', ok[1], g('Dica')); d0 = g('Dinheiro'); yield from aperta('E'); yield 1.5; a = g('Acao'); yield from aperta('E'); b_ = g('Feito', k); confere17('guardando: parou', (a, g('Acao'), .1 < b_ < .9, g('Dinheiro') == d0), (7, 0, True, True)); yield .8; yield from aperta('E', .05); confere17('guardando: continuou', b_ <= g('AcaoT') / g('AcaoDur') < b_ + .2, True); yield from espera_acao(); confere17('dinheiro da registradora', g('Dinheiro') > d0, True); diz('ganhou', g('Dinheiro') - d0)
+    yield from comeca(False, None, True); b = local('ferragem', .5, .6); vai(b); olha(local('ferragem', .5, 3)); yield 1; yield from aperta('E'); yield .6; L_ = [str(x) for x in g('Linhas')]; diz('loja', L_); ids = [0, 1, 2, 36, 24, 26]; q0 = [chama('Tenho', i) for i in ids]
+    for i in range(len(L_)): chama('Clica', i); yield .25; chama('Clica', 100); yield .15
+    diz('antes', q0, 'depois', [chama('Tenho', i) for i in ids], g('Aviso'), 'dinheiro', g('Dinheiro'))
 
 def camera22():
     """de costas para a parede a camera cola no corpo: ele some da tela e volta quando ha espaco"""

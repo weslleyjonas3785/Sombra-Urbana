@@ -216,6 +216,13 @@ var Dica string
 var Acao int
 var AcaoT float
 var AcaoDur float = 1
+;; parar no meio (E) e continuar depois: crime de antes, porcentagem do aviso e o carro que estava sendo destravado
+var CrimeAnt float
+var CanPc int
+var CanGd bool
+var PfA Actor
+var PfI int = -1
+var PfT float
 var Escondido bool
 var Lixeira BP_Coisa
 var Loja int
@@ -683,6 +690,10 @@ fn Trabalha (n:int dur:float nome:string som:SoundWave)
 fn FimAcao ()
 fn Conclui ()
 fn ParaAcao ()
+fn Guardavel () -> sim:bool
+fn Retoma ()
+fn GuardaFeito ()
+fn Cancela ()
 fn Guarda (nome:string valor:int) -> ok:bool
 fn PegaDoBolso (i:int)
 fn Compra (i:int)
@@ -2153,7 +2164,7 @@ fn Falta22 (t:string)
     (if (and (and (== G.Acao 8) (not G.PegouJa)) (> G.AcaoT 0.68)) (!PegaJa))
     (if (>= G.Acao 20) (!PassoCena))
     (if (>= G.AcaoT G.AcaoDur) (!FimAcao)
-      (elif (and G.aE (< G.Acao 20)) (!ParaAcao) (!Avisa "Cancelado")))
+      (elif (and G.aE (< G.Acao 20)) (!Cancela)))
     (elif G.aE
       (if G.Escondido (!Esconde false)
        (elif (and G.SoAviso (>= G.TemAlvo 2)) ($snd2 {som:bip_erro}) (!Avisa (select G.LojaF (select (> (@BP_Coisa.AbreH G.AlvoCoisa) 6.5) "Fechado. O horário é das 8h às 19h" "Loja fechada à noite. Volte de dia ou entre pelos fundos, no modo roubo") "Você precisa estar no modo roubo: segure G"))
@@ -2340,7 +2351,8 @@ fn Falta22 (t:string)
           (else
             (bind du (!FerrDura c))
             (bind dr (* (* du (select (> (!Tenho 40) 0) 0.65 1.0)) (select (>= G.Nivel 5) 0.8 1.0)))
-            (S.FrTx (cat "   |   " ($get G.Curto G.FrId) ": " (num ($i (+ dr 0.5))) " s"))))))))
+            (bind jf (select (or (== (@BP_Coisa.FeitoA c) 2) (== (@BP_Coisa.FeitoA c) 3)) (@BP_Coisa.Feito c) 0.0))
+            (S.FrTx (cat "   |   " ($get G.Curto G.FrId) ": " (num ($i (+ (* dr (- 1.0 jf)) 0.5))) " s" (select (> jf 0.01) (cat "   |   já fez " (num ($i (* jf 100.0))) "%") "")))))))))
 
 (fn UsaFerr (n nome)
   (!MelhorFerr)
@@ -2460,6 +2472,8 @@ fn Falta22 (t:string)
 (fn Trabalha (n dur nome som)
   (S.Acao n) (S.AcaoT 0.0) (S.AcaoDur (* dur (select (and (or (== n 2) (== n 3)) (> (!Tenho 40) 0)) 0.65 1.0))) (S.BarraNome nome)
   (if (and (>= G.Nivel 5) (or (== n 2) (== n 3))) (S.AcaoDur (* G.AcaoDur 0.8)))
+  (!Retoma)
+  (S.CrimeAnt G.Crime)
   (if (!= n 9) (S.Crime (+ G.Agora dur)))
   (Input|SetIgnoreMoveInput G.PC true)
   (Rendering|SetVisibility G.MalhaArma false)
@@ -2469,7 +2483,33 @@ fn Falta22 (t:string)
   (Audio|Components|Audio|SetSound G.SomAcao som)
   (Audio|Components|Audio|Play G.SomAcao))
 
+;; acoes que guardam o que ja foi feito: alarme, porta, cofre, broca, dinheiro, computadores
+(fn Guardavel () (return (or (or (or (== G.Acao 1) (== G.Acao 2)) (or (== G.Acao 3) (== G.Acao 6))) (or (or (== G.Acao 7) (== G.Acao 16)) (or (== G.Acao 18) (== G.Acao 19))))))
+
+(fn Retoma ()
+  (if (!Guardavel)
+    (Utilities|IsValid G.AlvoCoisa
+      (:"Is Valid" (if (== (@BP_Coisa.FeitoA G.AlvoCoisa) G.Acao) (S.AcaoT (* G.AcaoDur (@BP_Coisa.Feito G.AlvoCoisa))))))))
+
+;; terminou: zera; parou antes (E, tiro, prisao): guarda na propria porta ou cofre
+(fn GuardaFeito ()
+  (S.PfT (select (== G.Acao 5) (select (>= G.AcaoT G.AcaoDur) 0.0 (/ G.AcaoT G.AcaoDur)) G.PfT))
+  (if (== G.Acao 5) (S.PfA G.ParadoA) (S.PfI G.ParadoI)
+    (elif (!Guardavel)
+      (Utilities|IsValid G.AlvoCoisa
+        (:"Is Valid" (@BP_Coisa=Feito (select (>= G.AcaoT G.AcaoDur) 0.0 (/ G.AcaoT G.AcaoDur)) G.AlvoCoisa) (@BP_Coisa=FeitoA G.Acao G.AlvoCoisa))))))
+
+;; E no meio do trabalho: larga tudo, volta a andar e deixa de estar cometendo crime
+(fn Cancela ()
+  (S.CanPc ($i (* G.Barra 100.0))) (S.CanGd (or (== G.Acao 5) (!Guardavel)))
+  (!ParaAcao)
+  (if G.CanGd
+    (S.Crime ($max G.CrimeAnt (+ G.Agora 0.3)))
+    (!Avisa (cat "Você parou em " (num G.CanPc) "%. Aperte E de novo para continuar"))
+    (else (!Avisa "Cancelado"))))
+
 (fn ParaAcao ()
+  (if (> G.Acao 0) (!GuardaFeito))
   (S.Acao 0) (S.Barra 0.0)
   ($vis G.NaMao false)
   (Audio|Components|Audio|Stop G.SomAcao)
@@ -3664,7 +3704,7 @@ fn Falta22 (t:string)
    (elif (== G.TemAlvo 4)
     (if (> (!Tenho 15) 0)
       (S.TmpI 0)
-      (S.BarraNome "Destravando o carro") (S.Acao 5) (S.AcaoT 0.0) (S.AcaoDur 4.0) (S.Crime (+ G.Agora 4.0))
+      (S.BarraNome "Destravando o carro") (S.Acao 5) (S.AcaoT (select (and (== G.PfA G.ParadoA) (== G.PfI G.ParadoI)) (* 4.0 G.PfT) 0.0)) (S.AcaoDur 4.0) (S.CrimeAnt G.Crime) (S.Crime (+ G.Agora 4.0))
       (Input|SetIgnoreMoveInput G.PC true) ($vis G.MalhaArma false)
       ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_work_mid} true)
       ($poesom G.SomAcao {som:gazua_loop}) ($ligasom G.SomAcao)

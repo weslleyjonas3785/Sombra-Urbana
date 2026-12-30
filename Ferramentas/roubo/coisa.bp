@@ -35,6 +35,9 @@ var ValorBase int
 var VoltaEm float
 var EraTrancada bool
 var FuraT float
+;; arrombamento parado no meio: quanto ja foi feito (0 a 1) e em que acao do jogador
+var Feito float
+var FeitoA int
 ;; lixeira: dia do jogo em que ja foi vasculhada (enche de novo no dia seguinte)
 var VascDia int = -1
 var ItNomes string[]
@@ -253,7 +256,7 @@ var Rot string
 
 (fn Volta ()
   (if (== G.Tipo 14) (S.SobeT 0.0) (Transformation|SetRelativeLocation G.Malha ($vec 0.0 0.0 0.0)) (Transformation|SetRelativeScale3D G.Malha ($vec 1.0 1.0 1.0)))
-  (S.VoltaEm 0.0) (S.Ativo true) (S.Estado 0) (S.Aberta false) (S.Trancada G.EraTrancada)
+  (S.VoltaEm 0.0) (S.Ativo true) (S.Estado 0) (S.Aberta false) (S.Trancada G.EraTrancada) (S.Feito 0.0)
   (S.Valor (select (== G.Tipo 16) G.ValorBase ($i (* ($f G.ValorBase) ($rf (select (and (== G.Tipo 0) (not (or ($eq G.Nome "Dinheiro") ($eq G.Nome "Barra de ouro")))) 0.45 0.7) (select (and (== G.Tipo 0) (not (or ($eq G.Nome "Dinheiro") ($eq G.Nome "Barra de ouro")))) 0.8 1.4))))))
   ($clear G.ItNomes) ($clear G.ItValores)
   (!CaixaAlarme false) (!PoeCofre 0)

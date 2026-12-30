@@ -5,6 +5,8 @@ esquinas arredondadas com 3,5 m e calcada de 2,5 m). A imagem cobre exatamente o
 Uso: python desenha.py <mapa_novo_2.png>          python desenha.py <mapa_novo_2.png> prova  -> tambem confere pontos de rua e de calcada na imagem pronta"""
 import json, math, os, random, sys, numpy as np, cv2
 A = os.path.dirname(os.path.abspath(__file__)); L = json.load(open(os.path.join(A, 'layout.json'), encoding='utf-8')); random.seed(5); np.random.seed(5)
+VJ = os.path.join(os.path.dirname(A), 'cidade', 'verde.json'); VE = json.load(open(VJ, encoding='utf-8')) if os.path.exists(VJ) else dict(casas=[], arvores=[], caminhos=[])      # cidade/12_verde.py
+L['predios'] += VE['casas']; L['arvores'] += VE['arvores']
 for p in L['predios'] + L['locais'] + L['desmanches']:      # tamanho de cada um; a loja cresce para o fundo
     if p.get('f', 1.0) != 1.0 and p['tipo'] == 'loja': e = 5.5 * (p['f'] - 1); p['x'] -= e * math.sin(p['ang']); p['y'] += e * math.cos(p['ang'])
 def tam(p): w, d = L['tam_predios'][p['tipo']]; return w * p.get('f', 1.0), d * p.get('f', 1.0)
@@ -48,7 +50,7 @@ def elipse(m, c, r, v): cv2.ellipse(m, (round(c[0] * K), round(c[1] * K)), (roun
 elipse(u, L['lagos'][0]['c'], [q * 1.16 for q in L['lagos'][0]['r']], 0); elipse(u, L['lagos'][1]['c'], (65 * 1.26, 46 * 1.26), 0)
 for r in L['rotatorias']: elipse(u, r['c'], [q - 9.5 for q in r['raios']], 0)
 tri = [(1318, 364), (1362, 330), (1379, 334), (1405, 350), (1429, 374), (1446, 398), (1372, 402), (1354, 391), (1330, 375)]; cv2.fillPoly(u, [pt([(x * 1.26, y * 1.26) for x, y in tri], K)], 0, cv2.LINE_8, 4)
-o = orig.astype(np.int16); mar = np.uint8((o[..., 0] <= 66) & (o[..., 0] <= o[..., 2] * .74)) * 255; mar = cv2.morphologyEx(mar, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)); mar = cv2.resize(mar, (LG, AL), interpolation=cv2.INTER_NEAREST)
+o = orig.astype(np.int16); mar = np.uint8((o[..., 0] <= 66) & (o[..., 0] <= o[..., 2] * .74)) * 255; mar = cv2.morphologyEx(mar, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)); nc, rot, est, _ = cv2.connectedComponentsWithStats(mar); mar = np.uint8(np.isin(rot, [i for i in range(1, nc) if est[i, 4] > mar.size * .01])) * 255; mar = cv2.resize(mar, (LG, AL), interpolation=cv2.INTER_NEAREST)      # so o mar de verdade: janela escura nao conta
 u[(cv2.distanceTransform(255 - mar, cv2.DIST_L2, 5) < 5 * K) & (cv2.resize(cv2.max(pista, calc), (LG, AL)) == 0)] = 0
 u = cv2.GaussianBlur(u, (0, 0), 2.5).astype(np.float32)[..., None] / 255
 # grama: remendos da grama do proprio desenho
@@ -59,7 +61,12 @@ alta = cv2.resize(orig, (LG, AL), interpolation=cv2.INTER_CUBIC).astype(np.float
 for y in range(R, AL - R, 8):
     for x in range(R, LG - R, 8):
         if u[y, x, 0] < .02 and u[min(AL - 1, y + 8), min(LG - 1, x + 8), 0] < .02: continue
-        k = random.randrange(len(ys)); a, b = min(AL - R - 1, max(R, ys[k] * 2)), min(LG - R - 1, max(R, xs[k] * 2)); g[y - R:y + R + 1, x - R:x + R + 1] += alta[a - R:a + R + 1, b - R:b + R + 1] * jan; pe[y - R:y + R + 1, x - R:x + R + 1] += jan
+        k = random.randrange(len(ys)); a, b = min(AL - R - 1, max(R, ys[k] * 2)), min(LG - R - 1, max(R, xs[k] * 2))
+        for _ in range(30):      # remendo so de grama: nada de agua, telhado ou parede dentro dele
+            q_ = alta[a - R:a + R + 1, b - R:b + R + 1]
+            if (q_[..., 2] < q_[..., 1] + 4).all(): break
+            k = random.randrange(len(ys)); a, b = min(AL - R - 1, max(R, ys[k] * 2)), min(LG - R - 1, max(R, xs[k] * 2))
+        g[y - R:y + R + 1, x - R:x + R + 1] += alta[a - R:a + R + 1, b - R:b + R + 1] * jan; pe[y - R:y + R + 1, x - R:x + R + 1] += jan
 im = base * (1 - u) + g / pe * u
 # ---- lotes, arvores e construcoes
 def forma(im, pts, cor, k=K):
@@ -83,6 +90,8 @@ for p in tudo:
     w, d = tam(p); c = p['tipo'] in CASAS; forma(im, cx(p, w + (2.5 if c else 5), d + (2.5 if c else 5)), (150, 146, 134, .55 if c else .8))
     if c: q = lambda x, y: (p['x'] + x * math.cos(p['ang']) - y * math.sin(p['ang']), p['y'] + x * math.sin(p['ang']) + y * math.cos(p['ang'])); k_ = p.get('f', 1.0); [entrada(q, x * k_, l_ * k_, d) for x, l_ in ((PORTA[p['tipo']], .9), (GARAGEM.get(p['tipo']), 1.7)) if x is not None]
 forma(im, lote(co['x'] + 37, co['y'], 74, 46), (104, 112, 74)); forma(im, lote(co['x'] + 34, co['y'], 79, 8), PISTA); forma(im, lote(de['x'], de['y'] + 1, 44, 26), (112, 112, 114))
+for c in VE['caminhos'][1:]:      # o anel do lago ja esta no desenho do usuario
+    q_ = np.zeros((AL * SS, LG * SS), np.uint8); linha(q_, c['p'], c['larg']); im = poe(im, (176, 172, 162), menor(q_))
 m = np.zeros((AL, LG), np.uint8)
 def arvore(x, y, t, e):
     r = (2.9 if t in (0, 1) else 2.4 if t == 2 else 2.6 if t == 3 else 1.3) * e; i, j = x * K, y * K; q = int(r * K * 1.7) + 3
