@@ -299,6 +299,13 @@ def loja():
     vai(local(T, 0, 0)); olha(local(T, -6, .5), -12); yield .7; yield from foto('l_salao'); vai(local('joia', 0, -1.5)); olha(local('joia', 0, 5), -12); yield 1; yield from foto('l_joias'); vai(local('ferragem', -3, -.5)); olha(local('ferragem', -6.3, -.8), -12); yield 1; yield from foto('l_prateleira')
 
 
+def cartao29():
+    """o cartao de credito aparece com a figura dele no receptador, na mochila e no bolso da vitima; documentos continuam iguais"""
+    yield from comeca(False, None, False); C = 'Cartão de crédito'; poe_var('ItNome', [C, 'Documentos valiosos', 'Celular', C]); r0 = list(g('Rd')); q0 = list(g('Qtd')); poe_var('ItValor', [1208, 500, 400, 300]); chama('Conta'); H = PC.get_hud(); chama('FingeMouse', 5., 5., o=H)
+    poe_var('Loja', 3); chama('MudaTela', 5); yield .6; diz(g('Titulo'), list(g('ItNome')), 'ok' if g('Titulo') == 'RECEPTADOR' else 'FALHOU'); yield from foto('c29_recept'); chama('MudaTela', 1); yield .3
+    yield from aperta('TAB'); yield .7; diz('mochila: tela', g('Tela'), 'nada caiu', 'ok' if list(g('Rd')) == r0 and list(g('Qtd')) == q0 else 'FALHOU'); yield from foto('c29_mochila'); yield from aperta('TAB'); yield .3
+
+
 def menu28():
     """pagina inicial da versao 28: fotos de todas as telas e idiomas, movimento da cena e clique em cada botao"""
     H = PC.get_hud(); chama('UsaSlot', 'Teste'); X, Y = g('X', H), g('Y', H); u = Y / 941.; diz('tela', X, Y)

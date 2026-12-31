@@ -19,6 +19,8 @@ var Clicou bool
 var Sob int
 var Arr int = -1
 var ArrR int
+var RcI int
+var RcM bool
 ;; fotos dos itens em T_Fotos (8 x 8), nesta ordem: roubo/3j_fotos.py e fotos.py leem esta linha
 var FoDe string[] = Pendrive com dados|Notebook da oficina|Tablet da farmacia|Mala de couro|Pistola da vitrine|Escopeta da vitrine|Livro: elétrica|Livro: chaveiro|Livro: passos leves|Cartão de crédito|Pistola sem munição|Escopeta sem munição|Fuzil sem munição|Fuzil
 var FoPara string[] = Pendrive|Notebook|Tablet|Mala|Pistola|Escopeta|Livro|Livro|Livro|Documentos valiosos|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto
@@ -347,13 +349,13 @@ fn GolpeHud ()
   (S.RcS -1)
   (for k (range (* G.RcL 9))
     (S.AX (+ 30.0 (* 78.75 ($f (% k 9))))) (S.AY (+ 322.0 (* 78.75 ($f (/ k 9)))))
-    (S.TemMat (and (< k ($len (@BP_Ladrao.ItNome G.J))) (!SobreR G.AX G.AY 70.0 70.0)))
-    (if G.TemMat (S.RcS k))
+    (S.RcM (and (< k ($len (@BP_Ladrao.ItNome G.J))) (!SobreR G.AX G.AY 70.0 70.0)))
+    (if G.RcM (S.RcS k))
     (S.BarY 0.0) (if (< k ($len (@BP_Ladrao.VSel G.J))) (if ($get (@BP_Ladrao.VSel G.J) k) (S.BarY 320.0)))
-    (!Peca 1540.0 (select (> G.BarY 0.0) 320.0 (select G.TemMat 160.0 0.0)) (- G.AX 3.0) (- G.AY 3.0) 76.0 76.0 76.0)
+    (!Peca 1540.0 (select (> G.BarY 0.0) 320.0 (select G.RcM 160.0 0.0)) (- G.AX 3.0) (- G.AY 3.0) 76.0 76.0 76.0)
     (if (< k ($len (@BP_Ladrao.ItNome G.J)))
-      (S.ArrR (+ k (- ($len (@BP_Ladrao.GrTam G.J)) ($len (@BP_Ladrao.ItNome G.J)))))
-      (S.LW (select (>= G.ArrR 0) ($get (@BP_Ladrao.GrTam G.J) (Math|Integer|Max(Integer) G.ArrR 0)) 1))
+      (S.RcI (+ k (- ($len (@BP_Ladrao.GrTam G.J)) ($len (@BP_Ladrao.ItNome G.J)))))
+      (S.LW (select (>= G.RcI 0) ($get (@BP_Ladrao.GrTam G.J) (Math|Integer|Max(Integer) G.RcI 0)) 1))
       (!Foto ($get (@BP_Ladrao.ItNome G.J) k) 100 (+ G.RcX (* e (+ G.AX 8.0))) (+ G.RcY (* e (+ G.AY (select (== G.LW 3) 17.0 (select (== G.LW 2) 12.0 (select (== G.LW 6) 8.0 2.0)))))) (* e 54.0) G.LW)
       (!Texto (num ($get (@BP_Ladrao.ItValor G.J) k)) (+ G.RcX (* e (+ G.AX 35.0))) (+ G.RcY (* e (+ G.AY 50.0))) 0.68 true "(R=1.0,G=0.86,B=0.6,A=1.0)")))
   (if (>= G.RcS 0)
@@ -835,9 +837,11 @@ fn GolpeHud ()
   ;; a pistola ocupa 3 quadrados, mas a foto dela tem a forma de 2: fica no meio
   (if (and (>= G.TrK 0) (and (== n 3) (or ($eq nome "Pistola") ($eq nome "Pistola da vitrine"))))
     (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Fotos.T_Fotos" :ScreenX (+ x (/ w 6.0)) :ScreenY y :ScreenW (* w 0.6667) :ScreenH (* w 0.3333) :TextureU (/ ($f (% G.TrK 8)) 8.0) :TextureV (/ ($f (/ G.TrK 8)) 8.0) :TextureUWidth 0.125 :TextureVHeight 0.0625 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
+  (elif ($eq nome "Cartão de crédito")
+    (HUD|DrawTexture :Texture {obj:/Game/Roubo/Fx/T_Cartao} :ScreenX x :ScreenY y :ScreenW w :ScreenH w :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
   (elif (>= G.TrK 0)
     (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Fotos.T_Fotos" :ScreenX x :ScreenY y :ScreenW w :ScreenH (* w pr) :TextureU (/ ($f (% G.TrK 8)) 8.0) :TextureV (/ ($f (/ G.TrK 8)) 8.0) :TextureUWidth 0.125 :TextureVHeight (* 0.125 pr) :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
-    (else (!Ic (!IcDe id) x y (* w pr))))))
+    (else (!Ic (!IcDe id) x y (* w pr)))))))
 
 ;; letreiro PROCURADO (procurado.py, T_Procurado): placa, luzes piscando como giroscopio (t = 0 a 0.9 s) e o texto no idioma
 (fn Letreiro (t)
