@@ -301,3 +301,7 @@ O código do jogo está em textos `.bp` em `roubo/`. Abra só a função citada 
 Se uma animação usada por um Blueprint for apagada e recriada, a função que a toca precisa ser recompilada (o `kit.py` só refaz o que mudou): grave por cima, como em `grava`.
 ## Página inicial (versão 28)
 Igual a `Pedidos_imagens/pagina_inicial_v28.webp`, sem carros e helicóptero. Ordem: `menu/4_limpa.py` (apaga o que sai e mede a profundidade), `menu/5_camadas28.py` (fundo, personagem, mapas de movimento, título, botões, ícones e letras em 3 idiomas), `menu/ue_2_menu.py` (material M_Menu: movimento, noite, dia, entardecer e chuva) e `Inicio`/`BotaoM` em `roubo/hud.bp`. Nome novo de botão fixo: entrar em `LE` (5_camadas28) e em `MeNome`/`MeIc` (hud.bp), na mesma ordem. Teste: `jogar.ps1 menu28`.
+
+## Pasta `_veio_do_C`
+
+O jogo instalado e o cache da Unreal ficam aqui (`Jogo_instalado`, `Cache_da_Unreal`). No C: há só atalhos de pasta (junções) apontando para cá: **não apagar nem renomear esta pasta**. Script: `Ferramentas/mover_para_E.ps1`. Fica fora do GitHub.

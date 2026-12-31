@@ -158,5 +158,6 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] [V28] Página inicial igual à imagem `pagina_inicial_v28.webp`: "quero assim (apaga os carros e helicóptero, mas mantém tudo) (deixa da forma com aquele movimento suave que nem o atual"
 - [x] [V28] Página inicial acompanha a hora: noite quando é noite, dia quando é dia, e chuva quando chove
 - [x] [V28] Página inicial: personagem mais claro, visível (print do usuário, de dia)
-- [ ] [V29] Cartão de crédito com figura de cartão de verdade (hoje aparece a de documentos)
-- [ ] [V29] Defeito achado no teste: depois do receptador, abrir a mochila com o mouse fora dela largava um item no chão
+- [x] [V29] Cartão de crédito com figura de cartão de verdade (hoje aparece a de documentos)
+- [x] [V29] Defeito achado no teste: depois do receptador, abrir a mochila com o mouse fora dela largava um item no chão
+- [x] Levar para o E: o que o jogo ocupava no C: (jogo instalado e cache da Unreal), para liberar espaço
