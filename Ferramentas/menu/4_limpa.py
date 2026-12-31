@@ -5,7 +5,7 @@ from PIL import Image
 A = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/') + '/'
 I = cv2.cvtColor(np.asarray(Image.open(A + 'original/tela28.webp').convert('RGB')), cv2.COLOR_RGB2BGR); H, W = I.shape[:2]
 # (contorno do que sai, onde procurar um pedaco igual: dx de, ate, dy de, ate)
-SAI = [([(1192, 146), (1240, 134), (1300, 134), (1302, 162), (1262, 180), (1196, 182)], (-130, 130, -40, 40)), ([(1156, 604), (1190, 598), (1216, 612), (1218, 642), (1196, 648), (1156, 630)], (-60, 90, 40, 130)), ([(1000, 836), (1030, 816), (1088, 822), (1090, 850), (1062, 880), (1056, 922), (1006, 922), (1000, 874)], (-170, 60, -110, 20))]
+SAI = [([(1192, 146), (1240, 134), (1300, 134), (1302, 162), (1262, 180), (1196, 182)], (-130, 130, -40, 40)), ([(1156, 604), (1190, 598), (1216, 612), (1218, 642), (1196, 648), (1156, 630)], (-60, 90, 40, 130)), ([(1000, 836), (1030, 816), (1088, 822), (1090, 850), (1062, 880), (1056, 922), (1006, 922), (1000, 874)], (50, 150, -140, -45))]
 tudo = np.zeros((H, W), np.uint8); [cv2.fillPoly(tudo, [np.array(p)], 255) for p, r in SAI]; tudo = cv2.dilate(tudo, np.ones((9, 9)))
 F = I.copy()
 for p, r in SAI:      # o pedaco vizinho cuja borda mais combina com a borda do buraco, costurado sem emenda

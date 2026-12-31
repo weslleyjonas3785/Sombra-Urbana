@@ -299,6 +299,24 @@ def loja():
     vai(local(T, 0, 0)); olha(local(T, -6, .5), -12); yield .7; yield from foto('l_salao'); vai(local('joia', 0, -1.5)); olha(local('joia', 0, 5), -12); yield 1; yield from foto('l_joias'); vai(local('ferragem', -3, -.5)); olha(local('ferragem', -6.3, -.8), -12); yield 1; yield from foto('l_prateleira')
 
 
+def menu28():
+    """pagina inicial da versao 28: fotos de todas as telas e idiomas, movimento da cena e clique em cada botao"""
+    H = PC.get_hud(); chama('UsaSlot', 'Teste'); X, Y = g('X', H), g('Y', H); u = Y / 941.; diz('tela', X, Y)
+    def mouse(i): chama('FingeMouse', u * 300, u * (386 + 81.3 * i + 30), o=H)
+    def clica(i): mouse(i); yield .2; diz('  mouse no botao', i, 'escolhido', g('Sel', H), 'ok' if g('Sel', H) == i else 'FALHOU'); yield from aperta('Tiro', .05); yield .4
+    poe_var('TemSave', True); chama('MudaTela', 0); chama('FingeMouse', 5., 5., o=H); yield 1; yield from foto('i28_a'); yield 3; yield from foto('i28_b')
+    M = mundo()
+    for n, h, c in (('noite', 23., 0), ('noite_chuva', 23., 1), ('dia', 12., 0), ('dia_chuva', 12., 1), ('tarde', 17.6, 0)): chama('PoeHora', h, o=M); M.set_editor_property('Chuva', float(c), unreal.PropertyAccessChangeNotifyMode.NEVER); yield .3; M.set_editor_property('Chuva', float(c), unreal.PropertyAccessChangeNotifyMode.NEVER); diz(n, 'hora %.1f noite %.2f chuva %.2f' % (g('Hora', M), g('Noite', M), g('Chuva', M))); yield from foto('i28_%s' % n)
+    chama('PoeHora', 23., o=M)
+    for i in range(len(g('Linhas'))): mouse(i); yield .3; diz('botao', i, list(g('Linhas'))[i], 'ok' if g('Sel', H) == i else 'FALHOU'); yield from foto('i28_bot%d' % i)
+    yield from clica(2); diz('Configuracoes: tela', g('Tela'), 'ok' if g('Tela') == 2 else 'FALHOU'); yield from foto('i28_ajustes'); v0 = g('Volume'); yield from clica(0); diz('volume', v0, '->', g('Volume'), 'ok' if g('Volume') != v0 else 'FALHOU'); poe_var('Volume', v0)
+    for k in (1, 2): poe_var('Idioma', k); chama('MudaTela', 0); chama('FingeMouse', 5., 5., o=H); yield .5; yield from foto('i28_idioma%d' % k); chama('MudaTela', 2); yield .4; yield from foto('i28_aj_idioma%d' % k)
+    poe_var('Idioma', 0); chama('MudaTela', 2); yield .3; yield from clica(5); diz('Voltar: tela', g('Tela'), 'ok' if g('Tela') == 0 else 'FALHOU')
+    yield from clica(3); diz('Creditos: tela', g('Tela'), 'ok' if g('Tela') == 8 else 'FALHOU'); yield from foto('i28_creditos'); yield from clica(0); diz('Voltar: tela', g('Tela'), 'ok' if g('Tela') == 0 else 'FALHOU')
+    poe_var('TemSave', False); chama('MudaTela', 0); chama('FingeMouse', 5., 5., o=H); yield .4; diz('sem jogo salvo:', list(g('Linhas'))); yield from foto('i28_sem_save')
+    yield from clica(0); yield 3; diz('Criar partida: tela', g('Tela'), 'ok' if g('Tela') not in (0, 2, 8) else 'FALHOU'); yield from foto('i28_jogando')
+    chama('MudaTela', 3); yield .4; diz('pausa', list(g('Linhas'))); mouse(3); yield .2; yield from foto('i28_pausa'); yield from clica(2); diz('ajustes na pausa: tela', g('Tela'), 'ok' if g('Tela') == 2 else 'FALHOU'); yield from foto('i28_pausa_ajustes'); yield from clica(5); diz('Voltar: tela', g('Tela'), 'ok' if g('Tela') == 3 else 'FALHOU'); yield from clica(0); diz('Continuar: tela', g('Tela'), 'ok' if g('Tela') not in (0, 2, 3, 8) else 'FALHOU')
+
 def menu14():
     """menu das lojas no desenho do usuario: clicar escolhe, Comprar compra; municao separada; avisos; as outras lojas usam a mesma tela"""
     yield from comeca(False, None, False); chama('PoeHora', 12.0, o=todos('/Game/Roubo/BP_Mundo')[0]); poe_var('Dinheiro', 9000); poe_var('Mochila', 45); chama('Conta'); H = J.get_controller().get_hud()

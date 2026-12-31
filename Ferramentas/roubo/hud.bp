@@ -58,6 +58,9 @@ var TemMat bool
 var TrK int
 var Vermelhas bool[] = %VERM%
 var Sel int
+var MeNome string[] = Continuar|Criar partida (apaga o jogo salvo)|Criar partida|Configurações|Créditos|Sair|Voltar|Salvar jogo|Salvar e ir para a tela inicial
+var MeIc int[] = 0|1|1|2|3|4|4|5|4
+var MeI int
 var AX float
 var AY float
 var Dano float
@@ -95,7 +98,7 @@ fn Mapa ()
 fn AchaBairro ()
 fn Fios ()
 fn Inicio (tela:int)
-fn Botao (t:string x:float y:float w:float on:bool)
+fn BotaoM (t:string i:int u:float on:bool)
 fn Loja ()
 fn Achado (k:int)
 ;; tela das lojas (LojaT), no desenho que o usuario mandou: medidas da imagem dele, LjU = tamanho de um ponto; fotos em T_LojaFotos (roubo/loja_tela.py)
@@ -274,40 +277,50 @@ fn GolpeHud ()
   (S.Clicou false)
   (if (and (== tela 5) (== (@BP_Ladrao.Loja G.J) 3)) (!Recept) (elif (and (== tela 5) (@BP_Ladrao.Prova G.J)) (!ProvaTela) (elif (== tela 5) (!LojaT) (elif bolso (!Loja) (else (!Inicio tela)))))))
 
-;; tela inicial, ajustes, pausa e creditos no estilo da arte: cena viva, titulo dourado, botoes com borda (materiais em menu/ue_2_menu.py)
+;; tela inicial, ajustes, pausa e creditos iguais a imagem do usuario (Pedidos_imagens/pagina_inicial_v28.webp). u = 1 ponto da imagem de 1672 x 941; tudo em menu/5_camadas28.py e ue_2_menu.py
 (fn Inicio (tela)
   (bind ls (@BP_Ladrao.Linhas G.J))
-  (bind x0 (* G.E 76.0))
-  (bind y0 (* G.E 456.0))
-  (bind w (* G.E 484.0))
+  (bind u (/ G.Y 941.0))
+  (bind y0 (* u 386.0))
   (if (or (== tela 3) (and (== tela 2) (@BP_Ladrao.Jogou G.J)))
-    (!Bloco 0.0 0.0 (* G.E 588.0) G.Y "(R=0.004,G=0.006,B=0.012,A=0.86)")
-    (!Bloco (* G.E 588.0) 0.0 G.X G.Y "(R=0.0,G=0.0,B=0.0,A=0.35)")
+    (!Bloco 0.0 0.0 (* u 616.0) G.Y "(R=0.004,G=0.006,B=0.012,A=0.9)")
+    (!Bloco (* u 616.0) 0.0 G.X G.Y "(R=0.0,G=0.0,B=0.0,A=0.35)")
     (else
-      ;; a cena segue a hora e a chuva do jogo salvo (BP_Mundo)
       (if (not G.TemMat) (S.MatMenu (Direto|MID :Parent {obj:/Game/Roubo/Menu/M_Menu})) (S.TemMat true))
+      ;; a cena segue a hora e a chuva do jogo salvo (BP_Mundo)
       (bind mu (@BP_Ladrao.Mundo G.J))
       (Direto|MIDP G.MatMenu "Dia" (- 1.0 (@BP_Mundo.Noite mu)))
       (Direto|MIDP G.MatMenu "Tarde" ($clamp (/ (- ($abs (- (@BP_Mundo.Hora mu) 12.5)) 4.2) 1.4) 0.0 1.0))
       (Direto|MIDP G.MatMenu "Chuva" (@BP_Mundo.Chuva mu))
       (HUD|DrawMaterialSimple :Material G.MatMenu :ScreenX 0.0 :ScreenY 0.0 :ScreenW ($max G.X (* G.Y 1.7778)) :ScreenH G.Y)))
-  (HUD|DrawTexture :Texture "/Game/Roubo/Menu/T_MenuTitulo.T_MenuTitulo" :ScreenX (* G.E 42.0) :ScreenY (* G.E 316.0) :ScreenW (* G.E 512.0) :ScreenH (* G.E 96.0) :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
-  (!Bloco (* G.E 90.0) (* G.E 402.0) (* G.E 120.0) (* G.E 4.0) "(R=1.0,G=0.45,B=0.05,A=1.0)")
-  (!Bloco (* G.E 210.0) (* G.E 403.0) (* G.E 330.0) (* G.E 2.0) "(R=1.0,G=0.55,B=0.2,A=0.3)")
-  (if (!= tela 0) (!Texto (@BP_Ladrao.Titulo G.J) (* G.E 92.0) (* G.E 416.0) 1.25 false "(R=0.85,G=0.85,B=0.85,A=1.0)"))
+  (HUD|DrawTexture :Texture {obj:/Game/Roubo/Menu/T_MenuTitulo} :ScreenX (* u 48.0) :ScreenY (* u 66.0) :ScreenW (* u 556.0) :ScreenH (* u 270.0) :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
+  (if (== tela 0)
+    (HUD|DrawTexture :Texture {obj:/Game/Roubo/Menu/T_MenuRodape} :ScreenX (* u 48.0) :ScreenY (* u 804.0) :ScreenW (* u 556.0) :ScreenH (* u 60.0) :TextureU 0.0 :TextureV (/ ($f (@BP_Ladrao.Idioma G.J)) 3.0) :TextureUWidth 1.0 :TextureVHeight 0.33333 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
+    (else (!Texto (@BP_Ladrao.Titulo G.J) (* u 72.0) (* u 343.0) 1.25 false "(R=1.0,G=0.62,B=0.16,A=1.0)")))
   (S.Sel (select (== tela 0) 0 -1))
-  (for i (range ($len ls)) (if (and (and (> G.MX x0) (< G.MX (+ x0 w))) (and (> G.MY (+ y0 (* G.E (* 72.0 ($f i))))) (< G.MY (+ y0 (* G.E (+ 70.0 (* 72.0 ($f i)))))))) (S.Sel i) (S.Clicou true)))
-  (for i (range ($len ls)) (!Botao ($get ls i) x0 (+ y0 (* G.E (* 72.0 ($f i)))) w (== i G.Sel)))
+  (for i (range ($len ls)) (if (and (and (> G.MX (* u 62.0)) (< G.MX (* u 560.0))) (and (> G.MY (+ y0 (* u (* 81.3 ($f i))))) (< G.MY (+ y0 (* u (+ 64.0 (* 81.3 ($f i)))))))) (S.Sel i) (S.Clicou true)))
+  (for i (range ($len ls)) (!BotaoM ($get ls i) i u (== i G.Sel)))
   (if (and G.Clicou (@BP_Ladrao.aTiro G.J)) (@BP_Ladrao!Clica G.J G.Sel))
   (if (== tela 8)
-    (!Texto "Personagens: Microsoft Rocketbox (MIT).  Vozes: Chatterbox (MIT) e Kokoro.  Motor e armas: Epic Games." (* G.E 640.0) (* G.E 470.0) 1.0 false "(R=0.95,G=0.95,B=0.95,A=1.0)")
-    (!Texto "Sons: Joseph SARDIN - BigSoundBank.com" (* G.E 640.0) (* G.E 505.0) 1.0 false "(R=0.95,G=0.95,B=0.95,A=1.0)")
-    (!Texto "Carros, árvores e objetos: autores do Sketchfab e Poly Pizza (CC-BY); lista completa em CREDITOS.md" (* G.E 640.0) (* G.E 540.0) 1.0 false "(R=0.95,G=0.95,B=0.95,A=1.0)")))
+    (!Bloco (* u 620.0) (* u 380.0) (* u 900.0) (* u 128.0) "(R=0.004,G=0.006,B=0.012,A=0.78)")
+    (!Texto "Personagens: Microsoft Rocketbox (MIT).  Vozes: Chatterbox (MIT) e Kokoro.  Motor e armas: Epic Games." (* u 640.0) (* u 396.0) 1.0 false "(R=0.95,G=0.95,B=0.95,A=1.0)")
+    (!Texto "Sons: Joseph SARDIN - BigSoundBank.com" (* u 640.0) (* u 430.0) 1.0 false "(R=0.95,G=0.95,B=0.95,A=1.0)")
+    (!Texto "Carros, árvores e objetos: autores do Sketchfab e Poly Pizza (CC-BY); lista completa em CREDITOS.md" (* u 640.0) (* u 464.0) 1.0 false "(R=0.95,G=0.95,B=0.95,A=1.0)")))
 
-(fn Botao (t x y w on)
-  (if on (HUD|DrawTexture :Texture {obj:/Game/Roubo/Menu/T_MenuBotaoOn} :ScreenX x :ScreenY y :ScreenW w :ScreenH (* G.E 70.0) :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
-    (else (HUD|DrawTexture :Texture {obj:/Game/Roubo/Menu/T_MenuBotao} :ScreenX x :ScreenY y :ScreenW w :ScreenH (* G.E 70.0) :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")))
-  (!Texto t (+ x (* G.E 30.0)) (+ y (* G.E 14.0)) 1.75 false (select on "(R=1.0,G=0.86,B=0.6,A=1.0)" "(R=0.85,G=0.88,B=0.92,A=1.0)")))
+;; um botao: nome fixo (MeNome) vem desenhado em T_MenuLetras com o icone; os ajustes, que mudam de valor, sao escritos e encolhem para caber
+(fn BotaoM (t i u on)
+  (bind y (* u (+ 386.0 (* 81.3 ($f i)))))
+  (bind cor (select on "(R=1.0,G=0.56,B=0.08,A=1.0)" "(R=0.62,G=0.63,B=0.65,A=1.0)"))
+  (if on (HUD|DrawTexture :Texture {obj:/Game/Roubo/Menu/T_MenuBotaoOn} :ScreenX (* u 50.0) :ScreenY (- y (* u 10.0)) :ScreenW (* u 556.0) :ScreenH (* u 82.0) :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
+    (else (HUD|DrawTexture :Texture {obj:/Game/Roubo/Menu/T_MenuBotao} :ScreenX (* u 56.0) :ScreenY (- y (* u 8.0)) :ScreenW (* u 556.0) :ScreenH (* u 82.0) :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")))
+  (S.MeI -1)
+  (for k (range ($len G.MeNome)) (if ($eq ($get G.MeNome k) t) (S.MeI k)))
+  (if (>= G.MeI 0)
+    (HUD|DrawTexture :Texture {obj:/Game/Roubo/Menu/T_MenuIcones} :ScreenX (* u 79.0) :ScreenY y :ScreenW (* u 64.0) :ScreenH (* u 64.0) :TextureU (/ ($f ($get G.MeIc G.MeI)) 6.0) :TextureV 0.0 :TextureUWidth 0.166667 :TextureVHeight 1.0 :TintColor (select on "(R=1.0,G=0.93,B=0.85,A=1.0)" "(R=0.62,G=0.63,B=0.65,A=1.0)"))
+    (HUD|DrawTexture :Texture {obj:/Game/Roubo/Menu/T_MenuLetras} :ScreenX (* u 166.0) :ScreenY (+ y (* u 11.5)) :ScreenW (* u 344.0) :ScreenH (* u 41.0) :TextureU (/ ($f (@BP_Ladrao.Idioma G.J)) 3.0) :TextureV (/ ($f G.MeI) 9.0) :TextureUWidth 0.308333 :TextureVHeight 0.111111 :TintColor cor)
+    (else
+      (bind (tw th) (HUD|GetTextSize :Text (!Tr t) :Font "/Engine/EngineFonts/Roboto.Roboto" :Scale (* 1.872 G.E)))
+      (!Texto t (* u 94.0) (+ y (* u 18.0)) (* 1.6 ($min 1.0 (/ (* u 424.0) ($max tw 1.0)))) false cor))))
 
 ;; receptador: compra so o que esta na mochila. Clica nas coisas para escolher e em VENDER, ou no cartao para vender tudo
 (fn Recept ()
