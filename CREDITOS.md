@@ -112,3 +112,10 @@ Lights at Night, de Tsorthan Grove (OpenGameArt), CC0. Toca na tela inicial. "Ch
 
 ## Pedras do cenário
 - Thai Beach Rocks Pack, de Quixel Megascans, licença de conteúdo do Quixel (Fab, grátis): https://www.fab.com/listings/6970383c-18dc-4c21-b5b7-f7ec7f4f1a92
+
+## Carros de luxo e personalização
+- Generic Sport Car Low Poly, de Han66st, CC BY 4.0 (tamanho, portas e cores mudados): https://sketchfab.com/3d-models/7ad3bfb2bd7449c19698fc7d0592a601
+- Generic Sport Car Low Poly, de Han66st, CC BY 4.0 (tamanho, portas e cores mudados): https://sketchfab.com/3d-models/6e6ba576a294439c8b94f17e042f3945
+- JDM Sport '99, de DanielZhabotinsky, CC BY 4.0 (tamanho, portas e cores mudados): https://sketchfab.com/3d-models/6dd4ae19c454414d9eed2bc524515d78
+- Car Wheels Pack 10 rims, de DevPoly3D, CC BY 4.0 (tamanho, portas e cores mudados): https://sketchfab.com/3d-models/286627b6ee2a4c09ad3e008713f2daa6
+- Ultimate Car Spoiler Pack, de DevPoly3D, CC BY 4.0 (tamanho, portas e cores mudados): https://sketchfab.com/3d-models/61834dfc0ef444e8a41e10477dd5318c

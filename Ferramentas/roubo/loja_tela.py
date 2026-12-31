@@ -19,7 +19,7 @@ def foto(n, cor=(1, 1, 1)):
     b = np.array(Image.open('%s/b_%d.png' % (F, n)).convert('RGB')).astype(float) / 255; v = normais('%s/n_%d.exr' % (F, n)); m = np.linalg.norm(v, axis=2)
     q, _ = label((np.abs(v - v[0, 0]).max(2) < .004) & (b.max(2) < .004)); a = (q != q[0, 0]).astype(float); v = v / np.maximum(m, 1e-3)[..., None]
     b = np.minimum(b, TETO.get(n, 1.0))
-    if n >= 56: r = np.array(Image.open('%s/b_%d.png' % (F, 73 if n > 67 else 72)).convert('RGB')).astype(float) / 255; q = 0 if n < 62 else 1 if n < 68 else 2; a = a * np.clip((r[..., q] - np.maximum(r[..., (q + 1) % 3], r[..., (q + 2) % 3]) - .5) * 4, 0, 1)      # so a peca
+    if 56 <= n < 74: r = np.array(Image.open('%s/b_%d.png' % (F, 73 if n > 67 else 72)).convert('RGB')).astype(float) / 255; q = 0 if n < 62 else 1 if n < 68 else 2; a = a * np.clip((r[..., q] - np.maximum(r[..., (q + 1) % 3], r[..., (q + 2) % 3]) - .5) * 4, 0, 1)      # so a peca
     luz = .55 + .35 * np.abs(v[..., 2]) + .55 * np.clip(v @ np.array([-.55, -.45, .70]), 0, 1); c = np.clip((b * np.array(cor) + .012) * luz[..., None] * 1.35 + .02, 0, 1) ** (1 / 2.2)
     im = Image.fromarray((np.dstack([c, a]) * 255).round().astype('uint8'), 'RGBA'); cx = im.getchannel('A').getbbox(); return im.crop(cx) if cx else None
 
@@ -80,7 +80,7 @@ def des(n):
 
 
 T = Image.new('RGBA', (8 * W, 4096), (0, 0, 0, 0)); falta = []
-for k in range(72):
+for k in [*range(72), 78, 79, 80]:      # 78 a 80 = carros de luxo
     im = des(k)
     if im is None:
         de, cor = OUTRO.get(k, (k, (1, 1, 1)))

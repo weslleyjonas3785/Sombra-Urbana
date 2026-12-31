@@ -8,7 +8,7 @@ CAB = json.load(open(B + '/modelos/pronto/cabelos.json'))          # topo do cab
 QUEPE = max(v for k, v in CAB.items() if 'Police' in k)
 log = lambda *a: unreal.log('MAPA ' + ' '.join(map(str, a))); SM = unreal.get_editor_subsystem(unreal.SkeletalMeshEditorSubsystem)
 # assento de cada carro, medido no modelo: x do quadril e altura do estofado (m)
-BANCO = dict(sedan2010=(.08, .46), mazda3=(.08, .515), sedan83=(.12, .61), sedan80s=(.12, .47), japones86=(.10, .46), jipe_g=(.08, .80), picape_jp=(.40, .83), picape78=(.10, .44), ranger=(.32, .82), van=(1.10, .98),
+BANCO = dict(luxo_laranja=(-.10, .22), luxo_azul=(-.02, .30), luxo_jdm=(-.10, .38), sedan2010=(.08, .46), mazda3=(.08, .515), sedan83=(.12, .61), sedan80s=(.12, .47), japones86=(.10, .46), jipe_g=(.08, .80), picape_jp=(.40, .83), picape78=(.10, .44), ranger=(.32, .82), van=(1.10, .98),
              pol_crown=(.14, .57), pol_charger=(.08, .49), pol_ranger=(.32, .82), pol_suv=(.1, .64))
 unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level('/Game/Mapa/Ilhas'); al = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors(); guarda = {}
 

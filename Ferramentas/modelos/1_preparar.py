@@ -15,20 +15,23 @@ O, S = AQUI + '/original/', AQUI + '/pronto/'
 os.makedirs(S, exist_ok=True)
 CARROS = dict(pol_charger=(5.05, '+z'), pol_crown=(5.38, '+z'), pol_ranger=(5.4, '+z'), pol_suv=(5.0, '+z'), pol_80s=(4.95, '-x'), pol_fox=(4.9, '-x'),
               sedan2010=(4.65, '-x'), sedan83=(4.75, '-x'), sedan80s=(4.9, '-x'), japones86=(4.4, '-x'), mazda3=(4.58, '+z'), van=(5.9, '+z'),
-              jipe_g=(4.7, '+z'), ranger=(5.4, '+z'), picape_jp=(5.0, '-x'), picape78=(4.7, '-x'))
+              jipe_g=(4.7, '+z'), ranger=(5.4, '+z'), picape_jp=(5.0, '-x'), picape78=(4.7, '-x'),
+              luxo_laranja=(4.55, '+x'), luxo_azul=(4.45, '+x'), luxo_jdm=(4.6, '+x'))
 TORTAS = ('japones86', 'picape78')      # no original a roda da frente esta esterçada: usa a de tras
 OBJETOS = dict(escopeta=(1.0, ''), escopeta2=(1.0, ''), mp5=(.68, ''), ak47=(.88, ''), mascara=(.31, ''), furadeira=(.3, ''), parafusadeira=(.27, ''), corta_aco=(.62, ''), macarico=(.3, ''), alicate=(.62, ''), lockpick=(.2, ''), cofre=(.75, ''), celular=(.15, ''), colar=(.2, ''), pulseira=(.09, ''),
                grana=(.16, ''), notebook=(.36, ''), tv=(.7, ''), alarme=(.4, ''), lixeira=(2.0, ''), mala=(.7, ''),
                cofre_gigante3=(3.2, ''), broca=(1.1, ''), caixa=(.5, ''), bancada=(1.8, ''), bandagem=(.12, ''), agua=(.24, ''), sanduiche=(.2, ''), mesa=(1.5, ''), sofa=(2.1, ''), cama=(2.1, ''), livro=(.26, ''), colete=(.6, ''), maquina=(1.9, ''))
-FORA = ('shadow',)
+FORA = ('shadow', 'badges')      # sem emblema de marca
+# arquivos que trazem o mesmo carro 3 vezes (uma por cor): so os nos de um deles
+SO_NOS = dict(luxo_laranja=('mc.Body_4', 'mc-wheel.Bk.L_0', 'mc-wheel.Bk.R_1', 'mc-wheel.Ft.L_2', 'mc-wheel.Ft.R_3'), luxo_azul=('r8_4', 'r8.001_0', 'r8.002_1', 'r8.003_2', 'r8.004_3'))
 
 
 def carrega(n):
     """lista de (vertices, triangulos, uv, normais, material) ja em coordenadas do mundo"""
-    s = trimesh.load(O + n + '.glb', force='scene'); r = []
+    s = trimesh.load(O + n + '.glb', force='scene'); r = []; pais = s.graph.transforms.parents; quais = SO_NOS.get(n)
     for no in s.graph.nodes_geometry:
         T, g = s.graph[no]; m = s.geometry[g]
-        if any(f in no.lower() for f in FORA) or not hasattr(m, 'faces') or not len(m.faces): continue
+        if any(f in no.lower() for f in FORA) or not hasattr(m, 'faces') or not len(m.faces) or (quais and pais.get(no) not in quais): continue
         v = trimesh.transform_points(m.vertices, T); uv = getattr(m.visual, 'uv', None)
         N = np.array(m.vertex_normals) @ np.linalg.inv(T[:3, :3]); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
         f = np.array(m.faces)

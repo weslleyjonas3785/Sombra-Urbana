@@ -112,6 +112,34 @@ var DobraA float
 var RodaP Vector[]
 var RodaIn StaticMesh
 var RodaAro StaticMesh
+;; V31, carro personalizado na garagem da mansao: rodao, neon embaixo e aerofolio (-1 = nenhum). AeroP = onde o aerofolio fica (cidade/16_carros_luxo.py grava)
+var PersOk bool
+var RodaOr StaticMesh
+var RodaP0 Vector[]
+var Raio0 float
+var AroEs float = 1.0
+var AroK int = -1
+var NeoK int = -1
+var AeK int = -1
+var AeroP Vector
+var Aros StaticMesh[] = /Game/Modelos/aro_0/SM_aro_0|/Game/Modelos/aro_1/SM_aro_1|/Game/Modelos/aro_2/SM_aro_2|/Game/Modelos/aro_3/SM_aro_3|/Game/Modelos/aro_4/SM_aro_4|/Game/Modelos/aro_5/SM_aro_5|/Game/Modelos/aro_6/SM_aro_6|/Game/Modelos/aro_7/SM_aro_7|/Game/Modelos/aro_8/SM_aro_8|/Game/Modelos/aro_9/SM_aro_9
+var Aeros StaticMesh[] = /Game/Modelos/aero_2/SM_aero_2|/Game/Modelos/aero_3/SM_aero_3|/Game/Modelos/aero_4/SM_aero_4|/Game/Modelos/aero_5/SM_aero_5|/Game/Modelos/aero_6/SM_aero_6|/Game/Modelos/aero_7/SM_aero_7|/Game/Modelos/aero_8/SM_aero_8|/Game/Modelos/aero_9/SM_aero_9
+var NeoMat MaterialInterface[] = /Game/Roubo/Modelos/MI_neon_0|/Game/Roubo/Modelos/MI_neon_1|/Game/Roubo/Modelos/MI_neon_2|/Game/Roubo/Modelos/MI_neon_3|/Game/Roubo/Modelos/MI_neon_4|/Game/Roubo/Modelos/MI_neon_5
+var NeoCor LinearColor[]
+comp Aero StaticMeshComponent
+comp NeoT StaticMeshComponent
+comp Neo1 PointLightComponent
+comp Neo2 PointLightComponent
+fn Personaliza (a:int n:int e:int)
+fn JuntoC () -> sim:bool
+fn NaRua () -> sim:bool
+fn DistDe () -> d:float
+var CrzJ bool
+var CrzA Vector
+var CrzB Vector
+var CrzC float
+var CrzS float
+var CrzT float
 var Furos bool[] = false|false|false|false
 var NFuros int
 var Puxa float
@@ -482,11 +510,31 @@ fn Leva (p:Vector g:float)
     (Transformation|SetRelativeLocation G.Roda2 (+ ($get G.RodaP 1) ($vec 0.0 0.0 (- G.AfF (select ($get G.Furos 1) h0 0.0)))))
     (Transformation|SetRelativeLocation G.Roda3 (+ ($get G.RodaP 2) ($vec 0.0 0.0 (- G.AfT (select ($get G.Furos 2) h0 0.0)))))
     (Transformation|SetRelativeLocation G.Roda4 (+ ($get G.RodaP 3) ($vec 0.0 0.0 (- G.AfF (select ($get G.Furos 3) h0 0.0))))))
+  (Transformation|SetRelativeScale3D G.Roda1 (* (select ($get G.Furos 0) 1.0 G.AroEs) ($vec 1.0 1.0 1.0))) (Transformation|SetRelativeScale3D G.Roda2 (* (select ($get G.Furos 1) 1.0 G.AroEs) ($vec 1.0 1.0 1.0)))
+  (Transformation|SetRelativeScale3D G.Roda3 (* (select ($get G.Furos 2) 1.0 G.AroEs) ($vec 1.0 1.0 1.0))) (Transformation|SetRelativeScale3D G.Roda4 (* (select ($get G.Furos 3) 1.0 G.AroEs) ($vec 1.0 1.0 1.0)))
   ;; parado ninguem recalcula a altura: arria aqui
   (if (or (== G.Modo 2) (or (== G.Modo 4) (== G.Modo 5)))
     (bind df (- G.AfF G.TmpD)) (bind dt0 (- G.AfT G.VelB))
     (bind rr (Transformation|GetActorRotation))
     (Transformation|SetActorLocationAndRotation :NewLocation (- ($loc) ($vec 0.0 0.0 (* 0.5 (+ df dt0)))) :NewRotation ($rot (.roll rr) (+ (.pitch rr) (/ (* 57.3 (- dt0 df)) (* 2.0 G.Meio))) (.yaw rr)))))
+
+(fn Personaliza (a n e)
+  (if (not G.PersOk) (S.PersOk true) (S.RodaOr G.RodaIn) (S.RodaP0 G.RodaP) (S.Raio0 G.Raio))
+  (S.AroK a) (S.NeoK n) (S.AeK e)
+  (S.RodaP G.RodaP0) (S.Raio G.Raio0) (S.RodaIn G.RodaOr) (S.AroEs 1.0)
+  ;; rodao: 8% maior, com o pneu ainda encostado no chao
+  (if (>= a 0)
+    (S.RodaIn ($get G.Aros a)) (S.Raio (* 1.08 G.Raio0)) (S.AroEs (/ G.Raio 100.0))
+    (for k (range ($len G.RodaP0)) ($set G.RodaP k (+ ($get G.RodaP0 k) ($vec 0.0 0.0 (* 0.08 G.Raio0))))))
+  (!PoePneus)
+  ($vis G.Aero (>= e 0))
+  (if (>= e 0) (Components|StaticMesh|SetStaticMesh G.Aero ($get G.Aeros e)) (Transformation|SetRelativeLocation G.Aero G.AeroP))
+  ($vis G.NeoT (>= n 0)) ($vis G.Neo1 (>= n 0)) ($vis G.Neo2 (>= n 0))
+  (if (>= n 0)
+    (Rendering|Material|SetMaterial G.NeoT 0 ($get G.NeoMat n))
+    (Rendering|Components|Light|SetLightColor G.Neo1 ($get G.NeoCor n) true) (Rendering|Components|Light|SetLightColor G.Neo2 ($get G.NeoCor n) true)
+    (Transformation|SetRelativeLocation G.Neo1 ($vec (* 0.62 G.Meio) 0.0 11.0)) (Transformation|SetRelativeLocation G.Neo2 ($vec (* -0.62 G.Meio) 0.0 11.0))
+    (Transformation|SetRelativeLocation G.NeoT ($vec 0.0 0.0 (* 0.45 G.Raio0))) (Transformation|SetRelativeScale3D G.NeoT ($vec (/ G.Meio 135.0) 1.0 1.0))))
 
 (fn GiraRodas (dt)
   (bind g (/ (* (* G.Vel dt) 57.3) G.Raio))
@@ -619,6 +667,29 @@ fn Leva (p:Vector g:float)
         (bind s (Math|Transform|InverseTransformLocation (Transformation|GetActorTransform self) ($loc w)))
         (if (and (> (.x s) 0.0) (< ($abs (.y s)) (+ (.y G.Ext) 20.0))) (@BP_Policial!Ferido w (* G.Vel 0.05)) ($snd {som:atropela} ($loc w)))))))
 
+;; dois carros de ruas diferentes chegando juntos: quem tem o outro na frente espera; se os dois se veem na frente, passa o de maior Dist. O raio de Olha comeca 3,3 m a frente e nao via quem ja estava encostado
+(fn NaRua () (return (== G.Modo 0)))
+(fn DistDe () (return G.Dist))
+(fn JuntoC ()
+  (S.CrzJ false)
+  (bind (lc temc) (Collision|SphereOverlapActors :SpherePos (+ ($loc) ($vec 0.0 0.0 90.0)) :SphereRadius 650.0 :ObjectTypes (Utilities|Array|MakeArray (Utilities|Enum|LiteralenumEObjectTypeQuery "ObjectTypeQuery3")) :ActorClassFilter {cls:/Game/Roubo/BP_Carro} :ActorsToIgnore (Utilities|Array|MakeArray self)))
+  (if temc
+    (for ca lc
+      (bind cc (Utilities|Casting|CastToBP_Carro ca)
+        (:then
+          (bind nr (@BP_Carro!NaRua cc)) (bind dq (@BP_Carro!DistDe cc))
+          (if nr
+            (S.CrzA (Math|Transform|InverseTransformLocation (Transformation|GetActorTransform self) ($loc cc)))
+            (S.CrzB (Math|Transform|InverseTransformLocation (Transformation|GetActorTransform cc) ($loc self)))
+            ;; quanto o outro ocupa no meu caminho depende do angulo: de lado e o comprimento dele, e nao a largura
+            (S.CrzC ($abs ($dot ($fwd) ($fwd cc)))) (S.CrzS ($abs ($dot ($right self) ($fwd cc))))
+            (S.CrzC (+ 102.0 (+ (* 82.0 G.CrzC) (* 355.0 G.CrzS))))
+            (if (and (and (> (.x G.CrzA) 0.0) (< (.x G.CrzA) (- 590.0 (* 130.0 G.CrzS)))) (< ($abs (.y G.CrzA)) G.CrzC))
+              (if (or (or (< (.x G.CrzB) 0.0) (>= ($abs (.y G.CrzB)) G.CrzC)) (< G.Dist dq)) (S.CrzJ true))))))))
+  ;; nunca trava para sempre: depois de 9 s esperando, segue por 3 s
+  (S.CrzT (select G.CrzJ (+ G.CrzT 0.15) (select (> G.CrzT 9.0) (+ G.CrzT 0.15) 0.0)))
+  (if (> G.CrzT 9.0) (S.CrzJ false) (if (> G.CrzT 12.0) (S.CrzT 0.0)))
+  (return G.CrzJ))
 (fn Olha ()
   (!SentePan)
   (bind alto (Math|Vector|MakeVector 0.0 0.0 90.0))
@@ -629,6 +700,7 @@ fn Leva (p:Vector g:float)
   (bind curva (Math|Vector|DotProduct (Transformation|GetActorForwardVector) (Spline|GetDirectionAtDistanceAlongSpline G.Spl (Math|Float|%(Float) (+ G.Dist (+ 300.0 (* G.Vel 0.8))) G.Comp) "World")))
   (S.Trava bateu)
   (S.JogF false)
+  (if (not bateu) (bind jc (!JuntoC)) (S.Trava jc))
   (if bateu
     (bind (b1 b2 b3 b4 b5 b6 b7 b8 b9 quem) ($hit hit)) (S.QuemO quem)
     (if G.Pan (bind sc (!SoCarro)) (S.Trava sc)
@@ -977,6 +1049,7 @@ fn Leva (p:Vector g:float)
   (S.Modo 5) (S.Queima 0.0) (S.Vel 0.0) (S.Ligado false)
   ($parasom G.Motor) ($parasom G.Sirene)
   ($vis G.LuzA false) ($vis G.LuzB false) ($vis G.Vidros false) ($vis G.Motorista false) ($vis G.Carona false)
+  ($vis G.NeoT false) ($vis G.Neo1 false) ($vis G.Neo2 false) ($vis G.Aero false)
   (S.VidaC 0.0) (S.Queim 1.0) (S.Solto false) (!Estrago) ($vis G.Faisca false) ($vis G.FaLuz false)
   ($snd {som:explosao} ($loc))
   (if G.TemFumo (@BP_Fogo!Muda G.Fumo 3 60.0))

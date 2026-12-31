@@ -23,12 +23,12 @@ def faz():
     cs = camera(unreal.SceneCaptureSource.SCS_BASE_COLOR, unreal.TextureRenderTargetFormat.RTF_RGBA8), camera(unreal.SceneCaptureSource.SCS_NORMAL, unreal.TextureRenderTargetFormat.RTF_RGBA16F); yield 1
     fila = [(k, None, md, yaw, inc) for k, (md, yaw, inc) in MODELO.items()]
     for a in EA.get_all_level_actors():
-        if a.get_class().get_name().startswith('BP_Carro') and a.get_editor_property('Origem') == 2: fila.append((16 + a.get_editor_property('Numero'), a, '', 0, -14))      # carros comprados: o carro inteiro, com rodas
+        if a.get_class().get_name().startswith('BP_Carro') and a.get_editor_property('Origem') == 2: fila.append(((16 if a.get_editor_property('Numero') < 5 else 73) + a.get_editor_property('Numero'), a, '', 0, -14))      # carros comprados: o carro inteiro, com rodas
     log('fila', len(fila)); n = 0
     for k in range(56, 74): fila.append((k, None, k, -18 if k > 67 and k != 72 else -68, -14 if k > 67 and k != 72 else -4))      # roupas no corpo do jogador; 72 e 73 = recorte das pecas (corpo todo, pes)
     for k, carro, md, yaw, inc in fila:
         if so and k not in so: continue
-        if carro: a = carro; c = a.get_actor_location() + V(0, 0, 70); tam = 560.0; g = R(0, inc, a.get_actor_rotation().yaw + 145)
+        if carro: a = carro; [q.set_material(i, a.get_editor_property('Pintura')) for q in a.get_components_by_class(unreal.StaticMeshComponent) if q.get_name() == 'Carroceria' and a.get_editor_property('Pintura') for i in a.get_editor_property('Slots')]; c = a.get_actor_location() + V(0, 0, 70); tam = 560.0; g = R(0, inc, a.get_actor_rotation().yaw + 145)
         elif isinstance(md, int):
             a = EA.spawn_actor_from_class(unreal.SkeletalMeshActor, o - V(0, 0, 80), R(0, 0, 0)); x = a.skeletal_mesh_component; x.set_skeletal_mesh_asset(A_('/Game/Pessoas/Modelos/SKM_Male_Adult_08')); pe = k > 67 and k != 72; c = o - V(0, 0, 74) if pe else o; tam = 84.0 if pe else 158.0; nm = 'roupa_recorte' if k > 71 else 'roupa_%d%d%d' % ((k - 56) if k < 62 else 0, (k - 62) if 61 < k < 68 else 0, (k - 68) if pe else 0); g = R(0, inc, yaw)
             for j, w in enumerate(x.get_skeletal_mesh_asset().materials): x.set_material(j, A_('/Game/Pessoas/Materiais/' + 'MI_' + nm) if 'body' in str(w.material_slot_name).lower() else A_('/Game/Roubo/Modelos/M_invisivel'))

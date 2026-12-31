@@ -4,7 +4,7 @@ Carro: duas caixas (lataria e cabine). MOVEIS: uma caixa. TRIANGULOS: usa a prop
 import os, unreal
 E = unreal.EditorAssetLibrary; P = '/Game/Modelos/'; log = lambda *a: unreal.log('MAPA ' + ' '.join(map(str, a)))
 unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(['/Game'], True)
-CARROS = ('japones86', 'jipe_g', 'mazda3', 'picape78', 'picape_jp', 'ranger', 'sedan2010', 'sedan80s', 'sedan83', 'van')
+CARROS = ('japones86', 'jipe_g', 'mazda3', 'picape78', 'picape_jp', 'ranger', 'sedan2010', 'sedan80s', 'sedan83', 'van', 'luxo_laranja', 'luxo_azul', 'luxo_jdm')
 MOVEIS = ('caixa', 'cama', 'sofa', 'mesa', 'bancada', 'maquina', 'lixeira', 'cofre'); TRIANGULOS = ('cofre_gigante3',)
 SMs = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
 

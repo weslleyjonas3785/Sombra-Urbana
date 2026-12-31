@@ -6,7 +6,8 @@ A = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/'); P = '/Game/Mo
 E = unreal.EditorAssetLibrary; ML = unreal.MaterialEditingLibrary; AT = unreal.AssetToolsHelpers.get_asset_tools(); LC = unreal.LinearColor
 t0 = time.time(); log = lambda *a: unreal.log('MAPA %5.1fs ' % (time.time() - t0) + ' '.join(map(str, a)))
 unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(['/Game'], True)
-PINTURA = dict(sedan2010=['solar_body'], sedan83=['body'], sedan80s=['Bodycolor'], japones86=['Bodycolor'], mazda3=['Clearcoat'], jipe_g=['Material_001'], picape_jp=['body', 'doorshut'], picape78=['Bodycolour'], van=['Carrosserie'], ranger=['Scene_-_Root'])
+PINTURA = dict(sedan2010=['solar_body'], sedan83=['body'], sedan80s=['Bodycolor'], japones86=['Bodycolor'], mazda3=['Clearcoat'], jipe_g=['Material_001'], picape_jp=['body', 'doorshut'], picape78=['Bodycolour'], van=['Carrosserie'], ranger=['Scene_-_Root'],
+               luxo_laranja=['Material_217'], luxo_azul=['COLORR8'], luxo_jdm=['Gallo99_Bodymat'])
 CORES = dict(branco=(.75, .75, .73), preto=(.012, .012, .014), prata=(.32, .34, .36), vermelho=(.38, .012, .012), azul=(.015, .06, .3), grafite=(.06, .065, .07), verde=(.02, .13, .06), bege=(.42, .35, .24), laranja=(.6, .16, .015), vinho=(.12, .008, .02))
 
 
@@ -45,9 +46,11 @@ def mae(nome, vidro):
 
 M, MV = mae('M_Modelo', False), mae('M_ModeloVidro', True)
 norma = lambda s: re.sub(r'[^A-Za-z0-9\-]', '_', s)
-sem = []
+sem = []; so = [x for x in os.environ.get('MODELOS_SO', '').split(',') if x]
 for f in sorted(glob.glob(A + '/pronto/*.glb')):
-    n = os.path.basename(f)[:-4]; b = open(f, 'rb').read(); g = json.loads(b[20:20 + struct.unpack('<I', b[12:16])[0]])
+    n = os.path.basename(f)[:-4]
+    if so and n.replace('_roda', '') not in so: continue
+    b = open(f, 'rb').read(); g = json.loads(b[20:20 + struct.unpack('<I', b[12:16])[0]])
     pasta = P + '/' + n; arq = {a.split('/')[-1].split('.')[0]: a.split('.')[0] for a in E.list_assets(pasta, True)}; sm = E.load_asset(pasta + '/SM_' + n)
     if not sm: sem.append(n); continue
     mats = {norma(m.get('name', 'material')): m for m in g.get('materials', [])}
@@ -83,3 +86,4 @@ for f in sorted(glob.glob(A + '/pronto/*.glb')):
     for i, mi in enumerate(novos): sm.set_material(i, mi)
     E.save_loaded_asset(sm, False); log(n, ' '.join(r)[:200])
 log('sem achar', sem); log('materiais ok')
+if os.environ.get('MAPA_SAIR') == '1': unreal.SystemLibrary.quit_editor()

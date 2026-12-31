@@ -144,6 +144,13 @@ def construcao(p):
     forma(im, [q(a + i * w * .16 + .8, b + j * d * .2 + .8) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], (120, 124, 132, .7)); forma(im, [q(a + i * w * .16, b + j * d * .2) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], (206, 210, 218))
 for p in casas_c + tudo: construcao(p)
 for dx, w in ((11.5, 21), (-13.0, 18)): construcao(dict(tipo='sobrado', x=de['x'] + dx, y=de['y'] - 5.4, ang=math.pi))
+# ---- bairro murado das mansoes (cidade/mansoes.py): por cima da praca
+sys.path.insert(0, os.path.join(os.path.dirname(A), 'cidade')); import mansoes as N
+q = lambda x, y: (N.C[0] + x, N.C[1] + y); el = lambda f: [q(f * N.A * math.cos(k * math.pi / 60), f * N.B * math.sin(k * math.pi / 60)) for k in range(120)]
+ret = lambda a, b, c, d: [q(a, c), q(b, c), q(b, d), q(a, d)]; forma(im, el(1.02), (236, 232, 224)); forma(im, el(.985), (96, 122, 58)); forma(im, ret(-4, 4, -52, -4), PISTA); forma(im, ret(-45, 45, -4, 4), PISTA); forma(im, [q(10.5 * math.cos(k / 6), 10.5 * math.sin(k / 6)) for k in range(38)], PISTA); forma(im, [q(3.6 * math.cos(k / 6), 3.6 * math.sin(k / 6)) for k in range(38)], (96, 190, 214))
+for m_ in N.MAN:
+    g_ = lambda a, b, c, d: [q(*N.gira(m_, x, y)) for x, y in ((a, c), (b, c), (b, d), (a, d))]; forma(im, g_(1.4, 15.4, -17, -7), (176, 172, 162)); forma(im, g_(-14, 14, -7, 7), (206, 210, 218)); forma(im, g_(-14, 5, -5, 6.5), (238, 239, 241)); forma(im, g_(-7.3, 7.3, 9.8, 17.4), (190, 164, 128)); forma(im, g_(-6, 6, 11.1, 16.1), (60, 176, 214))
+for x, y in N.PALMAS: arvore(*q(x, y), 4, 1.6)
 im = np.clip(im, 0, 255).astype(np.uint8); cv2.imencode('.png', im[:, :, ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 7])[1].tofile(os.path.join(A, 'mapa_original.png')); print('mapa_original.png', im.shape)
 if 'prova' in sys.argv:
     # pontos tirados do layout por conta propria (sem as mascaras acima), na mesma conta de hud.bp: u = (x + OX) / LX

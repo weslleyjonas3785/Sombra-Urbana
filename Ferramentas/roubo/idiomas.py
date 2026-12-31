@@ -1058,6 +1058,58 @@ Uma testemunha viu a obra de arte e descreveu o seu carro para a polícia!|A wit
 Obra de arte só chega de carro: estacione perto daqui|Artwork must arrive by car: park nearby|Las obras de arte llegan en auto: estaciona cerca
 Ponha a obra de arte no porta-malas antes de entrar no carro|Put the artwork in the trunk before getting in the car|Pon la obra de arte en el maletero antes de subir al auto
 Uma viatura reconheceu o seu carro pela descrição: fuja ou troque de carro|A patrol car recognized your car from the description: flee or switch cars|Una patrulla reconoció tu auto por la descripción: huye o cambia de auto
+MANSÃO|MANSION|MANSIÓN
+Piscina e bairro murado|Pool and gated estate|Piscina y barrio cerrado
+Caixa eletrônico e máquina|ATM and vending machine|Cajero y máquina
+Garagem para 4 carros|Garage for 4 cars|Garaje para 4 coches
+5 armários e 3 baús já incluídos|5 lockers and 3 chests included|5 armarios y 3 baúles incluidos
+Oficina: cor, rodão e neon|Workshop: paint, rims and neon|Taller: color, llantas y neón
+Esportivo japonês|Japanese sports car|Deportivo japonés
+Superesportivo V10|V10 supercar|Superdeportivo V10
+Hiperesportivo|Hypercar|Hiperdeportivo
+Clássico das corridas de rua.|A street racing classic.|Clásico de las carreras callejeras.
+Motor V10, colado no chão.|V10 engine, glued to the road.|Motor V10, pegado al suelo.
+O mais rápido da cidade.|The fastest in town.|El más rápido de la ciudad.
+Já vem com aerofólio.|Comes with a spoiler.|Ya viene con alerón.
+PERSONALIZAR|CUSTOMIZE|PERSONALIZAR
+Personalizar os carros|Customize the cars|Personalizar los coches
+Pare o seu carro na frente da|Park your car in front of the|Deja tu coche delante de la
+mansão e entre de novo.|mansion and come back in.|mansión y vuelve a entrar.
+Carro escolhido. Troque para|Selected car. Switch to|Coche elegido. Cambia para
+mexer em outro da garagem.|work on another one.|trabajar en otro.
+10 cores para o seu carro.|10 colors for your car.|10 colores para tu coche.
+10 modelos de roda esportiva,|10 sports rim models,|10 modelos de llanta deportiva,
+maiores que as originais.|bigger than stock.|más grandes que las originales.
+Neon embaixo|Underglow neon|Neón inferior
+Luz colorida debaixo do carro.|Colored light under the car.|Luz de color bajo el coche.
+8 modelos de aerofólio.|8 spoiler models.|8 modelos de alerón.
+Rodas originais|Stock wheels|Ruedas originales
+Volta para a roda de fábrica.|Back to the factory wheels.|Vuelve a la rueda de fábrica.
+Rodão modelo|Big rims model|Llanta modelo
+Roda esportiva, maior que a original.|Sports rim, bigger than stock.|Llanta deportiva, más grande.
+Sem neon|No neon|Sin neón
+Apaga a luz de baixo.|Turns the underglow off.|Apaga la luz de abajo.
+Neon azul|Blue neon|Neón azul
+Neon roxo|Purple neon|Neón morado
+Neon rosa|Pink neon|Neón rosa
+Neon verde|Green neon|Neón verde
+Neon vermelho|Red neon|Neón rojo
+Neon branco|White neon|Neón blanco
+Este carro já vem com aerofólio|This car already has a spoiler|Este coche ya trae alerón
+Sem aerofólio|No spoiler|Sin alerón
+Aerofólio modelo|Spoiler model|Alerón modelo
+Vai montado na traseira.|Mounted on the back.|Va montado atrás.
+Rodas trocadas|Wheels changed|Ruedas cambiadas
+Neon instalado|Neon installed|Neón instalado
+Aerofólio instalado|Spoiler installed|Alerón instalado
+O carro está na garagem da sua casa|The car is in your garage|El coche está en tu garaje
+Rodão|Big rims|Llantas
+Aerofólio|Spoiler|Alerón
+Pintura|Paint|Pintura
+Trocar|Switch|Cambiar
+Abrir|Open|Abrir
+grátis|free|gratis
+Usar|Use|Usar
 '''
 
 

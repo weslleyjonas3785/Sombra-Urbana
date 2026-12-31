@@ -210,8 +210,8 @@ var PtX float
 var PtY float
 var PtD float
 ;; V22: imobiliaria, negocios e golpes no site (Net); cor de cada classe de casa em CorCls (vermelho, amarelo, azul, verde)
-var ImNm string[] = CASA BAIXA|CASA MÉDIA|CASA ALTA|CASA DE ELITE
-var ImD string[] = Área perigosa|Casa com garagem|Cama e notebook|2 móveis: armário ou baú|1 bancada|-|Sala e cozinha|Garagem para 1 carro|Quarto com cama|2 armários e 2 baús|1 bancada|-|Sala e cozinha com máquina|Caixa eletrônico em casa|Garagem para 1 carro|3 armários e 2 baús|Bancada incluída|Quarto com cama|Sala e cozinha com máquina|Caixa eletrônico em casa|Garagem para 2 carros|3 armários e 3 baús|Bancada incluída|Quarto com cama grande
+var ImNm string[] = CASA BAIXA|CASA MÉDIA|CASA ALTA|CASA DE ELITE|MANSÃO
+var ImD string[] = Área perigosa|Casa com garagem|Cama e notebook|2 móveis: armário ou baú|1 bancada|-|Sala e cozinha|Garagem para 1 carro|Quarto com cama|2 armários e 2 baús|1 bancada|-|Sala e cozinha com máquina|Caixa eletrônico em casa|Garagem para 1 carro|3 armários e 2 baús|Bancada incluída|Quarto com cama|Sala e cozinha com máquina|Caixa eletrônico em casa|Garagem para 2 carros|3 armários e 3 baús|Bancada incluída|Quarto com cama grande|Piscina e bairro murado|Caixa eletrônico e máquina|Garagem para 4 carros|5 armários e 3 baús já incluídos|Oficina: cor, rodão e neon|Quarto com cama grande
 var ImQ int
 var ImP Vector
 var ImDn bool
@@ -1430,7 +1430,17 @@ fn GolpeHud ()
         (else (!Texto (cat "R$ " (num pr)) (+ G.NtX (* e 98.0)) (+ G.NtY (* e 43.0)) 1.25 false "(R=0.35,G=1.0,B=0.45,A=1.0)")))
       (if (and (> ($get (@BP_Ladrao.Qtd G.J) id) 0) (< id 40)) (!Texto (cat "tem " (num ($get (@BP_Ladrao.Qtd G.J) id))) (+ G.NtX (* e 268.0)) (+ G.NtY (* e 48.0)) 0.95 false "(R=0.8,G=0.8,B=0.8,A=1.0)")))
     (elif (== aba 2)
-      (for i (range 4)
+      (for i (range 7)
+        (bind ci (@BP_Ladrao!CarId G.J (+ i 1))) (bind meu (@BP_Ladrao!EMeuCar G.J (+ i 1)))
+        (S.NtX (+ x0 (* e (+ 20.0 (* 745.0 ($f (% i 2)))))))
+        (S.NtY (* e (+ 200.0 (* 180.0 ($f (/ i 2))))))
+        (!Cartao i G.NtX G.NtY (* e 725.0) (* e 170.0))
+        (!FotoL ci (+ G.NtX (* e 14.0)) (+ G.NtY (* e 10.0)) (* e 264.0))
+        (!Texto ($get (@BP_Ladrao.Curto G.J) ci) (+ G.NtX (* e 300.0)) (+ G.NtY (* e 22.0)) 1.6 false "(R=1.0,G=1.0,B=1.0,A=1.0)")
+        (!Texto "Entregue na garagem da sua casa" (+ G.NtX (* e 300.0)) (+ G.NtY (* e 70.0)) 1.0 false "(R=0.75,G=0.78,B=0.82,A=1.0)")
+        (!Texto (select meu "já é seu" (cat "R$ " (num ($get (@BP_Ladrao.PPreco G.J) ci)))) (+ G.NtX (* e 300.0)) (+ G.NtY (* e 108.0)) 1.8 false "(R=0.35,G=1.0,B=0.45,A=1.0)")
+      )
+      (for i (range 0)
         (S.NtX (+ x0 (* e (+ 20.0 (* 745.0 ($f (% i 2)))))))
         (S.NtY (* e (+ 210.0 (* 300.0 ($f (/ i 2))))))
         (!Cartao i G.NtX G.NtY (* e 725.0) (* e 280.0))
@@ -1540,7 +1550,7 @@ fn GolpeHud ()
 
 ;; ------------------------------------------------ V22
 (fn CorCls (k)
-  (if (== k 0) (S.CorI (Math|Color|MakeColor 1.0 0.08 0.05 1.0)) (elif (== k 1) (S.CorI (Math|Color|MakeColor 1.0 0.75 0.02 1.0)) (elif (== k 2) (S.CorI (Math|Color|MakeColor 0.05 0.35 1.0 1.0)) (else (S.CorI (Math|Color|MakeColor 0.02 0.75 0.12 1.0)))))))
+  (if (== k 0) (S.CorI (Math|Color|MakeColor 1.0 0.08 0.05 1.0)) (elif (== k 1) (S.CorI (Math|Color|MakeColor 1.0 0.75 0.02 1.0)) (elif (== k 2) (S.CorI (Math|Color|MakeColor 0.05 0.35 1.0 1.0)) (elif (== k 4) (S.CorI (Math|Color|MakeColor 0.6 0.1 1.0 1.0)) (else (S.CorI (Math|Color|MakeColor 0.02 0.75 0.12 1.0))))))))
 
 ;; casas dele: casinha verde-limao (casinha.py), no mapa grande e no pequeno
 (fn CasaMapa (x y t)
@@ -1579,15 +1589,15 @@ fn GolpeHud ()
 (fn NetIm (x0)
   (bind e G.E)
   (bind cl (@BP_Ladrao.ImCls G.J))
-  (for k (range 4)
-    (S.NtX (+ x0 (* e (+ 20.0 (* 255.0 ($f k))))))
-    (bind ck (!Tecla ($get G.ImNm k) G.NtX (* e 192.0) (* e 247.0) (* e 48.0)))
+  (for k (range 5)
+    (S.NtX (+ x0 (* e (+ 20.0 (* 204.0 ($f k))))))
+    (bind ck (!Tecla ($get G.ImNm k) G.NtX (* e 192.0) (* e 196.0) (* e 48.0)))
     (if ck (@BP_Ladrao!PoeCls G.J k))
-    (!CorCls k) (!Bloco G.NtX (* e 240.0) (* e 247.0) (* e (select (== k cl) 10.0 4.0)) G.CorI))
+    (!CorCls k) (!Bloco G.NtX (* e 240.0) (* e 196.0) (* e (select (== k cl) 10.0 4.0)) G.CorI))
   (bind mx (+ x0 (* e 20.0))) (bind my (* e 262.0)) (bind mw (* e 1012.0)) (bind mh (* e 569.25))
   (HUD|DrawTexture :Texture "/Game/Mapa/Jogo/T_MapaDaCidade.T_MapaDaCidade" :ScreenX mx :ScreenY my :ScreenW mw :ScreenH mh :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
-  (if (and (> ($len (@BP_Ladrao.ImC G.J)) 29) (> ($len (@BP_Ladrao.CasaPos G.J)) 3))
-    (for i (range (select (== cl 0) 4 10))
+  (if (and (> ($len (@BP_Ladrao.ImC G.J)) 33) (> ($len (@BP_Ladrao.CasaPos G.J)) 3))
+    (for i (range (select (or (== cl 0) (== cl 4)) 4 10))
       (S.ImQ (select (== cl 0) i (+ i (* 10 (- cl 1)))))
       (if (== cl 0) (S.ImP ($get (@BP_Ladrao.CasaPos G.J) i)) (S.ImDn ($get (@BP_Ladrao.Casas G.J) i)) (S.ImRt ($get (@BP_Ladrao.CasaNome G.J) i))
         (else (S.ImP (@BP_Coisa.Pe ($get (@BP_Ladrao.ImC G.J) G.ImQ))) (S.ImDn ($get (@BP_Ladrao.ImTem G.J) G.ImQ)) (S.ImRt (@BP_Coisa.Rot ($get (@BP_Ladrao.ImC G.J) G.ImQ)))))

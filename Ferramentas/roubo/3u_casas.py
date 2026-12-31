@@ -24,7 +24,7 @@ V = lambda x, y, z: unreal.Vector((x - OX) * 100, (y - OY) * 100, z * 100); R = 
 PM = '/Game/Roubo/Modelos/SM_'; MO = lambda n: A('/Game/Modelos/%s/SM_%s' % (n, n)); CO = E.load_blueprint_class('/Game/Roubo/BP_Coisa'); PASTA = 'Imoveis'; CH = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1; NADA = unreal.DrawDebugTrace.NONE
 fora = [a for a in AS.get_all_level_actors() if a and str(a.get_folder_path()) == PASTA]; log('tirados', len(fora)); AS.destroy_actors(fora)
 mats = lambda n: A('/Game/Mapa/Materiais/MI_' + n)
-for c in (1, 2, 3): ML.salvar(PL.casa(c), PM + 'imovel_%d' % c, mats, nanite=False)
+for c in PL.P: ML.salvar(PL.casa(c), PM + 'imovel_%d' % c, mats, nanite=False)
 ML.salvar(PL.totem(), PM + 'totem_negocio', mats, nanite=False); ML.salvar(PL.lavajato(), PM + 'lavajato', mats, nanite=False)
 
 
@@ -45,7 +45,7 @@ def coisa(tipo, nome, m, p, g, centro, rot, esc=1.0, colide=False, **k):
     return a
 
 
-# ---- os tres interiores, no alto e longe um do outro
+# ---- os quatro interiores, no alto e longe um do outro
 for c, (w, d, gx, sy, qx) in PL.P.items():
     a, b = w / 2, d / 2; o = unreal.Vector((c - 2) * PL.VAO * 100, 0, PL.ALTO * 100); at = lambda x, y, z=0: o + unreal.Vector(x * 100, y * 100, z * 100); n = 'classe %d' % c
     t = poe(AS.spawn_actor_from_class(unreal.TargetPoint, o, R(0), False), 'Interior ' + n); t.tags = ['Interior%d' % c]; malha(A(PM + 'imovel_%d' % c), o, 0, 'Casa por dentro ' + n)
@@ -61,6 +61,8 @@ for c, (w, d, gx, sy, qx) in PL.P.items():
         x, y, g = PL.bancada(c); coisa(11, 'Bancada', MO('bancada'), at(x, y), g, at(x, y, .75), 'Bancada ' + n, colide=True, Alcance=235.0)
         coisa(31, 'Pegar água e comida', MO('maquina'), at(-a + .55, sy + 1.2), -90, at(-a + .75, sy + 1.2, 1.1), 'Maquina ' + n, colide=True, Alcance=230.0)
         coisa(30, 'Usar o caixa eletrônico', A(PM + 'caixa_eletronico'), at(-a + .36, -b + 3.4), 90, at(-a + .7, -b + 3.4, 1.1), 'Caixa eletronico ' + n, colide=True, Alcance=230.0)
+    if c == 4:      # garagem da mansao: painel que personaliza os carros
+        coisa(35, 'Personalizar os carros', A(PM + 'totem_negocio'), at(gx + .75, 1.2), 90, at(gx + .95, 1.2, 1.2), 'Personalizar ' + n, colide=True, Imovel=9, Alcance=260.0)
     for x, y in PL.luzes(c):
         q = poe(AS.spawn_actor_from_class(unreal.PointLight, at(x, y, PL.PE - .5), R(0), False), 'Luz ' + n).point_light_component; q.set_mobility(unreal.ComponentMobility.MOVABLE)
         for k, v in dict(intensity_units=unreal.LightUnits.CANDELAS, intensity=22.0, attenuation_radius=1100.0, cast_shadows=False, max_draw_distance=5000.0, max_distance_fade_range=800.0, light_color=unreal.Color(r=255, g=236, b=208, a=255)).items(): q.set_editor_property(k, v)

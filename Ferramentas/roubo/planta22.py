@@ -1,15 +1,16 @@
 # -*- coding: utf-8 -*-
-"""PLANTA das casas (V22). Tres interiores prontos, um por classe (1 media, 2 alta, 3 elite), usados por todas as casas daquela classe: 3u_casas.py monta, v22.py leva os LUGARES para jogador.bp.
+"""PLANTA das casas (V22). Quatro interiores prontos, um por classe (1 media, 2 alta, 3 elite, 4 mansao), usados por todas as casas daquela classe: 3u_casas.py monta, v22.py leva os LUGARES para jogador.bp.
 Metros, chao em z 0, frente em -Y. Sem a Unreal: python planta22.py confere os lugares."""
 import math
 PE = 3.5; ALTO = 600.0; VAO = 60.0      # pe direito; altura em que as salas ficam no mapa e distancia entre elas
 #      largura, fundo, parede da garagem (x), parede do meio (y), parede cozinha/quarto (x)
-P = {1: (16.0, 10.0, 3.0, .5, -2.5), 2: (20.0, 12.0, 5.0, 0.0, -4.0), 3: (26.0, 14.0, 4.0, 0.0, -5.0)}
+P = {1: (16.0, 10.0, 3.0, .5, -2.5), 2: (20.0, 12.0, 5.0, 0.0, -4.0), 3: (26.0, 14.0, 4.0, 0.0, -5.0), 4: (36.0, 18.0, 4.0, 0.0, -9.0)}
 PORTA = {c: (-w / 2 + 2.0, -d / 2) for c, (w, d, *_) in P.items()}
 
 
 def carros(c):      # (x, y): vaga(s) na garagem, frente do carro para o portao
     w, d, gx, _, _ = P[c]; m = (gx + w / 2) / 2; y = -d / 2 + 3.1
+    if c == 4: return [(gx + 1.9 + 3.3 * k, y) for k in range(4)]
     return [(m, y)] if c < 3 else [(gx + 2.6, y), (w / 2 - 2.1, y)]
 
 
@@ -17,8 +18,8 @@ def lugares():
     """[(classe, produto, x, y, giro)]; produto 16 bancada, 38 armario, 39 bau, 0 = armario ou bau. Classe 0 = casas antigas (malha.casa_nossa): tudo na garagem, longe do carro"""
     s = [(0, 16, 3.75, 4.45, -90), (0, 0, 6.5, 3.95, -90), (0, 0, 6.5, 2.6, -90)]
     for c, (w, d, gx, sy, qx) in P.items():
-        s += [(c, 38, gx - .85 - 1.3 * k, d / 2 - .5, 0) for k in range(2 if c == 1 else 3)]
-        s += [(c, 39, gx - .85 - 1.3 * k, -d / 2 + .52, 180) for k in range(3 if c == 3 else 2)]
+        s += [(c, 38, gx - .85 - 1.3 * k, d / 2 - .5, 0) for k in range({1: 2, 4: 5}.get(c, 3))]
+        s += [(c, 39, gx - .85 - 1.3 * k, -d / 2 + .52, 180) for k in range(3 if c >= 3 else 2)]
         if c == 1: s.append((1, 16, (gx + w / 2) / 2, d / 2 - .5, -90))
     return s
 
@@ -43,7 +44,7 @@ def paredes(c):
 
 def casa(c):
     import malha
-    w, d, gx, sy, qx = P[c]; a, b = w / 2, d / 2; M = malha.Malha(); piso = {1: 'madeira_clara', 2: 'madeira', 3: 'marmore'}[c]; cor = {1: 'parede_1', 2: 'branco', 3: 'branco'}[c]; X = lambda *k: M.caixa(*k, fundo=True)
+    w, d, gx, sy, qx = P[c]; a, b = w / 2, d / 2; M = malha.Malha(); piso = {1: 'madeira_clara', 2: 'madeira', 3: 'marmore', 4: 'marmore'}[c]; cor = {1: 'parede_1'}.get(c, 'branco'); X = lambda *k: M.caixa(*k, fundo=True)
     X((gx - a) / 2, 0, -.3, gx + a, d, .3, piso); X((gx + a) / 2, 0, -.3, a - gx, d, .3, 'concreto'); X(0, 0, PE, w + .6, d + .6, .3, 'branco')
     for q in (-1, 1): X(q * (a + .15), 0, -.3, .3, d + .6, PE + .3, cor); X(0, q * (b + .15), -.3, w + .6, .3, PE + .3, cor)
     ps, vaos = paredes(c)
@@ -53,7 +54,7 @@ def casa(c):
         if x1 - x0 > .3: X((x0 + x1) / 2, (y0 + y1) / 2, 0, x1 - x0, .24, .1, 'escuro')
         else: X((x0 + x1) / 2, (y0 + y1) / 2, 0, .24, y1 - y0, .1, 'escuro')
     px, py = PORTA[c]; X(px, py + .03, 0, 1.3, .08, 2.4, 'branco'); X(px, py + .07, 0, 1.05, .08, 2.25, 'porta'); X(px + .4, py + .13, 1.05, .14, .06, .05, 'cobre')
-    n = 1 if c < 3 else 2; lg = (a - gx - .6) / n      # portoes
+    n = {3: 2, 4: 4}.get(c, 1); lg = (a - gx - .6) / n      # portoes
     for k in range(n):
         for i in range(14): X(gx + .3 + lg * (k + .5), -b + .05, i * .18, lg - .25, .06 if i % 2 else .1, .17, 'chapa')
     for x, y in luzes(c): X(x, y, PE - .07, 1.5, .4, .07, 'luz')
@@ -66,9 +67,15 @@ def casa(c):
         X(sx, -b + .05, 1.3, 1.6, .06, 1.0, 'ouro'); X(sx, -b + .09, 1.36, 1.48, .04, .88, 'folha_pinho')
     # cozinha: mesa com cadeiras; o balcao e o SM_cozinha
     kx, ky = (-a + qx) / 2, (sy + b) / 2 - .4; malha.mesa(M, kx, ky, 0)
-    if c == 3:
+    if c >= 3:
         X(kx, sy + 1.0, 0, 2.4, .7, .95, 'madeira'); X(kx, sy + 1.0, .95, 2.6, .85, .05, 'marmore')
         q = (qx + 1.6, b - 1.45); X(*q, 0, 2.5, 2.3, .32, 'madeira'); X(*q, .32, 2.4, 2.2, .26, 'branco'); X(q[0], q[1] - .35, .58, 2.42, 1.5, .06, 'azul_navio'); X(q[0], b - .2, 0, 2.7, .16, 1.35, 'madeira'); [X(q[0] + i * .6, b - .6, .58, .9, .45, .14, 'branco') for i in (-1, 1)]; [X(q[0] + i * 1.55, b - .35, 0, .5, .45, .5, 'madeira') for i in (-1, 1)]
+    if c == 4:      # mansao: sinuca, bar, quadros; oficina da garagem com armario de ferramentas e pilhas de pneus
+        X(.6, -4.6, .72, 1.5, 2.7, .14, 'madeira'); X(.6, -4.6, .86, 1.3, 2.5, .02, 'cont_verde'); [X(.6 + i * .62, -4.6 + j * 1.2, 0, .14, .14, .72, 'madeira') for i in (-1, 1) for j in (-1, 1)]
+        X(-a + 3.6, sy - .55, 0, .1, .1, .1, 'escuro'); X(-a + 5.2, -b + .05, 1.3, 1.8, .06, 1.1, 'ouro'); X(-a + 5.2, -b + .09, 1.37, 1.66, .04, .96, 'azul_navio')
+        X(a - .4, b - 2.6, 0, .7, 2.2, 1.9, 'vermelho'); [X(a - .76, b - 2.6, .3 + .38 * k, .03, 2.0, .05, 'chapa') for k in range(4)]
+        for x, y in ((gx + 1.0, b - .7), (gx + 1.0, b - 1.6)): [M.cilindro(x, y, .26 * k, .36, .24, 'escuro', 18) for k in range(4)]
+        for k in (-1, 1): X((gx + a) / 2, 1.2 + k * .06, PE - .1, a - gx - 1.0, .05, .1, 'luz')
     for x, y in carros(c):      # faixas da vaga
         for i in (-1, 1): X(x + i * 1.35, y, 0, .08, 4.9, .008, 'faixa_amarela')
     return M
@@ -76,7 +83,7 @@ def casa(c):
 
 def luzes(c):
     w, d, gx, sy, qx = P[c]; a, b = w / 2, d / 2; r = [((-a + gx) / 2, (-b + sy) / 2), ((-a + qx) / 2, (sy + b) / 2), ((qx + gx) / 2, (sy + b) / 2), ((gx + a) / 2, -1.0)]
-    return r + ([(-a + 2.5, (-b + sy) / 2), ((gx + a) / 2, b - 2.5)] if c > 1 else [])
+    return r + ([(-a + 2.5, (-b + sy) / 2), ((gx + a) / 2, b - 2.5)] if c > 1 else []) + ([(a - 2.5, b - 4.0), (-2.0, (-b + sy) / 2), (a - 3.0, -b + 3.0)] if c == 4 else [])
 
 
 def cama(c): w, d, gx, sy, qx = P[c]; return (qx + 1.3, d / 2 - 1.3) if c < 3 else (qx + 1.6, d / 2 - 1.45)

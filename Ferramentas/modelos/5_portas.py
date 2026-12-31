@@ -28,9 +28,13 @@ LINHA = dict(
     pol_charger=dict(F=[(-.26, .29), (-.23, .6), (-.23, .8), (-.26, .97), (-.35, 1.38), (.1, 1.38), (.28, 1.35), (.42, 1.28), (.65, 1.1), (.86, .95), (.89, .85), (.91, .6), (.89, .29)],
                      T=[(-.26, .29), (-.97, .30), (-.98, .45), (-1.04, .6), (-1.1, .7), (-1.22, .79), (-1.26, .97), (-1.28, 1.17), (-1.22, 1.25), (-1.1, 1.30), (-.8, 1.36), (-.35, 1.38), (-.26, .97), (-.23, .8), (-.23, .6)]))
 LINHA['pol_ranger'] = LINHA['ranger']
+# esportivos (V31): duas portas, sem porta-malas recortado
+LINHA.update(luxo_laranja=dict(F=[(-.50, .20), (-.52, .88), (-.45, 1.04), (-.10, 1.075), (.28, 1.02), (.55, .86), (.76, .77), (.77, .5), (.76, .20)]),
+             luxo_azul=dict(F=[(-.26, .25), (-.50, .70), (-.55, .86), (-.60, 1.08), (-.30, 1.15), (0, 1.17), (.40, 1.11), (.65, .97), (.80, .86), (.81, .25)]),
+             luxo_jdm=dict(F=[(-.42, .32), (-.55, .42), (-.60, .60), (-.61, .92), (-.50, 1.24), (-.20, 1.275), (.10, 1.24), (.35, 1.10), (.63, .90), (.73, .75), (.74, .50), (.68, .32), (.50, .29)]))
 PLACA = r'licen[sc]e.*rear|rear.*licen[sc]e|plate.*(rear|back)|(rear|back).*plate'
 NOS = ('sedan80s', 'japones86', 'picape78')          # a porta ja vem separada no arquivo original
-OCOS = ('mazda3', 'jipe_g', 'ranger', 'pol_ranger')
+OCOS = ('mazda3', 'jipe_g', 'ranger', 'pol_ranger', 'luxo_laranja', 'luxo_azul')
 # porta-malas. R = contorno visto de tras (z, altura); tipo: cima levanta, baixo e a tampa da cacamba, duas sao as portas da van (R = metade direita)
 # xf = ate onde vai a tampa no sentido da frente; casca = so a lataria de fora (sedas); fim = fundo do compartimento; tampa = parede no fundo; forro = precisa de forro por dentro
 _sed = lambda b, m, y0, y1, w: [(-b, y0), (b, y0), (m, y1), (w, y1 + .10), (w, 1.4), (-w, 1.4), (-w, y1 + .10), (-m, y1)]
@@ -259,15 +263,15 @@ def um(c):
                 if c in OCOS:          # forro da porta: copia da lataria 6 cm para dentro, virada para o banco
                     for p in list(parte):
                         if p[4] == 'Forro' or VIDRO(p[4]) : continue
-                        q = p[0].copy(); q[:, 2] -= lado * .06; m = q[p[1]].mean(1); t = np.flatnonzero((m[:, 1] < {'mazda3': 1.0, 'jipe_g': 1.22, 'ranger': 1.36, 'pol_ranger': 1.36}[c]) & (np.abs(p[3][p[1][:, 0]][:, 2]) > .35))
+                        q = p[0].copy(); q[:, 2] -= lado * .06; m = q[p[1]].mean(1); t = np.flatnonzero((m[:, 1] < {'mazda3': 1.0, 'jipe_g': 1.22, 'ranger': 1.36, 'pol_ranger': 1.36, 'luxo_laranja': .77, 'luxo_azul': .84}[c]) & (np.abs(p[3][p[1][:, 0]][:, 2]) > .35))
                         if len(t): x = PR.recorta([q, p[1][:, ::-1], p[2], -p[3], 'Forro'], t); parte.append(x)
         ps, bau, eixoM, ex = mala(c, ps) if c in MALA else (ps, {}, {}, []); portas.update(bau); extra['corpo'] += ex
         corpo = [p if len(p[1]) else None for p in ps]
         if c in OCOS:
-            h = dict(mazda3=dict(p=.27, a=.30, f=.72, x=(.08, -.80), e=.62, t=.98), jipe_g=dict(p=.52, a=.36, f=.78, x=(.10, -.78), e=.68, t=1.18), ranger=dict(p=.54, a=.36, f=.76, x=(.32, -.52), e=.70, t=1.32))[c.replace('pol_', '')]; l = []
+            h = dict(mazda3=dict(p=.27, a=.30, f=.72, x=(.08, -.80), e=.62, t=.98), jipe_g=dict(p=.52, a=.36, f=.78, x=(.10, -.78), e=.68, t=1.18), ranger=dict(p=.54, a=.36, f=.76, x=(.32, -.52), e=.70, t=1.32), luxo_laranja=dict(p=.16, a=.17, f=.58, x=(-.08,), e=.62, t=.86), luxo_azul=dict(p=.19, a=.20, f=.60, x=(-.02,), e=.66, t=.94))[c.replace('pol_', '')]; l = []
             for i, x in enumerate(h['x']):
-                for y in (-.37, .37): bloco(l, (x, h['p'] + h['a'] * .55, y), (.52, .16, .50)); bloco(l, (x - .30, h['p'] + h['a'] + .30, y), (.13, .62, .48), 14); bloco(l, (x - .40, h['p'] + h['a'] + .68, y), (.09, .16, .24), 10)
-            bloco(l, ((h['x'][0] + h['x'][1]) / 2 + .37, h['p'], 0), (1.72, .03, h['f'] * 2)); volante(l, (h['x'][0] + .62, h['t'] - .10, -.37)); bloco(l, (h['x'][0] + .88, h['t'] - .16, 0), (.30, .26, h['f'] * 1.8)); extra['corpo'].append(junta(l, 'Banco'))
+                for y in (-.37, .37): bloco(l, (x, h['p'] + h['a'] * .55, y), (.52, .16, .50)); b = .74 if c.startswith('luxo_') else 1.0; bloco(l, (x - .30, h['p'] + h['a'] + .30 * b, y), (.13, .62 * b, .48), 14); b == 1 and bloco(l, (x - .40, h['p'] + h['a'] + .68, y), (.09, .16, .24), 10)
+            bloco(l, ((h['x'][0] + h['x'][-1]) / 2 + .37, h['p'], 0), (1.72, .03, h['f'] * 2)); volante(l, (h['x'][0] + .62, h['t'] - .10, -.37)); bloco(l, (h['x'][0] + .88, h['t'] - .16, 0), (.30, .26, h['f'] * 1.8)); extra['corpo'].append(junta(l, 'Banco'))
     corpo = [p for p in corpo if p is not None] + extra['corpo']
     if c in NOS:
         v = np.concatenate([p[0][p[1].ravel()] for p in portas['M']]); baixo = c == 'picape78'

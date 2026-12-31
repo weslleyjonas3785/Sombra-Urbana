@@ -86,7 +86,7 @@ var GrNome string[]
 var GrTam int[]
 var GrId int[]
 var GrQt int[]
-var Curto string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Fuzil|Fuzil|Munição|Colete|Bandagem|Sanduíche|Água|Energético|Livro: elétrica|Bancada|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média|Mochila grande|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco|Café|Colete médio|Colete pesado|Placa de colete|Chave de fenda|Pendrive|Armário|Baú|Livro: chaveiro|Livro: passos leves|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho|Touca preta|Touca vermelha|Máscara de palhaço|Máscara de caveira|Máscara de demônio|Máscara de coelho
+var Curto string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Fuzil|Fuzil|Munição|Colete|Bandagem|Sanduíche|Água|Energético|Livro: elétrica|Bancada|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média|Mochila grande|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco|Café|Colete médio|Colete pesado|Placa de colete|Chave de fenda|Pendrive|Armário|Baú|Livro: chaveiro|Livro: passos leves|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho|Touca preta|Touca vermelha|Máscara de palhaço|Máscara de caveira|Máscara de demônio|Máscara de coelho|Esportivo japonês|Superesportivo V10|Hiperesportivo
 ;; onde a mochila esta: 0 costas 1 mao esquerda 2 no chao. Cena = virar bandido (Acao 20) ou guardar a touca (21); Furt = andando furtivo
 var MocOnde int = -1
 var PosMoc Vector[]
@@ -333,15 +333,15 @@ var Qualidade int = 2
 var Cheia bool = false
 var Jogou bool
 var CamMenu Actor
-var Qtd int[] = 0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
-var PNome string[] = Gazua (portas e cofres: até 25 s)|Furadeira (portas e cofres: até 15 s)|Alicate (portas e cofres: até 40 s)|Broca gigante (só o cofre do banco)|Peças de metal (para a bancada)|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico (+60% de vida)|Maçarico (portas e cofres: até 10 s)|Chave de cofre|Algemas (prender quem se rendeu)|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda (portas e cofres: até 30 s)|Pendrive (invadir computador)|Armário de armazenamento (45 espaços)|Baú de armazenamento (30 espaços)|Livro: chaveiro (gazua mais rápida)|Livro: passos leves (menos barulho)|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho|Touca preta|Touca vermelha|Máscara de palhaço|Máscara de caveira|Máscara de demônio|Máscara de coelho
-var PPreco int[] = 30|500|100|8000|40|1500|3200|4500|7000|250|1200|80|40|15|70|1800|2500|9000|14000|28000|60000|900|2600|320|1400|0|150|28|70|25|8|14|7|2400|4200|450|35|180|1400|750|1200|900|250|400|600|0|0|0|0|0|0|0|0|0|0|0|90|110|130|150|140|220|120|140|160|180|150|200|160|180|190|210|40|60|350|450|650|550
+var Qtd int[] = 0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
+var PNome string[] = Gazua (portas e cofres: até 25 s)|Furadeira (portas e cofres: até 15 s)|Alicate (portas e cofres: até 40 s)|Broca gigante (só o cofre do banco)|Peças de metal (para a bancada)|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico (+60% de vida)|Maçarico (portas e cofres: até 10 s)|Chave de cofre|Algemas (prender quem se rendeu)|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda (portas e cofres: até 30 s)|Pendrive (invadir computador)|Armário de armazenamento (45 espaços)|Baú de armazenamento (30 espaços)|Livro: chaveiro (gazua mais rápida)|Livro: passos leves (menos barulho)|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho|Touca preta|Touca vermelha|Máscara de palhaço|Máscara de caveira|Máscara de demônio|Máscara de coelho|Esportivo japonês|Superesportivo V10|Hiperesportivo
+var PPreco int[] = 30|500|100|8000|40|1500|3200|4500|7000|250|1200|80|40|15|70|1800|2500|9000|14000|28000|60000|900|2600|320|1400|0|150|28|70|25|8|14|7|2400|4200|450|35|180|1400|750|1200|900|250|400|600|0|0|0|0|0|0|0|0|0|0|0|90|110|130|150|140|220|120|140|160|180|150|200|160|180|190|210|40|60|350|450|650|550|180000|320000|450000
 ;; o que cada loja vende, na ordem da tela: loja * 100 + produto. 20 = loja de departamentos, 21 = internet (aba do meio)
-var LjP int[] = 100|101|102|136|124|126|205|206|208|242|243|244|210|233|234|235|411|423|527|528|529|530|531|532|512|513|613|614|717|718|719|720|8156|8157|8158|8159|8160|8161|8262|8263|8264|8265|8266|8267|8368|8369|8370|8371|821|822|2015|2040|2041|2002|2036|2001|2037|2016|2038|2039|2115|2140|2141|2100|2101|2102|2136|2137|2124|2126|2116|2138|2139|2121|2122|2105|2106|2108|2142|2143|2144|2110|2133|2134|2135|2111|2123|2112|2113|2611|2623|8572|8573|8574|8575|8576|8577
+var LjP int[] = 100|101|102|136|124|126|205|206|208|242|243|244|210|233|234|235|411|423|527|528|529|530|531|532|512|513|613|614|717|718|719|720|778|779|780|8156|8157|8158|8159|8160|8161|8262|8263|8264|8265|8266|8267|8368|8369|8370|8371|821|822|2015|2040|2041|2002|2036|2001|2037|2016|2038|2039|2115|2140|2141|2100|2101|2102|2136|2137|2124|2126|2116|2138|2139|2121|2122|2105|2106|2108|2142|2143|2144|2110|2133|2134|2135|2111|2123|2112|2113|2611|2623|8572|8573|8574|8575|8576|8577
 ;; tela das lojas (hud.bp, LojaT): uma linha por produto. LjSel = linha escolhida; LjFoto = casa em roubo/loja_tela.py; LjAcao vazio = nada a comprar
-var PCur string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda|Pendrive|Armário (45 espaços)|Baú (30 espaços)|Livro: chaveiro|Livro: passos leves|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho|Touca preta|Touca vermelha|Máscara de palhaço|Máscara de caveira|Máscara de demônio|Máscara de coelho
-var PDesA string[] = Abre porta e cofre comum|Abre porta e cofre comum|Abre porta e cofre comum|A única que fura o cofre|Servem para criar ferramentas|Uma arma básica, confiável|Muito forte de perto,|Tiro rápido e muito dano,|Tiro rápido e muito dano,|Dois pentes para cada arma.|Protege pouco: aguenta|Cura 20% da vida.|Mata 55% da fome.|Mata 60% da sede.|9 segundos correndo sem|Ensina a fazer ligação|Móvel para criar gazua|Simples e econômico.|Forte e boa para carga.|Baixo e muito rápido.|Grande, forte e confortável.|Leva mais coisas|A maior de todas:|Cura 60% da vida.|Abre porta e cofre comum|Abre um cofre pequeno.|Prendem quem se rendeu.|Mata 35% da fome.|Mata 45% da fome.|Mata 15% da fome.|Mata 25% da sede.|Mata a sede e um pouco|Mata um pouco da sede.|Protege bem: aguenta|A maior proteção|Conserta uma barra|Abre tudo em até 30 segundos.|Invade computadores e leva|Guarda suas coisas em casa.|Guarda suas coisas em casa.|Depois de ler, a gazua|Depois de ler, seus passos|Pacote com 60 balas|Pacote com 30 cartuchos|Pacote com 60 balas|-|-|-|-|-|-|-|-|-|-|-|Azul-clara, de botão.|Branca, de botão.|Xadrez vermelha.|Toda preta.|Verde-militar.|Branca com listras azuis.|Jeans azul-escuro.|De sarja, clara.|Jeans azul clássico.|Toda preta.|De sarja, marrom.|Cinza, de corte social.|De couro preto.|De couro marrom.|De couro branco.|De couro vinho.|Clássica, de lã.|De lã, bem chamativa.|Sorriso de circo.|Osso velho e um dente de ouro.|Chifres e presas.|Orelhas grandes, uma dobrada.
-var PDesB string[] = em até 25 segundos.|em até 15 segundos.|em até 40 segundos.|do banco. Só serve lá.|na bancada.|para situações de emergência.|fraca de longe.|até de longe.|até de longe.|-|alguns tiros.|-|-|-|cansar. Mata 10% da sede.|direta em carros.|e broca gigante.|-|-|-|-|que a pequena.|cabe até uma TV.|-|em até 10 segundos.|-|Cada uma serve uma vez.|-|-|-|-|da fome.|-|o dobro do leve.|que existe.|do seu colete.|Duas viram uma gazua.|o dinheiro da conta da loja.|-|-|abre tudo mais rápido.|fazem menos barulho.|de pistola.|para a escopeta.|de fuzil.|-|-|-|-|-|-|-|-|-|-|-|Discreta, para o dia a dia.|Leve, boa para o calor.|Chama um pouco a atenção.|Some bem no escuro.|Resistente, de trabalho.|Para parecer gente séria.|Combina com tudo.|Leve e confortável.|Combina com tudo.|Some bem no escuro.|Resistente, de trabalho.|Para parecer gente séria.|Combina com tudo.|Bom com calça clara.|Leve, bom para o calor.|Para parecer gente séria.|Cobre o rosto todo.|Cobre o rosto todo.|Aparece no modo roubo.|Aparece no modo roubo.|Aparece no modo roubo.|Aparece no modo roubo.
+var PCur string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda|Pendrive|Armário (45 espaços)|Baú (30 espaços)|Livro: chaveiro|Livro: passos leves|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho|Touca preta|Touca vermelha|Máscara de palhaço|Máscara de caveira|Máscara de demônio|Máscara de coelho|Esportivo japonês|Superesportivo V10|Hiperesportivo
+var PDesA string[] = Abre porta e cofre comum|Abre porta e cofre comum|Abre porta e cofre comum|A única que fura o cofre|Servem para criar ferramentas|Uma arma básica, confiável|Muito forte de perto,|Tiro rápido e muito dano,|Tiro rápido e muito dano,|Dois pentes para cada arma.|Protege pouco: aguenta|Cura 20% da vida.|Mata 55% da fome.|Mata 60% da sede.|9 segundos correndo sem|Ensina a fazer ligação|Móvel para criar gazua|Simples e econômico.|Forte e boa para carga.|Baixo e muito rápido.|Grande, forte e confortável.|Leva mais coisas|A maior de todas:|Cura 60% da vida.|Abre porta e cofre comum|Abre um cofre pequeno.|Prendem quem se rendeu.|Mata 35% da fome.|Mata 45% da fome.|Mata 15% da fome.|Mata 25% da sede.|Mata a sede e um pouco|Mata um pouco da sede.|Protege bem: aguenta|A maior proteção|Conserta uma barra|Abre tudo em até 30 segundos.|Invade computadores e leva|Guarda suas coisas em casa.|Guarda suas coisas em casa.|Depois de ler, a gazua|Depois de ler, seus passos|Pacote com 60 balas|Pacote com 30 cartuchos|Pacote com 60 balas|-|-|-|-|-|-|-|-|-|-|-|Azul-clara, de botão.|Branca, de botão.|Xadrez vermelha.|Toda preta.|Verde-militar.|Branca com listras azuis.|Jeans azul-escuro.|De sarja, clara.|Jeans azul clássico.|Toda preta.|De sarja, marrom.|Cinza, de corte social.|De couro preto.|De couro marrom.|De couro branco.|De couro vinho.|Clássica, de lã.|De lã, bem chamativa.|Sorriso de circo.|Osso velho e um dente de ouro.|Chifres e presas.|Orelhas grandes, uma dobrada.|Clássico das corridas de rua.|Motor V10, colado no chão.|O mais rápido da cidade.
+var PDesB string[] = em até 25 segundos.|em até 15 segundos.|em até 40 segundos.|do banco. Só serve lá.|na bancada.|para situações de emergência.|fraca de longe.|até de longe.|até de longe.|-|alguns tiros.|-|-|-|cansar. Mata 10% da sede.|direta em carros.|e broca gigante.|-|-|-|-|que a pequena.|cabe até uma TV.|-|em até 10 segundos.|-|Cada uma serve uma vez.|-|-|-|-|da fome.|-|o dobro do leve.|que existe.|do seu colete.|Duas viram uma gazua.|o dinheiro da conta da loja.|-|-|abre tudo mais rápido.|fazem menos barulho.|de pistola.|para a escopeta.|de fuzil.|-|-|-|-|-|-|-|-|-|-|-|Discreta, para o dia a dia.|Leve, boa para o calor.|Chama um pouco a atenção.|Some bem no escuro.|Resistente, de trabalho.|Para parecer gente séria.|Combina com tudo.|Leve e confortável.|Combina com tudo.|Some bem no escuro.|Resistente, de trabalho.|Para parecer gente séria.|Combina com tudo.|Bom com calça clara.|Leve, bom para o calor.|Para parecer gente séria.|Cobre o rosto todo.|Cobre o rosto todo.|Aparece no modo roubo.|Aparece no modo roubo.|Aparece no modo roubo.|Aparece no modo roubo.|-|-|Já vem com aerofólio.
 var LjNome string[]
 var LjVal string[]
 var LjFoto int[]
@@ -485,9 +485,9 @@ var LegAte float
 fn Legenda (t:string)
 ;; ---- V17
 ;; preco so da internet (0 = regra comum) e quanto cada comida mata de fome e de sede
-var PNet int[] = 60|700|180|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|75|200|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
-var ComeF float[] = 0|0|0|0|0|0|0|0|0|0|0|0|55|0|0|0|0|0|0|0|0|0|0|0|0|0|0|35|45|15|0|10|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
-var ComeS float[] = 0|0|0|0|0|0|0|0|0|0|0|0|0|60|10|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|25|50|20|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
+var PNet int[] = 60|700|180|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|75|200|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
+var ComeF float[] = 0|0|0|0|0|0|0|0|0|0|0|0|55|0|0|0|0|0|0|0|0|0|0|0|0|0|0|35|45|15|0|10|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
+var ComeS float[] = 0|0|0|0|0|0|0|0|0|0|0|0|0|60|10|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|25|50|20|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
 var PrecoV int
 var EnergAte float
 var PoeOk bool
@@ -1017,7 +1017,7 @@ fn ArmaVazia (nome:string)
 ;; numero geral de casa (h): 0 a 3 as antigas, 4 em diante 4 + numero do imovel. Classe (ClsDe): 0 baixa 1 media 2 alta 3 elite
 var Im0 BP_Coisa[]
 var ImC BP_Coisa[]
-var ImTem bool[] = false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false
+var ImTem bool[] = false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false
 var ImCls int
 var ImSel int
 var ImA BP_Coisa
@@ -1028,20 +1028,20 @@ var CxIm BP_Coisa
 var TemCxI bool
 var Gar BP_Carro[]
 var GaK int
-var GaX float[] = 0.00|0.00|5.50|5.50|7.50|7.50|6.60|10.90
-var GaY float[] = 0.00|0.00|-1.90|-1.90|-2.90|-2.90|-3.90|-3.90
-var PtaX float[] = 0|-6.00|-8.00|-11.00
-var PtaY float[] = 0|-5.00|-6.00|-7.00
+var GaX float[] = 0.00|0.00|5.50|5.50|7.50|7.50|6.60|10.90|5.9|9.2|12.5|15.8
+var GaY float[] = 0.00|0.00|-1.90|-1.90|-2.90|-2.90|-3.90|-3.90|-5.9|-5.9|-5.9|-5.9
+var PtaX float[] = 0|-6.00|-8.00|-11.00|-16.0
+var PtaY float[] = 0|-5.00|-6.00|-7.00|-9.0
 var MqAte float
 var CaH int
 var OndeV Vector
 var MvB bool
 ;; lugares dos moveis em cada classe (planta22.py): produto (0 = armario ou bau), metros no eixo da casa e giro
-var LuC int[] = 0|0|0|1|1|1|1|1|2|2|2|2|2|3|3|3|3|3|3
-var LuP int[] = 16|0|0|38|38|39|39|16|38|38|38|39|39|38|38|38|39|39|39
-var LuX float[] = 3.75|6.5|6.5|2.15|0.85|2.15|0.85|5.5|4.15|2.85|1.55|4.15|2.85|3.15|1.85|0.55|3.15|1.85|0.55
-var LuY float[] = 4.45|3.95|2.6|4.5|4.5|-4.48|-4.48|4.5|5.5|5.5|5.5|-5.48|-5.48|6.5|6.5|6.5|-6.48|-6.48|-6.48
-var LuG float[] = -90|-90|-90|0|0|180|180|-90|0|0|0|180|180|0|0|0|180|180|180
+var LuC int[] = 0|0|0|1|1|1|1|1|2|2|2|2|2|3|3|3|3|3|3|4|4|4|4|4|4|4|4
+var LuP int[] = 16|0|0|38|38|39|39|16|38|38|38|39|39|38|38|38|39|39|39|38|38|38|38|38|39|39|39
+var LuX float[] = 3.75|6.5|6.5|2.15|0.85|2.15|0.85|5.5|4.15|2.85|1.55|4.15|2.85|3.15|1.85|0.55|3.15|1.85|0.55|3.15|1.85|0.55|-0.75|-2.05|3.15|1.85|0.55
+var LuY float[] = 4.45|3.95|2.6|4.5|4.5|-4.48|-4.48|4.5|5.5|5.5|5.5|-5.48|-5.48|6.5|6.5|6.5|-6.48|-6.48|-6.48|8.5|8.5|8.5|8.5|8.5|-8.48|-8.48|-8.48
+var LuG float[] = -90|-90|-90|0|0|180|180|-90|0|0|0|180|180|0|0|0|180|180|180|0|0|0|0|0|180|180|180
 var LuVp Vector
 var LuVg float
 var LuR int
@@ -1113,17 +1113,37 @@ fn CompraNg (k:int)
 fn MarcaNg (k:int)
 fn ViraNg ()
 ;; pintura e motor: carro comprado que esta perto da oficina
-var Tintas MaterialInterface[] = /Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_azul|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_bege|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_branco|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_grafite|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_laranja|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_prata|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_preto|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_verde|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_vermelho|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_vinho|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_azul|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_bege|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_branco|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_grafite|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_laranja|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_prata|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_preto|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_verde|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_vermelho|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_vinho|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_azul|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_bege|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_branco|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_grafite|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_laranja|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_prata|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_preto|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_verde|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_vermelho|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_vinho|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_azul|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_bege|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_branco|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_grafite|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_laranja|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_prata|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_preto|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_verde|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_vermelho|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_vinho
+var Tintas MaterialInterface[] = /Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_azul|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_bege|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_branco|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_grafite|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_laranja|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_prata|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_preto|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_verde|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_vermelho|/Game/Modelos/Base/Tintas/MI_sedan80s_Bodycolor_vinho|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_azul|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_bege|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_branco|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_grafite|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_laranja|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_prata|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_preto|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_verde|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_vermelho|/Game/Modelos/Base/Tintas/MI_picape78_Bodycolour_vinho|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_azul|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_bege|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_branco|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_grafite|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_laranja|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_prata|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_preto|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_verde|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_vermelho|/Game/Modelos/Base/Tintas/MI_mazda3_Clearcoat_vinho|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_azul|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_bege|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_branco|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_grafite|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_laranja|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_prata|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_preto|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_verde|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_vermelho|/Game/Modelos/Base/Tintas/MI_jipe_g_Material_001_vinho|/Game/Modelos/Base/Tintas/MI_luxo_jdm_Gallo99_Bodymat_azul|/Game/Modelos/Base/Tintas/MI_luxo_jdm_Gallo99_Bodymat_bege|/Game/Modelos/Base/Tintas/MI_luxo_jdm_Gallo99_Bodymat_branco|/Game/Modelos/Base/Tintas/MI_luxo_jdm_Gallo99_Bodymat_grafite|/Game/Modelos/Base/Tintas/MI_luxo_jdm_Gallo99_Bodymat_laranja|/Game/Modelos/Base/Tintas/MI_luxo_jdm_Gallo99_Bodymat_prata|/Game/Modelos/Base/Tintas/MI_luxo_jdm_Gallo99_Bodymat_preto|/Game/Modelos/Base/Tintas/MI_luxo_jdm_Gallo99_Bodymat_verde|/Game/Modelos/Base/Tintas/MI_luxo_jdm_Gallo99_Bodymat_vermelho|/Game/Modelos/Base/Tintas/MI_luxo_jdm_Gallo99_Bodymat_vinho|/Game/Modelos/Base/Tintas/MI_luxo_azul_COLORR8_azul|/Game/Modelos/Base/Tintas/MI_luxo_azul_COLORR8_bege|/Game/Modelos/Base/Tintas/MI_luxo_azul_COLORR8_branco|/Game/Modelos/Base/Tintas/MI_luxo_azul_COLORR8_grafite|/Game/Modelos/Base/Tintas/MI_luxo_azul_COLORR8_laranja|/Game/Modelos/Base/Tintas/MI_luxo_azul_COLORR8_prata|/Game/Modelos/Base/Tintas/MI_luxo_azul_COLORR8_preto|/Game/Modelos/Base/Tintas/MI_luxo_azul_COLORR8_verde|/Game/Modelos/Base/Tintas/MI_luxo_azul_COLORR8_vermelho|/Game/Modelos/Base/Tintas/MI_luxo_azul_COLORR8_vinho|/Game/Modelos/Base/Tintas/MI_luxo_laranja_Material_217_azul|/Game/Modelos/Base/Tintas/MI_luxo_laranja_Material_217_bege|/Game/Modelos/Base/Tintas/MI_luxo_laranja_Material_217_branco|/Game/Modelos/Base/Tintas/MI_luxo_laranja_Material_217_grafite|/Game/Modelos/Base/Tintas/MI_luxo_laranja_Material_217_laranja|/Game/Modelos/Base/Tintas/MI_luxo_laranja_Material_217_prata|/Game/Modelos/Base/Tintas/MI_luxo_laranja_Material_217_preto|/Game/Modelos/Base/Tintas/MI_luxo_laranja_Material_217_verde|/Game/Modelos/Base/Tintas/MI_luxo_laranja_Material_217_vermelho|/Game/Modelos/Base/Tintas/MI_luxo_laranja_Material_217_vinho
 var CorNm string[] = Pintura azul|Pintura bege|Pintura branca|Pintura grafite|Pintura laranja|Pintura prata|Pintura preta|Pintura verde|Pintura vermelha|Pintura vinho
 var MotPr int[] = 20000|60000|150000
-var PinC int[] = -1|-1|-1|-1
-var MotC int[] = 0|0|0|0
+var PinC int[] = -1|-1|-1|-1|-1|-1|-1
+var MotC int[] = 0|0|0|0|0|0|0
 var OfN int
 var OfTem bool
 fn AchaOfi ()
 fn MontaOfi ()
 fn FazOfi (i:int)
 fn AplicaLuxo ()
+;; V31: numero do carro comprado (1 a 7) -> produto (17 a 20, 78 a 80); CarX = carros 3 e 4, que so a mansao guarda
+var CarX int[] = 0|0
+var ApX int[] = 0|0
+var RodC int[] = -1|-1|-1|-1|-1|-1|-1
+var NeoC int[] = -1|-1|-1|-1|-1|-1|-1
+var AeC int[] = -1|-1|-1|-1|-1|-1|-1
+var NeoNm string[] = Neon azul|Neon roxo|Neon rosa|Neon verde|Neon vermelho|Neon branco
+var OfP int
+var OfCasa bool
+var OfG int
+var CxK int
+fn CarId (n:int) -> id:int
+fn ENoX (n:int) -> sim:bool
+fn EMeuCar (n:int) -> sim:bool
+fn VagaK (i:int k:int) -> p:Vector
+fn TemMansao () -> sim:bool
+fn Mobilia (i:int)
+fn PoeOfP (k:int)
+fn FazMotor ()
+fn CobraOf (i:int preco:int) -> ok:bool
 ;; golpes grandes: GoK qual (-1 nenhum), GoE etapa: 0 observar 1 ferramenta 2 carro de fuga 3 roubar 4 despistar
 var GoNm string[] = GOLPE NO BANCO CENTRAL|GOLPE NA LOTÉRICA|GOLPE NA JOALHERIA
 var GoLg string[] = BANCO CENTRAL|LOTÉRICA|JOALHERIA
@@ -1335,7 +1355,7 @@ fn Falta22 (t:string)
                (!LinhaL ($get G.BcNome b) "" ($get G.BcId b) (cat (num ($get G.BcE b)) " eletrônica, " (num ($get G.BcM b)) " metálica, " (num ($get G.BcC b)) " comum" (select (> ($get G.BcF b) 0) " e 1 furadeira" "")) (cat "sucata: " (num ($get G.SucQt 0)) ", " (num ($get G.SucQt 1)) ", " (num ($get G.SucQt 2))) "Fazer"))
              (!LinhaL "Recolher a bancada" "" 16 "Guarda a bancada na mochila" "" "Recolher"))
         (:19 (for i (range ($len G.ApCarros))
-            (!LinhaL (select (== (@BP_Carro.Origem ($get G.ApCarros i)) 2) ($get G.PNome (+ 16 (@BP_Carro.Numero ($get G.ApCarros i)))) "Carro apreendido") (cat "R$ " (num ($get G.ApValor i))) (select (== (@BP_Carro.Origem ($get G.ApCarros i)) 2) (+ 16 (@BP_Carro.Numero ($get G.ApCarros i))) 48) "Pague para levar o carro" "de volta." "Pagar"))
+            (!LinhaL (select (== (@BP_Carro.Origem ($get G.ApCarros i)) 2) ($get G.PNome (!CarId (@BP_Carro.Numero ($get G.ApCarros i)))) "Carro apreendido") (cat "R$ " (num ($get G.ApValor i))) (select (== (@BP_Carro.Origem ($get G.ApCarros i)) 2) (!CarId (@BP_Carro.Numero ($get G.ApCarros i))) 48) "Pague para levar o carro" "de volta." "Pagar"))
           (if (== ($len G.ApCarros) 0) (!LinhaL "Nenhum carro seu está aqui" "" 48 "" "" "")))
         (:27 (!LinhaL (select (> G.DividaM 0) "Pagar a multa" "Você não tem multa para pagar") (select (> G.DividaM 0) (cat "R$ " (num G.DividaM)) "") 47 (cat "Na carteira: R$ " (num G.Dinheiro)) (cat "Saldo da conta: R$ " (num G.Banco)) (select (> G.DividaM 0) "Pagar" "")))
         (:26 (!LinhaL (select (> G.Divida 0) "Pagar a dívida do hospital" "Você não deve nada ao hospital") (select (> G.Divida 0) (cat "R$ " (num G.Divida)) "") 46 (cat "Na carteira: R$ " (num G.Dinheiro)) (cat "Saldo da conta: R$ " (num G.Banco)) (select (> G.Divida 0) "Pagar" ""))
@@ -1355,7 +1375,7 @@ fn Falta22 (t:string)
 (fn LinhaP (id)
   (bind ja (!Ja id))
   (bind d2 ($get G.PDesB id))
-  (!LinhaL ($get G.PCur id) (select ja (select (>= id 56) "vestindo" "comprado") (cat "R$ " (num (!Preco id)))) id ($get G.PDesA id) (select ($eq d2 "-") "" d2) (select ja "" "Comprar"))
+  (!LinhaL ($get G.PCur id) (select ja (select (and (>= id 56) (< id 78)) "vestindo" "comprado") (cat "R$ " (num (!Preco id)))) id ($get G.PDesA id) (select ($eq d2 "-") "" d2) (select ja "" "Comprar"))
   (if (< id 40) ($set G.LjTem (- ($len G.LjTem) 1) (!Tenho id))))
 
 ;; teclas 1 a 5 numa loja: so escolhem a linha
@@ -2903,11 +2923,12 @@ fn Falta22 (t:string)
 ;; ja tem este produto (armas, carro, mochila)?
 (fn Ja (id)
   (if (and (>= id 5) (<= id 8)) (return ($get G.Tem (- id 4)))
+    (elif (>= id 78) (bind m78 (!EMeuCar (- id 73))) (return m78)
     (elif (>= id 72) (return (== G.MascK (- id 72)))
     (elif (>= id 56) (return (== (select (< id 62) (- id 56) (select (< id 68) (- id 62) (- id 68))) (select (< id 62) (/ G.RoupaK 24) (select (< id 68) (% (/ G.RoupaK 4) 6) (% G.RoupaK 4)))))
     (elif (and (>= id 21) (<= id 22)) (return (>= G.Mochila (select (== id 21) 25 45)))
       (elif (or (== id 15) (or (== id 40) (== id 41))) (return (> ($get G.Qtd id) 0))
-        (else (return (and (and (> id 16) (< id 21)) (or (== G.CarroMeu (- id 16)) (== G.Carro2 (- id 16))))))))))))
+        (else (bind m17 (!EMeuCar (- id 16))) (return (and (and (> id 16) (< id 21)) m17))))))))))
 
 ;; cofre ou armario: leva tudo o que couber
 (fn PegaTudo ()
@@ -3117,7 +3138,7 @@ fn Falta22 (t:string)
   (if (and (>= id 5) (<= id 8))
     ($set G.Tem (- id 4) true) (!PoeNovo id) (!Conta)
     ($set G.Reserva (- id 4) (+ ($get G.Reserva (- id 4)) (* 2 ($get G.CapPente (- id 4)))))
-    (elif (>= id 42) (if (>= id 56) (!TrocaRoupa id) (else (!Pacote id)))
+    (elif (>= id 42) (if (>= id 78) (!NovoCarro (- id 73)) (!Avisa "O carro está na garagem da sua casa") (elif (>= id 56) (!TrocaRoupa id) (else (!Pacote id))))
     (elif (== id 9)
       (for k (range 1 5) ($set G.Reserva k (+ ($get G.Reserva k) (* 2 ($get G.CapPente k)))))
       (elif (or (== id 10) (or (== id 33) (== id 34))) (S.ColTipo (select (== id 10) 1 (- id 31))) (S.Colete (* 50.0 ($f G.ColTipo))) (!PoeColete)
@@ -3231,7 +3252,7 @@ fn Falta22 (t:string)
       (S.Dinheiro (@BP_Progresso.Dinheiro n)) (S.Banco (@BP_Progresso.Banco n)) (S.Divida (@BP_Progresso.Divida n)) (S.DividaM (@BP_Progresso.DividaM n)) (S.Vida ($max 20.0 (@BP_Progresso.Vida n))) (S.Colete (@BP_Progresso.Colete n))
       (@BP_Mundo=Hora (@BP_Progresso.Hora n) G.Mundo) (@BP_Mundo=DiaS (@BP_Progresso.DiaS n) G.Mundo) (@BP_Mundo!PoeChuva G.Mundo (@BP_Progresso.Chuva n))
       (S.ItNome (@BP_Progresso.ItNome n)) (S.ItValor (@BP_Progresso.ItValor n)) (S.Qtd (@BP_Progresso.Qtd n)) (S.Mochila (@BP_Progresso.Mochila n)) (!PoeMoch)
-      (for k (range 78) (if (<= ($len G.Qtd) k) ($add G.Qtd 0)))
+      (for k (range 81) (if (<= ($len G.Qtd) k) ($add G.Qtd 0)))
       (S.RoupaK (@BP_Progresso.RoupaNum n)) (S.MascK (@BP_Progresso.MascNum n)) (S.RoupaVista (@BP_Progresso.RoupaVista n)) (S.TrocouCam (@BP_Progresso.TrocouCam n)) (S.TrocouCal (@BP_Progresso.TrocouCal n)) (S.RlOnde (@BP_Progresso.RlOnde n)) (S.RlRoupa (@BP_Progresso.RlRoupa n)) (!Veste G.Modo) (S.Fome (@BP_Progresso.Fome n)) (S.Sede (@BP_Progresso.Sede n)) (S.ColTipo (@BP_Progresso.ColTipo n))
       (if (and (> G.Colete 0.0) (== G.ColTipo 0)) (S.ColTipo 2))
       (!PoeColete)      ;; jogo salvo antes do macarico existir
@@ -4060,7 +4081,7 @@ fn Falta22 (t:string)
           (@BP_Carro!Estaciona m (Math|Transform|MakeTransform (@BP_Coisa.Vg1 ($get G.ImC q)) ($rot 0.0 0.0 (@BP_Coisa.VgG ($get G.ImC q)))))))
       ;; sem casa: fica na frente da concessionaria (roubo/3i_extras.py)
       (if (> G.MelhorD 9000000.0) (for v ($tag :Tag "VagaLoja") (@BP_Carro!Estaciona m (Transformation|GetActorTransform v))))
-      (elif (== (@BP_Carro.Origem m) 2) (if (!= (@BP_Carro.Numero m) G.Carro2) (@BP_Carro!Guarda m)))))
+      (elif (== (@BP_Carro.Origem m) 2) (bind nx (!ENoX (@BP_Carro.Numero m))) (if (and (not nx) (!= (@BP_Carro.Numero m) G.Carro2)) (@BP_Carro!Guarda m)))))
   (!PoeC2))
 
 (fn Agacha (sim)
@@ -4350,8 +4371,8 @@ fn Falta22 (t:string)
           ($set G.Casas i true) (!ArrumaCasas) (!PoeMeuCarro)
           (!Avisa (cat ($get G.CasaNome i) " é sua! Ela aparece em azul no mapa.")))))
     (:1 (if (< i ($len G.ExtraIs)) (!NetPede ($get G.ExtraIs i))))
-    (:2 (if (and (< i 4) (not (!Ja (+ 17 i))))
-        (if (!Paga ($get G.PPreco (+ 17 i))) (!Ganha (+ 17 i)))))
+    (:2 (bind ci (!CarId (+ i 1))) (if (and (< i 7) (not (!Ja ci)))
+        (if (!Paga ($get G.PPreco ci)) (!Ganha ci))))
     (:Default)))
 
 ;; pedido: a campainha toca (Entrega) e a caixa fica na calcada
@@ -4695,7 +4716,7 @@ fn Falta22 (t:string)
     (if (> (.z ($loc c)) 30000.0) (LOD|SetMaxDrawDistance (@BP_Coisa.Malha c) 15000.0)))
   (for k (range ($len G.Im0)) (for d G.Im0 (if (== (@BP_Coisa.Imovel d) k) ($add G.ImC d))))
   ($add G.InP ($vec 0.0 0.0 0.0))
-  (for k (range 1 4) (for v ($tag :Tag (Utilities|String|StringToName (cat "Interior" (num k)))) ($add G.InP ($loc v))))
+  (for k (range 1 5) (for v ($tag :Tag (Utilities|String|StringToName (cat "Interior" (num k)))) ($add G.InP ($loc v))))
   (for k (range 4) (for q G.Notes (if (== (@BP_Coisa.Casa q) k) ($add G.CasaPos (@BP_Coisa.Centro q))))))
 
 (fn AplicaIm () (for k (range ($len G.ImC)) (@BP_Coisa=Estado (select ($get G.ImTem k) 1 0) ($get G.ImC k))))
@@ -4751,7 +4772,7 @@ fn Falta22 (t:string)
   (S.SlN 99)
   (if (or (== id 16) (or (== id 38) (== id 39)))
     (S.SlN (- 0 (!Tenho id)))
-    (for h (range 34)
+    (for h (range 38)
       (if (!EMinha h)
         (bind ch (!ClsDe h))
         (for q (range ($len G.LuC)) (if (and (== ($get G.LuC q) ch) (or (== ($get G.LuP q) id) (and (== ($get G.LuP q) 0) (!= id 16)))) (S.SlN (+ G.SlN 1))))
@@ -4825,13 +4846,13 @@ fn Falta22 (t:string)
 (fn GuardaGar (i cc)
   ($clear G.Gar)
   (for m G.Moldes
-    (if (and (and (== (@BP_Carro.Modo m) 4) (not (@BP_Carro.Policia m))) (and (< ($len G.Gar) (select (== cc 3) 2 1)) (< ($vd ($loc m) (@BP_Coisa.Vg1 ($get G.ImC i))) 900.0)))
+    (if (and (and (== (@BP_Carro.Modo m) 4) (not (@BP_Carro.Policia m))) (and (< ($len G.Gar) (select (== cc 4) 4 (select (== cc 3) 2 1))) (< ($vd ($loc m) (@BP_Coisa.Vg1 ($get G.ImC i))) (select (== cc 4) 1250.0 900.0))))
       (S.GaK (+ (* 2 cc) ($len G.Gar)))
       (@BP_Carro!Leva m (+ ($get G.InP cc) ($vec (* 100.0 ($get G.GaX G.GaK)) (* 100.0 ($get G.GaY G.GaK)) 4.0)) -90.0)
       ($add G.Gar m))))
 
 (fn SaiGar (i)
-  (for k (range ($len G.Gar)) (@BP_Carro!Leva ($get G.Gar k) (select (== k 0) (@BP_Coisa.Vg1 ($get G.ImC i)) (@BP_Coisa.Vg2 ($get G.ImC i))) (@BP_Coisa.VgG ($get G.ImC i))))
+  (for k (range ($len G.Gar)) (bind vk (!VagaK i k)) (@BP_Carro!Leva ($get G.Gar k) vk (@BP_Coisa.VgG ($get G.ImC i))))
   ($clear G.Gar))
 
 (fn SaiDeCasa ()
@@ -4855,7 +4876,7 @@ fn Falta22 (t:string)
         ($set G.Casas G.ImSel true) (!ArrumaCasas) (!PoeMeuCarro) (!Avisa "A casa é sua! Ela aparece marcada no mapa")))
     (elif (not ($get G.ImTem G.ImSel))
       (if (!PagaConta (@BP_Coisa.Preco ($get G.ImC G.ImSel)))
-        ($set G.ImTem G.ImSel true) (!AplicaIm) (!PoeMeuCarro) (!MarcaIm)
+        ($set G.ImTem G.ImSel true) (if (== G.ImCls 4) (!Mobilia G.ImSel)) (!AplicaIm) (!PoeMeuCarro) (!MarcaIm)
         (S.BigT "CASA NOVA") (S.BigS (@BP_Coisa.Nome ($get G.ImC G.ImSel))) (S.BigAte (+ G.Agora 5.5))
         (!Avisa "A casa é sua! Ela aparece marcada no mapa")))))
 
@@ -4863,30 +4884,63 @@ fn Falta22 (t:string)
   (S.Marca (select (== G.ImCls 0) ($get G.CasaPos (Math|Integer|Min(Integer) 3 G.ImSel)) (@BP_Coisa.Pe ($get G.ImC G.ImSel))))
   (S.TemMarca true) (!Avisa "Marcado no mapa (M)"))
 
-(fn TemElite () (S.LuB false) (for q (range 20 30) (if ($get G.ImTem q) (S.LuB true))) (return G.LuB))
+(fn TemElite () (S.LuB false) (for q (range 20 34) (if ($get G.ImTem q) (S.LuB true))) (return G.LuB))
 
 ;; ---- dois carros proprios: CarroMeu e o que ele usa; Carro2 espera na segunda vaga da casa de elite
 (fn NovoCarro (n)
-  (if (and (> G.CarroMeu 0) (and (== G.Carro2 0) (!TemElite)))
-    (S.Carro2 G.CarroMeu)
-    (for m G.Moldes (if (and (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) G.Carro2)) (not (!EstaAp m))) (@BP_Carro!Guarda m))))
+  (S.CxK -1)
+  (if (> G.CarroMeu 0)
+    (bind el (!TemElite)) (bind ms (!TemMansao))
+    (if (and (== G.Carro2 0) el) (S.Carro2 G.CarroMeu) (S.CxK 9)
+      (elif ms (for q (range 2) (if (and (< G.CxK 0) (== ($get G.CarX q) 0)) ($set G.CarX q G.CarroMeu) (S.CxK q)))))
+    (for m G.Moldes (if (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) G.CarroMeu)) (if (not (!EstaAp m)) (@BP_Carro!Guarda m)))))
   (S.CarroMeu n) (!PoeMeuCarro))
 
 (fn Troca2 (c)
-  (if (and (== (@BP_Carro.Origem c) 2) (and (> G.Carro2 0) (== (@BP_Carro.Numero c) G.Carro2)))
-    (S.TmpC G.CarroMeu) (S.CarroMeu G.Carro2) (S.Carro2 G.TmpC)))
+  (if (== (@BP_Carro.Origem c) 2)
+    (if (and (> G.Carro2 0) (== (@BP_Carro.Numero c) G.Carro2))
+      (S.TmpC G.CarroMeu) (S.CarroMeu G.Carro2) (S.Carro2 G.TmpC)
+      (else
+        (S.CxK (Utilities|Array|FindItem G.CarX (@BP_Carro.Numero c)))
+        (if (and (>= G.CxK 0) (> (@BP_Carro.Numero c) 0)) (S.TmpC G.CarroMeu) (S.CarroMeu (@BP_Carro.Numero c)) ($set G.CarX G.CxK G.TmpC))))))
 
 (fn PerdeCarro (n)
-  (if (== n G.CarroMeu) (S.CarroMeu G.Carro2) (S.Carro2 0) (elif (== n G.Carro2) (S.Carro2 0))))
+  (if (== n G.CarroMeu) (S.CarroMeu G.Carro2) (S.Carro2 0)
+    (elif (== n G.Carro2) (S.Carro2 0)
+      (else (S.CxK (Utilities|Array|FindItem G.CarX n)) (if (>= G.CxK 0) ($set G.CarX G.CxK 0)))))
+  ;; quem esperava na mansao ocupa o lugar que ficou vago
+  (for q (range 2)
+    (if (== G.CarroMeu 0) (S.CarroMeu ($get G.CarX q)) ($set G.CarX q 0)
+      (elif (== G.Carro2 0) (S.Carro2 ($get G.CarX q)) ($set G.CarX q 0)))))
 
 (fn PoeC2 ()
-  (if (> G.Carro2 0)
-    (for m G.Moldes
-      (if (and (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) G.Carro2)) (and (!= (@BP_Carro.Modo m) 4) (not (!EstaAp m))))
-        (S.GaK -1)
-        (for q (range 20 30) (if ($get G.ImTem q) (S.GaK q)))
-        (if (and (>= G.GaK 0) (> ($len G.ImC) 29))
-          (@BP_Carro!Estaciona m (Math|Transform|MakeTransform (@BP_Coisa.Vg2 ($get G.ImC G.GaK)) ($rot 0.0 0.0 (@BP_Coisa.VgG ($get G.ImC G.GaK))))))))))
+  (if (and (or (> G.Carro2 0) (or (> ($get G.CarX 0) 0) (> ($get G.CarX 1) 0))) (> ($len G.ImC) 33))
+    (S.GaK -1)
+    (for q (range 20 34) (if ($get G.ImTem q) (S.GaK q)))
+    (if (>= G.GaK 0)
+      (for m G.Moldes
+        (if (and (== (@BP_Carro.Origem m) 2) (> (@BP_Carro.Numero m) 0))
+          (S.CxK (Utilities|Array|FindItem G.CarX (@BP_Carro.Numero m)))
+          (S.CxK (select (== (@BP_Carro.Numero m) G.Carro2) 1 (select (>= G.CxK 0) (+ 2 G.CxK) 0)))
+          (if (and (and (> G.CxK 0) (or (< G.CxK 2) (>= G.GaK 30))) (and (!= (@BP_Carro.Modo m) 4) (not (!EstaAp m))))
+            (bind vc (!VagaK G.GaK G.CxK))
+            (@BP_Carro!Estaciona m (Math|Transform|MakeTransform vc ($rot 0.0 0.0 (@BP_Coisa.VgG ($get G.ImC G.GaK)))))))))))
+
+(fn CarId (n) (return (select (< n 5) (+ 16 n) (+ 73 n))))
+(fn ENoX (n) (return (and (> n 0) (>= (Utilities|Array|FindItem G.CarX n) 0))))
+(fn EMeuCar (n) (bind nx (!ENoX n)) (return (and (> n 0) (or nx (or (== G.CarroMeu n) (== G.Carro2 n))))))
+;; vaga k na frente da casa i: a da mansao tem quatro, uma do lado da outra
+(fn VagaK (i k) (return (+ (@BP_Coisa.Vg1 ($get G.ImC i)) (* (- (@BP_Coisa.Vg2 ($get G.ImC i)) (@BP_Coisa.Vg1 ($get G.ImC i))) ($f k)))))
+(fn TemMansao () (S.MvB false) (for q (range 30 34) (if ($get G.ImTem q) (S.MvB true))) (return G.MvB))
+
+;; a mansao ja vem com os 5 armarios e os 3 baus
+(fn Mobilia (i)
+  (for q (range ($len G.LuC))
+    (if (== ($get G.LuC q) 4)
+      (!LugPos q (+ 4 i))
+      (!CriaMovel ($get G.LuP q) G.LuVp G.LuVg)
+      ($set G.MvCasa (- ($len G.MvCasa) 1) (+ 4 i))))
+  (!MostraMov))
 
 ;; a encomenda vai para a frente da casa nova quando ela e a mais perto
 (fn CaixaIm ()
@@ -4912,6 +4966,10 @@ fn Falta22 (t:string)
   (@BP_Progresso=NgNv G.NgNv n) (@BP_Progresso=NgCx G.NgCx n) (@BP_Progresso=NgMu G.NgMu n) (@BP_Progresso=NgDia G.NgDia n)
   (@BP_Progresso=GoFez G.GoFez n) (@BP_Progresso=GoK G.GoK n) (@BP_Progresso=GoE G.GoE n) (@BP_Progresso=GoV G.GoV n) (@BP_Progresso=GoPos G.GoPos n)
   (@BP_Progresso=ColT G.ColT n) (@BP_Progresso=CqT G.CqT n) (@BP_Progresso=PinC G.PinC n) (@BP_Progresso=MotC G.MotC n)
+  (for q (range 2)
+    ($set G.ApX q 0)
+    (for k (range ($len G.ApCarros)) (if (and (> ($get G.CarX q) 0) (and (== (@BP_Carro.Origem ($get G.ApCarros k)) 2) (== (@BP_Carro.Numero ($get G.ApCarros k)) ($get G.CarX q)))) ($set G.ApX q ($get G.ApValor k)))))
+  (@BP_Progresso=CarX G.CarX n) (@BP_Progresso=ApX G.ApX n) (@BP_Progresso=RodC G.RodC n) (@BP_Progresso=NeoC G.NeoC n) (@BP_Progresso=AeC G.AeC n)
   (S.GaK 0)
   (for k (range ($len G.ApCarros)) (if (and (> G.Carro2 0) (and (== (@BP_Carro.Origem ($get G.ApCarros k)) 2) (== (@BP_Carro.Numero ($get G.ApCarros k)) G.Carro2))) (S.GaK ($get G.ApValor k))))
   (@BP_Progresso=ApC2 G.GaK n)
@@ -4919,18 +4977,22 @@ fn Falta22 (t:string)
     (@BP_Progresso=Pos (+ (@BP_Coisa.Pe ($get G.ImC G.NaCasa)) ($vec 0.0 0.0 95.0)) n)
     (S.GaK (Utilities|Array|FindItem G.Gar G.CarroS))
     (if (and G.TemCS (>= G.GaK 0))
-      (@BP_Progresso=CarroPos (select (== G.GaK 0) (@BP_Coisa.Vg1 ($get G.ImC G.NaCasa)) (@BP_Coisa.Vg2 ($get G.ImC G.NaCasa))) n)
+      (bind vs (!VagaK G.NaCasa G.GaK)) (@BP_Progresso=CarroPos vs n)
       (@BP_Progresso=CarroGiro ($rot 0.0 0.0 (@BP_Coisa.VgG ($get G.ImC G.NaCasa))) n))))
 
 ;; jogo salvo antigo: as listas vem vazias e fica o valor de fabrica
 (fn Le22 (n)
-  (if (== ($len (@BP_Progresso.ImTem n)) 30) (S.ImTem (@BP_Progresso.ImTem n)))
+  (for k (range ($len (@BP_Progresso.ImTem n))) (if (< k 34) ($set G.ImTem k ($get (@BP_Progresso.ImTem n) k))))
   (S.Carro2 (@BP_Progresso.Carro2 n))
   (if (== ($len (@BP_Progresso.NgNv n)) 4) (S.NgNv (@BP_Progresso.NgNv n)) (S.NgCx (@BP_Progresso.NgCx n)) (S.NgMu (@BP_Progresso.NgMu n)) (S.NgDia (@BP_Progresso.NgDia n)))
   (if (== ($len (@BP_Progresso.GoFez n)) 3) (S.GoFez (@BP_Progresso.GoFez n)) (S.GoK (@BP_Progresso.GoK n)) (S.GoE (@BP_Progresso.GoE n)) (S.GoV (@BP_Progresso.GoV n)) (S.GoPos (@BP_Progresso.GoPos n)))
   (if (== ($len (@BP_Progresso.ColT n)) 12) (S.ColT (@BP_Progresso.ColT n)))
   (if (== ($len (@BP_Progresso.CqT n)) 12) (S.CqT (@BP_Progresso.CqT n)))
-  (if (== ($len (@BP_Progresso.PinC n)) 4) (S.PinC (@BP_Progresso.PinC n)) (S.MotC (@BP_Progresso.MotC n)))
+  (for k (range ($len (@BP_Progresso.PinC n))) (if (< k 7) ($set G.PinC k ($get (@BP_Progresso.PinC n) k)) ($set G.MotC k ($get (@BP_Progresso.MotC n) k))))
+  (if (== ($len (@BP_Progresso.CarX n)) 2) (S.CarX (@BP_Progresso.CarX n)) (S.ApX (@BP_Progresso.ApX n)) (S.RodC (@BP_Progresso.RodC n)) (S.NeoC (@BP_Progresso.NeoC n)) (S.AeC (@BP_Progresso.AeC n))
+    (for q (range 2)
+      (if (> ($get G.ApX q) 0)
+        (for m G.Moldes (if (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) ($get G.CarX q))) ($add G.ApCarros m) ($add G.ApValor ($get G.ApX q)))))))
   (if (> (@BP_Progresso.ApC2 n) 0)
     (for m G.Moldes (if (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) G.Carro2)) ($add G.ApCarros m) ($add G.ApValor (@BP_Progresso.ApC2 n)))))
   (!AplicaIm) (!AplicaLuxo))
@@ -4991,31 +5053,82 @@ fn Falta22 (t:string)
 
 ;; ------------------------------------------------------------ V22: pintura e motor
 (fn AchaOfi ()
-  (S.OfTem false)
-  (if G.TemUC
-    (if (and (== (@BP_Carro.Origem G.UltC) 2) (and (== (@BP_Carro.Modo G.UltC) 4) (< ($dist G.UltC self) 3500.0)))
-      (S.OfTem true) (S.OfN (- (@BP_Carro.Numero G.UltC) 1)))))
+  (S.OfTem false) (S.OfP 0) (S.OfCasa (>= G.NaCasa 30))
+  (if G.OfCasa
+    ;; na mansao: qualquer carro dele que esta na garagem; "Trocar" passa para o proximo (OfG)
+    (for k (range ($len G.Gar))
+      (S.TmpC (% (+ G.OfG k) ($len G.Gar)))
+      (if (and (not G.OfTem) (== (@BP_Carro.Origem ($get G.Gar G.TmpC)) 2)) (S.OfTem true) (S.OfG G.TmpC) (S.OfN (- (@BP_Carro.Numero ($get G.Gar G.TmpC)) 1)) (S.UltC ($get G.Gar G.TmpC)) (S.TemUC true)))
+    (elif G.TemUC
+      (if (and (== (@BP_Carro.Origem G.UltC) 2) (and (== (@BP_Carro.Modo G.UltC) 4) (< ($dist G.UltC self) 3500.0)))
+        (S.OfTem true) (S.OfN (- (@BP_Carro.Numero G.UltC) 1))))))
+
+(fn PoeOfP (k) (S.OfP k) (S.LjSel 0) ($snd2 {som:clique}))
 
 (fn MontaOfi ()
-  (if (not G.OfTem) (!LinhaL "Traga um carro comprado" "" 48 "Pare o seu carro aqui perto" "e fale de novo." "")
-    (else
-      (for k (range 10) (!LinhaL ($get G.CorNm k) (select (== ($get G.PinC G.OfN) k) "já tem" "R$ 8000") (+ 17 G.OfN) "Pintura nova para o seu carro." "" (select (== ($get G.PinC G.OfN) k) "" "Comprar")))
-      (if (< ($get G.MotC G.OfN) 3)
-        (!LinhaL (cat "Motor nível " (num (+ 1 ($get G.MotC G.OfN)))) (cat "R$ " (num ($get G.MotPr ($get G.MotC G.OfN)))) (+ 17 G.OfN) "Corre mais e arranca melhor." "" "Comprar")
-        (else (!LinhaL "Motor no nível máximo" "" (+ 17 G.OfN) "" "" ""))))))
+  (bind cid (!CarId (+ G.OfN 1)))
+  (if (not G.OfTem) (!LinhaL "Traga um carro comprado" "" 48 (select G.OfCasa "Pare o seu carro na frente da" "Pare o seu carro aqui perto") (select G.OfCasa "mansão e entre de novo." "e fale de novo.") "")
+    (elif (and G.OfCasa (== G.OfP 0))
+      (S.Titulo "PERSONALIZAR")
+      (!LinhaL ($get G.PNome cid) "" cid "Carro escolhido. Troque para" "mexer em outro da garagem." (select (> ($len G.Gar) 1) "Trocar" ""))
+      (!LinhaL "Pintura" "R$ 8000" cid "10 cores para o seu carro." "" "Abrir")
+      (!LinhaL "Rodão" "R$ 12000" cid "10 modelos de roda esportiva," "maiores que as originais." "Abrir")
+      (!LinhaL "Neon embaixo" "R$ 15000" cid "Luz colorida debaixo do carro." "" "Abrir")
+      (!LinhaL "Aerofólio" "R$ 10000" cid "8 modelos de aerofólio." "" "Abrir")
+      (!LinhaL (select (< ($get G.MotC G.OfN) 3) (cat "Motor nível " (num (+ 1 ($get G.MotC G.OfN)))) "Motor no nível máximo") (select (< ($get G.MotC G.OfN) 3) (cat "R$ " (num ($get G.MotPr ($get G.MotC G.OfN)))) "") cid "Corre mais e arranca melhor." "" (select (< ($get G.MotC G.OfN) 3) "Comprar" ""))
+      (elif (and G.OfCasa (== G.OfP 2))
+        (!LinhaL "Voltar" "" cid "" "" "Voltar")
+        (!LinhaL "Rodas originais" (select (< ($get G.RodC G.OfN) 0) "já tem" "grátis") cid "Volta para a roda de fábrica." "" (select (< ($get G.RodC G.OfN) 0) "" "Usar"))
+        (for k (range 10) (!LinhaL (cat "Rodão modelo " (num (+ k 1))) (select (== ($get G.RodC G.OfN) k) "já tem" "R$ 12000") cid "Roda esportiva, maior que a original." "" (select (== ($get G.RodC G.OfN) k) "" "Comprar")))
+        (elif (and G.OfCasa (== G.OfP 3))
+          (!LinhaL "Voltar" "" cid "" "" "Voltar")
+          (!LinhaL "Sem neon" (select (< ($get G.NeoC G.OfN) 0) "já tem" "grátis") cid "Apaga a luz de baixo." "" (select (< ($get G.NeoC G.OfN) 0) "" "Usar"))
+          (for k (range 6) (!LinhaL ($get G.NeoNm k) (select (== ($get G.NeoC G.OfN) k) "já tem" "R$ 15000") cid "Luz colorida debaixo do carro." "" (select (== ($get G.NeoC G.OfN) k) "" "Comprar")))
+          (elif (and G.OfCasa (== G.OfP 4))
+            (!LinhaL "Voltar" "" cid "" "" "Voltar")
+            (if (> G.OfN 3) (!LinhaL "Este carro já vem com aerofólio" "" cid "" "" "")
+              (else
+                (!LinhaL "Sem aerofólio" (select (< ($get G.AeC G.OfN) 0) "já tem" "grátis") cid "" "" (select (< ($get G.AeC G.OfN) 0) "" "Usar"))
+                (for k (range 8) (!LinhaL (cat "Aerofólio modelo " (num (+ k 1))) (select (== ($get G.AeC G.OfN) k) "já tem" "R$ 10000") cid "Vai montado na traseira." "" (select (== ($get G.AeC G.OfN) k) "" "Comprar")))))
+            (else
+              (if G.OfCasa (!LinhaL "Voltar" "" cid "" "" "Voltar"))
+              (for k (range 10) (!LinhaL ($get G.CorNm k) (select (== ($get G.PinC G.OfN) k) "já tem" "R$ 8000") cid "Pintura nova para o seu carro." "" (select (== ($get G.PinC G.OfN) k) "" "Comprar")))
+              (if (not G.OfCasa)
+                (if (< ($get G.MotC G.OfN) 3)
+                  (!LinhaL (cat "Motor nível " (num (+ 1 ($get G.MotC G.OfN)))) (cat "R$ " (num ($get G.MotPr ($get G.MotC G.OfN)))) cid "Corre mais e arranca melhor." "" "Comprar")
+                  (else (!LinhaL "Motor no nível máximo" "" cid "" "" "")))))))))))
 
 (fn FazOfi (i)
   (if G.OfTem
-    (if (< i 10)
-      (if (!= ($get G.PinC G.OfN) i) (if (!PagaConta 8000) ($set G.PinC G.OfN i) (!AplicaLuxo) (@BP_Carro!Tinge G.UltC false) (@BP_Carro!Estrago G.UltC) (!Avisa "Carro pintado")))
-      (elif (< ($get G.MotC G.OfN) 3)
-        (if (!PagaConta ($get G.MotPr ($get G.MotC G.OfN))) ($set G.MotC G.OfN (+ 1 ($get G.MotC G.OfN))) (!AplicaLuxo) (!Avisa "Motor novo instalado"))))))
+    (if (and G.OfCasa (== G.OfP 0))
+      (if (== i 0) (if (> ($len G.Gar) 1) (S.OfG (+ G.OfG 1)) (!AchaOfi) (S.LjSel 0) ($snd2 {som:clique}))
+        (elif (< i 5) (!PoeOfP i)
+          (else (!FazMotor))))
+      (elif (and G.OfCasa (== i 0)) (!PoeOfP 0)
+        (elif (and G.OfCasa (== G.OfP 2))
+          (if (!= ($get G.RodC G.OfN) (- i 2)) (if (!CobraOf i 12000) ($set G.RodC G.OfN (- i 2)) (!AplicaLuxo) ($snd2 {som:recarga_fuzil}) (!Avisa "Rodas trocadas")))
+          (elif (and G.OfCasa (== G.OfP 3))
+            (if (!= ($get G.NeoC G.OfN) (- i 2)) (if (!CobraOf i 15000) ($set G.NeoC G.OfN (- i 2)) (!AplicaLuxo) ($snd2 {som:recarga_fuzil}) (!Avisa "Neon instalado")))
+            (elif (and G.OfCasa (== G.OfP 4))
+              (if (and (< G.OfN 4) (!= ($get G.AeC G.OfN) (- i 2))) (if (!CobraOf i 10000) ($set G.AeC G.OfN (- i 2)) (!AplicaLuxo) ($snd2 {som:recarga_fuzil}) (!Avisa "Aerofólio instalado")))
+              (else
+                (bind ip (- i (select G.OfCasa 1 0)))
+                (if (< ip 10)
+                  (if (!= ($get G.PinC G.OfN) ip) (if (!PagaConta 8000) ($set G.PinC G.OfN ip) (!AplicaLuxo) (@BP_Carro!Tinge G.UltC false) (@BP_Carro!Estrago G.UltC) (!Avisa "Carro pintado")))
+                  (else (!FazMotor)))))))))))
+
+(fn CobraOf (i preco) (if (== i 1) (return true)) (bind pg (!PagaConta preco)) (return pg))
+
+(fn FazMotor ()
+  (if (< ($get G.MotC G.OfN) 3)
+    (if (!PagaConta ($get G.MotPr ($get G.MotC G.OfN))) ($set G.MotC G.OfN (+ 1 ($get G.MotC G.OfN))) (!AplicaLuxo) (!Avisa "Motor novo instalado"))))
 
 (fn AplicaLuxo ()
   (for m G.Moldes
     (if (and (== (@BP_Carro.Origem m) 2) (> (@BP_Carro.Numero m) 0))
       (S.GaK (- (@BP_Carro.Numero m) 1))
       (@BP_Carro=MotorN ($get G.MotC G.GaK) m)
+      (@BP_Carro!Personaliza m ($get G.RodC G.GaK) ($get G.NeoC G.GaK) ($get G.AeC G.GaK))
       (if (>= ($get G.PinC G.GaK) 0) (@BP_Carro=Pintura ($get G.Tintas (+ (* 10 G.GaK) ($get G.PinC G.GaK))) m)))))
 
 ;; ------------------------------------------------------------ V22: golpes grandes, em etapas

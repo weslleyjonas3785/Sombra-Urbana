@@ -316,3 +316,14 @@ O jogo instalado (`Jogo_instalado`) e o cache da Unreal (`Cache_da_Unreal`) fica
 | Limite de obras por mochila (1, 2, 3), porta-malas, testemunha e carro descrito | `jogador.bp`: `CabeArte`, `OlhaArte`, `DescreveCarro`; `pessoa.bp`: `VeArte`; `viatura.bp`: `Vigia` | | `arte30` |
 Figura nova usada em `.bp`: importe antes de compilar; se compilou antes, apague a função em `Saved/roubo_feito_*.json` e compile de novo.
 Os testes rodam sem janela (`-RenderOffscreen`); com janela: `$env:COM_JANELA='1'`.
+
+## Versão 31
+| O quê | Onde | Fica em | Teste |
+|---|---|---|---|
+| Bairro murado das mansões (muro, portão, rua, piscinas) | medidas em `cidade/mansoes.py` (rodar sozinho grava as 4 em `imoveis.json`); `cidade/15_mansoes.py -Editor`; mapa desenhado por `mapa/desenha.py` | `Ilhas`, pasta `Mansoes` | `bairro31` |
+| Mansões: classe 4, imóveis 30 a 33 (casa geral 34 a 37) | interior em `roubo/planta22.py` P[4] e `3u_casas.py`; compra com móveis em `jogador.bp`: `CompraIm`, `Mobilia` | `Ilhas`, pasta `Imoveis` | `mansao31`, `casas22` |
+| Quatro carros próprios (CarroMeu, Carro2, CarX) | `jogador.bp`: `NovoCarro`, `Troca2`, `PerdeCarro`, `PoeC2`, `VagaK` | | `garagem22`, `mansao31` |
+| Carros de luxo: produtos 78 a 80, Numero 5 a 7 (`CarId`) | `modelos/5_portas.py`, `cidade/16_carros_luxo.py -Editor` e depois `5_bancos`, `6_portas`, `8_semaforos` | pasta `Moldes` | `luxo31` |
+| Personalizar: cor, rodão, neon, aerofólio e motor | `jogador.bp`: `MontaOfi`, `FazOfi`; `viatura.bp`: `Personaliza` | painel na garagem da mansão (Tipo 35, Imovel 9) | `mansao31` |
+| Dois carros não param um dentro do outro | `viatura.bp`: `JuntoC` | | `encosta31` |
+Em `.bp`, dentro do próprio `BP_Carro`, `(@BP_Carro.X c)` lê o próprio carro: para ler outro, faça uma função (`NaRua`, `DistDe`).

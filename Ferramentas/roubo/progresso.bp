@@ -96,4 +96,10 @@ var ColT bool[]
 var CqT bool[]
 var PinC int[]
 var MotC int[]
+;; V31: carros 3 e 4 da mansao (CarX; ApX = conta no patio), rodao, neon e aerofolio de cada carro
+var CarX int[]
+var ApX int[]
+var RodC int[]
+var NeoC int[]
+var AeC int[]
 ---

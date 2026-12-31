@@ -35,7 +35,7 @@ CIVIS = {'sedan2010': ['prata', 'preto', 'branco', 'azul'], 'mazda3': ['vermelho
          'jipe_g': ['preto', 'grafite'], 'picape_jp': ['laranja', 'branco', 'azul'], 'picape78': ['verde', 'vermelho', 'bege'], 'ranger': [''], 'van': ['branco', 'grafite']}
 BANCO = dict(jipe_g=(.05, .78), picape_jp=(.35, .62), picape78=(.2, .5), ranger=(.3, .82), van=(1.2, .95), pol_ranger=(.3, .82), pol_suv=(.1, .72))      # quadril do motorista: x, altura (m); padrao (.02, .47)
 CORES = dict(branco=(.8, .8, .78), preto=(.015, .015, .018), prata=(.35, .37, .4), vermelho=(.45, .015, .015), azul=(.02, .08, .4), amarelo=(.75, .42, .02), verde=(.02, .2, .08))
-PRECO = dict(sedan2010=4500, mazda3=7000, sedan83=1800, sedan80s=2200, japones86=3800, jipe_g=14000, picape_jp=4200, picape78=3000, ranger=6500, van=3500)      # quanto o desmanche paga pelo carro inteiro
+PRECO = dict(sedan2010=4500, mazda3=7000, sedan83=1800, sedan80s=2200, japones86=3800, jipe_g=14000, picape_jp=4200, picape78=3000, ranger=6500, van=3500, luxo_laranja=60000, luxo_azul=48000, luxo_jdm=26000)      # quanto o desmanche paga pelo carro inteiro
 DE24H = ('burger', 'pizza', 'bebida')            # abertas a noite toda; as outras fecham
 COMIDA = ('pizza', 'lanche', 'burger', 'restaurante', 'mar')
 
@@ -82,7 +82,7 @@ if not E.does_asset_exist('/Game/Mapa/Modelos/SM_giroflex'):
 MO = '/Game/Modelos/'
 MED = json.load(open(os.path.join(os.path.dirname(AQUI), 'modelos', 'pronto', 'medidas.json'), encoding='utf-8'))
 sys.path.insert(0, os.path.join(os.path.dirname(AQUI), 'modelos'))
-PINTURA = dict(sedan2010=['solar_body'], sedan83=['body'], sedan80s=['Bodycolor'], japones86=['Bodycolor'], mazda3=['Clearcoat'], jipe_g=['Material_001'], picape_jp=['body', 'doorshut'], picape78=['Bodycolour'], van=['Carrosserie'])      # igual a modelos/ue_3_materiais.py
+PINTURA = dict(sedan2010=['solar_body'], sedan83=['body'], sedan80s=['Bodycolor'], japones86=['Bodycolor'], mazda3=['Clearcoat'], jipe_g=['Material_001'], picape_jp=['body', 'doorshut'], picape78=['Bodycolour'], van=['Carrosserie'], luxo_laranja=['Material_217'], luxo_azul=['COLORR8'], luxo_jdm=['Gallo99_Bodymat'])      # igual a modelos/ue_3_materiais.py
 
 
 def tinta(carro, cor):

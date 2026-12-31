@@ -162,9 +162,9 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] [V29] Defeito achado no teste: depois do receptador, abrir a mochila com o mouse fora dela largava um item no chão
 - [x] Levar para o E: o que o jogo ocupava no C: (jogo instalado e cache da Unreal), para liberar espaço
 - [x] Passar o jogo instalado e o cache da Unreal do E: (HD) para o D: (SSD)
-- [ ] [V30] Câmera do museu flutuando no nada: prender na parede (conferir todas)
-- [ ] [V30] Carros afundados no asfalto: pneus com colisão no asfalto, sem afundar
-- [ ] [V30] Museu: obras de arte precisam ser levadas no carro, sem ninguém ver, senão dão a descrição do carro para a polícia; mochila pequena leva 1 quadro ou jarro por vez, a grande até 3 (média: 2)
+- [x] [V30] Câmera do museu flutuando no nada: prender na parede (conferir todas)
+- [x] [V30] Carros afundados no asfalto: pneus com colisão no asfalto, sem afundar
+- [x] [V30] Museu: obras de arte precisam ser levadas no carro, sem ninguém ver, senão dão a descrição do carro para a polícia; mochila pequena leva 1 quadro ou jarro por vez, a grande até 3 (média: 2)
 - [ ] [V31] Bairro circular de mansões fechado por muros: mansões enormes com piscina, garagem grande, máquina de comida/água, caixa eletrônico (mesma regra dos outros), 5 armários liberados e 3 baús, bancada etc. Preço: 5 milhões cada
 - [ ] [V31] Na garagem da mansão, personalizar os carros: mudar a cor, colocar rodão, neon embaixo, peças etc.
 - [ ] [V31] Pegar assets grátis de peças personalizáveis e de veículos de luxo (tipo Ferrari, Lamborghini)
@@ -174,3 +174,5 @@ Direção do jogo (31/12/2026): três pilares, roubar, administrar o próprio im
 - [ ] [V33] NPCs com rotina: ir trabalhar, fazer compras, passear, dirigir, frequentar estabelecimentos
 - [ ] [V33] Cidade muda com o progresso: mais policiamento em algumas áreas, lojas trocam de dono, NPCs novos, atividades novas, eventos só de noite, regiões mais movimentadas em certos horários
 - [ ] [V31] (achado nos testes) dois carros do trânsito às vezes ficam um dentro do outro quando param: medir e corrigir.
+- [ ] [V31] Decidido: mansões no miolo da estrada redonda do sudoeste (centro 213, 858 m; livre ~140 x 100 m). Usuário aprovou baixar do Sketchfab (GLB, CC-BY): 7ad3bfb2bd7449c19698fc7d0592a601, 6e6ba576a294439c8b94f17e042f3945 (Han66st), 0770b1eb9bdf420d8fa1202a46b552ec (dsm350), 6dd4ae19c454414d9eed2bc524515d78 (DanielZhabotinsky), 286627b6ee2a4c09ad3e008713f2daa6 e 61834dfc0ef444e8a41e10477dd5318c (DevPoly3D). Guardar em Ferramentas/modelos/original.
+- [ ] [V31] Testemunha da obra de arte: descreve o carro mas não pegou o telefone em 9 s no arte30: rever.
