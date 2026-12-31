@@ -42,10 +42,9 @@ def corpo_de(p):
     return c
 
 
-def grava(nome, quadros, fps=30, molde=None):
+def grava(nome, quadros, fps=30, molde=None):      # grava por cima: apagar uma animacao que o jogador usa carrega o jogo inteiro e leva minutos
     p = D6 + '/' + nome
-    if E.does_asset_exist(p): E.delete_asset(p)
-    a = E.duplicate_asset(molde or D6 + '/A_MM_Walk_Fwd_RB', p); c = a.get_editor_property('controller'); c.open_bracket('v6', False); c.set_frame_rate(unreal.FrameRate(fps, 1), False); c.set_number_of_frames(unreal.FrameNumber(len(quadros) - 1), False)
+    a = E.load_asset(p) if E.does_asset_exist(p) else E.duplicate_asset(molde or D6 + '/A_MM_Walk_Fwd_RB', p); a.modify(); c = a.get_editor_property('controller'); c.open_bracket('v6', False); c.set_frame_rate(unreal.FrameRate(fps, 1), False); c.set_number_of_frames(unreal.FrameNumber(len(quadros) - 1), False)
     for b in OSSOS:
         qs = [f[b][1] for f in quadros]
         for k in range(1, len(qs)):
@@ -143,10 +142,26 @@ def assenta(p):      # a pose do usuario vem do FBX caida para a frente (um pe d
     t, r = q['Bip01-Pelvis']; q['Bip01-Pelvis'] = (som(t, gv(inv(q['Bip01'][1]), (0, 0, -d))), r); log('agachado: endireitou', g, 'graus, desceu', round(d, 1), 'pontas dos pes', [round(x, 1) for x in pes(corpo_de(q))]); return q
 
 
-def agachado():      # do usuario: andar_baixo.fbx (Crouched Walking) e agachado_pose_fem.fbx (Female Crouch Pose)
-    for sai, n in (('A6_agacha_anda', 'U_andar_baixo'), ('A6_agacha', 'U_agachado_pose_fem')):
-        F = fonte(n); fr = [F.quadro(f) for f in range(F.n + 1)] if F.seg > .5 else respira(assenta(F.quadro(0)))
-        c = [corpo_de(fr[f]) for f in range(0, len(fr), max(1, len(fr) // 6))]; log(sai, n, VEL.get(n), 'quadril', [round(x['Bip01-Pelvis'][0][2]) for x in c], 'cabeca y,z', [(round(x['Bip01-Head'][0][1]), round(x['Bip01-Head'][0][2])) for x in c], 'pes z', [(round(x['Bip01-L-Foot'][0][2]), round(x['Bip01-R-Foot'][0][2])) for x in c]); grava(sai, fr, fps=round(F.n / F.seg) if F.seg > .5 else 30)
+def pisa(nome, fr):      # agachado: poe os pes na altura de quem esta em pe e, no quadro em que a ponta do pe entraria no chao, dobra o tornozelo so o que falta
+    em = corpo_de(fonte('A_MM_Idle_RB').quadro(0)); alt = lambda c, o: min(c['Bip01-%s-%s' % (l, o)][0][2] for l in 'LR'); sobe = alt(em, 'Foot') - min(alt(corpo_de(q), 'Foot') for q in fr); chao = alt(em, 'Toe0'); r, dobra = [], 0
+    for p in fr:
+        p = dict(p); t, q = p['Bip01-Pelvis']; p['Bip01-Pelvis'] = (som(t, gv(inv(p['Bip01'][1]), (0, 0, sobe))), q); c = corpo_de(p)
+        for l in 'LR':
+            pe, dd = 'Bip01-%s-Foot' % l, 'Bip01-%s-Toe0' % l; a, b = c[pe][0], c[dd][0]
+            if b[2] >= chao: continue
+            v = [b[i] - a[i] for i in range(3)]; n = math.sqrt(sum(x * x for x in v)); h = math.hypot(v[0], v[1]); g = math.asin(max(-1, min(1, (chao - a[2]) / n))) - math.asin(max(-1, min(1, v[2] / n))); dobra = max(dobra, math.degrees(g))
+            dq = (v[1] / h * math.sin(g / 2), -v[0] / h * math.sin(g / 2), 0, math.cos(g / 2)); p[pe] = (p[pe][0], un(mul(inv(c[PAI[pe]][1]), mul(dq, c[pe][1]))))
+        r.append(p)
+    d = [alt(corpo_de(q), 'Toe0') for q in r]; log(nome, 'subiu', round(sobe, 1), 'dobrou ate', round(dobra), 'graus; ponta do pe de', round(min(d), 1), 'a', round(max(d), 1)); return r
+
+def agachado():      # pose feita a mao em pose_agachada.py (o usuario achou estranhas as prontas); andando: pernas da captura MOB1 e o mesmo tronco, com as maos balancando de leve
+    import importlib, sys; sys.path.insert(0, _a); import pose_agachada as A_; importlib.reload(A_); em = fonte('A_MM_Idle_RB').quadro(0); grava('A6_agacha', pisa('A6_agacha', respira(A_.faz(em, PAI, ORD), 3.2, 1.0)))
+    F = fonte(MCP + 'MOB1_CrouchWalk_F_RB'); fr = []
+    for f in range(F.n + 1):
+        q = F.quadro(f); c = corpo_de(q); k = max(-1, min(1, (c['Bip01-L-Foot'][0][1] - c['Bip01-R-Foot'][0][1]) / 55)); P_ = dict(A_.P)
+        for m, g in (('mao_f', -1 if P_['frente'][0] == 'L' else 1), ('mao_t', -1 if P_['tras'][0] == 'L' else 1)): x, y, z = P_[m]; P_[m] = (x + 3, y + 6 * k * g, z)
+        fr.append(A_.faz(em, PAI, ORD, P_, q))
+    grava('A6_agacha_anda', pisa('A6_agacha_anda', fr))
 
 
 # faz uma coisa com os bracos e anda com as pernas: (sai, de onde vem o tronco, passos inteiros ou meio, onde comeca o passo)

@@ -52,7 +52,7 @@ for c, (w, d, gx, sy, qx) in PL.P.items():
     px, py = PL.PORTA[c]; coisa(29, 'Sair de casa', None, at(px, py, 1), 0, at(px, py + .25, 1.2), 'Saida ' + n, Alcance=230.0)
     kx, ky = (-a + qx) / 2, (sy + b) / 2 - .4; sx, my = (-a + gx) / 2 - .5, (-b + sy) / 2
     # cozinha encostada na parede do fundo, longe da mesa; notebook em cima da mesa
-    malha(A(PM + 'cozinha'), at(-a + 1.7, b - .36), 0, 'Cozinha ' + n); coisa(7, 'Notebook', MO('notebook'), at(kx, ky, .77), 180, at(kx, ky, .95), 'Notebook ' + n, esc=1.5, Alcance=240.0)
+    malha(A(PM + 'cozinha'), at(-a + 1.7, b - .36), 0, 'Cozinha ' + n); coisa(7, 'Notebook', MO('notebook'), at(kx, ky, .77), 180, at(kx, ky, .95), 'Notebook ' + n, esc=1.3, Alcance=240.0)
     malha(MO('sofa'), at(sx, my - .3 - (1.1 if c > 1 else .9)), 0, 'Sofa ' + n); malha(A(PM + 'tv_led'), at(sx, sy - .4, .51), 0, 'TV ' + n)
     cx, cy = PL.cama(c)
     if c < 3: coisa(12, 'Cama', MO('cama'), at(cx, cy), 0, at(cx, cy, .6), 'Cama ' + n, colide=True, Alcance=260.0)

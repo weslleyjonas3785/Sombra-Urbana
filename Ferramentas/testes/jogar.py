@@ -1849,6 +1849,115 @@ def busca25():
     confere17('volta a andar', plano(a, J.get_actor_location()) > 60, True)
 
 
+def salas27():
+    """fundos de toda loja, banco e museu: andando a pe pelas portas da para chegar e pegar cada coisa; fotos dos notebooks e das mesas"""
+    yield from comeca(True); TT = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1; ND = unreal.DrawDebugTrace.NONE; cap = J.get_component_by_class(unreal.CapsuleComponent); raio = cap.get_scaled_capsule_radius(); S = .2; J.set_actor_enable_collision(False); ruim, n, areas = [], 0, []
+    todas = todos(COI); ps = [k for k in todas if g('Tipo', k) == 2 and str(g('Nome', k)) in ('Porta do estoque', 'Porta da copa', 'Porta do deposito', 'Porta do escritorio', 'Porta')]
+    for k in ps: k.set_editor_property('Aberta', True); k.set_actor_tick_enabled(True)
+    yield 2.5; diz('portas abertas', len(ps), 'raio do jogador %.0f' % raio); itens = [k for k in todas if g('Tipo', k) == 0 and g('Ativo', k)]
+    for l in L['locais']:
+        tp = l['tema'] if l['tema'] in ('banco', 'museu') else 'loja' if l['tipo'] == 'loja' else None
+        if not tp: continue
+        e = l.get('f', 1.0) if tp == 'loja' else 1.0; c, q = math.cos(l['ang']), math.sin(l['ang']); z0 = l['z'] + (.12 if tp == 'loja' else 1.22)
+        def mundo(x, y): x, y = x * e, ((y + 5.5) * e - 5.5 if tp == 'loja' else y); return V(l['x'] + x * c - y * q, l['y'] + x * q + y * c, z0 * 100 + 96)
+        O = mundo(0, 0)
+        def planta(p): d = p - O; x, y = (d.x * c + d.y * q) / 100, (-d.x * q + d.y * c) / 100; return x / e, y / e
+        X0, X1, Y0, Y1, ini = dict(loja=(-6.9, 6.9, 5.5, 11.4, (-2.8, 8.0)), banco=(10.6, 14.9, 10.4, 15.4, (8.6, 12.2)), museu=(4.3, 14.9, 10.4, 15.4, (9.5, 12.8)))[tp]
+        meus = [k for k in itens if (lambda r: X0 < r[0] < X1 and Y0 < r[1] < Y1)(planta(g('Centro', k))) and abs(g('Centro', k).z - z0 * 100) < 300]
+        if not meus: continue
+        livre = lambda x, y: not unreal.SystemLibrary.capsule_trace_single(W, mundo(x, y), mundo(x, y) + unreal.Vector(0, 0, 1), raio, 80, TT, False, [J], ND, True); vis, fila = {(0, 0)}, [(0, 0)]
+        while fila:
+            i, j = fila.pop()
+            for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                h = (i + a, j + b); x, y = ini[0] + h[0] * S, ini[1] + h[1] * S
+                if h in vis or not ((X0 if tp != 'banco' else 5.0) < x < X1 and Y0 < y < Y1) or not livre(x, y): continue
+                vis.add(h); fila.append(h)
+        cel = [mundo(ini[0] + i * S, ini[1] + j * S) for i, j in vis]; areas.append((l['nome'], round(len(vis) * S * S * e * e)))
+        for k in meus:
+            p = g('Centro', k); n += 1; ok = False
+            for v in sorted(cel, key=lambda v: (v - p).length())[:14]:
+                if (v - p).length() > min(215, g('Alcance', k)): break
+                J.set_actor_location(v, False, True); d = p - v; J.set_actor_rotation(unreal.Rotator(0, 0, math.degrees(math.atan2(d.y, d.x))), True)
+                if chama('Alcanca', k): ok = True; break
+            if not ok: ruim.append((l['nome'], l['bairro'], str(g('Nome', k)), [round(w, 1) for w in planta(p)], round(min((v - p).length() for v in cel))))
+        yield 0
+    J.set_actor_enable_collision(True); confere17('salas medidas', len(areas) > 40, True); confere17('coisas que nao da para pegar', len(ruim), 0); diz('coisas', n, 'ruins', ruim[:12], 'area livre m2', areas[:4], [q for q in areas if q[0] in ('BANCO', 'MUSEU')])
+    p1 = [k for k in itens if str(g('Nome', k)) in ('Dinheiro', 'Notebook', 'Tablet') and (g('Centro', k) - local('lanche', 0, 8.5, 1)).length() < 800]      # pega de verdade com o E
+    for k in p1:
+        p = g('Centro', k); w = local('lanche', 0, 8.5, 0); q = [local('lanche', x, y, .12) for x, y in ((-4.9, 9.95), (4.3, 9.8), (1.45, 6.9), (-1.2, 6.7), (4.85, 9.8))]; v = min(q, key=lambda v: (v - p).length()); vai(v, 95); olha(p); J.set_actor_rotation(unreal.Rotator(0, 0, PC.get_control_rotation().yaw), False); yield .5; a0 = g('Dica'); m0 = len(g('ItNome')), g('Dinheiro'); alvo = g('AlvoCoisa'); yield from aperta('E'); yield 1.8
+        diz('pegou', g('Nome', k), 'dica', a0, 'alvo certo', alvo == k, 'antes', m0, 'depois', (len(g('ItNome')), g('Dinheiro')), 'sumiu', not g('Ativo', k))
+    confere17('pegou com o E', sum(not g('Ativo', k) for k in p1), len(p1))
+    for n_, T_, z, a, b in (('dep', 'lanche', .12, (-1.2, 9.0, 2.6), (1.6, 6.3, .5)), ('note', 'lanche', .12, (.6, 7.4, 1.9), (2.3, 6.8, .8)), ('copa', 'lanche', .12, (-4.2, 6.2, 2.7), (-5.6, 10.4, .4)), ('esc', 'lanche', .12, (3.2, 7.2, 2.6), (5.2, 10.4, .5)), ('banco', 'banco', 1.22, (11.0, 14.6, 2.9), (13.6, 11.2, .4)), ('museu', 'museu', 1.22, (8.2, 14.6, 2.9), (5.4, 11.2, .4)), ('perto', 'museu', 1.22, (6.2, 12.0, 1.75), (5.6, 11.0, .85))):
+        vai(local(T_, *((-2.8, 8.0) if T_ == 'lanche' else (8.6, 12.2) if T_ == 'banco' else (9.5, 12.8)), z)); r = foto_de(local(T_, a[0], a[1], z + a[2] - .12), local(T_, b[0], b[1], z + b[2])); yield 1.2; yield from foto('s27_' + n_); r()
+
+def poses27():
+    """compara no personagem as poses de agachado que existem no projeto: de lado e como a camera do jogo ve"""
+    yield from comeca(False, None, False); vai(chao(650, 136)); yield 1; yield from aperta('C'); yield 1; M = J.mesh; R0 = '/Game/Roubo/Anim/'
+    for n, an, ts in (('0atual', 'V6/A6_agacha', (.2,)), ('0anda', 'V6/A6_agacha_anda', (.2, .6)), ('1mob', 'Mocap/MOB1_Crouch_Idle_V2_RB', (.2,)), ('1anda', 'Mocap/MOB1_CrouchWalk_F_RB', (.2, .6)), ('2moti', 'V6/crouch_walk_forward_RB', (.2, .8)), ('3fuzil', 'Mocap/M_Neutral_Crouch_Idle_Loop_Rifle_RB', (.2,)), ('3pist', 'Mocap/M_Neutral_Crouch_Idle_Loop_Pistol_RB', (.2,)), ('4j', 'Mocap/A_j_agacha', (.2,)), ('4anda', 'Mocap/A_j_agacha_anda', (.2,))):
+        x = unreal.load_asset(R0 + an)
+        for i, t in enumerate(ts):
+            M.play_animation(x, True); M.set_play_rate(0.0); M.set_position(t, False); yield .25; c = J.get_actor_location(); f, d = J.get_actor_forward_vector(), J.get_actor_right_vector()
+            for z, v in (('lado', d * 260), ('tras', f * -230 + d * 90 + unreal.Vector(0, 0, 60))): v_ = foto_de(c + v + unreal.Vector(0, 0, 10), c + unreal.Vector(0, 0, -30)); yield .15; yield from foto('p27_%s%d_%s' % (n, i, z)); v_()
+
+def agacha27():
+    """agachado novo no jogo: parado, andando e levantando; pontas dos pes no chao; fotos de lado e da camera do jogo"""
+    yield from comeca(False, None, False); vai(chao(650, 136)); yield 1; [k.destroy_actor() for k in todos(CAR) if dist(k) < 6000 and not g('Origem', k)]; M = J.mesh; o = J.get_actor_location(); yield from aperta('C'); yield 1.2; HH = J.get_component_by_class(unreal.CapsuleComponent).get_scaled_capsule_half_height()
+    pes = lambda: min(osso('Bip01-%s-Toe0' % l).z for l in 'LR') - (J.get_actor_location().z - HH)
+    def de_lado(n): c = J.get_actor_location(); v_ = foto_de(c + J.get_actor_right_vector() * 270 + J.get_actor_forward_vector() * 60, c + unreal.Vector(0, 0, -30)); yield .1; yield from foto(n); v_()
+    diz('parado: agachado', g('Agachado'), 'ponta do pe %.1f' % pes()); p0 = pes(); yield from de_lado('ag27_para_lado'); yield from foto('ag27_para_jogo'); f = J.get_actor_forward_vector(); ps_ = []; o = J.get_actor_location()
+    for k in range(4):
+        t0 = time.time()
+        while time.time() - t0 < .55: J.add_movement_input(f, 1.0); ps_.append(pes()); yield 0
+        x = J.get_actor_location(); v_ = foto_de(x + J.get_actor_right_vector() * 280 + f * 90, x + unreal.Vector(0, 0, -30)); t0 = time.time(); unreal.SystemLibrary.execute_console_command(W, 'shot showui'); diz('FOTO ag27_anda%d' % k)
+        while time.time() - t0 < .3: J.add_movement_input(f, 1.0); yield 0
+        v_()
+        yield .15
+    diz('andou %.0f cm' % (J.get_actor_location() - o).length(), 'ponta do pe de %.1f a %.1f' % (min(ps_), max(ps_))); confere17('pe no chao parado', -5 < p0 < 6, True); confere17('pe nao entra no chao andando', min(ps_) > -5, True); yield .6; yield from de_lado('ag27_parou'); yield from aperta('C'); yield .8; confere17('levantou', g('Agachado'), False); yield from foto('ag27_em_pe')
+
+def agacha27b():
+    """andando agachado: altura do quadril, animacao tocando e fotos com o relogio do jogo devagar"""
+    yield from comeca(False, None, False); vai(chao(650, 136)); yield 1; [k.destroy_actor() for k in todos(CAR) if dist(k) < 6000 and not g('Origem', k)]; yield from aperta('C'); yield 1.2; M = J.mesh; so = lambda: osso('Bip01-Pelvis').z - J.get_actor_location().z
+    def an():
+        i = M.get_anim_instance(); s_ = M.get_editor_property('animation_data').anim_to_play; return (s_.get_name() if s_ else None, type(i).__name__, str(M.get_editor_property('animation_mode')), round(M.get_position(), 2))
+    diz('parado quadril %.0f' % so(), an()); segue(0); t0 = time.time(); hs = []
+    for k in range(5): yield .45; hs.append(so()); diz('andando %.1f s quadril %.0f vel %.0f' % (time.time() - t0, hs[-1], J.get_velocity().length()), an(), 'pulo', g('PuloF'), 'acao', g('Acao'))
+    for k in range(4):
+        x = J.get_actor_location(); f = J.get_actor_forward_vector(); v_ = foto_de(x + J.get_actor_right_vector() * 280 + f * 120, x + f * 40 + unreal.Vector(0, 0, -30)); yield .12; unreal.GameplayStatics.set_global_time_dilation(W, .02); yield .35; diz('na foto', an(), round(so())); yield from foto('ag27_anda%d' % k); unreal.GameplayStatics.set_global_time_dilation(W, 1.0); v_(); yield .22
+    segue(); confere17('anda agachado de verdade', max(hs) < -10, True)
+
+def revista27b(): yield from revista27(('banco',))
+
+
+def revista27(so=('loja', 'fora', 'banco', 'banco_fora')):
+    """circulo vermelho: escondido dentro dele a policia acha revistando; fora dele despista; o mesmo no cerco ao banco"""
+    yield from comeca(True); a = chao(710, 132); POL = '/Game/Roubo/BP_Policial'; d2 = unreal.MathLibrary.vector_distance2d
+    lix = [k for k in todos(COI) if g('Tipo', k) == 4]
+    def entra(l): perto(l, 1.2); poe_var('AlvoCoisa', l); chama('Esconde', True)
+    def rodada(nome, centro, banco, dentro, lim):
+        [x.destroy_actor() for x in todos(POL)]; poe_var('Procurado', 0); poe_var('SabeEsc', False); poe_var('Vida', 100.0); vai(centro); yield .5
+        chama('Cerco', centro, 150.0) if banco else chama('ChamaPolicia', centro); yield 1.2; R_ = g('AreaR'); es = g('Escs'); ls = sorted([l for l in lix if (d2(l.get_actor_location(), centro) < R_ - 200) == dentro and (dentro or d2(l.get_actor_location(), centro) > R_ + 600)], key=lambda l: d2(l.get_actor_location(), centro))
+        diz(nome, 'esconderijos no circulo', len(es), 'lixeiras', len(ls))
+        if not ls: ls = sorted([k for k in es if g('Tipo', k) == 15], key=lambda l: d2(l.get_actor_location(), centro)); diz('  sem lixeira aqui: usa moita', len(ls))
+        l = ls[len(ls) // 2] if dentro else ls[0]; moita = g('Tipo', l) == 15; vai(l.get_actor_location() + unreal.Vector(0, 0, 100)) if moita else perto(l, 1.2); yield 1.2
+        if not moita: entra(l)
+        yield .6; diz('  na moita', g('NaMoita')) if moita else None; diz('  escondido a %.0f m do centro' % (d2(l.get_actor_location(), centro) / 100), 'na area', g('NaArea'), 'aviso:', g('Aviso')); yield from foto('r27_%s_mini' % nome)
+        if nome == 'loja': yield from aperta('M'); yield .5; yield from foto('r27_mapa'); yield from aperta('M')
+        t0 = time.time(); olh = set(); f_ = False
+        while time.time() - t0 < lim and not g('SabeEsc') and g('Procurado') > 0:
+            yield .3; poe_var('Vida', 100.0)
+            for x in todos(POL):
+                if g('RevE', x) and g('RevT', x) > 0:
+                    olh.add(g('Rev', x))
+                    if not f_: f_ = True; q = g('Rev', x).get_actor_location(); e_ = x.get_actor_location(); v_ = foto_de(e_ + unreal.Vector(280, 260, 150), (q + e_) * .5); yield .2; yield from foto('r27_%s_revista' % nome); v_()
+        ach = g('SabeEsc'); diz('  %.0f s' % (time.time() - t0), 'policiais', len(todos(POL)), 'olharam', len(olh), 'acharam', ach, 'procurado', g('Procurado'), 'tempo escondido na area %.0f' % g('EscT'))
+        confere17(nome + (': acharam revistando' if dentro else ': despistou fora do circulo'), (ach and len(olh) > 0) if dentro else (g('Procurado') == 0 and not ach), True)
+        if g('Escondido'): chama('Esconde', False)
+        yield .3
+    if 'loja' in so: yield from rodada('loja', a, False, True, 110)
+    if 'fora' in so: yield from rodada('fora', a, False, False, 90)
+    bc = next(k for k in todos(COI) if g('Tipo', k) == 5 and g('Nome', k) == 'BANCO').get_actor_location(); yield from rodada('banco', bc, True, True, 150)
+    if 'banco_fora' in so: yield from rodada('banco_fora', bc, True, False, 200)
+
 def vira26():
     """transito e viaturas: as rodas da frente viram para o lado da curva e ficam retas na reta; o carro do jogador tambem"""
     yield from comeca(False, None, False); CAR = '/Game/Cidade/BP_Carro'; vai(chao(710, 132)); yield 2; H = {}; certo = errado = reta = torta = 0; mx = 0; fez = 0; lados = set()

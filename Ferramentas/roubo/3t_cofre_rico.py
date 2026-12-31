@@ -4,7 +4,7 @@ As mesmas medidas estao em 3_becos.py (fundos do banco) para quando tudo for ref
 import json, math, os, random, traceback, unreal
 A_ = os.path.dirname(os.path.abspath(__file__)); L = json.load(open(os.path.join(A_, '..', 'mapa', 'layout.json'), encoding='utf-8')); LE = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); E = unreal.EditorAssetLibrary
 unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(['/Game'], True); LE.load_level('/Game/Mapa/Ilhas'); AS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-log = lambda *a: unreal.log('MAPA ' + ' '.join(map(str, a))); OX, OY = L['tam'][0] / 2, L['tam'][1] / 2; Z = 1.22; rr = random.randint; NOTE_ESC = 1.9; NOMES = ('Dinheiro', 'Barra de ouro', 'Colar de perolas', 'Pulseira de ouro', 'Relógio de luxo')
+log = lambda *a: unreal.log('MAPA ' + ' '.join(map(str, a))); OX, OY = L['tam'][0] / 2, L['tam'][1] / 2; Z = 1.22; rr = random.randint; NOTE_ESC = 1.3; NOMES = ('Dinheiro', 'Barra de ouro', 'Colar de perolas', 'Pulseira de ouro', 'Relógio de luxo')
 try:
     al = AS.get_all_level_actors(); CO = [a for a in al if a.get_class().get_name().startswith('BP_Coisa')]; EX = [a for a in al if a.get_actor_label().startswith('Expositor')]; classe = CO[0].get_class()
     malha = lambda a: next(q for q in a.get_components_by_class(unreal.StaticMeshComponent) if q.get_name() == 'Malha')

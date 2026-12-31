@@ -511,6 +511,8 @@ Broca furando o cofre|Drilling the vault|Perforando la bóveda
 E___Vender o carro no desmanche|E___Sell the car to the chop shop|E___Vender el coche al desguace
 Alguém está ligando para a polícia!|Someone is calling the police!|¡Alguien está llamando a la policía!
 FUJA DA VISTA|GET OUT OF SIGHT|DESAPARECE DE SU VISTA
+SAIA DA ÁREA VERMELHA|LEAVE THE RED AREA|SAL DE LA ZONA ROJA
+Você está dentro da área vermelha: a polícia vai revistar aqui!|You are inside the red area: the police will search here!|Estás dentro de la zona roja: ¡la policía va a registrar aquí!
 PROCURADO|WANTED|BUSCADO
 SE RENDER|SURRENDER|RENDIRSE
 SE NEGAR|REFUSE|NEGARSE

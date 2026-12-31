@@ -61,6 +61,15 @@ var Rua bool
 var Procura bool
 var Busca Vector
 var ProxBusca float
+;; revista das lixeiras e moitas da area vermelha: Rev = a que ele vai olhar; RevT = hora em que termina de olhar; RevE = esta nisso agora
+var TemRev bool
+var Rev BP_Coisa
+var RevK int
+var RevP Vector
+var RevT float
+var RevE bool
+fn ProcuraEsc ()
+fn FimRev ()
 var GiroP Rotator
 fn MiraPol ()
 ;; rendicao: Baixou = arma abaixada; Pose 0 mirando  1 parado  2 andando
@@ -196,7 +205,7 @@ fn LadoPorta (fx:float lat:float) -> onde:Vector
     (else (Transformation|SetRelativeRotation G.Pistola G.GiroP))))
 
 (fn Encara (dt)
-  (bind r (Math|Rotator|FindLookatRotation (Transformation|GetActorLocation) (Transformation|GetActorLocation G.Jog)))
+  (bind r (Math|Rotator|FindLookatRotation (Transformation|GetActorLocation) (select (and G.RevE G.TemRev) G.RevP (Transformation|GetActorLocation G.Jog))))
   (Transformation|SetActorRotation :NewRotation (Math|Interpolation|RInterpTo (Transformation|GetActorRotation) (Math|Rotator|MakeRotator 0.0 0.0 (.yaw r)) dt 7.0)))
 
 ;; o jogador se rendeu: abaixa a arma, com o braco solto (a pistola fica apontada para o chao)
@@ -304,6 +313,32 @@ fn LadoPorta (fx:float lat:float) -> onde:Vector
       (elif (> G.Agora (@BP_Ladrao.ArrancaEm G.Jog)) (@BP_Ladrao!ArrancaEsc G.Jog)))
     (else (!VaiAte G.Alvo 40.0 500.0))))
 
+(fn FimRev () (S.RevT 0.0) (!Aponta))
+
+;; vai ate a proxima lixeira ou moita do circulo e olha por 2 s; se ele estiver la, achou. Sem nenhuma, anda pela area
+(fn ProcuraEsc ()
+  (S.Estado 1)
+  (if (and G.TemRev (> G.Agora G.ProxBusca)) (S.TemRev false) (!FimRev))
+  (if (and (not G.TemRev) (> G.Agora G.ProxBusca))
+    (S.RevK (@BP_Ladrao!PegaEsc G.Jog ($loc)))
+    (if (>= G.RevK 0)
+      (S.Rev ($get (@BP_Ladrao.Escs G.Jog) G.RevK)) (S.TemRev true) (S.RevP ($loc G.Rev)) (S.RevT 0.0) (S.ProxBusca (+ G.Agora 28.0))
+      (S.Busca (+ ($loc G.Rev) (select (== (@BP_Coisa.Tipo G.Rev) 4) (* ($fwd G.Rev) 190.0) ($vec 0.0 0.0 0.0))))
+      (else (if (== (Utilities|Array|Length (@BP_Ladrao.Escs G.Jog)) 0)
+        (S.ProxBusca (+ G.Agora ($rf 9.0 17.0)))
+        (S.Busca (+ (@BP_Ladrao.AreaC G.Jog) (* ($vec ($rf -0.8 0.8) ($rf -0.8 0.8) 0.0) (@BP_Ladrao.AreaR G.Jog))))))))
+  (if (> ($vd (* ($loc) ($vec 1.0 1.0 0.0)) (* G.Busca ($vec 1.0 1.0 0.0))) 190.0)
+    (!VaiAte G.Busca 60.0 430.0)
+    (else (!Para)
+      (if G.TemRev
+        (if (== G.RevT 0.0)
+          (S.RevT (+ G.Agora 2.0)) (S.Baixou true) (S.Pose 3)
+          ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_work_mid} true)
+          (if (== (@BP_Coisa.Tipo G.Rev) 4) ($snd {som:lixeira} ($loc G.Rev)) (else ($snd {som:folhas} ($loc G.Rev))))
+          (elif (> G.Agora G.RevT)
+            (S.TemRev false) (S.ProxBusca 0.0) (!FimRev)
+            (if (@BP_Ladrao!EstaEm G.Jog G.Rev) (@BP_Ladrao=SabeEsc true G.Jog))))))))
+
 (fn Pensa ()
   (bind eu (Transformation|GetActorLocation))
   (bind ele (Transformation|GetActorLocation G.Jog))
@@ -317,16 +352,16 @@ fn LadoPorta (fx:float lat:float) -> onde:Vector
   ;; viu o jogador entrar no esconderijo, ou achou
   (if (and (@BP_Ladrao.SabeEsc G.Jog) (< G.D 7000.0)) (S.Ve true))
   ;; cerco ao banco: primeiro entram la; depois cada um patrulha um pedaco em volta ate o tempo acabar
-  (S.Procura (and (not G.Ve) (and (> (@BP_Ladrao.BuscaAte G.Jog) G.Agora) (< (@BP_Ladrao.InvadeAte G.Jog) G.Agora))))
-  (if (and G.Procura (> G.Agora G.ProxBusca))
-    (S.ProxBusca (+ G.Agora ($rf 9.0 17.0)))
-    (S.Busca (+ (@BP_Ladrao.AreaC G.Jog) ($vec ($rf -3600.0 3600.0) ($rf -3600.0 3600.0) 0.0))))
+  ;; nos outros roubos: procuram assim que chegam ao lugar ou 5 s depois de perder ele de vista
+  (S.Procura (and (not G.Ve) (and (< (@BP_Ladrao.InvadeAte G.Jog) G.Agora) (or (> (@BP_Ladrao.BuscaAte G.Jog) G.Agora) (or (> (- G.Agora (@BP_Ladrao.VistoEm G.Jog)) 5.0) (< ($vd eu (@BP_Ladrao.UltimoVisto G.Jog)) 700.0))))))
   (S.Alvo (select G.Ve ele (select G.Procura G.Busca (@BP_Ladrao.UltimoVisto G.Jog))))
   (S.TiraE (and (and (@BP_Ladrao.SabeEsc G.Jog) (< G.Estado 3)) (and (not (@BP_Ladrao.Rendido G.Jog)) (== (@BP_Ladrao.FasePrisao G.Jog) 0))))
   (if G.TiraE (!TiraEsc ele))
+  (S.RevE (and (and G.Procura (not G.TiraE)) (and (< G.Estado 3) (and (> (@BP_Ladrao.Procurado G.Jog) 0) (and (not (@BP_Ladrao.Rendido G.Jog)) (== (@BP_Ladrao.FasePrisao G.Jog) 0))))))
+  (if G.RevE (!ProcuraEsc) (elif (> G.RevT 0.0) (!FimRev)))
   (S.EmAbr false)
   (if (and G.Cobre (and (< G.D 4500.0) (and (not G.Procura) (or G.Ve (< (- G.Agora (@BP_Ladrao.VistoEm G.Jog)) 5.0))))) (!VeAbrigo))
-  (if (and (< G.Estado 3) (not G.TiraE))
+  (if (and (< G.Estado 3) (not (or G.TiraE G.RevE)))
     (if (> (@BP_Ladrao.FasePrisao G.Jog) 1) (S.Estado 0)
       (if (== (@BP_Ladrao.FasePrisao G.Jog) 5) (!Para)
         (elif (== (@BP_Ladrao.Policial G.Jog) self) (!Conduz)

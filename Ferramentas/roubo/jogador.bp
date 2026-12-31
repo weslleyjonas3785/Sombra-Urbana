@@ -218,6 +218,9 @@ var PuloF int
 var PuloT float
 fn Pula (dt:float)
 var AvisoD float
+var NotaD float
+var CapD float
+var OlhoF Vector
 var AvisoC BP_Coisa
 var AlvoPos Vector
 var MelhorD float
@@ -478,7 +481,7 @@ fn TemCasa (id:int) -> sim:bool
 fn PoeRoda0 (id:int s:int)
 ;; coisas largadas no chao (BP_Coisa Tipo 26). Valor negativo = produto: -(1 + id + 100 x (quantos - 1))
 var LgNomes string[] = Dinheiro|Celular|Notebook|Notebook da oficina|Tablet|Tablet da farmacia|TV|Mala|Mala de couro|Bolsa de grife|Mochila impermeavel|Colar de ouro|Colar de perolas|Colar de brilhantes|Colar historico|Joias de família|Pulseira de ouro|Pulseira de prata|Pulseira antiga|Relógio de luxo|Furadeira da vitrine|Furadeira|Alicate corta-aço|Gazua|Sanduíche|Água|Bandagem|Escopeta|Escopeta da vitrine|Fuzil|Barra de ouro|Micro-ondas|Maçarico|Hambúrguer|Pizza|Batata frita|Refrigerante|Placa de colete|Chave de fenda|Pendrive|Algemas|Armário|Baú|Bancada|Pistola|Pistola da vitrine
-var LgMalhas StaticMesh[] = /Game/Modelos/grana/SM_grana|/Game/Modelos/celular/SM_celular|/Game/Modelos/notebook/SM_notebook|/Game/Modelos/notebook/SM_notebook|/Game/Modelos/notebook/SM_notebook|/Game/Modelos/notebook/SM_notebook|/Game/Roubo/Modelos/SM_tv_led|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/furadeira/SM_furadeira|/Game/Modelos/parafusadeira/SM_parafusadeira|/Game/Modelos/corta_aco/SM_corta_aco|/Game/Modelos/lockpick/SM_lockpick|/Game/Modelos/sanduiche/SM_sanduiche|/Game/Modelos/agua/SM_agua|/Game/Modelos/bandagem/SM_bandagem|/Game/Modelos/escopeta2/SM_escopeta2|/Game/Modelos/escopeta2/SM_escopeta2|/Game/Modelos/ak47/SM_ak47|/Game/Roubo/Modelos/SM_barras|/Game/Roubo/Modelos/SM_microondas|/Game/Roubo/Modelos/SM_macarico|/Game/Roubo/Modelos/SM_hamburguer|/Game/Roubo/Modelos/SM_pizza|/Game/Roubo/Modelos/SM_batata|/Game/Roubo/Modelos/SM_lata|/Game/Roubo/Modelos/SM_placa|/Game/Roubo/Modelos/SM_chave_fenda|/Game/Roubo/Modelos/SM_pendrive|/Game/Roubo/Modelos/SM_algemas_m|/Game/Roubo/Modelos/SM_armario_casa|/Game/Roubo/Modelos/SM_bau|/Game/Modelos/bancada/SM_bancada|/Game/Weapons/Pistol/Meshes/SM_Pistol|/Game/Weapons/Pistol/Meshes/SM_Pistol
+var LgMalhas StaticMesh[] = /Game/Modelos/grana/SM_grana|/Game/Modelos/celular/SM_celular|/Game/Modelos/notebook/SM_notebook|/Game/Modelos/notebook/SM_notebook|/Game/Modelos/tablet/SM_tablet|/Game/Modelos/tablet/SM_tablet|/Game/Roubo/Modelos/SM_tv_led|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/furadeira/SM_furadeira|/Game/Modelos/parafusadeira/SM_parafusadeira|/Game/Modelos/corta_aco/SM_corta_aco|/Game/Modelos/lockpick/SM_lockpick|/Game/Modelos/sanduiche/SM_sanduiche|/Game/Modelos/agua/SM_agua|/Game/Modelos/bandagem/SM_bandagem|/Game/Modelos/escopeta2/SM_escopeta2|/Game/Modelos/escopeta2/SM_escopeta2|/Game/Modelos/ak47/SM_ak47|/Game/Roubo/Modelos/SM_barras|/Game/Roubo/Modelos/SM_microondas|/Game/Roubo/Modelos/SM_macarico|/Game/Roubo/Modelos/SM_hamburguer|/Game/Roubo/Modelos/SM_pizza|/Game/Roubo/Modelos/SM_batata|/Game/Roubo/Modelos/SM_lata|/Game/Roubo/Modelos/SM_placa|/Game/Roubo/Modelos/SM_chave_fenda|/Game/Roubo/Modelos/SM_pendrive|/Game/Roubo/Modelos/SM_algemas_m|/Game/Roubo/Modelos/SM_armario_casa|/Game/Roubo/Modelos/SM_bau|/Game/Modelos/bancada/SM_bancada|/Game/Weapons/Pistol/Meshes/SM_Pistol|/Game/Weapons/Pistol/Meshes/SM_Pistol
 var LgId int
 var LgN int
 var LgK int
@@ -831,6 +834,14 @@ var CorpoFora bool
 fn CamCola ()
 var EscT float
 var ArrancaEm float
+;; lixeiras e moitas dentro da area vermelha: cada policial pega a mais perto ainda nao revistada (EscF)
+var Escs BP_Coisa[]
+var EscF bool[]
+var EscI int
+var EscD float
+fn MarcaArea (onde:Vector)
+fn PegaEsc (de:Vector) -> k:int
+fn EstaEm (c:BP_Coisa) -> sim:bool
 var ProxGeme float
 var Gemidos SoundWave[] = /Game/Roubo/Sons/gemido_0|/Game/Roubo/Sons/gemido_1|/Game/Roubo/Sons/gemido_2|/Game/Roubo/Sons/gemido_3|/Game/Roubo/Sons/gemido_4
 fn ArrancaEsc ()
@@ -2029,15 +2040,21 @@ fn Falta22 (t:string)
         (if (> dd G.AvisoD)
           (S.AvisoD dd) (S.AlvoCoisa c) (S.TemAlvo 2) (S.AlvoPos (+ (@BP_Coisa.Centro c) ($vec 0.0 0.0 30.0)))
           (S.Dica (cat "E   " (@BP_Coisa!Rotulo c)))))))
+  ;; entre as coisas ao alcance vale a que esta na frente do jogador, na direcao da camera (distancia ate essa linha), e nao so a mais perto
   (if (== G.TemAlvo 0)
+    (S.NotaD 99999.0) (S.CapD G.MelhorD)
+    (S.OlhoF ($norm (* (Math|Vector|GetForwardVector (Camera|GetCameraRotation (Game|GetPlayerCameraManager 0))) ($vec 1.0 1.0 0.0))))
     (for c G.Coisas
       (bind d (Math|Vector|Distance(Vector) (@BP_Coisa.Centro c) eu))
-      (if (and (< d (Math|Float|Min(Float) G.MelhorD (@BP_Coisa.Alcance c))) (@BP_Coisa.Ativo c))
+      (bind rz (* (- (@BP_Coisa.Centro c) eu) ($vec 1.0 1.0 0.0)))
+      (bind fz ($dot G.OlhoF rz))
+      (bind nota (+ (* d 0.5) (select (> fz 0.0) (* 2.0 ($tam (- rz (* G.OlhoF fz)))) (* 2.5 ($tam rz)))))
+      (if (and (and (< d (Math|Float|Min(Float) G.CapD (@BP_Coisa.Alcance c))) (@BP_Coisa.Ativo c)) (< nota G.NotaD))
         (if (!Alcanca c)
         (if (and (not G.Modo) (and (@BP_Coisa.SoRoubo c) (and (< (@BP_Coisa.Casa c) 0) (< d G.AvisoD)))) (S.AvisoD d) (S.AvisoC c))
         ;; caixa eletronico: sem mascara usa a conta, com mascara arromba. Atendentes so falam com quem esta sem mascara (SoPaz)
         (if (and (select G.Modo (not (@BP_Coisa.SoPaz c)) (or (== (@BP_Coisa.Tipo c) 18) (not (@BP_Coisa.SoRoubo c)))) (or (< (@BP_Coisa.Casa c) 0) (or (== (@BP_Coisa.Tipo c) 2) ($get G.Casas ($i ($max 0.0 ($f (@BP_Coisa.Casa c))))))))
-          (S.MelhorD d) (S.AlvoCoisa c) (S.TemAlvo 2) (S.AlvoPos (+ (@BP_Coisa.Centro c) (Math|Vector|MakeVector 0.0 0.0 30.0)))
+          (S.NotaD nota) (S.MelhorD d) (S.AlvoCoisa c) (S.TemAlvo 2) (S.AlvoPos (+ (@BP_Coisa.Centro c) (Math|Vector|MakeVector 0.0 0.0 30.0)))
           (S.TmpO (select (== (@BP_Coisa.Tipo c) 0) (!Espaco (@BP_Coisa.Nome c)) 1))
           (!DicaFerr c)
           (S.Dica (cat "E   " (@BP_Coisa!Rotulo c) (select (> G.TmpO 1) (cat "   (" (num G.TmpO) " espaços)") "") G.FrTx))
@@ -3231,7 +3248,7 @@ fn Falta22 (t:string)
     (Collision|SetActorEnableCollision self false)
     (Class|CharacterMovementComponent|SetGravityScale 0.0 G.CharacterMovement)
     (Transformation|SetActorLocation self (+ (Transformation|GetActorLocation G.AlvoCoisa) (Math|Vector|MakeVector 0.0 0.0 260.0)))
-    (!Avisa (select G.SabeEsc "A polícia viu você entrar na lixeira!" "Escondido na lixeira. E para sair."))
+    (!Avisa (select G.SabeEsc "A polícia viu você entrar na lixeira!" (select (and (> G.Procurado 0) G.NaArea) "Você está dentro da área vermelha: a polícia vai revistar aqui!" "Escondido na lixeira. E para sair.")))
     (else
       (Transformation|SetActorLocation self (+ (+ (Transformation|GetActorLocation G.Lixeira) (* (Transformation|GetActorForwardVector G.Lixeira) 135.0)) (Math|Vector|MakeVector 0.0 0.0 110.0)))
       (Class|CharacterMovementComponent|SetGravityScale 1.0 G.CharacterMovement)
@@ -3294,7 +3311,7 @@ fn Falta22 (t:string)
   (S.UltimoVisto onde)
   (if G.RoupaVista (S.TrocouCam false) (S.TrocouCal false))
   (if (== G.Procurado 0)
-    (S.AreaC onde) (S.SabeEsc false) (S.EscT 0.0) (S.ArrancaEm 0.0)
+    (S.AreaR 5500.0) (!MarcaArea onde) (S.SabeEsc false) (S.EscT 0.0) (S.ArrancaEm 0.0)
     (S.Procurado 1) (S.Forca 1) (S.OrdemEm 0.0) (S.Resistiu false)
     (S.VistoEm (+ G.Agora 25.0)) (S.ChamadaEm G.Agora)
     (!Avisa (select G.RoupaVista "A POLÍCIA FOI CHAMADA e sabe como você está vestido!" "A POLÍCIA FOI CHAMADA!"))
@@ -3339,10 +3356,28 @@ fn Falta22 (t:string)
     ;; atirou ou puxou arma maior durante a fuga: a policia passa a tratar como o calibre maior
     (if (and (>= G.Forca 2) (> G.Agora G.BuscaAte)) (S.Calibre (Math|Integer|Max(Integer) G.Calibre G.Arma)))))
 
+(fn MarcaArea (onde)
+  (S.AreaC onde) ($clear G.Escs) ($clear G.EscF)
+  (for c G.Coisas
+    (if (and (or (== (@BP_Coisa.Tipo c) 4) (== (@BP_Coisa.Tipo c) 15)) (< ($vd (* ($loc c) ($vec 1.0 1.0 0.0)) (* onde ($vec 1.0 1.0 0.0))) G.AreaR))
+      ($add G.Escs c) ($add G.EscF false))))
+
+;; -1 = nao ha, ou todas ja foram olhadas (ai comecam de novo)
+(fn PegaEsc (de)
+  (S.EscI -1) (S.EscD 9999999.0)
+  (for k (range (Utilities|Array|Length G.Escs))
+    (if (and (not ($get G.EscF k)) (< ($vd de ($loc ($get G.Escs k))) G.EscD))
+      (S.EscD ($vd de ($loc ($get G.Escs k)))) (S.EscI k)))
+  (if (>= G.EscI 0) ($set G.EscF G.EscI true)
+    (else (for k (range (Utilities|Array|Length G.Escs)) ($set G.EscF k false))))
+  (return G.EscI))
+
+(fn EstaEm (c) (return (or (and G.Escondido (== G.Lixeira c)) (and G.NaMoita (== G.Moita c)))))
+
 (fn VeEsconde (dt)
   (if (or G.Escondido G.NaMoita)
     (if (and G.NaArea (> G.NPol 0)) (S.EscT (+ G.EscT dt)))
-    (if (> G.EscT 16.0) (S.SabeEsc true))
+    (if (> G.EscT 90.0) (S.SabeEsc true))      ;; quase sempre um policial olha antes disso (ProcuraEsc, em policial.bp)
     (else (S.EscT 0.0) (S.SabeEsc false) (S.ArrancaEm 0.0))))
 
 ;; a policia achou o esconderijo e ele nao saiu: puxam para fora (lixeira) e ele e algemado
@@ -3696,13 +3731,13 @@ fn Falta22 (t:string)
     (if (> G.PassoD (select (> v 340.0) 138.0 (select (> v 175.0) 80.0 63.0)))
       (S.PassoD 0.0)
       ($snd ($get G.SonsPasso ($ri 0 5)) (- ($loc) ($vec 0.0 0.0 90.0)) :VolumeMultiplier (select G.Agachado 0.1 (select (> v 340.0) 0.75 (select G.Furt 0.2 0.45))) :PitchMultiplier ($rf 0.92 1.08))))
-  ;; agachado: parado e andando
-  (if (and (and (and G.Agachado (== G.PuloF 0)) (== G.CaidoAte 0.0)) (and (and (== G.Acao 0) (not (or (or G.FtAtivo G.Revistando) G.Recarregando))) (and (not G.Mirando) (not G.Nadando))))
+  ;; agachado: parado e andando (pose feita em personagens/pose_agachada.py)
+  (if (and (and (and G.Agachado (and (== G.PuloF 0) (not G.Escondido))) (== G.CaidoAte 0.0)) (and (and (== G.Acao 0) (not (or (or G.FtAtivo G.Revistando) G.Recarregando))) (and (not G.Mirando) (not G.Nadando))))
     (if (!= G.AnimNado (select (> v 25.0) 5 6))
       (S.AnimNado (select (> v 25.0) 5 6))
       (if (== G.AnimNado 5)
         (if (== G.Arma 0) ($play G.Mesh {obj:/Game/Roubo/Anim/V6/A6_agacha_anda} true) (elif (== G.Arma 1) ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/M_Neutral_Crouch_Loop_F_Pistol_RB} true) (else ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/M_Neutral_Crouch_Loop_F_Rifle_RB} true))))
-        (Components|Animation|SetPlayRate G.Mesh (select (== G.Arma 0) 1.35 0.93))
+        (Components|Animation|SetPlayRate G.Mesh (select (== G.Arma 0) 1.8 0.93))
         (else (if (== G.Arma 0) ($play G.Mesh {obj:/Game/Roubo/Anim/V6/A6_agacha} true) (elif (== G.Arma 1) ($play G.Mesh {obj:/Game/Roubo/Anim/V6/U_pistola_agachado} true) (else ($play G.Mesh {obj:/Game/Roubo/Anim/Mocap/M_Neutral_Crouch_Idle_Loop_Rifle_RB} true))))))))
   ;; caixa nos bracos: duas animacoes
   (if (and G.Carregando (== G.Acao 0))
@@ -4074,7 +4109,7 @@ fn Falta22 (t:string)
       (S.MoitaAntes G.Moita)
       (Rendering|Material|SetMaterial (@BP_Coisa.Malha G.Moita) 0 {obj:/Game/Mapa/Arvores/MI_moita_clara})
       (S.EscT 0.0) (S.ArrancaEm 0.0) (S.SabeEsc (and (> G.Procurado 0) G.Vistos))
-      (!Avisa (select G.SabeEsc "A polícia viu você entrar na moita!" "Escondido na moita"))
+      (!Avisa (select G.SabeEsc "A polícia viu você entrar na moita!" (select (and (> G.Procurado 0) G.NaArea) "Você está dentro da área vermelha: a polícia vai revistar aqui!" "Escondido na moita")))
       (else (Rendering|Material|SetMaterial (@BP_Coisa.Malha G.MoitaAntes) 0 {obj:/Game/Mapa/Arvores/MI_arv_moita_folha_0})))))
 
 (fn PegaMundo ()
@@ -4229,7 +4264,7 @@ fn Falta22 (t:string)
 
 ;; muitas viaturas: entram no local e depois procuram em volta ate seg segundos
 (fn Cerco (onde seg)
-  (S.Ligando false) (S.UltimoVisto onde) (S.AreaC onde)
+  (S.Ligando false) (S.UltimoVisto onde) (S.AreaR 9000.0) (!MarcaArea onde)
   (S.Procurado 1) (S.Forca 2) (S.Resistiu true) (S.OrdemEm 0.0)
   (S.VistoEm (+ G.Agora 20.0)) (S.ChamadaEm G.Agora)
   (S.Calibre 4) (S.Frota 0)

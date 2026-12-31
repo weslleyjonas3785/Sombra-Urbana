@@ -149,4 +149,10 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] [V24] Não precisa se abaixar para roubar alguém sem ninguém ver
 - [x] [V25] De vez em quando NPCs andando sozinhos, indo sentar em banco de praça e etc.
 - [x] [V25] "quando tiver roubando, ele fica parado, e o player faz o movimento de procurar"
-- [ ] [V26] "quando o veículo dobrar, os pneus dianteiros têm que virar para o lado" (carro do jogador, trânsito e viaturas)
+- [x] [V26] "quando o veículo dobrar, os pneus dianteiros têm que virar para o lado" (carro do jogador, trânsito e viaturas)
+- [ ] [V27] "deixa os notebooks maiores" (notebooks de roubar em cima das mesas, foto)
+- [ ] [V27] Salas com dinheiro na mesa maiores (não consegue pegar alguns); mesa com 1 cadeira só, para não atrapalhar
+- [ ] [V27] "aplica uma animação de agachado que não fique estranho. essa que mandei tá estranho" (trocar a Female Crouch Pose por uma natural, parado e andando)
+- [ ] [V27] Roubou e foi descoberto: círculo vermelho no local, como antes. Para não ser pego tem que se esconder FORA do círculo: os policiais procuram em todas as lixeiras e moitas dentro da área vermelha. O mesmo para o banco
+- [ ] [V27] "o computador do pendrive tá do lado contrário, vira ele"
+- [ ] [V28] Página inicial igual à imagem `pagina_inicial_v28.webp`: "quero assim (apaga os carros e helicóptero, mas mantém tudo) (deixa da forma com aquele movimento suave que nem o atual"
