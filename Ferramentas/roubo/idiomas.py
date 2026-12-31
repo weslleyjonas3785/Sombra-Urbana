@@ -1037,6 +1037,27 @@ Sua casa|Your house|Tu casa
 LUXO|LUXURY|LUJO
 TECNOLOGIA|TECHNOLOGY|TECNOLOGÍA
 RELÍQUIAS|RELICS|RELIQUIAS
+Quadro: Pôr do sol no mar|Painting: Sunset at sea|Cuadro: Atardecer en el mar
+Quadro: Serra azul|Painting: Blue mountains|Cuadro: Sierra azul
+Quadro: Campo de trigo|Painting: Wheat field|Cuadro: Campo de trigo
+Quadro: Noite na cidade|Painting: City at night|Cuadro: Noche en la ciudad
+Quadro: Floresta|Painting: Forest|Cuadro: Bosque
+Quadro: Barco à vela|Painting: Sailboat|Cuadro: Velero
+Quadro: Composição|Painting: Composition|Cuadro: Composición
+Quadro: Círculos|Painting: Circles|Cuadro: Círculos
+Quadro: Ondas|Painting: Waves|Cuadro: Olas
+Quadro: Frutas na mesa|Painting: Fruit on a table|Cuadro: Frutas en la mesa
+Quadro: Deserto|Painting: Desert|Cuadro: Desierto
+Quadro: Inverno|Painting: Winter|Cuadro: Invierno
+Vaso antigo|Ancient vase|Jarrón antiguo
+Taça de ouro|Golden cup|Copa de oro
+Na mochila pequena só cabe 1 obra de arte por vez: leve ao porta-malas|A small backpack holds only 1 artwork at a time: take it to the trunk|En la mochila pequeña solo cabe 1 obra de arte: llévala al maletero
+Na mochila média só cabem 2 obras de arte por vez: leve ao porta-malas|A medium backpack holds only 2 artworks at a time: take them to the trunk|En la mochila mediana solo caben 2 obras de arte: llévalas al maletero
+Na mochila grande só cabem 3 obras de arte por vez: leve ao porta-malas|A large backpack holds only 3 artworks at a time: take them to the trunk|En la mochila grande solo caben 3 obras de arte: llévalas al maletero
+Uma testemunha viu a obra de arte e descreveu o seu carro para a polícia!|A witness saw the artwork and described your car to the police!|¡Un testigo vio la obra de arte y describió tu auto a la policía!
+Obra de arte só chega de carro: estacione perto daqui|Artwork must arrive by car: park nearby|Las obras de arte llegan en auto: estaciona cerca
+Ponha a obra de arte no porta-malas antes de entrar no carro|Put the artwork in the trunk before getting in the car|Pon la obra de arte en el maletero antes de subir al auto
+Uma viatura reconheceu o seu carro pela descrição: fuja ou troque de carro|A patrol car recognized your car from the description: flee or switch cars|Una patrulla reconoció tu auto por la descripción: huye o cambia de auto
 '''
 
 

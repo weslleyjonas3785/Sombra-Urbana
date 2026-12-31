@@ -15,6 +15,9 @@ if not os.environ.get('PULA_EMPACOTAR'):
     FICA = (); q['Plugins'] = [x for x in q['Plugins'] if x['Name'] in FICA]
     for c in subprocess.run(['tasklist', '/fi', 'imagename eq UnrealEditor.exe', '/fo', 'csv', '/nh'], capture_output=True, text=True, errors='replace').stdout.split('\n'):
         if 'UnrealEditor' in c: sys.exit('Feche a Unreal antes de publicar')
+    # cache no D:: o Zen precisa do endereco real; pelo atalho do C: ele nao recria o registro do empacotamento (erro 500)
+    _z = os.path.realpath(os.path.join(os.environ['LOCALAPPDATA'], 'UnrealEngine', 'Common', 'Zen', 'Data'))
+    if os.path.isdir(_z): os.environ['UE-ZenDataPath'] = _z; print('cache Zen', _z, flush=True)
     try:
         open(UP, 'w', encoding='utf-8').write(json.dumps(q, indent=1))
         with open(os.path.join(S, 'empacotar.log'), 'w', encoding='utf-8') as l:

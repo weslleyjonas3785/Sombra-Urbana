@@ -22,6 +22,7 @@ var ArrR int
 var RcI int
 var RcM bool
 ;; fotos dos itens em T_Fotos (8 x 8), nesta ordem: roubo/3j_fotos.py e fotos.py leem esta linha
+var ArNm string[] = Quadro: Pôr do sol no mar|Quadro: Serra azul|Quadro: Campo de trigo|Quadro: Noite na cidade|Quadro: Floresta|Quadro: Barco à vela|Quadro: Composição|Quadro: Círculos|Quadro: Ondas|Quadro: Frutas na mesa|Quadro: Deserto|Quadro: Inverno|Vaso antigo|Taça de ouro
 var FoDe string[] = Pendrive com dados|Notebook da oficina|Tablet da farmacia|Mala de couro|Pistola da vitrine|Escopeta da vitrine|Livro: elétrica|Livro: chaveiro|Livro: passos leves|Cartão de crédito|Pistola sem munição|Escopeta sem munição|Fuzil sem munição|Fuzil
 var FoPara string[] = Pendrive|Notebook|Tablet|Mala|Pistola|Escopeta|Livro|Livro|Livro|Documentos valiosos|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto
 var FoNm string
@@ -837,11 +838,14 @@ fn GolpeHud ()
   ;; a pistola ocupa 3 quadrados, mas a foto dela tem a forma de 2: fica no meio
   (if (and (>= G.TrK 0) (and (== n 3) (or ($eq nome "Pistola") ($eq nome "Pistola da vitrine"))))
     (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Fotos.T_Fotos" :ScreenX (+ x (/ w 6.0)) :ScreenY y :ScreenW (* w 0.6667) :ScreenH (* w 0.3333) :TextureU (/ ($f (% G.TrK 8)) 8.0) :TextureV (/ ($f (/ G.TrK 8)) 8.0) :TextureUWidth 0.125 :TextureVHeight 0.0625 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
+  (elif (>= (Utilities|Array|FindItem G.ArNm nome) 0)
+    (S.TrK (Utilities|Array|FindItem G.ArNm nome))
+    (HUD|DrawTexture :Texture {obj:/Game/Roubo/Fx/T_Arte} :ScreenX x :ScreenY y :ScreenW w :ScreenH w :TextureU (/ ($f (% G.TrK 4)) 4.0) :TextureV (/ ($f (/ G.TrK 4)) 4.0) :TextureUWidth 0.25 :TextureVHeight 0.25 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
   (elif ($eq nome "Cartão de crédito")
     (HUD|DrawTexture :Texture {obj:/Game/Roubo/Fx/T_Cartao} :ScreenX x :ScreenY y :ScreenW w :ScreenH w :TextureU 0.0 :TextureV 0.0 :TextureUWidth 1.0 :TextureVHeight 1.0 :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
   (elif (>= G.TrK 0)
     (HUD|DrawTexture :Texture "/Game/Roubo/Fx/T_Fotos.T_Fotos" :ScreenX x :ScreenY y :ScreenW w :ScreenH (* w pr) :TextureU (/ ($f (% G.TrK 8)) 8.0) :TextureV (/ ($f (/ G.TrK 8)) 8.0) :TextureUWidth 0.125 :TextureVHeight (* 0.125 pr) :TintColor "(R=1.0,G=1.0,B=1.0,A=1.0)")
-    (else (!Ic (!IcDe id) x y (* w pr)))))))
+    (else (!Ic (!IcDe id) x y (* w pr))))))))
 
 ;; letreiro PROCURADO (procurado.py, T_Procurado): placa, luzes piscando como giroscopio (t = 0 a 0.9 s) e o texto no idioma
 (fn Letreiro (t)

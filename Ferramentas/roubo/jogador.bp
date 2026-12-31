@@ -126,9 +126,9 @@ var CabMat MaterialInterface[]
 var MouseEm float
 var Abriu bool
 var Usado int
-var EspNome string[] = TV|Micro-ondas|Caixa de som|Mala|Mala de couro|Caixa de mercadoria|Notebook|Notebook da oficina|Furadeira da vitrine|Escopeta da vitrine|Pistola da vitrine|Bolsa de grife|Mochila impermeavel|Bancada|Armário|Baú|Pistola|Escopeta|Fuzil
+var EspNome string[] = TV|Micro-ondas|Caixa de som|Mala|Mala de couro|Caixa de mercadoria|Notebook|Notebook da oficina|Furadeira da vitrine|Escopeta da vitrine|Pistola da vitrine|Bolsa de grife|Mochila impermeavel|Bancada|Armário|Baú|Pistola|Escopeta|Fuzil|Quadro: Pôr do sol no mar|Quadro: Serra azul|Quadro: Campo de trigo|Quadro: Noite na cidade|Quadro: Floresta|Quadro: Barco à vela|Quadro: Composição|Quadro: Círculos|Quadro: Ondas|Quadro: Frutas na mesa|Quadro: Deserto|Quadro: Inverno|Vaso antigo|Taça de ouro
 ;; 4 = 2x2, 3 = 3x1, 2 = 2x1
-var EspTam int[] = 6|2|2|4|4|4|2|2|2|3|3|2|2|4|4|4|3|3|3
+var EspTam int[] = 6|2|2|4|4|4|2|2|2|3|3|2|2|4|4|4|3|3|3|4|4|4|4|4|4|4|4|4|4|4|4|4|4
 var TmpE int
 var TmpO int
 var BauNome string[]
@@ -167,6 +167,21 @@ var VistoC float
 var CarroPol bool
 var Levou int
 fn MarcaCarro (c:BP_Carro avisa:bool)
+;; obras de arte do museu: 1, 2 ou 3 na mochila conforme o tamanho dela, e so viajam no porta-malas. Quem ve a obra perto do carro descreve o carro para a policia (DescC, ate DescAte)
+var ArNome string[] = Quadro: Pôr do sol no mar|Quadro: Serra azul|Quadro: Campo de trigo|Quadro: Noite na cidade|Quadro: Floresta|Quadro: Barco à vela|Quadro: Composição|Quadro: Círculos|Quadro: Ondas|Quadro: Frutas na mesa|Quadro: Deserto|Quadro: Inverno|Vaso antigo|Taça de ouro
+var ArQt int
+var ArMax int
+var ArTem bool
+var ArViu bool
+var ArOlhaT float
+var DescC BP_Carro
+var DescAte float
+fn EhArte (nome:string) -> sim:bool
+fn ArteN () -> n:int
+fn CabeArte (nome:string) -> sim:bool
+fn SemArte ()
+fn OlhaArte ()
+fn DescreveCarro ()
 fn VeCarro ()
 fn Confisca ()
 ;; porta-malas aberto (MalaAb): a tela 10 so aparece depois que a tampa sobe (MalaT)
@@ -480,8 +495,8 @@ fn Aceita (id:int s:int) -> sim:bool
 fn TemCasa (id:int) -> sim:bool
 fn PoeRoda0 (id:int s:int)
 ;; coisas largadas no chao (BP_Coisa Tipo 26). Valor negativo = produto: -(1 + id + 100 x (quantos - 1))
-var LgNomes string[] = Dinheiro|Celular|Notebook|Notebook da oficina|Tablet|Tablet da farmacia|TV|Mala|Mala de couro|Bolsa de grife|Mochila impermeavel|Colar de ouro|Colar de perolas|Colar de brilhantes|Colar historico|Joias de família|Pulseira de ouro|Pulseira de prata|Pulseira antiga|Relógio de luxo|Furadeira da vitrine|Furadeira|Alicate corta-aço|Gazua|Sanduíche|Água|Bandagem|Escopeta|Escopeta da vitrine|Fuzil|Barra de ouro|Micro-ondas|Maçarico|Hambúrguer|Pizza|Batata frita|Refrigerante|Placa de colete|Chave de fenda|Pendrive|Algemas|Armário|Baú|Bancada|Pistola|Pistola da vitrine
-var LgMalhas StaticMesh[] = /Game/Modelos/grana/SM_grana|/Game/Modelos/celular/SM_celular|/Game/Modelos/notebook/SM_notebook|/Game/Modelos/notebook/SM_notebook|/Game/Modelos/tablet/SM_tablet|/Game/Modelos/tablet/SM_tablet|/Game/Roubo/Modelos/SM_tv_led|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/furadeira/SM_furadeira|/Game/Modelos/parafusadeira/SM_parafusadeira|/Game/Modelos/corta_aco/SM_corta_aco|/Game/Modelos/lockpick/SM_lockpick|/Game/Modelos/sanduiche/SM_sanduiche|/Game/Modelos/agua/SM_agua|/Game/Modelos/bandagem/SM_bandagem|/Game/Modelos/escopeta2/SM_escopeta2|/Game/Modelos/escopeta2/SM_escopeta2|/Game/Modelos/ak47/SM_ak47|/Game/Roubo/Modelos/SM_barras|/Game/Roubo/Modelos/SM_microondas|/Game/Roubo/Modelos/SM_macarico|/Game/Roubo/Modelos/SM_hamburguer|/Game/Roubo/Modelos/SM_pizza|/Game/Roubo/Modelos/SM_batata|/Game/Roubo/Modelos/SM_lata|/Game/Roubo/Modelos/SM_placa|/Game/Roubo/Modelos/SM_chave_fenda|/Game/Roubo/Modelos/SM_pendrive|/Game/Roubo/Modelos/SM_algemas_m|/Game/Roubo/Modelos/SM_armario_casa|/Game/Roubo/Modelos/SM_bau|/Game/Modelos/bancada/SM_bancada|/Game/Weapons/Pistol/Meshes/SM_Pistol|/Game/Weapons/Pistol/Meshes/SM_Pistol
+var LgNomes string[] = Dinheiro|Celular|Notebook|Notebook da oficina|Tablet|Tablet da farmacia|TV|Mala|Mala de couro|Bolsa de grife|Mochila impermeavel|Colar de ouro|Colar de perolas|Colar de brilhantes|Colar historico|Joias de família|Pulseira de ouro|Pulseira de prata|Pulseira antiga|Relógio de luxo|Furadeira da vitrine|Furadeira|Alicate corta-aço|Gazua|Sanduíche|Água|Bandagem|Escopeta|Escopeta da vitrine|Fuzil|Barra de ouro|Micro-ondas|Maçarico|Hambúrguer|Pizza|Batata frita|Refrigerante|Placa de colete|Chave de fenda|Pendrive|Algemas|Armário|Baú|Bancada|Pistola|Pistola da vitrine|Quadro: Pôr do sol no mar|Quadro: Serra azul|Quadro: Campo de trigo|Quadro: Noite na cidade|Quadro: Floresta|Quadro: Barco à vela|Quadro: Composição|Quadro: Círculos|Quadro: Ondas|Quadro: Frutas na mesa|Quadro: Deserto|Quadro: Inverno|Vaso antigo|Taça de ouro
+var LgMalhas StaticMesh[] = /Game/Modelos/grana/SM_grana|/Game/Modelos/celular/SM_celular|/Game/Modelos/notebook/SM_notebook|/Game/Modelos/notebook/SM_notebook|/Game/Modelos/tablet/SM_tablet|/Game/Modelos/tablet/SM_tablet|/Game/Roubo/Modelos/SM_tv_led|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/furadeira/SM_furadeira|/Game/Modelos/parafusadeira/SM_parafusadeira|/Game/Modelos/corta_aco/SM_corta_aco|/Game/Modelos/lockpick/SM_lockpick|/Game/Modelos/sanduiche/SM_sanduiche|/Game/Modelos/agua/SM_agua|/Game/Modelos/bandagem/SM_bandagem|/Game/Modelos/escopeta2/SM_escopeta2|/Game/Modelos/escopeta2/SM_escopeta2|/Game/Modelos/ak47/SM_ak47|/Game/Roubo/Modelos/SM_barras|/Game/Roubo/Modelos/SM_microondas|/Game/Roubo/Modelos/SM_macarico|/Game/Roubo/Modelos/SM_hamburguer|/Game/Roubo/Modelos/SM_pizza|/Game/Roubo/Modelos/SM_batata|/Game/Roubo/Modelos/SM_lata|/Game/Roubo/Modelos/SM_placa|/Game/Roubo/Modelos/SM_chave_fenda|/Game/Roubo/Modelos/SM_pendrive|/Game/Roubo/Modelos/SM_algemas_m|/Game/Roubo/Modelos/SM_armario_casa|/Game/Roubo/Modelos/SM_bau|/Game/Modelos/bancada/SM_bancada|/Game/Weapons/Pistol/Meshes/SM_Pistol|/Game/Weapons/Pistol/Meshes/SM_Pistol|/Game/Roubo/Modelos/SM_quadro_0|/Game/Roubo/Modelos/SM_quadro_1|/Game/Roubo/Modelos/SM_quadro_2|/Game/Roubo/Modelos/SM_quadro_3|/Game/Roubo/Modelos/SM_quadro_4|/Game/Roubo/Modelos/SM_quadro_5|/Game/Roubo/Modelos/SM_quadro_6|/Game/Roubo/Modelos/SM_quadro_7|/Game/Roubo/Modelos/SM_quadro_8|/Game/Roubo/Modelos/SM_quadro_9|/Game/Roubo/Modelos/SM_quadro_10|/Game/Roubo/Modelos/SM_quadro_11|/Game/Roubo/Modelos/SM_vaso_museu|/Game/Roubo/Modelos/SM_taca_museu
 var LgId int
 var LgN int
 var LgK int
@@ -1227,6 +1242,7 @@ fn Falta22 (t:string)
     (if G.aQuatro (if (and (== G.TelaQ 5) (!= G.Loja 3)) (!Escolhe5 3) (else (!Clica 3))))
     (if G.aCinco (if (and (== G.TelaQ 5) (!= G.Loja 3)) (!Escolhe5 4) (else (!Clica 4)))))
   (if (> G.FasePrisao 0) (!Prisao DeltaSeconds))
+  (if G.MalaAb (S.ArOlhaT (- G.ArOlhaT DeltaSeconds)) (if (< G.ArOlhaT 0.0) (S.ArOlhaT 0.5) (!OlhaArte)))
   (if (> G.MalaT 0.0)
     (S.MalaT (- G.MalaT DeltaSeconds))
     (if (<= G.MalaT 0.0)
@@ -2618,6 +2634,7 @@ fn Falta22 (t:string)
     (elif ($eq nome "Chave de cofre")
       (if (>= G.Mochila 0) (!Muda 25 1) ($snd2 {som:pegar}) (!Avisa "+ Chave de cofre: abre um cofre pequeno sem ferramenta") (return true)
         (else (!Avisa "Não cabe na mochila") (return false)))
+    (elif (not (!CabeArte nome)) (!SemArte) (return false)
     (else
       (bind n (!Espaco nome))
       (if (!TemLugar 0 n)
@@ -2627,7 +2644,32 @@ fn Falta22 (t:string)
         (return true)
         (else
           (!Avisa (cat "Não cabe: precisa de " (num n) " espaço(s). Guarde coisas no porta-malas ou compre uma mochila maior."))
-          (return false))))))))))
+          (return false)))))))))))
+
+(fn EhArte (nome) (return (>= (Utilities|Array|FindItem G.ArNome nome) 0)))
+(fn ArteN ()
+  (S.ArQt 0)
+  (for q G.ItNome (if (!EhArte q) (S.ArQt (+ G.ArQt 1))))
+  (return G.ArQt))
+(fn CabeArte (nome)
+  (S.ArMax (select (< G.Mochila 20) 1 (select (< G.Mochila 40) 2 3)))
+  (if (!EhArte nome) (bind na (!ArteN)) (return (< na G.ArMax)) (else (return true))))
+(fn SemArte ()
+  ($snd2 {som:bip_erro})
+  (!Avisa (select (== G.ArMax 1) "Na mochila pequena só cabe 1 obra de arte por vez: leve ao porta-malas" (select (== G.ArMax 2) "Na mochila média só cabem 2 obras de arte por vez: leve ao porta-malas" "Na mochila grande só cabem 3 obras de arte por vez: leve ao porta-malas"))))
+
+;; porta-malas aberto com obra na mao ou la dentro: quem estiver vendo descreve o carro
+(fn OlhaArte ()
+  (S.ArTem (> (!ArteN) 0))
+  (for q G.BauNome (if (!EhArte q) (S.ArTem true)))
+  (if (and G.ArTem (not (and (== G.DescC G.BauCarro) (> G.DescAte ($agora)))))
+    (S.ArViu false)
+    (for p G.Pessoas (if (and (not G.ArViu) (< ($dist p self) 2500.0)) (if (@BP_Pedestre!VeArte p) (S.ArViu true))))))
+(fn DescreveCarro ()
+  (if G.TemBau
+    (S.DescC G.BauCarro) (S.DescAte (+ ($agora) 600.0))
+    (!MarcaCarro G.BauCarro false)
+    (!Avisa "Uma testemunha viu a obra de arte e descreveu o seu carro para a polícia!")))
 
 ;; banco livre mais perto (ate 9 m); -1 = nenhum
 (fn AchaAs (onde)
@@ -2778,10 +2820,11 @@ fn Falta22 (t:string)
       (S.TmpI (- i 100))
       (if (< G.TmpI ($len G.BauNome))
         (if (< ($get G.BauValor G.TmpI) 0) (!VoltaP G.TmpI)
+        (elif (not (!CabeArte ($get G.BauNome G.TmpI))) (!SemArte)
         (elif (!TemLugar 0 (!Espaco ($get G.BauNome G.TmpI)))
           ($add G.ItNome ($get G.BauNome G.TmpI)) ($add G.ItValor ($get G.BauValor G.TmpI))
           (Utilities|Array|RemoveIndex G.BauNome G.TmpI) (Utilities|Array|RemoveIndex G.BauValor G.TmpI)
-          (else (!Avisa "Não cabe na mochila"))))))))
+          (else (!Avisa "Não cabe na mochila")))))))))
   (!Conta))
 
 ;; ------------------------------------------------------------ carro apreendido e servico de reboque
@@ -2956,12 +2999,12 @@ fn Falta22 (t:string)
 ;; receptador: 0 vende tudo da mochila  1 vende so o escolhido  100 em diante escolhe ou larga uma coisa. O porta-malas nao entra
 (fn FazVenda (i)
   (if (>= i 100)
-    (if (< (- i 100) ($len G.VSel)) (if ($get G.VSel (- i 100)) ($set G.VSel (- i 100) false) (elif (!PodeSel (- i 100)) ($set G.VSel (- i 100) true) (else (if ($eq ($get G.ItNome (- i 100)) "Barra de ouro") ($snd2 {som:bip_erro}) (!Avisa "Este receptador só compra 3 barras de ouro por dia. Leve as outras a outro receptador"))))))
+    (if (< (- i 100) ($len G.VSel)) (if ($get G.VSel (- i 100)) ($set G.VSel (- i 100) false) (elif (!PodeSel (- i 100)) ($set G.VSel (- i 100) true) (else (if ($eq ($get G.ItNome (- i 100)) "Barra de ouro") ($snd2 {som:bip_erro}) (!Avisa "Este receptador só compra 3 barras de ouro por dia. Leve as outras a outro receptador") (elif (!EhArte ($get G.ItNome (- i 100))) ($snd2 {som:bip_erro}) (!Avisa "Obra de arte só chega de carro: estacione perto daqui")))))))
     (elif (and (== i 0) (> G.Multa 0))
       (!SomaSel)
       (for k (range ($len G.ItNome)) (if (not ($get G.VSel k)) (if (!PodeSel k) ($set G.VSel k true))))
       (!SomaSel)
-      (if (> G.VSoma 0) (!VendeSel) (else (!Avisa "Este receptador só compra 3 barras de ouro por dia. Leve as outras a outro receptador")))
+      (if (> G.VSoma 0) (!VendeSel) (elif (> (!ArteN) 0) (!Avisa "Obra de arte só chega de carro: estacione perto daqui") (else (!Avisa "Este receptador só compra 3 barras de ouro por dia. Leve as outras a outro receptador"))))
       (!Conta)
       ($snd2 {som:compra})
       (else (if (and (== i 1) (> G.VSoma 0)) (!VendeSel) (!Conta) ($snd2 {som:compra}))))))
@@ -3618,7 +3661,7 @@ fn Falta22 (t:string)
   (!Despistou)
   (for pp G.Pessoas (@BP_Pedestre!Esquece pp))
   ($clear G.RlOnde) ($clear G.RlRoupa)
-  (S.Vida 100.0) (S.RoupaVista false) (S.AssT 0.0) (S.Rendido false) (S.FasePrisao 0) (S.Resistiu false) (S.Arma 0) (S.Modo false)
+  (S.DescAte 0.0) (S.Vida 100.0) (S.RoupaVista false) (S.AssT 0.0) (S.Rendido false) (S.FasePrisao 0) (S.Resistiu false) (S.Arma 0) (S.Modo false)
   (!Veste false) (Rendering|SetVisibility G.MalhaArma false)
   (!PoeAnim)
   (Class|CharacterMovementComponent|SetOrientRotationtoMovement true G.CharacterMovement)
@@ -3777,6 +3820,7 @@ fn Falta22 (t:string)
 
 (fn UsaCarro ()
   (if (== G.TemAlvo 5) (if (<= G.MalaT 0.0) (!UsaBau))
+   (elif (> (!ArteN) 0) ($snd2 {som:bip_erro}) (!Avisa "Ponha a obra de arte no porta-malas antes de entrar no carro")
    (elif (== G.TemAlvo 4)
     (if (> (!Tenho 15) 0)
       (S.TmpI 0)
@@ -3790,7 +3834,7 @@ fn Falta22 (t:string)
         (S.Crime (+ G.Agora 6.0))
         (@BP_Carro!ExpulsaMotorista G.AlvoCarro))
       (!CenaEntrar G.AlvoCarro false)
-      (else (!CenaEntrar G.AlvoCarro true))))))
+      (else (!CenaEntrar G.AlvoCarro true)))))))
 
 (fn EntraCarro (c)
   (!Troca2 c)
@@ -4554,6 +4598,8 @@ fn Falta22 (t:string)
 
 (fn PodeSel (k)
   (S.PodeV (not (or ($eq ($get G.ItNome k) "Pendrive com dados") ($eq ($get G.ItNome k) "Cartão de crédito"))))
+  ;; obra de arte: so de quem veio de carro (o carro do porta-malas a menos de 30 m)
+  (if (!EhArte ($get G.ItNome k)) (S.PodeV (!PertoBau)))
   (if ($eq ($get G.ItNome k) "Barra de ouro")
     (S.OuroS 0)
     (for m (range ($len G.VSel)) (if (and ($get G.VSel m) ($eq ($get G.ItNome m) "Barra de ouro")) (S.OuroS (+ G.OuroS 1))))

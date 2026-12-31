@@ -305,3 +305,14 @@ Igual a `Pedidos_imagens/pagina_inicial_v28.webp`, sem carros e helicóptero. Or
 ## Pasta `D:\Sombra Urbana`
 
 O jogo instalado (`Jogo_instalado`) e o cache da Unreal (`Cache_da_Unreal`) ficam no D:, que é SSD. No C: há só atalhos de pasta (junções) apontando para lá: **não apagar nem renomear essa pasta**. Scripts: `Ferramentas/mover_para_E.ps1` e depois `Ferramentas/mover_para_D.ps1`. Em `_veio_do_C` (E:) sobrou só uma pasta de trabalho antiga.
+
+## Versão 30
+| O quê | Onde | Fica em | Teste |
+|---|---|---|---|
+| Câmeras sem teto vão para a parede mais perto (ou ganham poste) | `roubo/3y_cameras.py -Editor`, sempre depois de `3_becos.py` | `Ilhas` | `camera30` |
+| Carros estacionados assentados no chão (4 pneus) | `cidade/14_assenta_carros.py -Editor`, depois de `3_povoar`, `9_luxo` ou de mudar rua e calçada | `Ilhas` | `parados30` |
+| Trânsito: cada pneu segue o asfalto até 120 m do jogador | `viatura.bp`: `ChaoPneu`, `Move` | `BP_Carro` | `afunda30` |
+| Obras do museu (12 quadros, vasos e taças) | pinturas `roubo/arte.py`; `3h_roda.py` (`SO=T_Quadros,T_Arte`); lugares e modelos `roubo/3x_arte.py -Editor` | `Ilhas`, pasta `Arte` | `arte30`, `fotos30` |
+| Limite de obras por mochila (1, 2, 3), porta-malas, testemunha e carro descrito | `jogador.bp`: `CabeArte`, `OlhaArte`, `DescreveCarro`; `pessoa.bp`: `VeArte`; `viatura.bp`: `Vigia` | | `arte30` |
+Figura nova usada em `.bp`: importe antes de compilar; se compilou antes, apague a função em `Saved/roubo_feito_*.json` e compile de novo.
+Os testes rodam sem janela (`-RenderOffscreen`); com janela: `$env:COM_JANELA='1'`.

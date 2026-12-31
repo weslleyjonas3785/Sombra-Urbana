@@ -465,22 +465,9 @@ def dentro_banco(M):
 def dentro_museu(M):
     """galeria: quadros nas paredes, vitrines e esculturas em pedestais"""
     z = 1.22
-    tons = ['azul_claro', 'vermelho', 'amarelo', 'cont_verde', 'cobre', 'cont_laranja']
-    for i in range(6):
-        x = -11.5 + i * 4.6
-        M.caixa(x, 10.03, z + 1.0, 2.3, .1, 1.7, 'porta', fundo=True); M.caixa(x, 9.99, z + 1.12, 2.06, .1, 1.46, tons[i], fundo=True)
-        M.caixa(x + .3, 9.95, z + 1.3, .7, .06, .8, tons[(i + 2) % 6], fundo=True); M.caixa(x - .5, 9.95, z + 1.25, .5, .05, .4, 'branco', fundo=True)
-    for q in (-1, 1):
-        for i in range(3):
-            y = -2.5 + i * 4
-            M.caixa(q * 14.53, y, z + 1.0, .1, 2.2, 1.6, 'porta', fundo=True); M.caixa(q * 14.49, y, z + 1.12, .1, 1.96, 1.36, tons[(i + 3 + q) % 6], fundo=True)
-    for k, x in enumerate((-9, -4.5, 4.5, 9)):
+    # quadros, vasos e tacas sao pecas soltas que o jogador leva: roubo/3x_arte.py
+    for x in (-9, -4.5, 4.5, 9):
         M.caixa(x, 3, z, 1.1, 1.1, 1.0, 'marmore')
-        if k % 2:
-            M.cilindro(x, 3, z + 1.0, .3, .12, 'cobre', 18); M.cilindro(x, 3, z + 1.12, .12, .5, 'cobre', 14, .3); M.cilindro(x, 3, z + 1.62, .3, .35, 'cobre', 18, .22)
-        else:
-            M.cilindro(x, 3, z + 1.0, .2, .1, 'amarelo', 16); M.cilindro(x, 3, z + 1.1, .06, .25, 'amarelo', 12); M.cilindro(x, 3, z + 1.35, .1, .4, 'amarelo', 16, .28)
-        for a, b, w, d in ((0, -.53, 1.08, .02), (0, .53, 1.08, .02), (-.53, 0, .02, 1.08), (.53, 0, .02, 1.08)): M.caixa(x + a, 3 + b, z + 1.0, w, d, 1.15, 'vidro_loja')
         for a in (-1.1, 1.1):
             for b in (-1.1, 1.1): M.cilindro(x + a, 3 + b, z, .03, .9, 'cobre', 8)
         for s in (-1.1, 1.1):

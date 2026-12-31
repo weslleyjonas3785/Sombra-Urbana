@@ -162,3 +162,15 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] [V29] Defeito achado no teste: depois do receptador, abrir a mochila com o mouse fora dela largava um item no chão
 - [x] Levar para o E: o que o jogo ocupava no C: (jogo instalado e cache da Unreal), para liberar espaço
 - [x] Passar o jogo instalado e o cache da Unreal do E: (HD) para o D: (SSD)
+- [ ] [V30] Câmera do museu flutuando no nada: prender na parede (conferir todas)
+- [ ] [V30] Carros afundados no asfalto: pneus com colisão no asfalto, sem afundar
+- [ ] [V30] Museu: obras de arte precisam ser levadas no carro, sem ninguém ver, senão dão a descrição do carro para a polícia; mochila pequena leva 1 quadro ou jarro por vez, a grande até 3 (média: 2)
+- [ ] [V31] Bairro circular de mansões fechado por muros: mansões enormes com piscina, garagem grande, máquina de comida/água, caixa eletrônico (mesma regra dos outros), 5 armários liberados e 3 baús, bancada etc. Preço: 5 milhões cada
+- [ ] [V31] Na garagem da mansão, personalizar os carros: mudar a cor, colocar rodão, neon embaixo, peças etc.
+- [ ] [V31] Pegar assets grátis de peças personalizáveis e de veículos de luxo (tipo Ferrari, Lamborghini)
+Direção do jogo (31/12/2026): três pilares, roubar, administrar o próprio império e viver na cidade. Melhor 15 atividades bem feitas, com variações e imprevistos, do que 100 repetitivas; não preencher cada metro.
+- [ ] [V32] Casas com interiores exploráveis e diferentes entre si: algumas com objetos valiosos, segredos e histórias
+- [ ] [V32] Objetivos que não dependem de dinheiro: carros, roupas, propriedades, troféus e itens raros
+- [ ] [V33] NPCs com rotina: ir trabalhar, fazer compras, passear, dirigir, frequentar estabelecimentos
+- [ ] [V33] Cidade muda com o progresso: mais policiamento em algumas áreas, lojas trocam de dono, NPCs novos, atividades novas, eventos só de noite, regiões mais movimentadas em certos horários
+- [ ] [V31] (achado nos testes) dois carros do trânsito às vezes ficam um dentro do outro quando param: medir e corrigir.

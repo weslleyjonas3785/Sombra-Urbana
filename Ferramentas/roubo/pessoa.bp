@@ -160,6 +160,10 @@ var Par bool
 var DeFrente bool
 var DeCostas bool
 var Reparou bool
+;; viu o jogador com obra de arte no porta-malas: no fim da ligacao descreve o carro
+var ArteDe bool
+fn VeArte () -> viu:bool
+fn ContaArte ()
 var MedoEm float
 ;; policial a pe reconhecendo a roupa descrita: RecT = ha quanto tempo olha
 var RecT float
@@ -355,6 +359,7 @@ var ChaveSala bool
       (if (> G.T 15.8)
         (if G.Reparou (@BP_Ladrao=RoupaVista true G.Jog))
         (@BP_Ladrao!ChamaCom G.Jog (Transformation|GetActorLocation) G.ViArma)
+        (!ContaArte)
         (!Foge false)))
     (:5 (S.T (- G.T dt))
       (if (and (< G.T 0.0) (> (Transformation|GetDistanceTo self G.Jog) 1800.0)) (!Foge true)))
@@ -585,6 +590,7 @@ var ChaveSala bool
   (if (< G.TmpF ($len G.PosFone)) (Transformation|AttachComponentToComponent G.Fone G.Corpo "Bip01-R-Hand") (Transformation|SetRelativeLocationAndRotation G.Fone ($get G.PosFone G.TmpF) ($get G.GiroFone G.TmpF))))
 
 (fn LargaTelefone ()
+  (S.ArteDe false)
   (if (== G.Estado 4)
     (@BP_Ladrao=Ligando false G.Jog)
     ($vis G.Fone false)
@@ -760,6 +766,18 @@ var ChaveSala bool
 
 ;; quem estiver mais perto (26 m) pega o celular; Ouve ja garante que so uma pessoa liga por vez
 (fn OuveJa () (S.Reparou true) (!Ouve))
+(fn VeArte ()
+  (S.OlhoVe false)
+  (if (and (and (or (< G.Estado 2) (== G.Estado 19)) (> G.Vida 0.0)) (> ($dot ($fwd) ($norm (- ($loc G.Jog) ($loc)))) 0.2))
+    (bind (h tapado) (Collision|LineTraceByChannel (+ ($loc) ($vec 0.0 0.0 160.0)) (+ ($loc G.Jog) ($vec 0.0 0.0 60.0)) :ActorsToIgnore (Utilities|Array|MakeArray G.Jog)))
+    (if (not tapado)
+      (S.OlhoVe true)
+      (if G.Pm (!ViraPolicial) (@BP_Ladrao!DescreveCarro G.Jog)
+        ;; a policia ja foi chamada: quem viu grita a descricao na hora
+        (elif (> (@BP_Ladrao.Procurado G.Jog) 0) (@BP_Ladrao!DescreveCarro G.Jog) (!Foge true)
+          (else (if (not (@BP_Ladrao.Ligando G.Jog)) (S.Reparou true) (!Ouve) (S.ArteDe true)))))))
+  (return G.OlhoVe))
+(fn ContaArte () (if G.ArteDe (S.ArteDe false) (@BP_Ladrao!DescreveCarro G.Jog)))
 (fn PodeLigar () (return (and (and (not G.Pm) (== G.Banco 0)) (or (or (< G.Estado 2) (== G.Estado 19)) (or (== G.Estado 10) (== G.Estado 11))))))
 (fn GuardaArmado () (return (and (and G.Pm (not G.Desarm)) (or (< G.Estado 2) (or (== G.Estado 10) (== G.Estado 11))))))
 (fn EhGuarda () (return G.Pm))
