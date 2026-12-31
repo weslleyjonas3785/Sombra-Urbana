@@ -149,6 +149,7 @@ INST = {
     'azul_claro': (MS, 'parede', .4, (.22, .45, .72), .6, {}), 'vermelho': (MS, 'parede', .4, (.72, .06, .05), .5, {}), 'amarelo': (MS, 'parede', .4, (.9, .55, .05), .55, {}),
     'piscina': (MS, 'parede', .3, (.05, .45, .6), .06, dict(ForcaRelevo=.2)), 'asfalto': (MS, 'asfalto', .3, (1, 1, 1), .9, {}), 'calcada': (MS, 'calcada', .25, (1, 1, 1), .85, {}),
     'cont_azul': (MS, 'chapa', 1.2, (.06, .2, .48), .55, {}), 'cont_vermelho': (MS, 'chapa', 1.2, (.6, .08, .05), .55, {}), 'cont_verde': (MS, 'chapa', 1.2, (.07, .32, .17), .55, {}), 'cont_laranja': (MS, 'chapa', 1.2, (.8, .28, .05), .55, {}), 'azul_navio': (MS, 'chapa', .3, (.05, .1, .2), .5, dict(ForcaRelevo=.1)),
+    'bronze': (MS, 'parede', .3, (.62, .33, .13), .38, dict(Metal=.85, ForcaRelevo=.05)), 'parede_noite': (MS, 'parede', .35, (.17, .22, .36), .88, {}), 'parede_barro': (MS, 'parede', .35, (.6, .27, .18), .88, {}),      # iguais em roubo/3w2_interiores.py
     'tronco': (MS, 'madeira', 1.5, (.62, .55, .46), .95, {}),
     'folha': (MF, 'grama', .45, (.62, .8, .55), .9, {}), 'folha_clara': (MF, 'grama', .45, (.95, 1.05, .6), .9, {}), 'folha_pinho': (MF, 'grama', .5, (.38, .62, .5), .92, {}),
     'rua': (MW, 'asfalto', .22, (1, 1, 1), .88, dict(ForcaMancha=.5)), 'passeio': (MW, 'calcada', .25, (1, 1, 1), .85, {}), 'faixa_branca': (MW, 'concreto', .8, (1.35, 1.35, 1.32), .7, dict(ForcaMancha=.6)), 'faixa_amarela': (MW, 'concreto', .8, (1.35, .92, .18), .7, dict(ForcaMancha=.6)),

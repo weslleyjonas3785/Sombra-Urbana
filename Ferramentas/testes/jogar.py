@@ -421,6 +421,80 @@ def figura30():
     a = list(g('ArNm', H)); diz('ArNm', len(a), a[:2]); t = unreal.load_asset('/Game/Roubo/Fx/T_Arte'); diz('textura', t and (t.blueprint_get_size_x(), str(t.get_editor_property('compression_settings')), t.get_path_name())); poe_var('ItNome', list(g('ArNome'))[:1] + ['Cartão de crédito']); poe_var('ItValor', [1, 2]); poe_var('Loja', 3); chama('Conta'); chama('MudaTela', 5); yield 1; yield from foto('f30_recept'); chama('MudaTela', 1); yield .3; yield from aperta('TAB'); yield .8; yield from foto('f30_mochila')
 
 
+def _c32():
+    import sys; sys.path.insert(0, 'E:/jogo da Unreal engine de roubar/Ferramentas/roubo'); import casas32 as K; q = K.casas()
+    def lc(c, x, y, z=0.0): a, b = math.cos(c['ang']), math.sin(c['ang']); return V(c['x'] + x * a - y * b, c['y'] + x * b + y * a, (c['z'] + z) * 100)
+    cs = todos(COI)
+    def dentro(c): return [k for k in cs if (lambda d: abs(d.x) < 1150 and abs(d.y) < 1150 and abs(d.z) < 420 and abs(d.x * math.cos(c['ang']) + d.y * math.sin(c['ang'])) < 705 and abs(-d.x * math.sin(c['ang']) + d.y * math.cos(c['ang'])) < 505)(g('Centro', k) - lc(c, 0, 0, 1))]
+    return K, q, lc, dentro
+
+
+def casas32():
+    """as 24 casas por dentro: anda da porta ate cada coisa (de verdade, com o corpo do jogador), nada flutua, moradores no lugar"""
+    yield from comeca(True); K, q, lc, dentro = _c32(); TT = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1; ND = unreal.DrawDebugTrace.NONE; S = .25; ruim, n, tot, muda = [], 0, [], set(); raio = J.get_component_by_class(unreal.CapsuleComponent).get_scaled_capsule_radius(); J.set_actor_enable_collision(False)
+    for c in q:
+        meus = dentro(c); gente = [p for p in todos(PED) if (p.get_actor_location() - lc(c, 0, 0, 1)).length() < 900]; tp = [g('Tipo', k) for k in meus]; tot.append((tp.count(0), tp.count(16), tp.count(3), tp.count(40), tp.count(41))); fora = [J] + gente + [k for k in meus if g('Tipo', k) == 2]
+        M = lambda x, y: lc(c, x, y, K.Z) + unreal.Vector(0, 0, 97); livre = lambda x, y: not unreal.SystemLibrary.capsule_trace_single(W, M(x, y), M(x, y) + unreal.Vector(0, 0, 1), raio, 86, TT, False, fora, ND, True); vis, fila = {(0, 0)}, [(0, 0)]
+        while fila:
+            i, j = fila.pop()
+            for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                h = (i + a, j + b); x, y = -3.5 + h[0] * S, -4.2 + h[1] * S
+                if h in vis or not (-6.7 < x < 6.7 and -4.7 < y < 4.7) or not livre(x, y): continue
+                vis.add(h); fila.append(h)
+        cel = [M(-3.5 + i * S, -4.2 + j * S) for i, j in vis]; at = [(k, g('Ativo', k)) for k in meus]
+        for k, a in at:
+            if g('Tipo', k) == 2: continue
+            k.set_editor_property('Ativo', True); p = g('Centro', k); n += 1; ok = False
+            for v in sorted(cel, key=lambda v: (v - p).length())[:12]:
+                if (v - p).length() > min(215, g('Alcance', k)): break
+                J.set_actor_location(v, False, True); d = p - v; J.set_actor_rotation(unreal.Rotator(0, 0, math.degrees(math.atan2(d.y, d.x))), True)
+                if chama('Alcanca', k): ok = True; break
+            k.set_editor_property('Ativo', a)
+            if not ok: ruim.append((c['nome'], c['planta'], K.TEMAS[c['tema']]['nome'], str(g('Nome', k)), round(min((v - p).length() for v in cel))))
+        for p in gente:
+            v = p.get_actor_location(); r = unreal.SystemLibrary.capsule_trace_single(W, unreal.Vector(v.x, v.y, lc(c, 0, 0, K.Z).z + 95), unreal.Vector(v.x, v.y, lc(c, 0, 0, K.Z).z + 96), 24, 80, TT, False, [J] + gente, ND, True)
+            if r: ruim.append(('GENTE PRESA', c['nome'], r.to_tuple()[9].get_actor_label()))
+        muda.add((c['tema'], c['planta'])); yield 0
+    J.set_actor_enable_collision(True); confere17('coisas que nao da para pegar', ruim, []); diz('coisas', n, 'combinacoes diferentes', len(muda), 'por casa (roubar, armario, cofre, pagina, esconderijo)', sorted(set(tot))); confere17('em toda casa', all(b[1:] == (2, 2, 1, 1) for b in tot), True)
+
+
+def fotos32():
+    """uma casa de cada tema por dentro: sala, quarto e garagem"""
+    yield from comeca(False, None, False); chama('PoeHora', 12.0, o=todos('/Game/Roubo/BP_Mundo')[0]); K, q, lc, dentro = _c32()
+    VI = {0: ((-6.4, -4.3, -2, 1.1), (-6.4, 1.6, -1, 4.6), (2.0, -4.4, .5, 1.1)), 1: ((-6.4, -4.4, -2, .3), (-6.4, 4.5, -2.4, .8), (2.0, 4.5, -1.6, 1.0)), 2: ((-6.5, -4.4, -3, 1), (-6.5, 1.5, -2.3, 4.6), (2.1, -4.5, -1.6, .5))}
+    for t in range(6):
+        for k in ((t, t),):
+            c = [x for x in q if x['tema'] == t and x['pag'] == t % 2 * 2][0]; vai(lc(c, -3.5, -3.9)); yield 1.4
+            for i, (x, y, a, b) in enumerate(VI[c['planta']]): r = foto_de(lc(c, x, y, 2.5), lc(c, a, b, .9)); yield .7; yield from foto('c32_%d_%s' % (t, 'abc'[i])); r()
+
+
+def hist32():
+    """historia: quatro paginas, tela, marca no mapa, cofre com senha, item raro, estante, album, trofeus, salva e carrega"""
+    yield from rua17b(); K, q, lc, dentro = _c32(); ks = todos(COI); h = 1; pg = sorted((k for k in ks if g('Tipo', k) == 40 and g('Hist', k) == h), key=lambda k: g('Pag', k)); co = [k for k in ks if g('Tipo', k) == 3 and g('Hist', k) == h]; confere17('paginas e cofre', (len(pg), len(co)), (4, 1)); co = co[0]; se = [k for k in ks if g('Tipo', k) == 41 and g('Par', k) == co][0]
+    confere17('cofre comeca escondido', g('Ativo', co), False); casa = lambda k: min(q, key=lambda c: (lc(c, 0, 0, 1) - g('Centro', k)).length())
+    def perto(k):
+        c = casa(k); p = g('Centro', k); best = None
+        for r_ in (70, 90, 110, 130):
+            for a in range(0, 360, 30):
+                v = unreal.Vector(p.x + r_ * math.cos(math.radians(a)), p.y + r_ * math.sin(math.radians(a)), lc(c, 0, 0, K.Z).z + 98)
+                if unreal.SystemLibrary.capsule_trace_single(W, v, v + unreal.Vector(0, 0, 1), 36, 86, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [J], unreal.DrawDebugTrace.NONE, True): continue
+                J.set_actor_location(v, False, True); J.set_actor_rotation(unreal.Rotator(0, 0, a + 180), True)
+                if chama('Alcanca', k): return True
+        return False
+    def usa(k, t=1.6): ok = perto(k); yield .4; olha(g('Centro', k), -14); yield .5; d = g('Dica'); a = g('AlvoCoisa') == k; yield from aperta('E'); yield t; diz('usou', g('Nome', k), 'chegou', ok, 'alvo', a, 'dica', d)
+    def moradores(k): [p.set_actor_location(p.get_actor_location() - unreal.Vector(0, 0, 3000), False, True) for p in todos(PED) if (p.get_actor_location() - g('Centro', k)).length() < 1000]
+    for i, k in enumerate(pg[:3]): yield from usa(k, .8); confere17('leu %d' % (i + 1), (g('Tela'), g('HsT')[4 * h + i], chama('HsLidas', h)), (14, True, i + 1)); yield from foto('h32_pag%d' % i); confere17('marcou a proxima', (g('Marca') - g('Centro', pg[i + 1])).length() < 5, True); yield from aperta('E'); yield .4; confere17('fechou', g('Tela'), 1)
+    chama('BotaMascara', True); poe_var('Modo', True); moradores(se); yield .5; yield from usa(se, 2.2); confere17('achou o cofre', (g('Ativo', co), g('Ativo', se)), (True, False)); r = foto_de(g('Centro', co) + (J.get_actor_location() - g('Centro', co)) * .9 + unreal.Vector(0, 0, 40), g('Centro', co)); J.set_actor_hidden_in_game(True); yield .8; yield from foto('h32_cofre'); J.set_actor_hidden_in_game(False); r()
+    yield from usa(co, 2.6); confere17('sem a historia nao abre', g('Estado', co), 0); yield from foto('h32_semsenha'); poe_var('Modo', False); chama('BotaMascara', False); limpa17b(); yield from usa(pg[3], .8); yield from foto('h32_pag3'); yield from aperta('E'); yield .4; confere17('marcou o cofre', (g('Marca') - g('Centro', co)).length() < 5, True)
+    chama('BotaMascara', True); poe_var('Modo', True); yield .5; m0 = g('Dinheiro'); yield from usa(co, 7.5); confere17('abriu com a senha', g('Estado', co), 1); yield from foto('h32_aberto'); chama('PegaTudo'); yield .4; confere17('ganhou o raro', (g('RrT')[h], 'Retrato da condessa' in [str(x) for x in g('ItNome')]), (True, False)); yield from foto('h32_raro'); chama('MudaTela', 1)
+    J.set_editor_property('Modo', False); chama('BotaMascara', False); limpa17b(); yield 9; diz('trofeus', [str(n) for n, t in zip(g('TrNm'), g('TrT')) if t]); confere17('trofeu historia e raro', (g('TrT')[6], g('TrT')[8]), (True, True))
+    poe_var('AbaI', 2) if False else None; yield from aperta('TAB'); yield .5; PC.get_hud().set_editor_property('AbaI', 2); yield .5; yield from foto('h32_album'); chama('MarcaHist', 4); yield .4; confere17('botao marcar', (g('Marca') - [g('Centro', k) for k in ks if g('Tipo', k) == 40 and g('Hist', k) == 4 and g('Pag', k) == 0][0]).length() < 5, True); yield from aperta('TAB'); yield .4
+    es = [k for k in ks if g('Tipo', k) == 44]; confere17('estante', (len(es), sum(not k.get_editor_property('hidden') for k in es), {g('Raro', k) for k in es if not k.get_editor_property('hidden')}), (40, 4, {h})); a = [k for k in es if g('Raro', k) == h]; T = [True] * 10; b = list(g('RrT')); poe_var('RrT', T); chama('MostraRaros')
+    for i, k in enumerate(a): vai(k.get_actor_location() + unreal.Vector(0, 200, -140)); yield 1.2; p = k.get_actor_location(); r = foto_de(p + unreal.Vector(-20, 260, 10), p + unreal.Vector(-20, 0, -15)); J.set_actor_hidden_in_game(True); yield .6; yield from foto('h32_estante%d' % i); J.set_actor_hidden_in_game(False); r()
+    poe_var('RrT', b); chama('MostraRaros'); vai(chao(650, 136)); yield .5; v = [list(g(n)) for n in ('CrT', 'RpT', 'RrT', 'HsT', 'TrT')]; chama('SalvaJogo', False); yield .5; [poe_var(n, [False] * len(x)) for n, x in zip(('CrT', 'RpT', 'RrT', 'HsT', 'TrT'), v)]; chama('CarregaJogo'); yield .3; tem = [list(g(n)) for n in ('CrT', 'RpT', 'RrT', 'HsT', 'TrT')]; confere17('voltou do jogo salvo', all(all(y or not x for x, y in zip(a_, b_)) for a_, b_ in zip(v, tem)) and any(tem[3]) and any(tem[2]), True)
+    c = [c for c in todos(CAR) if str(g('Modelo', c)) == 'sedan83'][:1]; [chama('EntraCarro', c[0]) for _ in range(len(c))]; yield 1; confere17('carro no album', g('CrT')[2], True)
+
+
 def cartao29():
     """o cartao de credito aparece com a figura dele no receptador, na mochila e no bolso da vitima; documentos continuam iguais"""
     yield from comeca(False, None, False); C = 'Cartão de crédito'; poe_var('ItNome', [C, 'Documentos valiosos', 'Celular', C]); r0 = list(g('Rd')); q0 = list(g('Qtd')); poe_var('ItValor', [1208, 500, 400, 300]); chama('Conta'); H = PC.get_hud(); chama('FingeMouse', 5., 5., o=H)
@@ -3595,7 +3669,7 @@ def casas17():
     def lc(c, x, y, z=0.0): a, b = math.cos(c['ang']), math.sin(c['ang']); return V(c['x'] + x * a - y * b, c['y'] + x * b + y * a, (c['z'] + z) * 100)
     PF = {c['nome']: min(ds, key=lambda d: (g('Centro', d) - lc(c, -.85, 4.95, 1.2)).length()) for c in q_}; longe = [n for n, d in PF.items() if (g('Centro', d) - lc(next(c for c in q_ if c['nome'] == n), -.85, 4.95, 1.2)).length() > 30]
     confere17('casas sem porta nos fundos', longe, []); confere17('casas', len(q_), 24); confere17('fundos trancados', all(g('Trancada', d) for d in PF.values()), True)
-    ms = [a for a in G.get_all_actors_of_class(W, unreal.StaticMeshActor) if a.static_mesh_component.static_mesh and a.static_mesh_component.static_mesh.get_name() == 'SM_casa_roubo']; confere17('casas com vidro', len(ms), 24)
+    ms = [a for a in G.get_all_actors_of_class(W, unreal.StaticMeshActor) if a.static_mesh_component.static_mesh and a.static_mesh_component.static_mesh.get_name().startswith('SM_casa_roubo')]; confere17('casas com vidro', len(ms), 24)
     ruim = []
     for c in q_:
         d = PF[c['nome']]; r = unreal.SystemLibrary.capsule_trace_single(W, lc(c, -.85, 8.0, 1.25), lc(c, -.85, 2.6, 1.25), 34.0, 90.0, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [J, d], unreal.DrawDebugTrace.NONE, True)

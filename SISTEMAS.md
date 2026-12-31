@@ -327,3 +327,12 @@ Os testes rodam sem janela (`-RenderOffscreen`); com janela: `$env:COM_JANELA='1
 | Personalizar: cor, rodão, neon, aerofólio e motor | `jogador.bp`: `MontaOfi`, `FazOfi`; `viatura.bp`: `Personaliza` | painel na garagem da mansão (Tipo 35, Imovel 9) | `mansao31` |
 | Dois carros não param um dentro do outro | `viatura.bp`: `JuntoC` | | `encosta31` |
 Em `.bp`, dentro do próprio `BP_Carro`, `(@BP_Carro.X c)` lê o próprio carro: para ler outro, faça uma função (`NaRua`, `DistDe`).
+
+## Versão 32
+- **Casas por dentro**: tudo sai de `roubo/casas32.py` (3 plantas, 6 temas, histórias, itens raros, troféus). `python casas32.py` confere sem a Unreal: móveis sobrepostos, portas livres e alcance a pé. Medidas dos móveis em `medidas32.json` (`ue_mede32.py`).
+- `roubo/3w2_interiores.py` refaz só o recheio das 24 casas (pastas `Becos/Casa ...`), menos a casa e as três portas, e põe a estante de raros nos 4 interiores que se compram (pasta `Raros`). Pode repetir. Rodar depois de `3_becos.py` e `3w_casas.py`.
+- `malha.casa_roubo(dentro)` aceita a planta; `parede_interna` e `piso_interno` são trocados por casa. Modelos `SM_casa_roubo_0/1/2`.
+- BP_Coisa: tipo 40 página (Hist, Pag), 41 quadro ou tapete que esconde o cofre `Par`, 44 item raro na estante (Raro). Cofre com `Hist >= 0` só abre com as 4 páginas lidas. `Raro` = item raro que o cofre guarda.
+- Aba ÁLBUM no Tab (`Album` em hud.bp) e tela 14 (`LeHist`). Listas salvas: CrT, RpT, RrT, HsT, TrT. Troféus dão reputação, nunca dinheiro.
+- Figuras: `roubo/raros.py` e depois `3h_roda.py` com SO=T_Raros.
+- Testes: `casas32`, `fotos32`, `hist32`.

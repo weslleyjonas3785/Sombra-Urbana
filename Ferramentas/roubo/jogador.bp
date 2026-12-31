@@ -1173,6 +1173,37 @@ var ColPz int[] = 30000|12000|8000
 var ColQ int
 fn ColAcha (nome:string)
 fn ColFeita (k:int) -> sim:bool
+;; V32: album (hud.bp, aba ALBUM). Listas geradas de roubo/casas32.py: carros dirigidos, roupas usadas, itens raros, paginas de historia, trofeus. Nada disso paga dinheiro
+var CrMd string[] = sedan2010|mazda3|sedan83|sedan80s|japones86|jipe_g|picape_jp|picape78|ranger|van|luxo_azul|luxo_laranja|luxo_jdm
+var CrNm string[] = Sedã moderno|Hatch esportivo|Sedã de 1983|Sedã dos anos 80|Cupê japonês|Jipe de luxo|Picape japonesa|Picape antiga|Picape cabine dupla|Van|Superesportivo azul|Superesportivo laranja|Esportivo japonês
+var CrT bool[] = false|false|false|false|false|false|false|false|false|false|false|false|false
+var CrI int
+var RpT bool[] = false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false
+var RrNm string[] = Relógio de bolso|Retrato da condessa|Cartucho dourado|Disco de ouro|Caderno da vovó|Bússola do capitão|Diamante azul|Moeda do Império|Máscara de bronze|Câmera de 1920
+var RrT bool[] = false|false|false|false|false|false|false|false|false|false
+var RrI int
+var HsNm string[] = O baile de 1962|A condessa roubada|O jogo proibido|A última música|A receita secreta|A rota do porto
+var HsTx string[] = Hoje o prefeito dançou com a minha avó no salão do hotel.|No fim da noite ele deu a ela um relógio de bolso.|Ela nunca contou isso para o meu avô.|Achei uma carta do prefeito dentro do álbum da família.|Ele pede o relógio de volta: a hora gravada é uma prova.|Prova de quê? A vovó só chora quando pergunto.|O relógio parou às 23h40, a hora em que o hotel pegou fogo.|O prefeito disse que estava em casa. Ele mentiu.|Mandei o relógio para a casa de um primo.|Guardei o relógio atrás do esconderijo desta casa.|Se você juntou as quatro páginas, já sabe a senha:|a hora em que tudo parou.|O museu diz que o retrato da condessa queimou em 1985.|Eu restaurei aquela moldura. Não havia cinza de tinta.|Alguém trocou a tela antes do incêndio.|Segui o caminhão do museu até uma casa de rico.|O dono paga por quadros que ninguém pode ver.|Ele chama a coleção de jardim secreto.|Entrei na festa dele como garçom.|A condessa estava na parede do escritório, sorrindo.|Saí de lá com ela debaixo do avental.|Não posso devolver sem ser preso, nem vender sem ser morto.|Ela ficou aqui, bem escondida.|A senha é o ano em que ela queimou.|Em 1994 a fábrica fez só um cartucho dourado.|O jogo mostrava o mapa desta cidade, rua por rua.|A polícia mandou recolher tudo.|Joguei a cópia ruim. Tem uma fase que não termina.|O herói entra em casas e procura quatro bilhetes.|Achei engraçado. Depois achei um bilhete na gaveta.|O programador sumiu na semana do lançamento.|O último código dele diz: o tesouro é de verdade.|Estou olhando para a minha parede de outro jeito.|O cartucho original está comigo, nesta casa.|Quem chegou até aqui jogou direito.|A senha é o ano da fábrica.|Tocamos no bar do porto para nove pessoas.|Uma delas era dona de gravadora.|Ela pediu a última música de novo, três vezes.|O disco vendeu um milhão. O nome na capa não é o nosso.|O empresário assinou tudo sozinho.|A banda acabou no estacionamento.|Invadi o escritório dele pela janela.|Tirei da parede o disco de ouro que era nosso.|Deixei um violão quebrado no lugar.|Os quatro da banda têm um pedaço desta história.|O disco está aqui até o dia do nosso último show.|A senha é o número de pessoas daquela noite.|A vovó dizia que o bolo dela derrubava presidentes.|Eu achava que era modo de falar.|Hoje um homem de terno veio comprar a receita.|Ofereceram cem mil pela receita. Depois duzentos.|O caderno tem uma página colada em outra.|No meio delas há nomes, não ingredientes.|A confeitaria era o ponto de encontro dos espiões.|Cada cobertura era um recado diferente.|Morango queria dizer: fuja hoje.|Escondi o caderno. O bolo eu continuo fazendo.|Se veio pela receita, leve também o segredo.|A senha é a cobertura de quem precisa fugir.|O capitão entra sem farol na terça de lua nova.|As caixas de peixe pesam demais para ser peixe.|Pagam bem para eu não perguntar.|Abri uma caixa. Dentro havia só uma bússola velha.|Ela não aponta para o norte.|O capitão quase me jogou no mar.|A bússola aponta sempre para o farol antigo.|O avô dele afundou um navio cheio de prata ali.|Três homens já morreram procurando.|Peguei a bússola e larguei o porto.|Se está lendo isto, eu já fui embora da cidade.|A senha é a noite em que o capitão chega.
+var HsT bool[] = false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false|false
+var HsQ int
+var LeH int
+var LeP int
+var TrNm string[] = Pé na tábua|Dirigiu de tudo|Guarda-roupa novo|Estilo completo|Dono do bairro|Bisbilhoteiro|Primeira história|Histórias da cidade|Achado raro|Relíquias perdidas
+var TrC int[] = 0|0|1|1|2|3|4|4|5|5
+var TrM int[] = 5|13|6|16|5|6|1|6|1|10
+var TrT bool[] = false|false|false|false|false|false|false|false|false|false
+var TrI int
+var TrQt int
+fn RaroDe (k:int) -> nome:string
+fn GanhaRaro ()
+fn MostraRaros ()
+fn HsLidas (h:int) -> n:int
+fn MarcaHist (h:int)
+fn LePag ()
+fn TrConta (k:int) -> n:int
+fn TrSoma (k:int)
+fn TrPasso ()
+fn AbreC3 ()
 ;; conquistas: uma conferida a cada meio segundo
 var CqN string[] = Cem mil no bolso|Primeiro milhão|Casa nova|Vida de luxo|Empresário|Magnata|Negócio no topo|Grande golpe|Lenda do crime|Colecionador|Museu particular|Motor no máximo
 var CqP int[] = 5000|50000|10000|50000|10000|100000|30000|20000|100000|5000|50000|20000
@@ -1251,7 +1282,7 @@ fn Falta22 (t:string)
               (if (or G.aPausa (or G.aMira G.aE)) ($snd {som:porta_carro} ($loc)) (!MudaTela 1))
               (elif (== G.TelaQ 11)
                 (if (or G.aPausa (or G.aMira G.aBolsa)) (!MudaTela 1)))))))))
-  (if (== G.TelaQ 12) (if (or G.aPausa (or G.aMira G.aE)) (!MudaTela 1)))
+  (if (or (== G.TelaQ 12) (== G.TelaQ 14)) (if (or G.aPausa (or G.aMira G.aE)) (!MudaTela 1)))
   (if (== G.TelaQ 13) (if (or G.aPausa (or G.aMira G.aE)) (!MudaTela 1) (else (!LeDigitos))))
   (if (and (== G.TelaQ 10) (and G.NoMovel G.aR)) (!RecolheMovel))
   (if (and G.Jogou (> G.Agora 1.0)) (!Dias))
@@ -2359,7 +2390,9 @@ fn Falta22 (t:string)
           (!AbreTranca)
           (else (if (not (!Barrado)) (@BP_Coisa!Alterna G.AlvoCoisa)))))))
     (:3 (if (== (@BP_Coisa.Estado G.AlvoCoisa) 1) (!Coleta)
-        (else (!Arromba "Abrindo o cofre"))))
+        (else (!AbreC3))))
+    (:40 (!LePag))
+    (:41 (!Trabalha 27 1.0 (@BP_Coisa.Nome G.AlvoCoisa) {som:pegar}))
     (:18 (if (not G.Modo) (!AbreBanco 25) (elif (== (@BP_Coisa.Estado G.AlvoCoisa) 1) (!Coleta) (else (!Arromba "Arrombando o caixa eletrônico")))))
     (:19 (if (== (@BP_Coisa.Estado G.AlvoCoisa) 1) (!Coleta) (else (@BP_Coisa!AbreCofre G.AlvoCoisa) (!Coleta))))
     (:16 (if (== (@BP_Coisa.Estado G.AlvoCoisa) 1) (S.Fonte true) (!MudaTela 4)
@@ -2426,7 +2459,7 @@ fn Falta22 (t:string)
 (fn DicaFerr (c)
   (S.FrTx "")
   (bind tc (@BP_Coisa.Tipo c))
-  (if (and (and (< (@BP_Coisa.Casa c) 0) (== (@BP_Coisa.Estado c) 0)) (or (or (== tc 3) (== tc 18)) (and (or (== tc 2) (== tc 16)) (@BP_Coisa.Trancada c))))
+  (if (and (and (and (< (@BP_Coisa.Casa c) 0) (< (@BP_Coisa.Hist c) 0)) (== (@BP_Coisa.Estado c) 0)) (or (or (== tc 3) (== tc 18)) (and (or (== tc 2) (== tc 16)) (@BP_Coisa.Trancada c))))
     (!TemChave c)
     (if G.FrChave (S.FrTx "   |   com a chave: na hora")
       (else
@@ -2626,6 +2659,7 @@ fn Falta22 (t:string)
     (:14 (!Muda 23 -1) (S.Vida ($min 100.0 (+ G.Vida 60.0))))
     (:17 (!Muda 35 -1) (S.Colete ($min (* 50.0 ($f G.ColTipo)) (+ G.Colete 50.0))) ($snd2 {som:recarga_fuzil}) (!Avisa "Placa colocada: o colete ganhou uma barra"))
     (:7 (!GuardaMaco))
+    (:27 (@BP_Coisa!Descobre G.AlvoCoisa) (!Avisa "Tem um cofre escondido aqui!"))
     (:9 (!AchaLixo))
     (:18 (if (!Guarda "Pendrive com dados" (@BP_Coisa.Valor G.AlvoCoisa))
         (!Muda 37 -1) (@BP_Coisa=Estado 1 G.AlvoCoisa) (@BP_Coisa=Ativo false G.AlvoCoisa) (@BP_Coisa!Demora G.AlvoCoisa)
@@ -2636,9 +2670,12 @@ fn Falta22 (t:string)
     (:Default)))
 
 (fn Guarda (nome valor)
-  (bind gok (!Guarda0 nome valor))
-  (if (and gok (not G.SemConta)) (!Ganhou nome valor))
-  (return gok))
+  (S.RrI (Utilities|Array|FindItem G.RrNm nome))
+  (if (>= G.RrI 0) (!GanhaRaro) (return true)
+    (else
+      (bind gok (!Guarda0 nome valor))
+      (if (and gok (not G.SemConta)) (!Ganhou nome valor))
+      (return gok))))
 (fn Guarda0 (nome valor)
   (if (Utilities|String|EqualExactly(String) nome "Dinheiro")
     (S.TmpE (- (!Macos (+ G.Dinheiro valor)) (!Macos G.Dinheiro)))
@@ -3861,6 +3898,7 @@ fn Falta22 (t:string)
   (!Troca2 c)
   (if (or (not G.TemBau) (== ($len G.BauNome) 0)) (S.BauCarro c) (S.TemBau true)
     (elif (== (@BP_Carro.Modo G.BauCarro) 5) ($clear G.BauNome) ($clear G.BauValor) (!Conta) (S.BauCarro c)))
+  (S.CrI (Utilities|Array|FindItem G.CrMd (@BP_Carro.Modelo c))) (if (>= G.CrI 0) ($set G.CrT G.CrI true))
   (S.Carro c) (S.UltC c) (S.TemUC true) (S.Dirigindo true) (S.Mirando false) (S.TemAlvo 0)
   (if (> G.Arma 0) (!TrocaArma 0))
   ($snd {som:porta_carro} ($loc))
@@ -4965,6 +5003,7 @@ fn Falta22 (t:string)
   (@BP_Progresso=ImTem G.ImTem n) (@BP_Progresso=MvCasa G.MvCasa n) (@BP_Progresso=NaCasa G.NaCasa n) (@BP_Progresso=Carro2 G.Carro2 n)
   (@BP_Progresso=NgNv G.NgNv n) (@BP_Progresso=NgCx G.NgCx n) (@BP_Progresso=NgMu G.NgMu n) (@BP_Progresso=NgDia G.NgDia n)
   (@BP_Progresso=GoFez G.GoFez n) (@BP_Progresso=GoK G.GoK n) (@BP_Progresso=GoE G.GoE n) (@BP_Progresso=GoV G.GoV n) (@BP_Progresso=GoPos G.GoPos n)
+  (@BP_Progresso=CrT G.CrT n) (@BP_Progresso=RpT G.RpT n) (@BP_Progresso=RrT G.RrT n) (@BP_Progresso=HsT G.HsT n) (@BP_Progresso=TrT G.TrT n)
   (@BP_Progresso=ColT G.ColT n) (@BP_Progresso=CqT G.CqT n) (@BP_Progresso=PinC G.PinC n) (@BP_Progresso=MotC G.MotC n)
   (for q (range 2)
     ($set G.ApX q 0)
@@ -4995,6 +5034,8 @@ fn Falta22 (t:string)
         (for m G.Moldes (if (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) ($get G.CarX q))) ($add G.ApCarros m) ($add G.ApValor ($get G.ApX q)))))))
   (if (> (@BP_Progresso.ApC2 n) 0)
     (for m G.Moldes (if (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) G.Carro2)) ($add G.ApCarros m) ($add G.ApValor (@BP_Progresso.ApC2 n)))))
+  (if (== ($len (@BP_Progresso.HsT n)) 24) (S.CrT (@BP_Progresso.CrT n)) (S.RpT (@BP_Progresso.RpT n)) (S.RrT (@BP_Progresso.RrT n)) (S.HsT (@BP_Progresso.HsT n)) (S.TrT (@BP_Progresso.TrT n)))
+  (!MostraRaros)
   (!AplicaIm) (!AplicaLuxo))
 
 (fn Le22b (n)
@@ -5134,7 +5175,7 @@ fn Falta22 (t:string)
 ;; ------------------------------------------------------------ V22: golpes grandes, em etapas
 (fn Dia22 ()
   (if (!= (@BP_Mundo.DiaS G.Mundo) G.NgDia) (!ViraNg))
-  (if (> G.Agora G.Rel22) (S.Rel22 (+ G.Agora 0.5)) (!GoPasso) (!CqPasso)))
+  (if (> G.Agora G.Rel22) (S.Rel22 (+ G.Agora 0.5)) (!GoPasso) (!CqPasso) (!TrPasso)))
 
 ;; escolhe o lugar daquele tipo mais perto e marca no mapa
 (fn GoComeca (k)
@@ -5178,6 +5219,69 @@ fn Falta22 (t:string)
                 ($snd2 {som:compra}) (S.BigT "GOLPE COMPLETO") (S.BigS (cat "R$ " (num ($get G.GoPr G.GoK)) " na sua conta do banco")) (S.BigAte (+ G.Agora 6.0))
                 (S.GoK -1) (S.GoE 0) (S.GoTx "")))
           (:Default))))))
+
+;; ------------------------------------------------------------ V32: itens raros, historias e trofeus
+(fn RaroDe (k) (if ($get G.RrT k) (return "") (else (return ($get G.RrNm k)))))
+
+(fn GanhaRaro ()
+  ($set G.RrT G.RrI true) (!RepMais 30)
+  ($snd2 {som:compra}) (S.BigT "ITEM RARO") (S.BigS ($get G.RrNm G.RrI)) (S.BigAte (+ G.Agora 6.0))
+  (!Avisa "Item raro: ele fica no seu álbum (Tab) e na estante da sua casa")
+  (!MostraRaros))
+
+(fn MostraRaros () (for c G.Coisas (if (== (@BP_Coisa.Tipo c) 44) ($some c (not ($get G.RrT (@BP_Coisa.Raro c)))))))
+
+(fn HsLidas (h)
+  (S.HsQ 0)
+  (for p (range 4) (if ($get G.HsT (+ p (* 4 h))) (S.HsQ (+ G.HsQ 1))))
+  (return G.HsQ))
+
+;; marca no mapa a casa da primeira pagina que falta; com as quatro lidas, a casa do cofre com senha
+(fn MarcaHist (h)
+  (S.HsQ -1)
+  (for p (range 4) (if (and (< G.HsQ 0) (not ($get G.HsT (+ p (* 4 h))))) (S.HsQ p)))
+  (if (and (< G.HsQ 0) ($get G.RrT h)) (!Avisa "História completa: o item raro dela já é seu")
+    (else
+      (for c G.Coisas
+        (if (== (@BP_Coisa.Hist c) h)
+          (if (or (and (< G.HsQ 0) (== (@BP_Coisa.Tipo c) 3)) (and (== (@BP_Coisa.Tipo c) 40) (== (@BP_Coisa.Pag c) G.HsQ)))
+            (S.Marca (@BP_Coisa.Centro c)) (S.TemMarca true))))
+      (!Avisa (select (< G.HsQ 0) "O cofre com senha está marcado no mapa" "A próxima página está marcada no mapa")))))
+
+(fn LePag ()
+  (S.LeH (@BP_Coisa.Hist G.AlvoCoisa)) (S.LeP (@BP_Coisa.Pag G.AlvoCoisa))
+  ($set G.HsT (+ G.LeP (* 4 G.LeH)) true)
+  (!MarcaHist G.LeH) (!MudaTela 14))
+
+;; cofre comum usa ferramenta; o cofre com senha so abre para quem leu as quatro paginas da historia dele
+(fn AbreC3 ()
+  (S.LeH (@BP_Coisa.Hist G.AlvoCoisa))
+  (if (< G.LeH 0) (!Arromba "Abrindo o cofre")
+    (elif (== (!HsLidas G.LeH) 4) (S.Ferr -1) (!Trabalha 3 1.6 "Digitando a senha" {som:digitando})
+      (else ($snd2 {som:bip_erro}) (!Avisa (cat "Cofre com senha. Leia as 4 páginas de: " ($get G.HsNm G.LeH)))))))
+
+(fn TrConta (k) (!TrSoma k) (return G.TrQt))
+
+(fn TrSoma (k)
+  (S.TrQt 0)
+  (switch int k
+    (:0 (for a G.CrT (if a (S.TrQt (+ G.TrQt 1)))))
+    (:1 (for b G.RpT (if b (S.TrQt (+ G.TrQt 1)))))
+    (:2 (for c G.ImTem (if c (S.TrQt (+ G.TrQt 1)))) (for d G.Casas (if d (S.TrQt (+ G.TrQt 1)))))
+    (:3 (for f G.HsT (if f (S.TrQt (+ G.TrQt 1)))))
+    (:4 (for h (range 6) (if (== (!HsLidas h) 4) (S.TrQt (+ G.TrQt 1)))))
+    (:5 (for i G.RrT (if i (S.TrQt (+ G.TrQt 1)))))
+    (:Default)))
+
+;; a roupa do corpo entra no album; um trofeu conferido por vez
+(fn TrPasso ()
+  ($set G.RpT (/ G.RoupaK 24) true) ($set G.RpT (+ 6 (/ (% G.RoupaK 24) 4)) true) ($set G.RpT (+ 12 (% G.RoupaK 4)) true)
+  (S.TrI (% (+ G.TrI 1) 10))
+  (if (and (not ($get G.TrT G.TrI)) (< G.BigAte G.Agora))
+    (bind tn (!TrConta ($get G.TrC G.TrI)))
+    (if (>= tn ($get G.TrM G.TrI))
+      ($set G.TrT G.TrI true) (!RepMais 40)
+      ($snd2 {som:compra}) (S.BigT "TROFÉU") (S.BigS ($get G.TrNm G.TrI)) (S.BigAte (+ G.Agora 5.5)))))
 
 ;; ------------------------------------------------------------ V22: colecoes e conquistas
 (fn ColFeita (k) (return (and (and ($get G.ColT (* 4 k)) ($get G.ColT (+ 1 (* 4 k)))) (and ($get G.ColT (+ 2 (* 4 k))) ($get G.ColT (+ 3 (* 4 k)))))))

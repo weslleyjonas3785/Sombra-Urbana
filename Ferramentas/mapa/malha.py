@@ -222,34 +222,40 @@ def beco(rampas=None):
 PORTA_FUNDOS = (-1.35, 1.0)      # casa_roubo: onde comeca e a largura da porta dos fundos (quarto, entre o armario e a comoda)
 
 
-def casa_roubo():
+def casa_roubo(dentro=None):
     """a casa_nossa das casas que dao para roubar: mesma planta, com porta nos fundos (quarto) e vaos de verdade nas janelas, com vidro transparente. Os degraus dos fundos descem 1,6 m: o que passa do chao fica enterrado"""
     M = Malha(); e, h, z = .22, escala.H_CASA, .15; pf, pl = PORTA_FUNDOS
-    M.caixa(0, 0, -1.6, 14.2, 10.2, 1.75, 'piso_loja')
+    M.caixa(0, 0, -1.6, 14.2, 10.2, 1.75, 'piso_loja'); FORRO = []
+    if dentro is not None: M.caixa(-2.25, 0, .15, 9.1, 9.56, .012, 'piso_interno')
 
-    def parede(lado, a, b, vaos):
+    def parede(lado, a, b, vaos, e=e, fm='parede', rec=0.0):
         """vaos: (meio, largura, z de baixo, altura, tem vidro)"""
-        fx = {'S': -5 + e / 2, 'N': 5 - e / 2, 'W': -7 + e / 2, 'E': 7 - e / 2}[lado]; deit = lado in 'SN'
+        if dentro is not None and not rec: FORRO.append((lado, a, b, [v[:4] + (0,) for v in vaos]))
+        fx = {'S': -5 + rec + e / 2, 'N': 5 - rec - e / 2, 'W': -7 + rec + e / 2, 'E': 7 - rec - e / 2}[lado]; deit = lado in 'SN'
         def cx(c, w, z0, al, m, esp=e): M.caixa(*((c, fx) if deit else (fx, c)), z0, *((w, esp) if deit else (esp, w)), al, m, fundo=True)
         p = a
         for c, w, z0, al, vid in sorted(vaos):
-            cx((p + c - w / 2) / 2, c - w / 2 - p, z, h, 'parede'); p = c + w / 2
-            if z0 > z: cx(c, w, z, z0 - z, 'parede')
-            cx(c, w, z0 + al, z + h - z0 - al, 'parede')
+            cx((p + c - w / 2) / 2, c - w / 2 - p, z, h, fm); p = c + w / 2
+            if z0 > z: cx(c, w, z, z0 - z, fm)
+            cx(c, w, z0 + al, z + h - z0 - al, fm)
             if vid:
                 for q in (-1, 1): cx(c + q * (w / 2 - .035), .07, z0, al, 'branco', .3)
                 for zz in (z0, z0 + al - .07): cx(c, w, zz, .07, 'branco', .3)
                 cx(c, .05, z0, al, 'branco', .1); cx(c, w - .14, z0 + .07, al - .14, 'vidro_loja', .02)
-        cx((p + b) / 2, b - p, z, h, 'parede')
+        cx((p + b) / 2, b - p, z, h, fm)
     parede('S', -7, 7, [(-3.5, 1.0, z, 2.1, 0), (4.7, 3.6, z, 2.5, 0), (-.2, 2.2, 1.1, 1.4, 1), (-5.6, 1.4, 1.1, 1.4, 1)])
     parede('N', -7, 7, [(pf + pl / 2, pl, z, 2.1, 0), (-4.5, 1.5, 1.1, 1.3, 1), (.95, 1.4, 1.1, 1.3, 1)])
     parede('W', -5, 5, [(-2.2, 1.6, 1.1, 1.3, 1), (3.0, 1.6, 1.1, 1.3, 1)]); parede('E', -5, 5, [])
-    for a, b in ((-5, -2.5), (-1.5, 5)): M.caixa(2.4, (a + b) / 2, z, .15, b - a, h, 'branco', fundo=True)
-    M.caixa(2.4, -2.0, 2.25, .15, 1.0, h - 2.1, 'branco', fundo=True)
-    for a, b in ((-7, -.6), (.4, 2.4)): M.caixa((a + b) / 2, 1.2, z, b - a, .15, h, 'branco', fundo=True)
-    M.caixa(-.1, 1.2, 2.25, 1.0, .15, h - 2.1, 'branco', fundo=True)
+    # dentro: (paredes, luzes) de roubo/casas32.py. Sem isso, a planta antiga
+    ps, lz = dentro or ([('x', 2.4, -5, 5, [(-2.5, 1.0)]), ('y', 1.2, -7, 2.4, [(-.6, 1.0)])], ((-2.3, -1.9), (-2.3, 3.1), (4.7, 0))); pin = 'branco' if dentro is None else 'parede_interna'
+    for ei, k, a, b, vs in ps:
+        def tr(q, r, z0, al): M.caixa(*((k, (q + r) / 2, z0, .15, r - q) if ei == 'x' else ((q + r) / 2, k, z0, r - q, .15)), al, pin, fundo=True)
+        for v, l in vs: tr(a, v, z, h); tr(v, v + l, 2.25, h - 2.1); a = v + l
+        tr(a, b, z, h)
+    if dentro is not None:      # forro fino por dentro das paredes de fora, com a cor da casa
+        for l_, a, b, vs in list(FORRO): parede(l_, a + .1, b - .1, vs, .012, 'parede_interna', e)
     M.caixa(0, 0, z + h, 14, 10, .2, 'branco', fundo=True); M.telhado4(0, 0, z + h + .2, 14, 10, 2.4, 'telha')
-    for x, y in ((-2.3, -1.9), (-2.3, 3.1), (4.7, 0)): M.caixa(x, y, z + h - .07, 1.6, .4, .07, 'luz', fundo=True)
+    for x, y in lz: M.caixa(x, y, z + h - .07, 1.6, .4, .07, 'luz', fundo=True)
     M.caixa(-3.5, -5.6, -1.4, 1.8, 1.2, 1.45, 'concreto'); M.caixa(-3.5, -6.45, -1.4, 1.8, .5, 1.3, 'concreto')
     M.telhado2(-3.5, -5.72, 2.75, 2.2, 1.2, .5, 'telha', 'branco', .15)
     for q in (-1, 1): M.caixa(-3.5 + q * .95, -6.2, -.4, .14, .14, 3.15, 'branco')

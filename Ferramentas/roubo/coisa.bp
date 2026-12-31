@@ -47,6 +47,9 @@ comp Malha StaticMeshComponent
 comp Extra StaticMeshComponent
 comp Som AudioComponent
 fn Rotulo () -> t:string
+fn PoeRaro ()
+fn Descobre ()
+fn Vale ()
 fn Some ()
 fn Desliga ()
 fn Dispara ()
@@ -101,10 +104,17 @@ var Vg2 Vector
 var VgG float
 var Pe Vector
 var Rot string
+;; V32, casas por dentro (roubo/casas32.py e 3w2_interiores.py). 40 pagina de historia (Hist, Pag)  41 quadro ou tapete que esconde o cofre Par  44 item raro na estante de casa (Raro)
+;; cofre (3): Hist >= 0 = so abre com a historia completa; Raro = item raro que ele guarda
+var Raro int = -1
+var Hist int = -1
+var Pag int
+var Par BP_Coisa
 ---
 (event EventBeginPlay
   (S.EraTrancada G.Trancada) (S.ValorBase G.Valor) (S.T0 ($rf 0.0 12.0))
   (if (== G.Tipo 17) ($tick self true))
+  (if (== G.Tipo 44) ($some self true))
   (if (and (> G.Valor 0) (!= G.Tipo 16)) (S.Valor ($i (* ($f G.Valor) ($rf (select (and (== G.Tipo 0) (not (or ($eq G.Nome "Dinheiro") ($eq G.Nome "Barra de ouro")))) 0.45 0.7) (select (and (== G.Tipo 0) (not (or ($eq G.Nome "Dinheiro") ($eq G.Nome "Barra de ouro")))) 0.8 1.4)))))))
 
 (event EventTick (DeltaSeconds) (if (== G.Tipo 17) (!Gira DeltaSeconds) (elif (> G.SobeT 0.0) (!SobePorta DeltaSeconds) (else (!Mexe DeltaSeconds)))))
@@ -141,7 +151,7 @@ var Rot string
     (:2 (if G.Trancada
         (return (select (== G.Reforco 0) "Arrombar a porta" (select (== G.Reforco 1) "Arrombar a porta reforçada" (select (== G.Reforco 2) "Abrir o cadeado" (select (== G.Reforco 4) "Abrir a sala do cofre" "Abrir a porta do corredor")))))
         (else (return (select G.Aberta "Fechar a porta" "Abrir a porta")))))
-    (:3 (return (select (== G.Estado 1) "Ver o cofre" "Abrir o cofre")))
+    (:3 (return (select (== G.Estado 1) "Ver o cofre" (select (>= G.Hist 0) "Abrir o cofre com senha" "Abrir o cofre"))))
     (:18 (return (select (== G.Estado 1) "Pegar o dinheiro" "Arrombar o caixa eletrônico")))
     (:19 (return "Pegar o dinheiro da registradora"))
     (:16 (return (select (== G.Estado 1) "Ver o armário" (select G.Trancada "Abrir o armário trancado" "Abrir o armário"))))
@@ -219,11 +229,24 @@ var Rot string
   (if (== G.Tipo 19) (!ValeHora))
   (if (>= G.Tipo 18) (!Poe "Dinheiro" G.Valor G.Valor 2.0) (if (== G.Tipo 19) (!Poe "Chave de cofre" 0 0 0.35))
    (elif (== G.Tipo 3)
+    (if (>= G.Raro 0) (!PoeRaro))
     (!Poe "Dinheiro" G.Valor G.Valor 2.0) (!Poe "Barra de ouro" 900 2200 0.5) (!Poe "Relógio de luxo" 700 1900 0.45) (!Poe "Documentos valiosos" 300 900 0.4) (!PoeArma)
     (elif G.EraTrancada
       (!Poe "Joias de família" 700 2100 0.8) (!Poe "Dinheiro" 300 1300 0.75) (!Poe "Câmera fotográfica" 500 1200 0.5) (!Poe "Relógio de luxo" 700 1900 0.35) (!Poe "Tablet" 400 900 0.5) (!Poe "Chave de cofre" 0 0 0.25)
       (else
         (!Poe "Roupas" 30 90 0.9) (!Poe "Perfume" 50 180 0.6) (!Poe "Moedas" 10 60 0.6) (!Poe "Fone de ouvido" 60 260 0.35))))))
+
+;; item raro: so aparece para quem ainda nao o tem
+(fn PoeRaro ()
+  (bind j (Utilities|Casting|CastToBP_Ladrao (Game|GetPlayerPawn 0))
+    (:then (bind rn (@BP_Ladrao!RaroDe j G.Raro)) (if (not ($eq rn "")) (!Poe rn 0 0 2.0)))))
+
+;; o quadro gira na dobradica (ou o tapete sai de cima) e o cofre de tras passa a valer
+(fn Vale () (S.Ativo true))
+
+(fn Descobre ()
+  (S.Ativo false) (S.Aberta true) ($tick self true) ($snd {som:porta_abre} G.Centro)
+  (Utilities|IsValid G.Par (:"Is Valid" (@BP_Coisa!Vale G.Par))))
 
 (fn Tira (i)
   (Utilities|Array|RemoveIndex G.ItNomes i) (Utilities|Array|RemoveIndex G.ItValores i)

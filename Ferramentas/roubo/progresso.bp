@@ -102,4 +102,10 @@ var ApX int[]
 var RodC int[]
 var NeoC int[]
 var AeC int[]
+;; V32: album
+var CrT bool[]
+var RpT bool[]
+var RrT bool[]
+var HsT bool[]
+var TrT bool[]
 ---

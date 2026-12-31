@@ -1110,6 +1110,136 @@ Trocar|Switch|Cambiar
 Abrir|Open|Abrir
 grátis|free|gratis
 Usar|Use|Usar
+O baile de 1962|The 1962 ball|El baile de 1962
+A condessa roubada|The stolen countess|La condesa robada
+O jogo proibido|The forbidden game|El juego prohibido
+A última música|The last song|La última canción
+A receita secreta|The secret recipe|La receta secreta
+A rota do porto|The harbor route|La ruta del puerto
+Hoje o prefeito dançou com a minha avó no salão do hotel.|Today the mayor danced with my grandmother at the hotel ballroom.|Hoy el alcalde bailó con mi abuela en el salón del hotel.
+No fim da noite ele deu a ela um relógio de bolso.|At the end of the night he gave her a pocket watch.|Al final de la noche le regaló un reloj de bolsillo.
+Ela nunca contou isso para o meu avô.|She never told my grandfather about it.|Ella nunca se lo contó a mi abuelo.
+Achei uma carta do prefeito dentro do álbum da família.|I found a letter from the mayor inside the family album.|Encontré una carta del alcalde en el álbum familiar.
+Ele pede o relógio de volta: a hora gravada é uma prova.|He wants the watch back: the time on it is evidence.|Pide el reloj de vuelta: la hora marcada es una prueba.
+Prova de quê? A vovó só chora quando pergunto.|Evidence of what? Grandma just cries when I ask.|¿Prueba de qué? La abuela solo llora cuando pregunto.
+O relógio parou às 23h40, a hora em que o hotel pegou fogo.|The watch stopped at 11:40 pm, when the hotel caught fire.|El reloj paró a las 23:40, cuando se incendió el hotel.
+O prefeito disse que estava em casa. Ele mentiu.|The mayor said he was at home. He lied.|El alcalde dijo que estaba en casa. Mintió.
+Mandei o relógio para a casa de um primo.|I sent the watch to a cousin's house.|Mandé el reloj a la casa de un primo.
+Guardei o relógio atrás do esconderijo desta casa.|I kept the watch in the hiding place of this house.|Guardé el reloj en el escondite de esta casa.
+Se você juntou as quatro páginas, já sabe a senha:|If you gathered the four pages, you know the password:|Si juntaste las cuatro páginas, ya sabes la clave:
+a hora em que tudo parou.|the time when everything stopped.|la hora en que todo se detuvo.
+O museu diz que o retrato da condessa queimou em 1985.|The museum says the countess portrait burned in 1985.|El museo dice que el retrato de la condesa ardió en 1985.
+Eu restaurei aquela moldura. Não havia cinza de tinta.|I restored that frame. There was no trace of burnt paint.|Yo restauré ese marco. No había ceniza de pintura.
+Alguém trocou a tela antes do incêndio.|Someone swapped the canvas before the fire.|Alguien cambió el lienzo antes del incendio.
+Segui o caminhão do museu até uma casa de rico.|I followed the museum truck to a rich man's house.|Seguí el camión del museo hasta la casa de un rico.
+O dono paga por quadros que ninguém pode ver.|The owner pays for paintings nobody may see.|El dueño paga por cuadros que nadie puede ver.
+Ele chama a coleção de jardim secreto.|He calls the collection his secret garden.|Llama a la colección su jardín secreto.
+Entrei na festa dele como garçom.|I got into his party as a waiter.|Entré en su fiesta como camarero.
+A condessa estava na parede do escritório, sorrindo.|The countess was on the office wall, smiling.|La condesa estaba en la pared del despacho, sonriendo.
+Saí de lá com ela debaixo do avental.|I left with her under my apron.|Salí de allí con ella debajo del delantal.
+Não posso devolver sem ser preso, nem vender sem ser morto.|I can't return her without jail, nor sell her and live.|No puedo devolverla sin ir preso, ni venderla y vivir.
+Ela ficou aqui, bem escondida.|She stayed here, well hidden.|Se quedó aquí, bien escondida.
+A senha é o ano em que ela queimou.|The password is the year she burned.|La clave es el año en que ardió.
+Em 1994 a fábrica fez só um cartucho dourado.|In 1994 the factory made a single golden cartridge.|En 1994 la fábrica hizo un solo cartucho dorado.
+O jogo mostrava o mapa desta cidade, rua por rua.|The game showed the map of this city, street by street.|El juego mostraba el mapa de esta ciudad, calle por calle.
+A polícia mandou recolher tudo.|The police had them all recalled.|La policía mandó retirarlos todos.
+Joguei a cópia ruim. Tem uma fase que não termina.|I played the bad copy. One level never ends.|Jugué la copia mala. Hay un nivel que no termina.
+O herói entra em casas e procura quatro bilhetes.|The hero enters houses looking for four notes.|El héroe entra en casas y busca cuatro notas.
+Achei engraçado. Depois achei um bilhete na gaveta.|I laughed. Then I found a note in my drawer.|Me hizo gracia. Luego hallé una nota en el cajón.
+O programador sumiu na semana do lançamento.|The programmer vanished on release week.|El programador desapareció la semana del estreno.
+O último código dele diz: o tesouro é de verdade.|His last line of code says: the treasure is real.|Su último código dice: el tesoro es de verdad.
+Estou olhando para a minha parede de outro jeito.|I look at my wall differently now.|Ahora miro mi pared de otra manera.
+O cartucho original está comigo, nesta casa.|The original cartridge is with me, in this house.|El cartucho original está conmigo, en esta casa.
+Quem chegou até aqui jogou direito.|If you got this far, you played it right.|Quien llegó hasta aquí jugó bien.
+A senha é o ano da fábrica.|The password is the year of the factory.|La clave es el año de la fábrica.
+Tocamos no bar do porto para nove pessoas.|We played at the harbor bar for nine people.|Tocamos en el bar del puerto para nueve personas.
+Uma delas era dona de gravadora.|One of them owned a record label.|Una de ellas era dueña de una discográfica.
+Ela pediu a última música de novo, três vezes.|She asked for the last song again, three times.|Pidió la última canción otra vez, tres veces.
+O disco vendeu um milhão. O nome na capa não é o nosso.|The record sold a million. The name on it isn't ours.|El disco vendió un millón. El nombre no es el nuestro.
+O empresário assinou tudo sozinho.|The manager signed everything by himself.|El representante lo firmó todo él solo.
+A banda acabou no estacionamento.|The band broke up in the parking lot.|La banda se acabó en el aparcamiento.
+Invadi o escritório dele pela janela.|I broke into his office through the window.|Entré en su despacho por la ventana.
+Tirei da parede o disco de ouro que era nosso.|I took our gold record off the wall.|Quité de la pared el disco de oro que era nuestro.
+Deixei um violão quebrado no lugar.|I left a broken guitar in its place.|Dejé una guitarra rota en su lugar.
+Os quatro da banda têm um pedaço desta história.|All four band members hold a piece of this story.|Los cuatro de la banda tienen parte de esta historia.
+O disco está aqui até o dia do nosso último show.|The record stays here until the day of our last show.|El disco está aquí hasta el día de nuestro último show.
+A senha é o número de pessoas daquela noite.|The password is how many people were there that night.|La clave es cuántas personas había aquella noche.
+A vovó dizia que o bolo dela derrubava presidentes.|Grandma said her cake could bring down presidents.|La abuela decía que su pastel derribaba presidentes.
+Eu achava que era modo de falar.|I thought it was just a saying.|Yo creía que era un decir.
+Hoje um homem de terno veio comprar a receita.|Today a man in a suit came to buy the recipe.|Hoy un hombre de traje vino a comprar la receta.
+Ofereceram cem mil pela receita. Depois duzentos.|They offered a hundred thousand. Then two hundred.|Ofrecieron cien mil por la receta. Luego doscientos.
+O caderno tem uma página colada em outra.|Two pages of the notebook are glued together.|El cuaderno tiene una página pegada a otra.
+No meio delas há nomes, não ingredientes.|Between them there are names, not ingredients.|Entre ellas hay nombres, no ingredientes.
+A confeitaria era o ponto de encontro dos espiões.|The bakery was the meeting point for spies.|La pastelería era el punto de encuentro de los espías.
+Cada cobertura era um recado diferente.|Each frosting was a different message.|Cada cobertura era un mensaje distinto.
+Morango queria dizer: fuja hoje.|Strawberry meant: run today.|Fresa quería decir: huye hoy.
+Escondi o caderno. O bolo eu continuo fazendo.|I hid the notebook. I still bake the cake.|Escondí el cuaderno. El pastel lo sigo haciendo.
+Se veio pela receita, leve também o segredo.|If you came for the recipe, take the secret too.|Si viniste por la receta, llévate también el secreto.
+A senha é a cobertura de quem precisa fugir.|The password is the frosting of those who must run.|La clave es la cobertura de quien debe huir.
+O capitão entra sem farol na terça de lua nova.|The captain sails in dark on new moon Tuesday.|El capitán entra sin luces el martes de luna nueva.
+As caixas de peixe pesam demais para ser peixe.|The fish boxes are too heavy to be fish.|Las cajas de pescado pesan demasiado para ser pescado.
+Pagam bem para eu não perguntar.|They pay me well not to ask.|Pagan bien para que no pregunte.
+Abri uma caixa. Dentro havia só uma bússola velha.|I opened a box. Inside was just an old compass.|Abrí una caja. Dentro solo había una brújula vieja.
+Ela não aponta para o norte.|It doesn't point north.|No apunta al norte.
+O capitão quase me jogou no mar.|The captain almost threw me overboard.|El capitán casi me tira al mar.
+A bússola aponta sempre para o farol antigo.|The compass always points to the old lighthouse.|La brújula apunta siempre al faro antiguo.
+O avô dele afundou um navio cheio de prata ali.|His grandfather sank a ship full of silver there.|Su abuelo hundió allí un barco lleno de plata.
+Três homens já morreram procurando.|Three men have already died looking for it.|Tres hombres ya murieron buscándolo.
+Peguei a bússola e larguei o porto.|I took the compass and left the harbor.|Tomé la brújula y dejé el puerto.
+Se está lendo isto, eu já fui embora da cidade.|If you are reading this, I have already left town.|Si lees esto, ya me fui de la ciudad.
+A senha é a noite em que o capitão chega.|The password is the night the captain arrives.|La clave es la noche en que llega el capitán.
+Relógio de bolso|Pocket watch|Reloj de bolsillo
+Retrato da condessa|Portrait of the countess|Retrato de la condesa
+Cartucho dourado|Golden cartridge|Cartucho dorado
+Disco de ouro|Gold record|Disco de oro
+Caderno da vovó|Grandma's notebook|Cuaderno de la abuela
+Bússola do capitão|Captain's compass|Brújula del capitán
+Diamante azul|Blue diamond|Diamante azul
+Moeda do Império|Empire coin|Moneda del Imperio
+Máscara de bronze|Bronze mask|Máscara de bronce
+Câmera de 1920|1920 camera|Cámara de 1920
+Pé na tábua|Pedal to the metal|A fondo
+Dirigiu de tudo|Drove everything|Condujo de todo
+Guarda-roupa novo|New wardrobe|Ropero nuevo
+Estilo completo|Complete style|Estilo completo
+Dono do bairro|King of the block|Dueño del barrio
+Bisbilhoteiro|Snooper|Fisgón
+Primeira história|First story|Primera historia
+Histórias da cidade|Stories of the city|Historias de la ciudad
+Achado raro|Rare find|Hallazgo raro
+Relíquias perdidas|Lost relics|Reliquias perdidas
+Van|Van|Furgoneta
+Superesportivo azul|Blue supercar|Superdeportivo azul
+Superesportivo laranja|Orange supercar|Superdeportivo naranja
+ÁLBUM|ALBUM|ÁLBUM
+CARROS QUE VOCÊ DIRIGIU|CARS YOU DROVE|COCHES QUE CONDUJISTE
+ROUPAS QUE VOCÊ USOU|CLOTHES YOU WORE|ROPA QUE USASTE
+CASAS QUE SÃO SUAS|HOUSES YOU OWN|CASAS QUE SON TUYAS
+HISTÓRIAS|STORIES|HISTORIAS
+As páginas estão dentro das casas|The pages are inside the houses|Las páginas están dentro de las casas
+Marcar|Mark|Marcar
+ITENS RAROS|RARE ITEMS|OBJETOS RAROS
+ITEM RARO|RARE ITEM|OBJETO RARO
+RARO|RARE|RARO
+TROFÉUS|TROPHIES|TROFEOS
+TROFÉU|TROPHY|TROFEO
+Ficam em cofres escondidos atrás de quadros e tapetes|They are in safes hidden behind paintings and rugs|Están en cajas fuertes ocultas tras cuadros y alfombras
+Item raro: ele fica no seu álbum (Tab) e na estante da sua casa|Rare item: it goes to your album (Tab) and to the shelf in your house|Objeto raro: queda en tu álbum (Tab) y en el estante de tu casa
+História completa: o item raro dela já é seu|Story complete: its rare item is already yours|Historia completa: su objeto raro ya es tuyo
+O cofre com senha está marcado no mapa|The password safe is marked on the map|La caja con clave está marcada en el mapa
+A próxima página está marcada no mapa|The next page is marked on the map|La próxima página está marcada en el mapa
+Você já sabe a senha: o cofre está marcado no mapa|You know the password: the safe is marked on the map|Ya sabes la clave: la caja está marcada en el mapa
+Cofre com senha. Leia as 4 páginas de:|Password safe. Read the 4 pages of:|Caja con clave. Lee las 4 páginas de:
+Abrir o cofre com senha|Open the password safe|Abrir la caja con clave
+Digitando a senha|Typing the password|Escribiendo la clave
+Tem um cofre escondido aqui!|There is a hidden safe here!|¡Hay una caja fuerte oculta aquí!
+Levantar o tapete|Lift the rug|Levantar la alfombra
+Olhar atrás do quadro|Look behind the painting|Mirar detrás del cuadro
+Ler a página|Read the page|Leer la página
+Página_|Page_|Página_
+_de 4|_of 4|_de 4
+E fecha|E closes|E cierra
+Cofre escondido|Hidden safe|Caja oculta
 '''
 
 

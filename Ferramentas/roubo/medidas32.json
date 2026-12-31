@@ -1,0 +1,2626 @@
+{
+"/Game/Lojas/diner/SM_F14_Back_Bar_Cabinet_4m/StaticMeshes/SM_F14_Back_Bar_Cabinet_4m": [
+-202,
+-34,
+0,
+202,
+35,
+96
+],
+"/Game/Lojas/diner/SM_F14_Bench_Booth_Red/StaticMeshes/SM_F14_Bench_Booth_Red": [
+-69,
+-31,
+0,
+69,
+31,
+124
+],
+"/Game/Lojas/diner/SM_F14_Clock_Wall_Neon/StaticMeshes/SM_F14_Clock_Wall_Neon": [
+-31,
+0,
+-31,
+31,
+8,
+31
+],
+"/Game/Lojas/diner/SM_F14_Coat_Rail_Hat_Coat/StaticMeshes/SM_F14_Coat_Rail_Hat_Coat": [
+-55,
+0,
+69,
+55,
+20,
+188
+],
+"/Game/Lojas/diner/SM_F14_Gumball_Machine_Red/StaticMeshes/SM_F14_Gumball_Machine_Red": [
+-17,
+-17,
+0,
+17,
+17,
+119
+],
+"/Game/Lojas/diner/SM_F14_Jukebox_Starlane_40/StaticMeshes/SM_F14_Jukebox_Starlane_40": [
+-40,
+-30,
+0,
+40,
+35,
+151
+],
+"/Game/Lojas/diner/SM_F14_Milkshake_Mixer_Jade/StaticMeshes/SM_F14_Milkshake_Mixer_Jade": [
+-9,
+-14,
+0,
+10,
+11,
+46
+],
+"/Game/Lojas/diner/SM_F14_Payphone_Wall_Three_Slot/StaticMeshes/SM_F14_Payphone_Wall_Three_Slot": [
+-17,
+0,
+0,
+17,
+16,
+76
+],
+"/Game/Lojas/diner/SM_F14_Pie_Case_Glass_Three_Shelf/StaticMeshes/SM_F14_Pie_Case_Glass_Three_Shelf": [
+-38,
+-22,
+0,
+38,
+23,
+62
+],
+"/Game/Lojas/diner/SM_F14_Poster_Fresh_Pie/StaticMeshes/SM_F14_Poster_Fresh_Pie": [
+-30,
+0,
+0,
+30,
+2,
+85
+],
+"/Game/Lojas/diner/SM_F14_Poster_Milk_Shakes/StaticMeshes/SM_F14_Poster_Milk_Shakes": [
+-30,
+0,
+0,
+30,
+2,
+85
+],
+"/Game/Lojas/diner/SM_F14_Poster_Sock_Hop/StaticMeshes/SM_F14_Poster_Sock_Hop": [
+-30,
+0,
+0,
+30,
+2,
+85
+],
+"/Game/Lojas/diner/SM_F14_Refrigerator_Round_Shoulder/StaticMeshes/SM_F14_Refrigerator_Round_Shoulder": [
+-40,
+-36,
+0,
+40,
+43,
+175
+],
+"/Game/Lojas/diner/SM_F14_Shelf_Wall_Steel_Rail/StaticMeshes/SM_F14_Shelf_Wall_Steel_Rail": [
+-70,
+0,
+-20,
+70,
+30,
+6
+],
+"/Game/Lojas/diner/SM_F14_Shelf_Ware_Chrome_2m9/StaticMeshes/SM_F14_Shelf_Ware_Chrome_2m9": [
+-146,
+0,
+-18,
+146,
+28,
+6
+],
+"/Game/Lojas/diner/SM_F14_Sink_Double_Bowl_Steel/StaticMeshes/SM_F14_Sink_Double_Bowl_Steel": [
+-70,
+-34,
+0,
+70,
+34,
+125
+],
+"/Game/Lojas/diner/SM_F14_Stool_Counter_Chrome_Red/StaticMeshes/SM_F14_Stool_Counter_Chrome_Red": [
+-20,
+-20,
+0,
+20,
+20,
+77
+],
+"/Game/Lojas/diner/SM_F14_Table_Booth_Laminate/StaticMeshes/SM_F14_Table_Booth_Laminate": [
+-34,
+-66,
+0,
+34,
+66,
+74
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_Basket_A": [
+-23,
+-17,
+0,
+23,
+17,
+33
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_BasketStand_A": [
+-27,
+-20,
+0,
+27,
+20,
+94
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_BreadRack_A": [
+0,
+-55,
+0,
+120,
+0,
+171
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_CardboardBoxes_A": [
+-27,
+-30,
+0,
+27,
+30,
+88
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_CardboardBoxes_B": [
+-25,
+-30,
+0,
+25,
+30,
+67
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ConvexMirror_A": [
+0,
+-23,
+0,
+53,
+0,
+53
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ConvexMirror_B": [
+0,
+-48,
+0,
+53,
+0,
+52
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_CrateStack_A": [
+-30,
+-31,
+0,
+30,
+31,
+94
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_CrateStack_B": [
+-31,
+-20,
+0,
+31,
+20,
+100
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_CrateStack_C": [
+-31,
+-21,
+0,
+31,
+21,
+48
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_CrateStack_D": [
+-30,
+-20,
+0,
+30,
+20,
+24
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_Fridge_A": [
+0,
+-80,
+0,
+200,
+0,
+220
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_FruitPoster_A": [
+0,
+-3,
+0,
+80,
+0,
+72
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_NoticeBoard_A": [
+0,
+-3,
+0,
+100,
+0,
+75
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_PalletStack_A": [
+-61,
+-42,
+0,
+61,
+42,
+142
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_Planter_A": [
+-51,
+-31,
+0,
+51,
+31,
+91
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_Poster_A": [
+0,
+-1,
+0,
+80,
+0,
+110
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_Poster_B": [
+0,
+-1,
+0,
+480,
+0,
+120
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_Poster_C": [
+0,
+-1,
+0,
+80,
+0,
+110
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_RollCage_A": [
+-37,
+-40,
+0,
+37,
+40,
+160
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_A": [
+0,
+-48,
+0,
+190,
+0,
+32
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_B": [
+0,
+-47,
+0,
+190,
+0,
+17
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_C": [
+0,
+-47,
+0,
+190,
+0,
+31
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_D": [
+0,
+-35,
+0,
+105,
+0,
+28
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_E": [
+0,
+-48,
+0,
+190,
+0,
+24
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_F": [
+0,
+-48,
+0,
+190,
+0,
+28
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_G": [
+0,
+-47,
+0,
+190,
+0,
+25
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_H": [
+0,
+-36,
+0,
+105,
+0,
+26
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_I": [
+0,
+-35,
+0,
+105,
+0,
+25
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_J": [
+0,
+-35,
+0,
+105,
+0,
+28
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_K": [
+0,
+-48,
+0,
+190,
+0,
+32
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_L": [
+0,
+-48,
+0,
+190,
+0,
+20
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_M": [
+0,
+-48,
+0,
+190,
+0,
+31
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_N": [
+0,
+-48,
+0,
+190,
+0,
+28
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_O": [
+0,
+-47,
+0,
+190,
+0,
+25
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_P": [
+0,
+-35,
+0,
+105,
+0,
+26
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_Q": [
+0,
+-36,
+0,
+105,
+0,
+30
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_R": [
+0,
+-35,
+0,
+105,
+0,
+25
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_ShelfFill_S": [
+0,
+-36,
+0,
+105,
+0,
+28
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_StepLadder_A": [
+-26,
+-46,
+0,
+26,
+46,
+140
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_StorageRack_A": [
+0,
+-60,
+0,
+200,
+0,
+257
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_WallClock_A": [
+0,
+-5,
+0,
+35,
+0,
+35
+],
+"/Game/Lojas/mercado/Supermarket_All/StaticMeshes/SM_Supermarket_WineBottle_A": [
+-4,
+-4,
+0,
+4,
+4,
+31
+],
+"/Game/Lojas/padaria/SM_F15_Basket_Bread_Oval/StaticMeshes/SM_F15_Basket_Bread_Oval": [
+-21,
+-16,
+0,
+21,
+16,
+11
+],
+"/Game/Lojas/padaria/SM_F15_Basket_Floor_Round_Tall/StaticMeshes/SM_F15_Basket_Floor_Round_Tall": [
+-25,
+-21,
+0,
+25,
+21,
+53
+],
+"/Game/Lojas/padaria/SM_F15_Bowl_Mixing_White/StaticMeshes/SM_F15_Bowl_Mixing_White": [
+-15,
+-15,
+0,
+15,
+15,
+13
+],
+"/Game/Lojas/padaria/SM_F15_Bread_Wall_Oak_1600/StaticMeshes/SM_F15_Bread_Wall_Oak_1600": [
+-80,
+0,
+0,
+80,
+55,
+260
+],
+"/Game/Lojas/padaria/SM_F15_Cake_Dome_Glass/StaticMeshes/SM_F15_Cake_Dome_Glass": [
+-14,
+-14,
+0,
+14,
+14,
+22
+],
+"/Game/Lojas/padaria/SM_F15_Cake_Layer_Chocolate/StaticMeshes/SM_F15_Cake_Layer_Chocolate": [
+-12,
+-12,
+0,
+12,
+12,
+12
+],
+"/Game/Lojas/padaria/SM_F15_Cake_Stand_Porcelain/StaticMeshes/SM_F15_Cake_Stand_Porcelain": [
+-16,
+-16,
+0,
+16,
+16,
+13
+],
+"/Game/Lojas/padaria/SM_F15_Chair_Bentwood_Cane/StaticMeshes/SM_F15_Chair_Bentwood_Cane": [
+-21,
+-26,
+0,
+21,
+21,
+93
+],
+"/Game/Lojas/padaria/SM_F15_Clock_Wall_Brass_600/StaticMeshes/SM_F15_Clock_Wall_Brass_600": [
+-34,
+0,
+-34,
+34,
+5,
+34
+],
+"/Game/Lojas/padaria/SM_F15_Jar_Glass_Flour/StaticMeshes/SM_F15_Jar_Glass_Flour": [
+-6,
+-6,
+0,
+6,
+6,
+19
+],
+"/Game/Lojas/padaria/SM_F15_Jar_Glass_Grain/StaticMeshes/SM_F15_Jar_Glass_Grain": [
+-5,
+-5,
+0,
+5,
+5,
+16
+],
+"/Game/Lojas/padaria/SM_F15_Jar_Glass_Sugar/StaticMeshes/SM_F15_Jar_Glass_Sugar": [
+-4,
+-4,
+0,
+4,
+4,
+13
+],
+"/Game/Lojas/padaria/SM_F15_Oven_Three_Deck/StaticMeshes/SM_F15_Oven_Three_Deck": [
+-95,
+1,
+0,
+95,
+152,
+320
+],
+"/Game/Lojas/padaria/SM_F15_Plant_Aspidistra_Pot/StaticMeshes/SM_F15_Plant_Aspidistra_Pot": [
+-61,
+-50,
+0,
+61,
+72,
+78
+],
+"/Game/Lojas/padaria/SM_F15_Print_Framed_Loaves/StaticMeshes/SM_F15_Print_Framed_Loaves": [
+-20,
+0,
+0,
+20,
+2,
+52
+],
+"/Game/Lojas/padaria/SM_F15_Print_Framed_Wheat/StaticMeshes/SM_F15_Print_Framed_Wheat": [
+-20,
+0,
+0,
+20,
+2,
+52
+],
+"/Game/Lojas/padaria/SM_F15_Sack_Flour_Open_Scoop/StaticMeshes/SM_F15_Sack_Flour_Open_Scoop": [
+-21,
+-16,
+0,
+21,
+17,
+53
+],
+"/Game/Lojas/padaria/SM_F15_Scale_Counter_Brass_Pans/StaticMeshes/SM_F15_Scale_Counter_Brass_Pans": [
+-21,
+-10,
+0,
+21,
+8,
+37
+],
+"/Game/Lojas/padaria/SM_F15_Scale_Dough_Dial/StaticMeshes/SM_F15_Scale_Dough_Dial": [
+-15,
+-16,
+0,
+15,
+13,
+30
+],
+"/Game/Lojas/padaria/SM_F15_Shelf_Wall_Maple_1250/StaticMeshes/SM_F15_Shelf_Wall_Maple_1250": [
+-62,
+0,
+-20,
+62,
+28,
+3
+],
+"/Game/Lojas/padaria/SM_F15_Table_Cafe_Marble_Iron/StaticMeshes/SM_F15_Table_Cafe_Marble_Iron": [
+-30,
+-30,
+0,
+30,
+30,
+75
+],
+"/Game/Lojas/padaria/SM_F15_Vase_Daisies/StaticMeshes/SM_F15_Vase_Daisies": [
+-7,
+-7,
+0,
+5,
+9,
+27
+],
+"/Game/Modelos/agua/SM_agua": [
+-4,
+-4,
+0,
+4,
+4,
+24
+],
+"/Game/Modelos/ak47/SM_ak47": [
+-44,
+-3,
+0,
+44,
+3,
+26
+],
+"/Game/Modelos/alarme/SM_alarme": [
+-15,
+-20,
+0,
+15,
+20,
+40
+],
+"/Game/Modelos/alicate/SM_alicate": [
+-31,
+-2,
+0,
+31,
+2,
+13
+],
+"/Game/Modelos/bancada/SM_bancada": [
+-25,
+-90,
+0,
+25,
+90,
+92
+],
+"/Game/Modelos/bandagem/SM_bandagem": [
+-1,
+-6,
+0,
+1,
+6,
+6
+],
+"/Game/Modelos/broca/SM_broca": [
+-12,
+-6,
+0,
+12,
+6,
+110
+],
+"/Game/Modelos/caixa/SM_caixa": [
+-25,
+-13,
+0,
+25,
+13,
+41
+],
+"/Game/Modelos/cama/SM_cama": [
+-105,
+-88,
+0,
+105,
+88,
+53
+],
+"/Game/Modelos/celular/SM_celular": [
+-4,
+0,
+0,
+4,
+0,
+15
+],
+"/Game/Modelos/cofre/SM_cofre": [
+-34,
+-30,
+0,
+34,
+30,
+75
+],
+"/Game/Modelos/cofre_gigante3/SM_cofre_gigante3": [
+-149,
+-89,
+0,
+149,
+89,
+320
+],
+"/Game/Modelos/colar/SM_colar": [
+-10,
+-1,
+0,
+10,
+1,
+20
+],
+"/Game/Modelos/colete/SM_colete": [
+-19,
+-17,
+0,
+19,
+17,
+60
+],
+"/Game/Modelos/corta_aco/SM_corta_aco": [
+-31,
+-6,
+0,
+31,
+6,
+3
+],
+"/Game/Modelos/escopeta/SM_escopeta": [
+-15,
+-50,
+0,
+15,
+50,
+17
+],
+"/Game/Modelos/escopeta2/SM_escopeta2": [
+-50,
+-6,
+0,
+50,
+6,
+30
+],
+"/Game/Modelos/furadeira/SM_furadeira": [
+-5,
+-15,
+0,
+5,
+15,
+30
+],
+"/Game/Modelos/grana/SM_grana": [
+-8,
+-3,
+0,
+8,
+3,
+1
+],
+"/Game/Modelos/japones86/SM_japones86": [
+-220,
+-90,
+19,
+220,
+90,
+134
+],
+"/Game/Modelos/japones86/SM_japones86_aberto": [
+-220,
+-90,
+19,
+220,
+90,
+134
+],
+"/Game/Modelos/japones86/SM_japones86_porta_FD": [
+-111,
+-32,
+29,
+0,
+3,
+131
+],
+"/Game/Modelos/japones86/SM_japones86_porta_FE": [
+-111,
+-3,
+29,
+0,
+32,
+131
+],
+"/Game/Modelos/japones86/SM_japones86_porta_M": [
+-56,
+-63,
+-33,
+0,
+63,
+1
+],
+"/Game/Modelos/japones86/SM_japones86_porta_TD": [
+-85,
+-32,
+29,
+0,
+4,
+131
+],
+"/Game/Modelos/japones86/SM_japones86_porta_TE": [
+-85,
+-4,
+29,
+0,
+32,
+131
+],
+"/Game/Modelos/japones86_roda/SM_japones86_aro": [
+-22,
+-9,
+-22,
+22,
+9,
+22
+],
+"/Game/Modelos/jipe_g/SM_jipe_g": [
+-235,
+-105,
+26,
+235,
+105,
+197
+],
+"/Game/Modelos/jipe_g/SM_jipe_g_aberto": [
+-212,
+-100,
+26,
+235,
+100,
+197
+],
+"/Game/Modelos/jipe_g/SM_jipe_g_porta_FD": [
+-101,
+-16,
+50,
+0,
+23,
+180
+],
+"/Game/Modelos/jipe_g/SM_jipe_g_porta_FE": [
+-101,
+-23,
+50,
+0,
+16,
+180
+],
+"/Game/Modelos/jipe_g/SM_jipe_g_porta_M": [
+-43,
+-64,
+-124,
+4,
+64,
+0
+],
+"/Game/Modelos/jipe_g/SM_jipe_g_porta_TD": [
+-87,
+-15,
+50,
+0,
+6,
+180
+],
+"/Game/Modelos/jipe_g/SM_jipe_g_porta_TE": [
+-87,
+-6,
+50,
+0,
+15,
+180
+],
+"/Game/Modelos/jipe_g_roda/SM_jipe_g_aro": [
+-31,
+-14,
+-31,
+31,
+14,
+31
+],
+"/Game/Modelos/livro/SM_livro": [
+-13,
+-9,
+0,
+13,
+9,
+2
+],
+"/Game/Modelos/lixeira/SM_lixeira": [
+-61,
+-100,
+0,
+61,
+100,
+153
+],
+"/Game/Modelos/lockpick/SM_lockpick": [
+-8,
+0,
+0,
+8,
+0,
+20
+],
+"/Game/Modelos/luxo_azul/SM_luxo_azul": [
+-222,
+-101,
+13,
+222,
+101,
+126
+],
+"/Game/Modelos/luxo_azul/SM_luxo_azul_aberto": [
+-222,
+-98,
+13,
+222,
+98,
+126
+],
+"/Game/Modelos/luxo_azul/SM_luxo_azul_porta_FD": [
+-142,
+-44,
+25,
+1,
+7,
+117
+],
+"/Game/Modelos/luxo_azul/SM_luxo_azul_porta_FE": [
+-142,
+-7,
+25,
+1,
+44,
+117
+],
+"/Game/Modelos/luxo_azul_roda/SM_luxo_azul_aro": [
+-25,
+-14,
+-25,
+25,
+14,
+26
+],
+"/Game/Modelos/luxo_jdm/SM_luxo_jdm": [
+-230,
+-97,
+13,
+230,
+97,
+133
+],
+"/Game/Modelos/luxo_jdm/SM_luxo_jdm_aberto": [
+-230,
+-89,
+13,
+230,
+89,
+133
+],
+"/Game/Modelos/luxo_jdm/SM_luxo_jdm_porta_FD": [
+-135,
+-39,
+29,
+0,
+14,
+128
+],
+"/Game/Modelos/luxo_jdm/SM_luxo_jdm_porta_FE": [
+-135,
+-14,
+29,
+0,
+39,
+128
+],
+"/Game/Modelos/luxo_jdm_roda/SM_luxo_jdm_aro": [
+-25,
+-17,
+-25,
+25,
+12,
+25
+],
+"/Game/Modelos/luxo_laranja/SM_luxo_laranja": [
+-228,
+-106,
+10,
+228,
+106,
+116
+],
+"/Game/Modelos/luxo_laranja/SM_luxo_laranja_aberto": [
+-228,
+-97,
+10,
+228,
+97,
+116
+],
+"/Game/Modelos/luxo_laranja/SM_luxo_laranja_porta_FD": [
+-129,
+-56,
+20,
+0,
+11,
+108
+],
+"/Game/Modelos/luxo_laranja/SM_luxo_laranja_porta_FE": [
+-129,
+-11,
+20,
+0,
+56,
+108
+],
+"/Game/Modelos/luxo_laranja_roda/SM_luxo_laranja_aro": [
+-26,
+-11,
+-26,
+26,
+11,
+26
+],
+"/Game/Modelos/macarico/SM_macarico": [
+-15,
+-5,
+0,
+15,
+5,
+25
+],
+"/Game/Modelos/mala/SM_mala": [
+-35,
+-14,
+0,
+35,
+14,
+22
+],
+"/Game/Modelos/maquina/SM_maquina": [
+-46,
+-46,
+0,
+46,
+46,
+190
+],
+"/Game/Modelos/mascara/SM_mascara": [
+-9,
+-11,
+0,
+9,
+11,
+31
+],
+"/Game/Modelos/mazda3/SM_mazda3": [
+-229,
+-98,
+22,
+229,
+98,
+145
+],
+"/Game/Modelos/mazda3/SM_mazda3_aberto": [
+-229,
+-88,
+22,
+229,
+88,
+145
+],
+"/Game/Modelos/mazda3/SM_mazda3_porta_FD": [
+-114,
+-35,
+28,
+0,
+15,
+138
+],
+"/Game/Modelos/mazda3/SM_mazda3_porta_FE": [
+-114,
+-15,
+28,
+0,
+35,
+138
+],
+"/Game/Modelos/mazda3/SM_mazda3_porta_M": [
+-38,
+-61,
+-43,
+0,
+61,
+1
+],
+"/Game/Modelos/mazda3/SM_mazda3_porta_TD": [
+-108,
+-34,
+28,
+3,
+5,
+138
+],
+"/Game/Modelos/mazda3/SM_mazda3_porta_TE": [
+-108,
+-5,
+28,
+3,
+33,
+138
+],
+"/Game/Modelos/mazda3_roda/SM_mazda3_aro": [
+-25,
+-12,
+-26,
+25,
+12,
+26
+],
+"/Game/Modelos/mesa/SM_mesa": [
+-75,
+-49,
+0,
+75,
+49,
+69
+],
+"/Game/Modelos/mp5/SM_mp5": [
+-34,
+-2,
+0,
+34,
+2,
+32
+],
+"/Game/Modelos/notebook/SM_notebook": [
+-18,
+-14,
+0,
+18,
+14,
+22
+],
+"/Game/Modelos/parafusadeira/SM_parafusadeira": [
+-5,
+-12,
+0,
+5,
+12,
+27
+],
+"/Game/Modelos/picape78/SM_picape78": [
+-235,
+-87,
+18,
+235,
+87,
+139
+],
+"/Game/Modelos/picape78/SM_picape78_aberto": [
+-235,
+-87,
+18,
+235,
+87,
+139
+],
+"/Game/Modelos/picape78/SM_picape78_porta_FD": [
+-127,
+-26,
+27,
+0,
+4,
+123
+],
+"/Game/Modelos/picape78/SM_picape78_porta_FE": [
+-127,
+-4,
+27,
+0,
+26,
+123
+],
+"/Game/Modelos/picape78/SM_picape78_porta_M": [
+-5,
+-60,
+-1,
+8,
+60,
+39
+],
+"/Game/Modelos/picape78_roda/SM_picape78_aro": [
+-22,
+-9,
+-22,
+22,
+11,
+22
+],
+"/Game/Modelos/picape_jp/SM_picape_jp": [
+-250,
+-98,
+21,
+250,
+98,
+161
+],
+"/Game/Modelos/picape_jp/SM_picape_jp_aberto": [
+-250,
+-87,
+21,
+250,
+87,
+161
+],
+"/Game/Modelos/picape_jp/SM_picape_jp_porta_FD": [
+-96,
+-30,
+42,
+0,
+19,
+150
+],
+"/Game/Modelos/picape_jp/SM_picape_jp_porta_FE": [
+-96,
+-19,
+42,
+0,
+30,
+150
+],
+"/Game/Modelos/picape_jp/SM_picape_jp_porta_M": [
+-3,
+-66,
+-1,
+7,
+66,
+47
+],
+"/Game/Modelos/picape_jp/SM_picape_jp_porta_TD": [
+-86,
+-30,
+42,
+0,
+4,
+150
+],
+"/Game/Modelos/picape_jp/SM_picape_jp_porta_TE": [
+-86,
+-4,
+42,
+0,
+30,
+150
+],
+"/Game/Modelos/picape_jp_roda/SM_picape_jp_aro": [
+-26,
+-13,
+-26,
+26,
+13,
+26
+],
+"/Game/Modelos/pulseira/SM_pulseira": [
+-4,
+-4,
+0,
+4,
+4,
+2
+],
+"/Game/Modelos/ranger/SM_ranger": [
+-270,
+-109,
+31,
+270,
+109,
+188
+],
+"/Game/Modelos/ranger/SM_ranger_aberto": [
+-270,
+-104,
+31,
+270,
+104,
+188
+],
+"/Game/Modelos/ranger/SM_ranger_porta_FD": [
+-115,
+-33,
+52,
+2,
+21,
+180
+],
+"/Game/Modelos/ranger/SM_ranger_porta_FE": [
+-115,
+-21,
+52,
+2,
+33,
+180
+],
+"/Game/Modelos/ranger/SM_ranger_porta_M": [
+-1,
+-74,
+-2,
+6,
+74,
+50
+],
+"/Game/Modelos/ranger/SM_ranger_porta_TD": [
+-98,
+-33,
+52,
+0,
+5,
+180
+],
+"/Game/Modelos/ranger/SM_ranger_porta_TE": [
+-98,
+-5,
+52,
+0,
+33,
+180
+],
+"/Game/Modelos/ranger_roda/SM_ranger_aro": [
+-33,
+-15,
+-33,
+33,
+15,
+33
+],
+"/Game/Modelos/sanduiche/SM_sanduiche": [
+-5,
+-10,
+0,
+5,
+10,
+8
+],
+"/Game/Modelos/sedan2010/SM_sedan2010": [
+-232,
+-91,
+14,
+232,
+91,
+154
+],
+"/Game/Modelos/sedan2010/SM_sedan2010_aberto": [
+-232,
+-86,
+14,
+232,
+86,
+154
+],
+"/Game/Modelos/sedan2010/SM_sedan2010_porta_FD": [
+-130,
+-33,
+29,
+0,
+10,
+146
+],
+"/Game/Modelos/sedan2010/SM_sedan2010_porta_FE": [
+-130,
+-10,
+29,
+0,
+33,
+146
+],
+"/Game/Modelos/sedan2010/SM_sedan2010_porta_M": [
+-42,
+-60,
+-49,
+1,
+61,
+1
+],
+"/Game/Modelos/sedan2010/SM_sedan2010_porta_TD": [
+-114,
+-33,
+29,
+1,
+5,
+146
+],
+"/Game/Modelos/sedan2010/SM_sedan2010_porta_TE": [
+-114,
+-5,
+29,
+1,
+33,
+146
+],
+"/Game/Modelos/sedan2010_roda/SM_sedan2010_aro": [
+-24,
+-12,
+-25,
+24,
+12,
+25
+],
+"/Game/Modelos/sedan80s/SM_sedan80s": [
+-245,
+-90,
+18,
+245,
+90,
+133
+],
+"/Game/Modelos/sedan80s/SM_sedan80s_aberto": [
+-245,
+-90,
+18,
+245,
+90,
+133
+],
+"/Game/Modelos/sedan80s/SM_sedan80s_porta_FD": [
+-106,
+-26,
+29,
+0,
+4,
+124
+],
+"/Game/Modelos/sedan80s/SM_sedan80s_porta_FE": [
+-106,
+-4,
+29,
+0,
+26,
+124
+],
+"/Game/Modelos/sedan80s/SM_sedan80s_porta_M": [
+-90,
+-66,
+-41,
+0,
+66,
+1
+],
+"/Game/Modelos/sedan80s/SM_sedan80s_porta_TD": [
+-85,
+-26,
+29,
+0,
+5,
+124
+],
+"/Game/Modelos/sedan80s/SM_sedan80s_porta_TE": [
+-85,
+-5,
+29,
+0,
+26,
+124
+],
+"/Game/Modelos/sedan80s_roda/SM_sedan80s_aro": [
+-22,
+-10,
+-22,
+22,
+10,
+22
+],
+"/Game/Modelos/sedan83/SM_sedan83": [
+-238,
+-88,
+22,
+238,
+88,
+137
+],
+"/Game/Modelos/sedan83/SM_sedan83_aberto": [
+-238,
+-88,
+22,
+238,
+88,
+137
+],
+"/Game/Modelos/sedan83/SM_sedan83_porta_FD": [
+-117,
+-50,
+28,
+0,
+3,
+132
+],
+"/Game/Modelos/sedan83/SM_sedan83_porta_FE": [
+-117,
+-3,
+28,
+0,
+50,
+132
+],
+"/Game/Modelos/sedan83/SM_sedan83_porta_M": [
+-51,
+-62,
+-32,
+0,
+64,
+1
+],
+"/Game/Modelos/sedan83/SM_sedan83_porta_TD": [
+-90,
+-39,
+28,
+0,
+3,
+132
+],
+"/Game/Modelos/sedan83/SM_sedan83_porta_TE": [
+-90,
+-3,
+28,
+0,
+39,
+132
+],
+"/Game/Modelos/sedan83_roda/SM_sedan83_aro": [
+-22,
+-9,
+-22,
+22,
+8,
+22
+],
+"/Game/Modelos/sofa/SM_sofa": [
+-105,
+-44,
+0,
+105,
+44,
+69
+],
+"/Game/Modelos/tablet/SM_tablet": [
+-14,
+-9,
+0,
+14,
+9,
+1
+],
+"/Game/Modelos/tv/SM_tv": [
+-35,
+-32,
+0,
+35,
+32,
+68
+],
+"/Game/Modelos/van/SM_van": [
+-295,
+-102,
+20,
+295,
+102,
+221
+],
+"/Game/Modelos/van/SM_van_aberto": [
+-224,
+-86,
+20,
+295,
+86,
+221
+],
+"/Game/Modelos/van/SM_van_porta_FD": [
+-94,
+-20,
+30,
+0,
+21,
+184
+],
+"/Game/Modelos/van/SM_van_porta_FE": [
+-94,
+-21,
+30,
+0,
+18,
+184
+],
+"/Game/Modelos/van/SM_van_porta_VD": [
+-11,
+-66,
+44,
+11,
+0,
+207
+],
+"/Game/Modelos/van/SM_van_porta_VE": [
+-10,
+0,
+44,
+11,
+66,
+207
+],
+"/Game/Modelos/van_roda/SM_van_aro": [
+-24,
+-11,
+-25,
+24,
+11,
+25
+],
+"/Game/Roubo/Modelos/SM_adega": [
+-80,
+-34,
+0,
+80,
+0,
+230
+],
+"/Game/Roubo/Modelos/SM_alarme_aberto": [
+-33,
+-34,
+-6,
+15,
+0,
+40
+],
+"/Game/Roubo/Modelos/SM_alarme_fechado": [
+-14,
+-12,
+0,
+14,
+0,
+40
+],
+"/Game/Roubo/Modelos/SM_algemas_f": [
+-3,
+-13,
+-4,
+18,
+4,
+7
+],
+"/Game/Roubo/Modelos/SM_algemas_m": [
+-2,
+-17,
+-4,
+20,
+4,
+15
+],
+"/Game/Roubo/Modelos/SM_arara_0": [
+-93,
+-37,
+0,
+93,
+37,
+147
+],
+"/Game/Roubo/Modelos/SM_arara_1": [
+-93,
+-37,
+0,
+93,
+37,
+147
+],
+"/Game/Roubo/Modelos/SM_armario": [
+-50,
+-32,
+0,
+50,
+28,
+195
+],
+"/Game/Roubo/Modelos/SM_armario_aberto": [
+-52,
+-73,
+0,
+52,
+28,
+195
+],
+"/Game/Roubo/Modelos/SM_armario_casa": [
+-50,
+-32,
+0,
+50,
+28,
+195
+],
+"/Game/Roubo/Modelos/SM_aviso_alarme": [
+-20,
+-4,
+0,
+20,
+0,
+30
+],
+"/Game/Roubo/Modelos/SM_bala": [
+-66,
+-1,
+-1,
+124,
+1,
+1
+],
+"/Game/Roubo/Modelos/SM_barras": [
+-14,
+-11,
+0,
+14,
+11,
+13
+],
+"/Game/Roubo/Modelos/SM_batata": [
+-5,
+-5,
+-1,
+5,
+6,
+18
+],
+"/Game/Roubo/Modelos/SM_batente_fundos": [
+-69,
+-15,
+0,
+69,
+15,
+230
+],
+"/Game/Roubo/Modelos/SM_bau": [
+-56,
+-34,
+2,
+56,
+31,
+59
+],
+"/Game/Roubo/Modelos/SM_broca_corpo": [
+-12,
+-6,
+19,
+12,
+6,
+110
+],
+"/Game/Roubo/Modelos/SM_broca_ponta": [
+-2,
+-2,
+0,
+2,
+2,
+22
+],
+"/Game/Roubo/Modelos/SM_caixa_eletronico": [
+-48,
+-50,
+0,
+48,
+47,
+185
+],
+"/Game/Roubo/Modelos/SM_caixa_eletronico_aberto": [
+-58,
+-87,
+0,
+48,
+47,
+185
+],
+"/Game/Roubo/Modelos/SM_camera": [
+-24,
+-11,
+-17,
+24,
+11,
+17
+],
+"/Game/Roubo/Modelos/SM_capuz": [
+-12,
+-14,
+-20,
+12,
+11,
+15
+],
+"/Game/Roubo/Modelos/SM_casa": [
+-766,
+-860,
+-160,
+766,
+566,
+665
+],
+"/Game/Roubo/Modelos/SM_casa_roubo": [
+-766,
+-860,
+-160,
+766,
+850,
+665
+],
+"/Game/Roubo/Modelos/SM_chave_fenda": [
+-12,
+-2,
+0,
+12,
+2,
+3
+],
+"/Game/Roubo/Modelos/SM_chuva": [
+-700,
+-700,
+-500,
+700,
+700,
+600
+],
+"/Game/Roubo/Modelos/SM_cofre_loterica_0": [
+-45,
+-45,
+0,
+45,
+35,
+120
+],
+"/Game/Roubo/Modelos/SM_cofre_loterica_1": [
+-50,
+-115,
+0,
+45,
+35,
+120
+],
+"/Game/Roubo/Modelos/SM_cofre_loterica_2": [
+-50,
+-115,
+0,
+45,
+35,
+120
+],
+"/Game/Roubo/Modelos/SM_colete_corpo": [
+-19,
+-3,
+-23,
+19,
+32,
+28
+],
+"/Game/Roubo/Modelos/SM_computador": [
+-28,
+-18,
+0,
+28,
+19,
+46
+],
+"/Game/Roubo/Modelos/SM_condominio": [
+-20,
+-2305,
+-130,
+7405,
+2305,
+465
+],
+"/Game/Roubo/Modelos/SM_condominio_rampa": [
+-540,
+-400,
+-1,
+0,
+400,
+10
+],
+"/Game/Roubo/Modelos/SM_corda_amarela": [
+-15,
+-15,
+0,
+15,
+375,
+99
+],
+"/Game/Roubo/Modelos/SM_corda_azul": [
+-15,
+-15,
+0,
+15,
+375,
+99
+],
+"/Game/Roubo/Modelos/SM_cozinha": [
+-83,
+-34,
+0,
+83,
+32,
+116
+],
+"/Game/Roubo/Modelos/SM_delegacia": [
+-1025,
+-850,
+0,
+1025,
+625,
+1230
+],
+"/Game/Roubo/Modelos/SM_delegacia_rampa": [
+-2200,
+-1420,
+-13,
+2200,
+-1200,
+2
+],
+"/Game/Roubo/Modelos/SM_desmanche": [
+-750,
+-550,
+-160,
+750,
+560,
+408
+],
+"/Game/Roubo/Modelos/SM_escrivaninha": [
+-75,
+-35,
+0,
+75,
+35,
+118
+],
+"/Game/Roubo/Modelos/SM_estante_roupa": [
+-100,
+-40,
+0,
+100,
+0,
+220
+],
+"/Game/Roubo/Modelos/SM_expositor": [
+-10,
+-5,
+0,
+10,
+5,
+23
+],
+"/Game/Roubo/Modelos/SM_fagulha": [
+-29,
+-54,
+-18,
+32,
+-2,
+37
+],
+"/Game/Roubo/Modelos/SM_faisca_broca": [
+-102,
+-141,
+-133,
+112,
+0,
+56
+],
+"/Game/Roubo/Modelos/SM_gondola_ferragem": [
+-60,
+-145,
+0,
+60,
+145,
+177
+],
+"/Game/Roubo/Modelos/SM_guarda_0": [
+-55,
+-55,
+-9,
+55,
+55,
+94
+],
+"/Game/Roubo/Modelos/SM_guarda_1": [
+-55,
+-55,
+-9,
+55,
+55,
+94
+],
+"/Game/Roubo/Modelos/SM_guarda_2": [
+-55,
+-55,
+-9,
+55,
+55,
+94
+],
+"/Game/Roubo/Modelos/SM_guarda_3": [
+-55,
+-55,
+-9,
+55,
+55,
+94
+],
+"/Game/Roubo/Modelos/SM_guiche_1": [
+-112,
+-25,
+0,
+112,
+25,
+132
+],
+"/Game/Roubo/Modelos/SM_guiche_2": [
+-112,
+-25,
+0,
+112,
+25,
+132
+],
+"/Game/Roubo/Modelos/SM_guiche_3": [
+-112,
+-25,
+0,
+112,
+25,
+132
+],
+"/Game/Roubo/Modelos/SM_hamburguer": [
+-9,
+-9,
+0,
+9,
+8,
+12
+],
+"/Game/Roubo/Modelos/SM_imovel_1": [
+-830,
+-530,
+-30,
+830,
+530,
+380
+],
+"/Game/Roubo/Modelos/SM_imovel_2": [
+-1030,
+-630,
+-30,
+1030,
+630,
+380
+],
+"/Game/Roubo/Modelos/SM_imovel_3": [
+-1330,
+-730,
+-30,
+1330,
+730,
+380
+],
+"/Game/Roubo/Modelos/SM_imovel_4": [
+-1830,
+-930,
+-30,
+1830,
+930,
+380
+],
+"/Game/Roubo/Modelos/SM_lanche_mesa": [
+-7,
+-25,
+0,
+12,
+22,
+13
+],
+"/Game/Roubo/Modelos/SM_lata": [
+-5,
+-5,
+0,
+4,
+5,
+21
+],
+"/Game/Roubo/Modelos/SM_lavajato": [
+-470,
+-376,
+-160,
+470,
+370,
+365
+],
+"/Game/Roubo/Modelos/SM_loja_receptador": [
+-905,
+1147,
+0,
+-370,
+1555,
+289
+],
+"/Game/Roubo/Modelos/SM_macarico": [
+-4,
+-27,
+-16,
+4,
+4,
+16
+],
+"/Game/Roubo/Modelos/SM_mesa_receptador": [
+-90,
+-42,
+0,
+90,
+42,
+84
+],
+"/Game/Roubo/Modelos/SM_microondas": [
+-26,
+-24,
+0,
+26,
+19,
+30
+],
+"/Game/Roubo/Modelos/SM_mochila_g": [
+-23,
+-24,
+-29,
+23,
+29,
+42
+],
+"/Game/Roubo/Modelos/SM_mochila_ladrao": [
+-20,
+-24,
+-24,
+20,
+0,
+29
+],
+"/Game/Roubo/Modelos/SM_mochila_m": [
+-22,
+-23,
+-26,
+22,
+29,
+27
+],
+"/Game/Roubo/Modelos/SM_mochila_p": [
+-19,
+-18,
+-20,
+19,
+29,
+26
+],
+"/Game/Roubo/Modelos/SM_neon": [
+-108,
+-74,
+-2,
+108,
+74,
+2
+],
+"/Game/Roubo/Modelos/SM_painel_ferramentas": [
+-102,
+-9,
+0,
+102,
+0,
+120
+],
+"/Game/Roubo/Modelos/SM_papelao": [
+-44,
+-24,
+0,
+44,
+24,
+31
+],
+"/Game/Roubo/Modelos/SM_patio_policia": [
+-2200,
+-1200,
+-130,
+2200,
+1200,
+505
+],
+"/Game/Roubo/Modelos/SM_pendrive": [
+-3,
+-1,
+0,
+3,
+1,
+1
+],
+"/Game/Roubo/Modelos/SM_pizza": [
+-16,
+-16,
+0,
+16,
+16,
+2
+],
+"/Game/Roubo/Modelos/SM_placa": [
+-12,
+-2,
+-15,
+12,
+1,
+15
+],
+"/Game/Roubo/Modelos/SM_pneus": [
+-33,
+-33,
+0,
+33,
+33,
+86
+],
+"/Game/Roubo/Modelos/SM_poca": [
+-42,
+-46,
+0,
+38,
+36,
+0
+],
+"/Game/Roubo/Modelos/SM_porta_banco": [
+-150,
+-12,
+0,
+150,
+9,
+360
+],
+"/Game/Roubo/Modelos/SM_porta_casa": [
+1,
+-10,
+0,
+99,
+10,
+208
+],
+"/Game/Roubo/Modelos/SM_porta_cofre": [
+1,
+-16,
+0,
+239,
+16,
+261
+],
+"/Game/Roubo/Modelos/SM_porta_enrolar": [
+-135,
+-10,
+0,
+135,
+5,
+287
+],
+"/Game/Roubo/Modelos/SM_porta_fundos": [
+0,
+-10,
+0,
+98,
+10,
+209
+],
+"/Game/Roubo/Modelos/SM_porta_garagem": [
+1,
+-10,
+0,
+359,
+10,
+248
+],
+"/Game/Roubo/Modelos/SM_porta_interna": [
+1,
+-10,
+0,
+99,
+10,
+209
+],
+"/Game/Roubo/Modelos/SM_quadro": [
+0,
+-50,
+0,
+0,
+50,
+100
+],
+"/Game/Roubo/Modelos/SM_quadro_0": [
+-75,
+-6,
+0,
+75,
+2,
+116
+],
+"/Game/Roubo/Modelos/SM_quadro_1": [
+-75,
+-6,
+0,
+75,
+2,
+116
+],
+"/Game/Roubo/Modelos/SM_quadro_10": [
+-75,
+-6,
+0,
+75,
+2,
+116
+],
+"/Game/Roubo/Modelos/SM_quadro_11": [
+-75,
+-6,
+0,
+75,
+2,
+116
+],
+"/Game/Roubo/Modelos/SM_quadro_2": [
+-75,
+-6,
+0,
+75,
+2,
+116
+],
+"/Game/Roubo/Modelos/SM_quadro_3": [
+-75,
+-6,
+0,
+75,
+2,
+116
+],
+"/Game/Roubo/Modelos/SM_quadro_4": [
+-75,
+-6,
+0,
+75,
+2,
+116
+],
+"/Game/Roubo/Modelos/SM_quadro_5": [
+-75,
+-6,
+0,
+75,
+2,
+116
+],
+"/Game/Roubo/Modelos/SM_quadro_6": [
+-75,
+-6,
+0,
+75,
+2,
+116
+],
+"/Game/Roubo/Modelos/SM_quadro_7": [
+-75,
+-6,
+0,
+75,
+2,
+116
+],
+"/Game/Roubo/Modelos/SM_quadro_8": [
+-75,
+-6,
+0,
+75,
+2,
+116
+],
+"/Game/Roubo/Modelos/SM_quadro_9": [
+-75,
+-6,
+0,
+75,
+2,
+116
+],
+"/Game/Roubo/Modelos/SM_quadro_casas": [
+-50,
+-5,
+0,
+50,
+0,
+125
+],
+"/Game/Roubo/Modelos/SM_quadro_joia": [
+-45,
+-4,
+0,
+45,
+0,
+120
+],
+"/Game/Roubo/Modelos/SM_quadro_loteria": [
+-45,
+-5,
+0,
+45,
+0,
+120
+],
+"/Game/Roubo/Modelos/SM_quadro_moda": [
+-45,
+-5,
+0,
+45,
+0,
+120
+],
+"/Game/Roubo/Modelos/SM_reboque": [
+-715,
+-702,
+-160,
+715,
+565,
+695
+],
+"/Game/Roubo/Modelos/SM_receptador_moveis": [
+-675,
+-176,
+15,
+-95,
+108,
+225
+],
+"/Game/Roubo/Modelos/SM_registradora": [
+-28,
+-24,
+0,
+28,
+23,
+50
+],
+"/Game/Roubo/Modelos/SM_registradora_aberta": [
+-28,
+-51,
+0,
+28,
+23,
+50
+],
+"/Game/Roubo/Modelos/SM_sala_loterica": [
+-675,
+108,
+10,
+-198,
+525,
+475
+],
+"/Game/Roubo/Modelos/SM_sangue": [
+1,
+-46,
+-37,
+60,
+55,
+35
+],
+"/Game/Roubo/Modelos/SM_sirene": [
+-22,
+-13,
+0,
+22,
+0,
+41
+],
+"/Game/Roubo/Modelos/SM_suporte_camera": [
+-72,
+-10,
+-13,
+0,
+10,
+12
+],
+"/Game/Roubo/Modelos/SM_taca_museu": [
+-19,
+-19,
+0,
+19,
+19,
+66
+],
+"/Game/Roubo/Modelos/SM_tijolo": [
+-17,
+-8,
+0,
+17,
+8,
+15
+],
+"/Game/Roubo/Modelos/SM_totem_negocio": [
+-45,
+-20,
+0,
+45,
+20,
+197
+],
+"/Game/Roubo/Modelos/SM_touca": [
+-8,
+-2,
+-12,
+8,
+2,
+12
+],
+"/Game/Roubo/Modelos/SM_tv_led": [
+-56,
+-11,
+0,
+56,
+11,
+70
+],
+"/Game/Roubo/Modelos/SM_vaso_museu": [
+-21,
+-21,
+0,
+21,
+21,
+80
+],
+"/Game/Roubo/Modelos/SM_vitrine": [
+-100,
+-31,
+0,
+100,
+31,
+95
+],
+"/Game/Roubo/Modelos/SM_vitrine_luxo": [
+-100,
+-31,
+0,
+100,
+31,
+95
+],
+"/Game/Roubo/Modelos/SM_xbacon": [
+-9,
+-9,
+0,
+9,
+9,
+15
+]
+}
