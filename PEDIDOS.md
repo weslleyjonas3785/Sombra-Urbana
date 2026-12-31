@@ -161,3 +161,4 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] [V29] Cartão de crédito com figura de cartão de verdade (hoje aparece a de documentos)
 - [x] [V29] Defeito achado no teste: depois do receptador, abrir a mochila com o mouse fora dela largava um item no chão
 - [x] Levar para o E: o que o jogo ocupava no C: (jogo instalado e cache da Unreal), para liberar espaço
+- [x] Passar o jogo instalado e o cache da Unreal do E: (HD) para o D: (SSD)
