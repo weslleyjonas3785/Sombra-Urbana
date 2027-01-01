@@ -187,6 +187,6 @@ Direção do jogo (31/12/2026): três pilares, roubar, administrar o próprio im
 - [x] [V35] Mais condomínios pelo mapa
 - [x] [V34] Energético na pizzaria e hamburgueria; máquina de bebidas no canto de dentro (água, refrigerante, suco, energético)
 - [x] [V34] Casa do receptador: só abre a porta da casa, não a da garagem
-- [ ] [V36] Muro: usar "Climbing.fbx" para subir e "Hard Landing.fbx" para aterrissar (Mixamo, D:\Downloads)
-- [ ] [V36] Muro: ao agarrar, as mãos certinhas no canto de cima do muro
-- [ ] [V36] Portas de garagem das casas abrem para cima; nas casas que não são do jogador, só abrem por dentro, no carro, com E (como nos condomínios)
+- [x] [V36] Muro: usar "Climbing.fbx" para subir e "Hard Landing.fbx" para aterrissar (Mixamo, D:\Downloads)
+- [x] [V36] Muro: ao agarrar, as mãos certinhas no canto de cima do muro
+- [x] [V36] Portas de garagem das casas abrem para cima; nas casas que não são do jogador, só abrem por dentro, no carro, com E (como nos condomínios)
