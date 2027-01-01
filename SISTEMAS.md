@@ -381,3 +381,9 @@ Comando: `roubo/cidade.bp` (BP_Cidade, um só no mapa). Lugares: `roubo/vida33.p
 - **Direção** (`viatura.bp` `Dirige`): `GirW` = giro em rad/s, limitado pela geometria devagar e pela aderência rápido; vira em volta do eixo de trás; freio de mão fecha a curva; a câmera acompanha com atraso (`CamF`).
 - Fotos da loja e da mochila: a primeira foto de cada vez sai vazia; ao usar `SO`, ponha antes um item que não importa.
 - Testes: `mira37`, `braco37`, `muro37`, `bolsa37`, `porta37`, `curva37`.
+
+## V38 — batida do carro
+
+- `viatura.bp` `Esbarra`/`EsbarraD`/`Raspa` (chamadas por `Dirige`): encostado por dentro, `Empu` tira o carro um pouco a cada quadro (antes ficava preso, sem ir nem voltar); de lado, raspa e continua; só a ponta num poste ou tronco, escorrega para o lado se houver lugar; de frente, `Choque` como antes.
+- `Entala`/`Livra`: se ele tentou ir e voltar encostando nas coisas e não andou 60 cm, o carro escorrega devagar para o lado livre (carro entalado entre parede e poste).
+- Testes: `canto38` (`PT38=x,y,z`), `bate38` (`SO38=poste,palmeira` escolhe as coisas) e `solto38` (dirige ao acaso; `SEM38` muda o sorteio).

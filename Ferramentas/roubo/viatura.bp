@@ -61,6 +61,18 @@ var Zf float
 var Zt float
 var Ext Vector
 var Bateu bool
+;; V38, batida: Empu = quanto o carro sai do lugar neste quadro para desencostar  NorB = para onde a coisa empurra  LatB = lado da batida (-1 a 1)  RaspT = hora da ultima raspada
+var Empu Vector
+var NorB Vector
+var LatB float
+var RaspT float
+;; entalado: tentou ir e voltar encostando nas coisas e nao saiu do lugar. EntP = onde estava  EntT = ha quanto tempo  EntN = quantas vezes trocou de sentido  EntG = ultimo sentido  TocT = hora do ultimo encosto  LivS = lado por onde escorrega
+var EntP Vector
+var EntT float
+var EntN int
+var EntG float
+var TocT float
+var LivS float
 var VelB float
 var Encosta float
 var Desvio float
@@ -258,6 +270,11 @@ fn Porta (k:int abre:bool)
 fn MexePortas (dt:float)
 fn Tinge (queimado:bool)
 fn Dirige (dt:float)
+fn Esbarra (quem:Actor onde:Vector n:Vector dentro:bool passo:Vector meio:Vector dt:float)
+fn EsbarraD (quem:Actor onde:Vector n:Vector dentro:bool passo:Vector meio:Vector dt:float)
+fn Livra (dt:float)
+fn Entala (dt:float)
+fn Raspa (quem:Actor onde:Vector fica:float)
 fn Colide (quem:Actor onde:Vector duro:bool)
 fn Choque (quem:Actor onde:Vector)
 fn Chao (p:Vector z:float) -> alto:float
@@ -930,6 +947,64 @@ fn SaiRacha ()
         (:then (@BP_Policial!Ferido o ($max 4.0 (* ($abs G.Vel) 0.07))) ($snd {som:atropela} onde) (S.Vel (* G.Vel 0.85)))
         (:CastFailed (if duro (!Choque quem onde)))))))
 
+;; V38: encostado por dentro, sai um pouco a cada quadro; de lado, raspa e continua; so a ponta num poste, escorrega para o lado; de frente, Choque
+(fn Esbarra (quem onde n dentro passo meio dt)
+  (bind p (Utilities|Casting|CastToBP_Pedestre quem) (:then (!Colide quem onde false))
+    (:CastFailed (bind o (Utilities|Casting|CastToBP_Policial quem) (:then (!Colide quem onde false))
+      (:CastFailed (!EsbarraD quem onde n dentro passo meio dt))))))
+
+(fn EsbarraD (quem onde n dentro passo meio dt)
+  (S.TocT ($agora))
+  (bind sen (select (< G.Vel 0.0) -1.0 1.0))
+  (S.NorB ($norm ($vec (.x n) (.y n) 0.0)))
+  (if (< ($dot G.NorB G.NorB) 0.5) (S.NorB (* G.Fr (- 0.0 sen))))
+  (bind ali (* ($dot G.Fr G.NorB) (- 0.0 sen)))
+  (if dentro
+    (S.Empu (* G.NorB ($min 14.0 (* dt 420.0))))
+    (if (> ali 0.35) (if (> ($abs G.Vel) 420.0) (!Choque quem onde) (else (S.Bateu true) (S.Vel 0.0))))
+    (elif (> ali 0.55)
+      (bind dl ($vec (- 0.0 (.y G.Fr)) (.x G.Fr) 0.0))
+      (S.LatB (/ ($dot (- onde ($loc)) dl) (.y G.Ext)))
+      (bind des (* dl (* (select (> G.LatB 0.0) -1.0 1.0) (+ (* (.y G.Ext) (- 1.0 ($min 1.0 ($abs G.LatB)))) 65.0))))
+      (bind (h3 b3) (Collision|BoxTraceByChannel (+ meio des) (+ (+ meio des) (+ (* G.Fr (* 60.0 sen)) ($vec 0.0 0.0 20.0))) ($vec (.x G.Ext) (.y G.Ext) (- (.z G.Ext) 30.0)) ($rot 0.0 (.pitch (Transformation|GetActorRotation)) (.yaw (Transformation|GetActorRotation))) :ActorsToIgnore ($arr G.Jog)))
+      (if (and (> ($abs G.LatB) 0.4) (not b3))
+        (!Raspa quem onde 0.7)
+        (S.Bateu true)
+        (S.Empu (* dl (* (select (> G.LatB 0.0) -1.0 1.0) ($min 14.0 (* dt 520.0)))))
+        (else (!Choque quem onde)))
+      (else
+        (!Raspa quem onde 0.9)
+        (S.Vel (* G.Vel (- 1.0 ($min 0.1 (* dt (* 2.0 ($max 0.0 ali)))))))
+        (S.Empu (* G.NorB (+ 0.5 ($max 0.0 (- 0.0 ($dot passo G.NorB))))))))))
+
+(fn Entala (dt)
+  (if (or (> ($abs ($dot (- ($loc) G.EntP) G.Fr)) 60.0) (> (- ($agora) G.TocT) 1.5))
+    (S.EntP ($loc)) (S.EntT 0.0) (S.EntN 0) (S.EntG 0.0) (S.LivS 0.0)
+    (else (if (!= G.Gas 0.0)
+      (S.EntT (+ G.EntT dt))
+      (if (< (* G.EntG G.Gas) 0.0) (S.EntN (+ G.EntN 1)))
+      (S.EntG G.Gas)
+      (if (and (> G.EntN 0) (> G.EntT 1.0)) (!Livra dt))))))
+
+(fn Livra (dt)
+  (bind dl ($vec (- 0.0 (.y G.Fr)) (.x G.Fr) 0.0))
+  (bind c0 (+ ($loc) ($vec 0.0 0.0 (+ (.z G.Ext) 38.0))))
+  (bind cx ($vec (- (.x G.Ext) 12.0) (.y G.Ext) (- (.z G.Ext) 12.0)))
+  (if (== G.LivS 0.0)
+    (bind (h1 b1) (Collision|BoxTraceByChannel c0 (+ c0 (* dl 130.0)) cx (Transformation|GetActorRotation) :ActorsToIgnore ($arr G.Jog)))
+    (S.LivS (select b1 -1.0 1.0)))
+  (bind (h2 b2) (Collision|BoxTraceByChannel c0 (+ c0 (* dl (* G.LivS 15.0))) cx (Transformation|GetActorRotation) :ActorsToIgnore ($arr G.Jog)))
+  (if b2 (S.LivS (- 0.0 G.LivS))
+    (else (Transformation|SetActorLocation self (+ ($loc) (* dl (* G.LivS (* dt 170.0))))))))
+
+(fn Raspa (quem onde fica)
+  (if (and (> (- ($agora) G.RaspT) 0.6) (> ($abs G.Vel) 350.0))
+    ($snd {som:batida} onde :VolumeMultiplier ($clamp (/ ($abs G.Vel) 2500.0) 0.2 0.6))
+    (!Danifica (* ($abs G.Vel) 0.007))
+    (S.Vel (* G.Vel fica)) (S.RaspT ($agora))
+    (bind c (Utilities|Casting|CastToBP_Carro quem) (:then (@BP_Carro!Danifica c (* ($abs G.Vel) 0.007))))
+    (else (S.RaspT ($agora)))))
+
 (fn Choque (quem onde)
   (S.Bateu true)
   (if (> ($abs G.Vel) 420.0)
@@ -985,14 +1060,14 @@ fn SaiRacha ()
   (bind meio (+ eu ($vec 0.0 0.0 (+ (.z G.Ext) 38.0))))
   ;; vira em volta do eixo de tras, como carro de verdade
   (bind passo (+ (* G.Fr (+ (* G.Vel dt) (select (< G.Vel 0.0) -6.0 6.0))) (* (- G.Fr G.FrA) G.Meio)))
-  (S.Bateu false)
-  (if (> ($abs G.Vel) 1.0)
+  (S.Bateu false) (S.Empu ($vec 0.0 0.0 0.0))
+  (if (or (> ($abs G.Vel) 1.0) (!= G.Gas 0.0))
     (bind (h b) (Collision|BoxTraceByChannel meio (+ meio passo) ($vec (.x G.Ext) (.y G.Ext) (- (.z G.Ext) 12.0)) ($rot 0.0 (.pitch rot) (.yaw rot)) :ActorsToIgnore ($arr G.Jog)))
     (if b
       (bind (b1 dentro b3 b4 b5 onde n b8 b9 quem) ($hit h))
-      (!Colide quem onde (or (not dentro) (< ($dot passo n) 0.0)))))
+      (!Esbarra quem onde n dentro passo meio dt)))
   (if (not G.Bateu)
-    (bind novo (+ (+ eu (* G.Fr (* G.Vel dt))) (* (- G.Fr G.FrA) G.Meio)))
+    (bind novo (+ (+ (+ eu G.Empu) (* G.Fr (* G.Vel dt))) (* (- G.Fr G.FrA) G.Meio)))
     (S.Zf (- (!Chao (+ novo (* G.Fr G.Meio)) (.z eu)) G.AfF))
     (S.Zt (- (!Chao (- novo (* G.Fr G.Meio)) (.z eu)) G.AfT))
     (Transformation|SetActorLocationAndRotation :NewLocation ($vec (.x novo) (.y novo) ($aprox (.z eu) (* 0.5 (+ G.Zf G.Zt)) dt 14.0)) :NewRotation (Math|Interpolation|RInterpTo rot (Math|Rotator|MakeRotFromX (+ (* G.Fr (* 2.0 G.Meio)) ($vec 0.0 0.0 (- G.Zf G.Zt)))) dt 40.0))
@@ -1001,7 +1076,9 @@ fn SaiRacha ()
     (S.CamF (+ G.CamF G.GiroV))
     (bind solta (* G.CamF ($min 1.0 (* dt 4.5))))
     (if (not G.Solto) (Pawn|SetControlRotation (@BP_Ladrao.PC G.Jog) ($rot 0.0 (.pitch cr) (+ (.yaw cr) solta))))
-    (S.CamF (* G.CamF (- 1.0 ($min 1.0 (* dt 4.5))))))
+    (S.CamF (* G.CamF (- 1.0 ($min 1.0 (* dt 4.5)))))
+    (else (S.GirW 0.0) (Transformation|SetActorLocation :NewLocation (+ ($loc) G.Empu))))
+  (!Entala dt)
   (!GiraRodas dt)
   (if (< (.z ($loc)) (- (@BP_Ladrao!AguaEm G.Jog ($loc)) 70.0))
     ($snd {som:splash} ($loc))

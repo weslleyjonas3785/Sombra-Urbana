@@ -4516,6 +4516,98 @@ def curva37():
     chama('Estaciona', tr, o=c); chama('EntraCarro', c); yield .6; baixa('W'); yield 1.5; baixa('D'); yield .45; yield from foto('v37_curva'); solta('D'); yield .2; solta('W'); baixa('S'); yield 2.5; baixa('A'); yield .6; diz('de re girando', round(g('GirW', c), 2), 'vel', round(g('Vel', c))); confere17('re com volante para a esquerda', g('GirW', c) > 0, True); solta('A'); solta('S'); chama('SaiCarro')
 
 
+def bate38():
+    """carro contra poste, arvore, placa, lixeira, banco, muro: de frente, de quina e raspando; virando parado encostado; depois a re tem que soltar"""
+    import re; yield from comeca(True); c = next(c for c in g('Moldes') if g('Modelo', c) == 'mazda3'); quieto17(); alvos = {}
+    for k in unreal.ObjectIterator(unreal.StaticMeshComponent):
+        try:
+            if k.get_world() != W or not k.static_mesh: continue
+            nm = k.static_mesh.get_name(); m = re.search('SM_arv|SM_semaforo|casa|sedan|picape|mazda|jipe|SM_banco_praca|SM_poste$|SM_lixeira|muro', nm)
+            if not m or nm in alvos and len(alvos[nm]) > 30: continue
+            if isinstance(k, unreal.InstancedStaticMeshComponent): ps = [k.get_instance_transform(i, True).translation for i in range(0, k.get_instance_count(), max(1, k.get_instance_count() // 30))]
+            else: ps = [k.get_world_location()]
+            alvos.setdefault(nm, []).extend(ps)
+        except Exception: pass
+    alvos['carro_parado'] = [q.get_actor_location() for q in todos(CAR) if g('Modo', q) == 4][:30]
+    diz('tipos', {a: len(b) for a, b in alvos.items()}); ruins = []; TT = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1; ND = unreal.DrawDebugTrace.NONE; so = os.environ.get('SO38', '').split(',') if os.environ.get('SO38') else None; feitos = 0
+    def pista(o):       # direcao por onde da para chegar com 9 m livres e chao plano
+        for gr in range(0, 360, 30):
+            d = V0(math.cos(math.radians(gr)), math.sin(math.radians(gr)), 0); a = o - d * 900; h = unreal.SystemLibrary.line_trace_single(W, a + V0(0, 0, 300), a - V0(0, 0, 300), TT, True, [J, c], ND, True)
+            if not h or abs(h.to_tuple()[4].z - o.z) > 40: continue
+            z = h.to_tuple()[4].z; q = unreal.SystemLibrary.box_trace_single(W, V0(a.x, a.y, z + 110), V0(o.x, o.y, z + 110) - d * 290, V0(230, 130, 45), unreal.Rotator(0, 0, gr), TT, False, [J, c], ND, True)
+            if q: continue
+            e_ = unreal.SystemLibrary.box_trace_single(W, V0(a.x, a.y, z + 110), V0(o.x, o.y, z + 110), V0(230, 60, 45), unreal.Rotator(0, 0, gr), TT, False, [J, c], ND, True)
+            if e_: return d, gr, z
+        return None
+    for nm, ps in sorted(alvos.items()):
+        if so and not any(x in nm.lower() for x in so): continue
+        r = next(((o, x) for o in ps[:30] for x in [pista(o)] if x), None)
+        if not r: diz(nm, 'sem pista ou sem colisao'); continue
+        o, (d, gr, z) = r; lad = V0(-d.y, d.x, 0); feitos += 1
+        for nome, de_, vira in (('frente', 0, None), ('quina', 72, None), ('vira', 40, 'D'), ('vira E', 40, 'A')):
+            a = o - d * 800 + lad * de_; chama('Estaciona', unreal.Transform(V0(a.x, a.y, z), unreal.Rotator(0, 0, gr), V0(1, 1, 1)), o=c); c.set_editor_property('VidaC', 100.0); chama('EntraCarro', c); yield .35
+            poe_var('Vida', 100.0); baixa('W'); yield 1.0
+            if vira: baixa(vira)
+            yield 1.7
+            if vira: solta(vira)
+            solta('W'); p1 = c.get_actor_location(); fr = (p1 - a).dot(d); yield .1; baixa('S'); yield 1.5; p2 = c.get_actor_location(); solta('S'); re_ = (p2 - p1).length(); ok = re_ > 130 or g('Vel', c) < -300
+            if nome == 'quina' and re.search('poste|palmeira', nm) and fr < 620: ok = False
+            if not ok: ruins.append((nm, nome, round(fr), round(re_)))
+            diz(nm, nome, 'andou', round(fr), 're', round(re_), 'z', round(p2.z - z), 'OK' if ok else 'PRESO')
+            if not ok:
+                E_ = g('Ext', c); fw = c.get_actor_forward_vector(); rt = c.get_actor_right_vector(); m_ = c.get_actor_location() + V0(0, 0, E_.z + 38); diz('   ext', [round(x) for x in E_.to_tuple()], 'vel', round(g('Vel', c)), 'NorB', [round(x, 2) for x in g('NorB', c).to_tuple()], 'LatB %.2f' % g('LatB', c), 'giro', round(c.get_actor_rotation().yaw - gr), 'pitch', round(c.get_actor_rotation().pitch), 'vida', round(g('VidaC', c)), g('Vida'))
+                for q_, v_ in (('atras', fw * -60), ('frente', fw * 60)):
+                    for h_ in (unreal.SystemLibrary.box_trace_multi(W, m_, m_ + v_, V0(E_.x, E_.y, E_.z - 12), c.get_actor_rotation(), TT, False, [J, c], ND, True) or []):
+                        x_ = h_.to_tuple(); rel = x_[5] - c.get_actor_location(); diz('   ', q_, 'dentro', x_[1], x_[10] and x_[10].get_name(), x_[10] and hasattr(x_[10], 'static_mesh') and x_[10].static_mesh.get_name(), 'ponto frente %.0f lado %.0f alt %.0f' % (rel.dot(fw), rel.dot(rt), rel.z), 'normal frente %.2f lado %.2f alt %.2f' % (x_[6].dot(fw), x_[6].dot(rt), x_[6].z))
+            if not ok and len(ruins) < 5: yield from foto('v38_%d' % len(ruins))
+            chama('SaiCarro'); yield .1
+        if feitos >= int(os.environ.get('MAX38', '9')): break
+    confere17('preso em alguma coisa', ruins, [])
+
+
+def encosta38(c):      # em que o carro encosta agora
+    E_ = g('Ext', c); fw = c.get_actor_forward_vector(); rt = c.get_actor_right_vector(); m_ = c.get_actor_location() + V0(0, 0, E_.z + 38); R_ = c.get_actor_rotation()
+    diz('   yaw %.0f pitch %.0f roll %.0f' % (R_.yaw, R_.pitch, R_.roll), 'vel', round(g('Vel', c)), 'NorB', [round(x, 2) for x in g('NorB', c).to_tuple()], 'Lat %.2f' % g('LatB', c), 'Empu', [round(x, 1) for x in g('Empu', c).to_tuple()], 'bateu', g('Bateu', c), 'modo', g('Modo', c), 'ligado', g('Ligado', c), 'tela', g('Tela'), 'Zf %.0f Zt %.0f' % (g('Zf', c), g('Zt', c)))
+    for q_, v_ in (('tras', fw * -25), ('frente', fw * 25), ('dir', rt * 25), ('esq', rt * -25)):
+        h_ = unreal.SystemLibrary.box_trace_single(W, m_, m_ + v_, V0(E_.x, E_.y, E_.z - 12), R_, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [J, c], unreal.DrawDebugTrace.NONE, True)
+        if h_: x_ = h_.to_tuple(); rel = x_[5] - c.get_actor_location(); diz('   ', q_, 'dentro', x_[1], x_[9] and x_[9].get_name(), x_[10] and x_[10].get_name(), 'ponto frente %.0f lado %.0f alt %.0f' % (rel.dot(fw), rel.dot(rt), rel.z), 'normal frente %.2f lado %.2f alt %.2f' % (x_[6].dot(fw), x_[6].dot(rt), x_[6].z))
+
+
+def canto38():
+    """poe o carro num lugar apertado (PT38=x,y,z;...) virado para todo lado e ve se sai para a frente ou de re"""
+    yield from comeca(True); c = next(c for c in g('Moldes') if g('Modelo', c) == 'mazda3'); presos = []
+    for pt in os.environ.get('PT38', '-43048,-39956,521').split(';'):
+        x, y, z = map(float, pt.split(','))
+        for gr in range(0, 360, 30):
+            chama('Estaciona', unreal.Transform(V0(x, y, z), unreal.Rotator(0, 0, gr), V0(1, 1, 1)), o=c); chama('EntraCarro', c); c.set_editor_property('VidaC', 100.0); poe_var('Vida', 100.0); yield .3; a = c.get_actor_location(); ms = []
+            for k_ in 'WSWS':
+                b = c.get_actor_location(); baixa(k_); yield 1.1; ms.append(round((c.get_actor_location() - b).length())); solta(k_); yield .05
+            diz(gr, 'frente, re, frente, re', ms)
+            if max(ms) < 100: presos.append((pt, gr, ms)); baixa('W'); yield .3; encosta38(c); solta('W'); yield from foto('v38_canto%d' % len(presos))
+            chama('SaiCarro'); yield .1
+    confere17('preso no canto', presos, [])
+
+def solto38():
+    """dirige ao acaso pela cidade batendo em tudo; quando para, da re virando; nunca pode ficar preso nem pular de lugar"""
+    import random; random.seed(int(os.environ.get('SEM38', '5'))); yield from comeca(True); c = next(c for c in g('Moldes') if g('Modelo', c) == 'mazda3'); presos = []; pulos = []; batidas = 0; andado = 0
+    lug = [q.get_actor_transform() for q in todos(CAR) if g('Modo', q) == 0 and not g('Policia', q) and not g('Origem', q)]; random.shuffle(lug)
+    for tr in lug[:4]:
+        chama('SaiCarro'); yield .2; chama('Estaciona', tr, o=c); chama('EntraCarro', c); yield .4; fim_ = time.time() + 17; baixa('W'); par = 0; ult = c.get_actor_location(); tv = time.time()
+        while time.time() < fim_:
+            poe_var('Vida', 100.0); c.set_editor_property('VidaC', 100.0); poe_var('Procurado', 0); c.set_editor_property('Vel', min(1350.0, g('Vel', c)))
+            if time.time() > tv: solta('A'); solta('D'); k_ = random.choice('AD-'); tv = time.time() + random.uniform(.3, 1.2); k_ != '-' and baixa(k_)
+            yield .03; p = c.get_actor_location(); d_ = (p - ult).length(); andado += d_
+            if d_ > 420: pulos.append((round(d_), [round(x) for x in p.to_tuple()]))
+            ult = p; par = par + 1 if d_ < 2 else 0
+            if g('Modo', c) != 3: diz('saiu do carro (mar)', [round(x) for x in p.to_tuple()]); break
+            if par > 12:
+                batidas += 1; solta('W'); solta('A'); solta('D'); baixa('S'); baixa(random.choice('AD')); a = p; yield 1.3; p = c.get_actor_location(); (p - a).length() < 60 and encosta38(c); solta('S'); solta('A'); solta('D'); par = 0; ult = p
+                if (p - a).length() < 60: presos.append(([round(x) for x in p.to_tuple()], round((p - a).length()), round(g('Vel', c)))); yield from foto('v38_solto%d' % len(presos))
+                baixa('W')
+        for k_ in 'WASD': solta(k_)
+    diz('andou m', round(andado / 100), 'paradas', batidas); confere17('preso', presos, []); confere17('pulou de lugar', pulos, [])
+
+
 e = dict(t=0, n=0, r=None)
 
 
