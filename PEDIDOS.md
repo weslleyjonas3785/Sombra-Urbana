@@ -176,14 +176,14 @@ Direção do jogo (31/12/2026): três pilares, roubar, administrar o próprio im
 - [x] [V31] (achado nos testes) dois carros do trânsito às vezes ficam um dentro do outro quando param: medir e corrigir.
 - [x] [V31] Decidido: mansões no miolo da estrada redonda do sudoeste (centro 213, 858 m; livre ~140 x 100 m). Usuário aprovou baixar do Sketchfab (GLB, CC-BY): 7ad3bfb2bd7449c19698fc7d0592a601, 6e6ba576a294439c8b94f17e042f3945 (Han66st), 0770b1eb9bdf420d8fa1202a46b552ec (dsm350), 6dd4ae19c454414d9eed2bc524515d78 (DanielZhabotinsky), 286627b6ee2a4c09ad3e008713f2daa6 e 61834dfc0ef444e8a41e10477dd5318c (DevPoly3D). Guardar em Ferramentas/modelos/original.
 - [x] [V31] Testemunha da obra de arte: descreve o carro mas não pegou o telefone em 9 s no arte30: rever.
-- [ ] [V34] "ta ridiculo a posição andando agachado, corrige isso logo"
-- [ ] [V34] Desmanche vira "Oficina clandestina", como uma loja, com funcionário dentro: paro em cima do círculo dentro da oficina, falo com o NPC e ele paga pelo carro
-- [ ] [V34] Arrombar: apertar e segurar E para escolher com o que usar (gazua, chave de fenda, furadeira etc.)
-- [ ] [V34] Loja de roupas não está comprando (botão Comprar do PROVADOR); mochilas média e grande vendidas somente aqui ou na internet
-- [ ] [V34] Lixeiras estão do lado errado: desvirar todas
-- [ ] [V34] Grama do condomínio está mexendo: deixar parada
+- [x] [V34] "ta ridiculo a posição andando agachado, corrige isso logo"
+- [x] [V34] Desmanche vira "Oficina clandestina", como uma loja, com funcionário dentro: paro em cima do círculo dentro da oficina, falo com o NPC e ele paga pelo carro
+- [x] [V34] Arrombar: apertar e segurar E para escolher com o que usar (gazua, chave de fenda, furadeira etc.)
+- [x] [V34] Loja de roupas não está comprando (botão Comprar do PROVADOR); mochilas média e grande vendidas somente aqui ou na internet
+- [x] [V34] Lixeiras estão do lado errado: desvirar todas
+- [x] [V34] Grama do condomínio está mexendo: deixar parada
 - [ ] [V35] Portão na entrada do condomínio: só abre com carro de morador roubado, E no carro pelo lado de dentro (controle)
 - [ ] [V35] Pular no muro e agarrar: S solta, ESPAÇO sobe e pula para o outro lado
 - [ ] [V35] Mais condomínios pelo mapa
-- [ ] [V34] Energético na pizzaria e hamburgueria; máquina de bebidas no canto de dentro (água, refrigerante, suco, energético)
-- [ ] [V34] Casa do receptador: só abre a porta da casa, não a da garagem
+- [x] [V34] Energético na pizzaria e hamburgueria; máquina de bebidas no canto de dentro (água, refrigerante, suco, energético)
+- [x] [V34] Casa do receptador: só abre a porta da casa, não a da garagem

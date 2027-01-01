@@ -163,7 +163,6 @@ def condominio():
     M.caixa(CW - .15, 0, 0, .25, CD, 2.7, 'branco'); M.caixa(CW - .15, 0, 2.7, .4, CD, .1, 'concreto', fundo=True)
     M.caixa(.15, 0, 3.7, .5, 9.4, .5, 'concreto', fundo=True)     # portico
     M.caixa(4.2, 6.6, 0, 3.0, 2.6, 2.6, 'branco'); M.caixa(4.2, 6.6, 2.6, 3.5, 3.1, .18, 'telha', fundo=True); M.caixa(4.2, 5.27, 1.0, 1.9, .06, 1.0, 'escuro'); M.caixa(2.67, 6.6, 1.0, .06, 1.6, 1.0, 'escuro')
-    M.caixa(1.6, 4.6, 0, .3, .3, 1.1, 'escuro'); M.viga((1.6, 4.6, 1.0), (1.6, 3.0, 4.4), .1, 'cont_laranja')      # cancela levantada
     return M
 
 

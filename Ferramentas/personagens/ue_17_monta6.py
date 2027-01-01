@@ -154,6 +154,11 @@ def pisa(nome, fr):      # agachado: poe os pes na altura de quem esta em pe e, 
         r.append(p)
     d = [alt(corpo_de(q), 'Toe0') for q in r]; log(nome, 'subiu', round(sobe, 1), 'dobrou ate', round(dobra), 'graus; ponta do pe de', round(min(d), 1), 'a', round(max(d), 1)); return r
 
+def muro():      # V35: agarrado no muro e subindo (pose_muro.py)
+    import importlib, sys; sys.path.insert(0, _a); import pose_agachada, pose_muro as M_; importlib.reload(pose_agachada); importlib.reload(M_); em = fonte('A_MM_Idle_RB').quadro(0)
+    grava('A6_pendura', [M_.pendura(em, PAI, ORD, k / 60) for k in range(61)]); grava('A6_sobe_muro', [M_.sobe(em, PAI, ORD, k / 30) for k in range(31)])
+
+
 def agachado():      # pose feita a mao em pose_agachada.py (o usuario achou estranhas as prontas); andando: pernas da captura MOB1 e o mesmo tronco, com as maos balancando de leve
     import importlib, sys; sys.path.insert(0, _a); import pose_agachada as A_; importlib.reload(A_); em = fonte('A_MM_Idle_RB').quadro(0); grava('A6_agacha', pisa('A6_agacha', respira(A_.faz(em, PAI, ORD), 3.2, 1.0)))
     # andando: passo feito a mao (pose_agachada.anda); as capturas convertidas deixavam os dois pes atras do quadril, como se ele caisse para a frente. Com arma: os bracos da captura
@@ -299,6 +304,7 @@ try:
     if '15p' in PARTE: pulo()
     if 'tira' in PARTE: json.dump(dict(pose=fonte('U_agachado_pose_fem').quadro(0), pe=fonte('A_MM_Idle_RB').quadro(0), pai=PAI, ord=ORD), open(_a + '/pose_tirada.json', 'w'))      # para acertar a pose fora da Unreal
     if 'ag' in PARTE: agachado()
+    if 'muro' in PARTE: muro()
     if 'ver' in PARTE: desenha()      # VER=nomes: esqueletos em poses6.json para ver_poses.py
     if 'corre' in PARTE: grava('Q_corre', passo('U_correr', fonte('U_andar').fase())); log('correr', VEL.get('U_correr'))      # depois PARTE=b e, noutra rodada, PARTE=c
     if 'n' in PARTE: mede_nova()

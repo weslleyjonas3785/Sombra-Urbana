@@ -232,6 +232,28 @@ var LojaF bool
 var PuloF int
 var PuloT float
 fn Pula (dt:float)
+;; V35, muro: ESPACO de frente para um muro de 1,2 a 3,2 m. PuloF 4 agarrado (S solta, ESPACO sobe)  5 subindo. MuA = de onde saiu  MuP = lugar agarrado  MuD = para onde o muro fica. Poses e curvas: personagens/pose_muro.py
+var NoMuro bool
+var MuOk bool
+var MuA Vector
+var MuP Vector
+var MuD Vector
+var MuTopo float
+var MuT0 float
+var MuAv float
+var MuR float
+var MuF float
+fn MuroNao (quem:Actor)
+fn AchaMuro ()
+fn Agarra ()
+fn Escala ()
+fn SoltaMuro ()
+fn Muro (dt:float)
+;; V35, portao do condominio: PoK 0 longe  1 carro de morador  2 outro carro
+var Portoes BP_Coisa[]
+var PoP BP_Coisa
+var PoK int
+fn PertoPortao ()
 var AvisoD float
 var NotaD float
 var CapD float
@@ -1276,7 +1298,7 @@ fn SaiPesca ()
   (S.NCo ($len G.Coisas))
   (for as ($tag :Tag "Assento") ($add G.AsP ($loc as)) ($add G.AsF (Transformation|GetActorForwardVector as)) ($add G.AsUso 0.0))
   (S.Assaltos (Actor|GetAllActorsOfClass {cls:/Game/Roubo/BP_Assalto}))
-  (for c G.Coisas (if (== (@BP_Coisa.Tipo c) 15) ($add G.Moitas c)) (if (== (@BP_Coisa.Tipo c) 17) ($add G.Cams c)) (if (== (@BP_Coisa.Tipo c) 18) ($add G.CxLista c)) (if (and (== (@BP_Coisa.Tipo c) 7) (>= (@BP_Coisa.Casa c) 0)) ($add G.Notes c)))
+  (for c G.Coisas (if (== (@BP_Coisa.Tipo c) 48) ($add G.Portoes c)) (if (== (@BP_Coisa.Tipo c) 15) ($add G.Moitas c)) (if (== (@BP_Coisa.Tipo c) 17) ($add G.Cams c)) (if (== (@BP_Coisa.Tipo c) 18) ($add G.CxLista c)) (if (and (== (@BP_Coisa.Tipo c) 7) (>= (@BP_Coisa.Casa c) 0)) ($add G.Notes c)))
   (for c (Actor|GetAllActorsOfClass {cls:/Game/Cidade/BP_Carro}) (if (@BP_Carro.Policia c) ($add G.Viaturas c)) (if (> (@BP_Carro.Origem c) 0) ($add G.Moldes c)))
   (!IniciaIm)
   (for m (Actor|GetAllActorsWithTag :Tag "CameraMenu") (S.CamMenu m) (Game|Player|SetViewTargetwithBlend G.PC m 0.0))
@@ -1356,7 +1378,7 @@ fn SaiPesca ()
   ;; muito ferido: nao corre e anda mancando ate a bandagem (+20) ou o kit medico (+60) passarem de 30
   (if (!= G.Manco (and (< G.Vida 30.0) (> G.Vida 0.0)))
     (S.Manco (not G.Manco))
-    (if (and (and (== G.Tela 1) (== G.FasePrisao 0)) (and (== G.Acao 0) (and (== G.CaidoAte 0.0) (and (not G.Dirigindo) (and (== G.CenaC 0) (not G.Nadando)))))) (!PoeAnim))
+    (if (and (and (== G.Tela 1) (== G.FasePrisao 0)) (and (== G.Acao 0) (and (== G.CaidoAte 0.0) (and (not G.Dirigindo) (and (== G.CenaC 0) (not (or G.Nadando G.NoMuro))))))) (!PoeAnim))
     (if G.Manco (!Avisa "Você está muito ferido e não consegue correr. Use bandagem ou kit médico"))))
 
 (event EventEndPlay (EndPlayReason)
@@ -1622,7 +1644,7 @@ fn SaiPesca ()
   (if (and (and G.sG (not G.GTrava)) (and G.Modo (and (> G.Procurado 0) (== G.Acao 0))))
     (S.GTrava true) (S.SeguraG 0.0) (S.Barra 0.0) (!Avisa "A polícia está atrás de você. Despiste antes de tirar a máscara"))
   ;; G segurado: barra e troca de modo
-  (if (and G.sG (and (not (or G.GTrava (or G.Nadando G.Carregando))) (and (== G.Acao 0) (and (not G.Rendido) (not G.Escondido)))))
+  (if (and G.sG (and (not (or G.GTrava (or (or G.Nadando G.NoMuro) G.Carregando))) (and (== G.Acao 0) (and (not G.Rendido) (not G.Escondido)))))
     (S.SeguraG (+ G.SeguraG (/ dt 0.8)))
     (S.Barra G.SeguraG)
     (S.BarraNome (select G.Modo "Tirando a máscara" "Colocando a máscara"))
@@ -1634,17 +1656,17 @@ fn SaiPesca ()
     (if G.aZero (!TrocaArma 0))
     (if G.aR (!Recarrega))
     (if (and G.aF (not (!NoLixo))) (!TodosNoChao)))
-  (if (and (not (or G.sQ G.FsOn)) (and (not G.Rendido) (and (== G.Acao 0) (and (not G.Escondido) (and (not G.Nadando) (not G.Carregando))))))
+  (if (and (not (or G.sQ G.FsOn)) (and (not G.Rendido) (and (== G.Acao 0) (and (not G.Escondido) (and (not (or G.Nadando G.NoMuro)) (not G.Carregando))))))
     ;; atalho: 1 a 6 usa a casa da roda sem abrir
     (S.RdA (select G.aUm 1 (select G.aDois 2 (select G.aTres 3 (select G.aQuatro 4 (select G.aCinco 5 (select G.aSeis 6 0)))))))
     (if (> G.RdA 0) (!UsaRoda G.RdA)))
   ;; mirar e atirar
-  (bind quer (and (and G.sMira (== G.CaidoAte 0.0)) (and G.Modo (and (> G.Arma 0) (and (not G.Rendido) (and (== G.Acao 0) (and (not G.Escondido) (and (not (or G.Recarregando (or G.Revistando G.FtAtivo))) (not (or G.RodaI G.RodaAberta))))))))))
+  (bind quer (and (and (and G.sMira (not G.NoMuro)) (== G.CaidoAte 0.0)) (and G.Modo (and (> G.Arma 0) (and (not G.Rendido) (and (== G.Acao 0) (and (not G.Escondido) (and (not (or G.Recarregando (or G.Revistando G.FtAtivo))) (not (or G.RodaI G.RodaAberta))))))))))
   (if (!= quer G.Mirando)
     (S.Mirando quer)
     (if (and G.Agachado quer) (!PoeAnim))
     (Variables|Pawn|SetUseControllerRotationYaw G.Mirando))
-  (S.Firme (or quer (and (and (> G.Arma 0) (and (and G.Modo (== G.CaidoAte 0.0)) (and (not G.Rendido) (not G.Escondido)))) (and (and (not (or G.Nadando G.Lento)) (and (== G.Acao 0) (not G.Agachado))) (not (and G.sCorre (> G.Folego 4.0)))))))
+  (S.Firme (or quer (and (and (> G.Arma 0) (and (and G.Modo (== G.CaidoAte 0.0)) (and (not G.Rendido) (not G.Escondido)))) (and (and (not (or (or G.Nadando G.NoMuro) G.Lento)) (and (== G.Acao 0) (not G.Agachado))) (not (and G.sCorre (> G.Folego 4.0)))))))
   (Class|CharacterMovementComponent|SetOrientRotationtoMovement (not G.Firme) G.CharacterMovement)
   (Class|CharacterMovementComponent|SetUseControllerDesiredRotation G.Firme G.CharacterMovement)
   (if (and G.Mirando (and (> G.Agora G.ProxTiro) (or G.aTiro (and G.sTiro (Utilities|Array|Get(acopy) G.Auto G.Arma)))))
@@ -2201,7 +2223,7 @@ fn SaiPesca ()
 
 (fn AchaFurto ()
   (S.FtTem false) (S.FtMel 250.0)
-  (if (and (and (== G.Acao 0) (== G.Procurado 0)) (and (and (not G.Escondido) (not G.Nadando)) (and (not G.Rendido) (and (not G.Carregando) (== G.FasePrisao 0)))))
+  (if (and (and (== G.Acao 0) (== G.Procurado 0)) (and (and (not G.Escondido) (not (or G.Nadando G.NoMuro))) (and (not G.Rendido) (and (not G.Carregando) (== G.FasePrisao 0)))))
     (for p G.Pessoas
       (if (< ($dist p self) 400.0)
         (bind dp (@BP_Pedestre!DaParaFurtar p))
@@ -2310,7 +2332,7 @@ fn SaiPesca ()
   (!Furto dt)
   (if (!= G.FtMv G.FtAtivo) (!FtMao))
   (S.RelAlvo (+ G.RelAlvo dt))
-  (if (and (> G.RelAlvo 0.12) (and (and (and (== G.PsE 0) (not G.FsOn)) (== G.Acao 0)) (and (not G.Escondido) (and (not G.Nadando) (not G.Rendido)))))
+  (if (and (> G.RelAlvo 0.12) (and (and (and (== G.PsE 0) (not G.FsOn)) (== G.Acao 0)) (and (not G.Escondido) (and (not (or G.Nadando G.NoMuro)) (not G.Rendido)))))
     (S.RelAlvo 0.0)
     (!Procura)
     (if G.Mirando
@@ -3886,14 +3908,18 @@ fn SaiPesca ()
 ;; agachado: animacao do usuario (Jumping Up) com o impulso, o ar e o pouso feitos em personagens/ue_17_monta6.py (pulo); em pe: pulo do ABP
 (fn Pula (dt)
   (S.PuloT (+ G.PuloT dt))
+  (if (and G.NoMuro (or G.Nadando (or (or G.Rendido (!= G.FasePrisao 0)) (> G.CaidoAte 0.0)))) (!SoltaMuro))
   (if (or G.Nadando (or G.Rendido (> G.CaidoAte 0.0))) (S.PuloF 0))
   (bind chao (Movement|IsMovingonGround G.CharacterMovement))
   (if (== G.PuloF 0)
     (if (and (and G.aFreio chao) (and (and (and (== G.Acao 0) (not G.Recarregando)) (> G.Folego 8.0)) (and (== G.CaidoAte 0.0) (not (or (or G.Rendido G.Escondido) (or G.Nadando G.Carregando))))))
       (S.Folego (- G.Folego 6.0)) (S.PuloT 0.0)
-      (if (and G.Agachado (not G.Mirando))
+      (!AchaMuro)
+      (if G.MuOk (!Agarra)
+      (elif (and G.Agachado (not G.Mirando))
         (S.PuloF 1) ($play G.Mesh {obj:/Game/Roubo/Anim/V6/A6_pula} false)
-        (else (S.PuloF 2) (Character|Jump self))))
+        (else (S.PuloF 2) (Character|Jump self)))))
+    (elif (>= G.PuloF 4) (!Muro dt)
     (elif (== G.PuloF 1)
       (if (> G.PuloT 0.28) (S.PuloF 2) (S.PuloT 0.0) (Character|Jump self))
       (elif (== G.PuloF 2)
@@ -3902,7 +3928,87 @@ fn SaiPesca ()
           (if G.Orelha (S.Ouvido ($min 100.0 (+ G.Ouvido (select G.Agachado 4.0 14.0)))))
           ($snd ($get G.SonsPasso ($ri 0 5)) (- ($loc) ($vec 0.0 0.0 90.0)) :VolumeMultiplier (select G.Agachado 0.25 0.8))
           (if (and G.Agachado (not G.Mirando)) ($play G.Mesh {obj:/Game/Roubo/Anim/V6/A6_pousa} false) (else (S.PuloF 0))))
-        (else (if (> G.PuloT 0.34) (S.PuloF 0) (S.AnimNado 0)))))))
+        (else (if (> G.PuloT 0.34) (S.PuloF 0) (S.AnimNado 0))))))))
+
+;; muro na frente? MuOk, MuP, MuD e MuTopo. Precisa de muro em pe, topo plano entre 1,2 e 3,2 m dos pes, lugar livre em cima e do outro lado
+(fn MuroNao (quem)
+  (bind cc (Utilities|Casting|CastToBP_Carro quem)
+    (:then (S.TmpK 1))
+    (:CastFailed
+      (bind cp (Utilities|Casting|CastToBP_Pedestre quem)
+        (:then (S.TmpK 1))
+        (:CastFailed
+          (bind cq (Utilities|Casting|CastToBP_Policial quem)
+            (:then (S.TmpK 1))))))))
+
+(fn AchaMuro ()
+  (S.MuOk false) (S.TmpK 0)
+  (bind peito (+ ($loc) ($vec 0.0 0.0 10.0)))
+  (bind (h b) ($line peito (+ peito (* ($fwd) 120.0))))
+  (if (and b (and (not G.Mirando) (not G.Carregando)))
+    (bind (b1 b2 b3 b4 onde b6 nor b8 b9 quem) ($hit h))
+    (!MuroNao quem)
+    (if (and (== G.TmpK 0) (< ($abs (.z nor)) 0.25))
+      (S.MuD ($norm (* nor ($vec -1.0 -1.0 0.0))))
+      (S.MuP onde)
+      (bind pz (- (.z ($loc)) 90.0))
+      (bind dentro (+ G.MuP (* G.MuD 14.0)))
+      (bind (h2 bt) ($line ($vec (.x dentro) (.y dentro) (+ pz 325.0)) ($vec (.x dentro) (.y dentro) (+ pz 118.0))))
+      (if bt
+        (bind (c1 c2 c3 c4 alto c6 nt) ($hit h2))
+        (if (and (not c2) (> (.z nt) 0.7))
+          (S.MuTopo (.z alto))
+          (bind (h3 t1) (Collision|SphereTraceByChannel ($vec (.x ($loc)) (.y ($loc)) (+ G.MuTopo 40.0)) ($vec (.x ($loc)) (.y ($loc)) (+ G.MuTopo 145.0)) 24.0))
+          (bind (h4 t2) (Collision|SphereTraceByChannel ($vec (.x dentro) (.y dentro) (+ G.MuTopo 45.0)) ($vec (.x dentro) (.y dentro) (+ G.MuTopo 145.0)) 24.0))
+          (bind alem (+ dentro (* G.MuD 85.0)))
+          (bind (h5 t3) (Collision|SphereTraceByChannel ($vec (.x dentro) (.y dentro) (+ G.MuTopo 60.0)) ($vec (.x alem) (.y alem) (+ G.MuTopo 60.0)) 24.0))
+          (if (not (or t1 (or t2 t3)))
+            (S.MuP (+ (* G.MuP ($vec 1.0 1.0 0.0)) (+ (* G.MuD -42.0) ($vec 0.0 0.0 (- G.MuTopo 115.0)))))
+            (S.MuOk true)))))))
+
+(fn Agarra ()
+  (S.NoMuro true) (S.PuloF 4) (S.PuloT 0.0) (S.MuAv 0.0) (S.MuA ($loc)) (S.AnimNado 0) (S.Folego ($max 0.0 (- G.Folego 4.0)))
+  (S.TemAlvo 0) (S.Dica "") (S.Mirando false) (S.Agachado false)
+  (Variables|Pawn|SetUseControllerRotationYaw false)
+  (Pawn|Components|CharacterMovement|DisableMovement G.CharacterMovement)
+  (Transformation|SetActorRotation :NewRotation (Math|Rotator|MakeRotFromX G.MuD))
+  (Transformation|SetRelativeRotation G.Mesh ($rot 0.0 0.0 -90.0))
+  ($vis G.MalhaArma false)
+  ($snd ($get G.SonsPasso ($ri 0 5)) ($loc) :VolumeMultiplier 0.6)
+  ;; muro baixo: sobe direto, comecando do meio do movimento
+  (if (< (- G.MuTopo (- (.z G.MuA) 90.0)) 192.0)
+    (S.MuT0 ($clamp (+ 0.13 (* 0.0032 (- 190.0 (- G.MuTopo (- (.z G.MuA) 90.0))))) 0.0 0.4)) (!Escala)
+    (else (S.MuT0 0.0) ($play G.Mesh {obj:/Game/Roubo/Anim/V6/A6_pendura} true))))
+
+(fn Escala ()
+  (S.PuloF 5) (S.PuloT 0.0) (S.MuA ($loc))
+  ($play G.Mesh {obj:/Game/Roubo/Anim/V6/A6_sobe_muro} false)
+  (Components|Animation|SetPosition G.Mesh G.MuT0 false))
+
+(fn SoltaMuro ()
+  (S.NoMuro false) (S.PuloF 2) (S.PuloT 0.0) (S.AnimNado 0)
+  (Pawn|Components|CharacterMovement|SetMovementMode G.CharacterMovement "MOVE_Falling")
+  (if (and (and (not G.Rendido) (== G.CaidoAte 0.0)) (== G.FasePrisao 0))
+    ($vis G.MalhaArma (> G.Arma 0)) (!PoeAnim)))
+
+;; agarrado: 0,3 s ate o lugar e fica; subindo: as curvas R (para cima) e F (para a frente) de pose_muro.py, comecando 24 cm mais alto e 6 cm para tras para as maos ficarem em cima do muro
+(fn Muro (dt)
+  (if (== G.PuloF 4)
+    (bind k ($clamp (/ G.PuloT 0.3) 0.0 1.0))
+    ($go self (Math|Vector|Lerp(Vector) G.MuA (+ G.MuP (+ (* G.MuD -6.0) ($vec 0.0 0.0 24.0))) (* k (* k (- 3.0 (* 2.0 k))))))
+    (if (> G.Agora G.MuAv) (S.MuAv (+ G.Agora 3.0)) (!Avisa "S   Soltar      ESPAÇO   Subir o muro"))
+    (if (> G.PuloT 0.3)
+      (if G.aTras (!SoltaMuro)
+        (elif G.aFreio (!Escala))))
+    (else
+      (bind t (+ G.MuT0 G.PuloT))
+      (bind a ($clamp (/ t 0.8) 0.0 1.0))
+      (bind b ($clamp (/ (- t 0.45) 0.55) 0.0 1.0))
+      (S.MuR (+ 24.0 (* 181.0 (* a (* a (- 3.0 (* 2.0 a)))))))
+      (S.MuF (- (* 126.0 (* b (* b (- 3.0 (* 2.0 b))))) 6.0))
+      (bind q ($clamp (/ G.PuloT 0.18) 0.0 1.0))
+      ($go self (Math|Vector|Lerp(Vector) G.MuA (+ G.MuP (+ (* G.MuD G.MuF) ($vec 0.0 0.0 G.MuR))) q))
+      (if (>= t 1.0) (!SoltaMuro)))))
 
 (fn Passos (dt)
   (bind v ($tam (Transformation|GetVelocity self)))
@@ -4116,8 +4222,16 @@ fn SaiPesca ()
   (if G.aM (!MudaTela 7))
   (if G.aPausa (!MudaTela 3))
   (S.NoDesmanche (!PertoDesm))
-  (if (and G.aE (not G.Rendido)) (if (< ($abs (@BP_Carro.Vel G.Carro)) 250.0) (!CenaSair) (else (!PulaCarro))))
+  (!PertoPortao)
+  (if (and G.aE (not G.Rendido)) (if (== G.PoK 1) (@BP_Coisa!AbrePortao G.PoP) (elif (< ($abs (@BP_Carro.Vel G.Carro)) 250.0) (!CenaSair) (else (!PulaCarro)))))
   (if G.Dirigindo (!Roda dt)))
+
+(fn PertoPortao ()
+  (S.PoK 0)
+  (for p G.Portoes
+    (bind vp (- ($loc G.Carro) (@BP_Coisa.Centro p)))
+    (if (and (< ($tam vp) 1000.0) (and (> ($dot ($fwd p) vp) 0.0) (not (@BP_Coisa.Aberta p))))
+      (S.PoP p) (S.PoK (select (@BP_Carro.Morador G.Carro) 1 2)))))
 
 (fn AchaMolde (a)
   (S.TemMolde false)
@@ -4136,6 +4250,7 @@ fn SaiPesca ()
         (bind (tr achou) (Components|InstancedStaticMesh|GetInstanceTransform h i true))
         (@BP_Carro!Renasce G.Molde tr h)
         (@BP_Carro=Luxo (Actor|ActorHasTag a "Luxo") G.Molde)
+        (@BP_Carro=Morador (Actor|ActorHasTag a "Morador") G.Molde)
         (if (!EstaAp G.Molde) (Utilities|Array|RemoveIndex G.ApCarros G.TmpO) (Utilities|Array|RemoveIndex G.ApValor G.TmpO))
         (Components|InstancedStaticMesh|RemoveInstance h i)
         (for r ($tag :Tag (Utilities|String|StringToName (cat (@BP_Carro.Modelo G.Molde) "_rodas")))
@@ -4243,7 +4358,7 @@ fn SaiPesca ()
 
 ;; a orelha: so com mascara, debaixo de teto e com alguem por perto. Agachado nao enche; andando enche em uns 5 s; correndo em 2 s
 (fn Furtivo (dt)
-  (if G.aAgacha (if (and (== G.Acao 0) (not (or G.Nadando (or G.Carregando (or G.Escondido G.Rendido))))) (!Agacha (not G.Agachado))))
+  (if G.aAgacha (if (and (== G.Acao 0) (not (or (or G.Nadando G.NoMuro) (or G.Carregando (or G.Escondido G.Rendido))))) (!Agacha (not G.Agachado))))
   (if (and G.Agachado (or G.Nadando (or G.Carregando G.Rendido))) (S.Agachado false))
   (S.Oculto (and G.NaMoita (and (not G.Mirando) (> G.Agora (+ G.ProxTiro 2.0)))))
   (S.RelM (+ G.RelM dt))

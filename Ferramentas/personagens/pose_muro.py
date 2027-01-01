@@ -3,7 +3,7 @@
 R(t) e F(t) sao as mesmas contas de jogador.bp (Muro): mudou aqui, mude la. `python pose_muro.py saida.png` desenha de lado, com o muro."""
 import math
 from pose_agachada import *
-ALT, FACE, AV, TS = 205.0, 42.0, 95.0, 1.0      # alto do muro acima dos pes quando pendurado; face do muro a frente do corpo; quanto anda para a frente; segundos da subida
+ALT, FACE, AV, TS = 205.0, 42.0, 120.0, 1.0      # alto do muro acima dos pes quando pendurado; face do muro a frente do corpo; quanto anda para a frente; segundos da subida
 s_ = lambda k: (lambda k: k * k * (3 - 2 * k))(max(0.0, min(1.0, k)))
 R = lambda t: ALT * s_(t / .8)
 F = lambda t: AV * s_((t - .45) / .55)

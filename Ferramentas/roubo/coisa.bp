@@ -112,14 +112,40 @@ var Pag int
 var Par BP_Coisa
 ;; V33: loja do novo dono com o caixa em dobro. Tipo 46 informante  47 lugar de pesca
 var Dobro bool
+;; V35: Tipo 48 = portao do condominio (roubo/3x_condominios.py). A Malha corre Abre cm para o lado (Giro = quanto ja correu); fecha sozinho. Abre com o controle do carro de um morador (BP_Ladrao.Guia) ou para a policia
+var FechaEm float
+var PassaN int
+fn AbrePortao ()
+fn Portao (dt:float)
 ---
 (event EventBeginPlay
   (S.EraTrancada G.Trancada) (S.ValorBase G.Valor) (S.T0 ($rf 0.0 12.0))
-  (if (== G.Tipo 17) ($tick self true))
+  (if (or (== G.Tipo 17) (== G.Tipo 48)) ($tick self true))
   (if (== G.Tipo 44) ($some self true))
   (if (and (> G.Valor 0) (!= G.Tipo 16)) (S.Valor ($i (* ($f G.Valor) ($rf (select (and (== G.Tipo 0) (not (or ($eq G.Nome "Dinheiro") ($eq G.Nome "Barra de ouro")))) 0.45 0.7) (select (and (== G.Tipo 0) (not (or ($eq G.Nome "Dinheiro") ($eq G.Nome "Barra de ouro")))) 0.8 1.4)))))))
 
-(event EventTick (DeltaSeconds) (if (== G.Tipo 17) (!Gira DeltaSeconds) (elif (> G.SobeT 0.0) (!SobePorta DeltaSeconds) (else (!Mexe DeltaSeconds)))))
+(event EventTick (DeltaSeconds) (if (== G.Tipo 17) (!Gira DeltaSeconds) (elif (== G.Tipo 48) (!Portao DeltaSeconds) (elif (> G.SobeT 0.0) (!SobePorta DeltaSeconds) (else (!Mexe DeltaSeconds))))))
+
+(fn AbrePortao ()
+  (if (not G.Aberta) ($snd {som:porta_abre} G.Centro))
+  (S.Aberta true) (S.FechaEm (+ ($agora) 9.0)))
+
+(fn Portao (dt)
+  (S.FagT (- G.FagT dt))
+  (if (< G.FagT 0.0)
+    (S.FagT 0.4)
+    (bind j (Utilities|Casting|CastToBP_Ladrao (Game|GetPlayerPawn 0))
+      (:then
+        (if (> (@BP_Ladrao.Procurado j) 0)
+          (for p (Actor|GetAllActorsOfClass {cls:/Game/Roubo/BP_Policial}) (if (< ($vd ($loc p) G.Centro) 900.0) (!AbrePortao))))
+        (if (and G.Aberta (> ($agora) G.FechaEm))
+          (S.PassaN (select (< ($vd ($loc j) G.Centro) 600.0) 1 0))
+          (for c (Actor|GetAllActorsOfClass {cls:/Game/Cidade/BP_Carro}) (if (< ($vd ($loc c) G.Centro) 600.0) (S.PassaN 1)))
+          (for p (Actor|GetAllActorsOfClass {cls:/Game/Roubo/BP_Policial}) (if (< ($vd ($loc p) G.Centro) 600.0) (S.PassaN 1)))
+          (if (== G.PassaN 0) (S.Aberta false) ($snd {som:porta_abre} G.Centro))))))
+  (if (!= G.Giro (select G.Aberta G.Abre 0.0))
+    (S.Giro (Math|Interpolation|FInterpToConstant G.Giro (select G.Aberta G.Abre 0.0) dt 340.0))
+    (Transformation|SetRelativeLocation G.Malha ($vec 0.0 G.Giro 0.0))))
 
 (fn Mexe (DeltaSeconds)
   (S.Giro (Math|Interpolation|FInterpToConstant G.Giro (select G.Aberta G.Abre 0.0) DeltaSeconds (select (== G.Tipo 6) 22.0 190.0)))

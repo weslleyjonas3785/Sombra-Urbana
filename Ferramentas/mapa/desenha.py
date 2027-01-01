@@ -78,6 +78,8 @@ def forma(im, pts, cor, k=K):
 TIPO = {b['id']: b['tipo'] for b in L['bairros']}; CASAS = ('casa_1', 'casa_2', 'casa_3', 'casa_4', 'mansao')
 tudo = sorted(L['predios'] + L['locais'] + L['desmanches'], key=lambda p: p['y'])
 co, de = L['condominio'], L['delegacia']; casas_c = [dict(tipo='casa_2', x=co['x'] + 12 + 17 * (k % 4), y=co['y'] + (14.5 if k < 4 else -14.5), ang=0 if k < 4 else math.pi) for k in range(8)]
+sys.path.insert(0, os.path.join(os.path.dirname(A), 'roubo')); import condo35      # V35: os outros condominios
+tudo = [p for p in tudo if not any(condo35.dentro(p['x'] + a * math.cos(p['ang']) - b * math.sin(p['ang']), p['y'] + a * math.sin(p['ang']) + b * math.cos(p['ang']), 1) for a in (-7, 0, 7) for b in (-5, 0, 5))]; casas_c += [dict(tipo='casa_2', x=x, y=y, ang=a) for c in condo35.SITIOS for x, y, a in condo35.casas(c)]
 def entrada(q, x, l_, d):      # caminho da porta e entrada da garagem, da casa ate a calcada
     t = 0.0
     while t < 16:
@@ -90,6 +92,7 @@ for p in tudo:
     w, d = tam(p); c = p['tipo'] in CASAS; forma(im, cx(p, w + (2.5 if c else 5), d + (2.5 if c else 5)), (150, 146, 134, .55 if c else .8))
     if c: q = lambda x, y: (p['x'] + x * math.cos(p['ang']) - y * math.sin(p['ang']), p['y'] + x * math.sin(p['ang']) + y * math.cos(p['ang'])); k_ = p.get('f', 1.0); [entrada(q, x * k_, l_ * k_, d) for x, l_ in ((PORTA[p['tipo']], .9), (GARAGEM.get(p['tipo']), 1.7)) if x is not None]
 forma(im, lote(co['x'] + 37, co['y'], 74, 46), (104, 112, 74)); forma(im, lote(co['x'] + 34, co['y'], 79, 8), PISTA); forma(im, lote(de['x'], de['y'] + 1, 44, 26), (112, 112, 114))
+for c in condo35.SITIOS: forma(im, condo35.ret(c, 0, 74, -23, 23), (104, 112, 74)); forma(im, condo35.ret(c, -5.5, 73.5, -4, 4), PISTA)
 for c in VE['caminhos'][1:]:      # o anel do lago ja esta no desenho do usuario
     q_ = np.zeros((AL * SS, LG * SS), np.uint8); linha(q_, c['p'], c['larg']); im = poe(im, (176, 172, 162), menor(q_))
 m = np.zeros((AL, LG), np.uint8)

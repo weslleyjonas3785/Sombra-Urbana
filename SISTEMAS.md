@@ -355,3 +355,9 @@ Comando: `roubo/cidade.bp` (BP_Cidade, um só no mapa). Lugares: `roubo/vida33.p
 - **Provador**: quinta aba com as mochilas média e grande; os botões compram de verdade.
 - **Andar agachado**: passo feito à mão em `personagens/pose_agachada.py` e `ue_17_monta6.py` (`A6_agacha_anda`, `_p` pistola, `_f` fuzil); velocidade da animação = velocidade / 165.
 - Testes: `roupa34`, `ferr34`, `oficina34`, `maquina34`, `agacha27b`.
+
+## V35 — portão, muro e condomínios
+- **Portão** (`coisa.bp` Tipo 48, `Portao`/`AbrePortao`): corre para o lado 8,6 m; fecha sozinho 9 s depois quando não há ninguém a 6 m. Abre só com carro de morador (`BP_Carro.Morador`, tag `Morador` nos carros parados de `3x_condominios.py`) por dentro, com E (`jogador.bp` `PertoPortao`, `PoK`), ou para a polícia quando o jogador é procurado.
+- **Muro** (`jogador.bp` `AchaMuro`, `Agarra`, `Escala`, `Muro`; poses em `personagens/pose_muro.py`, gravadas por `ue_17_monta6.py` com `PARTE=muro`): ESPAÇO de frente para um muro de 1,2 a 3,2 m agarra; S solta; ESPAÇO sobe e passa. Vale para qualquer muro de topo plano com lugar livre em cima. As curvas de `Muro` e de `pose_muro.py` têm que ser iguais.
+- **Condomínios novos**: `roubo/condo35.py` (onde ficam) e `roubo/3x_condominios.py` (constrói; pode repetir; `SO_VER=1` só lista o que sai do terreno). Depois dele: `mapa/desenha.py`, `mapa/ue_5b_mapa.py`, `3y_cameras.py`, `3v_vida.py`, `cidade/13_navegacao.py`. As casas são cópias das 24 casas de roubar e não entram em `casas.json`.
+- Testes: `muro35`, `portao35`, `condo35t`.

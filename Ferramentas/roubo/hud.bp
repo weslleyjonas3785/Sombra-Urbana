@@ -977,6 +977,7 @@ fn AtivMapa (x0:float y0:float w:float a:float)
     (!Texto "Broca furando o cofre" (/ G.X 2.0) (* e 242.0) 1.2 true "(R=1.0,G=1.0,B=1.0,A=1.0)")
     (!Bloco (- (/ G.X 2.0) (* e 204.0)) (* e 274.0) (* e 408.0) (* e 20.0) "(R=0.0,G=0.0,B=0.0,A=0.75)")
     (!Bloco (- (/ G.X 2.0) (* e 200.0)) (* e 278.0) (* (* e 400.0) (- 1.0 (/ falta 40.0))) (* e 12.0) "(R=1.0,G=0.45,B=0.02,A=1.0)"))
+  (if (and (@BP_Ladrao.Dirigindo G.J) (> (@BP_Ladrao.PoK G.J) 0)) (!Texto (select (== (@BP_Ladrao.PoK G.J) 1) "E   Abrir o portão (controle do carro)" "Só o carro de um morador abre este portão") (/ G.X 2.0) (- G.Y (* e 300.0)) 1.5 true "(R=1.0,G=0.85,B=0.2,A=1.0)"))
   (if (and (@BP_Ladrao.Dirigindo G.J) (@BP_Ladrao.NoDesmanche G.J)) (!Texto "Pare em cima do círculo, desça e fale com o mecânico" (/ G.X 2.0) (- G.Y (* e 300.0)) 1.5 true "(R=1.0,G=0.85,B=0.2,A=1.0)"))
   ;; barra de carregar
   (if (> (@BP_Ladrao.Barra G.J) 0.0)

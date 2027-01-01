@@ -33,6 +33,7 @@ def faz():
     for k, v in sorted(n.items()): log('sai', v, k)
     for c in K.SITIOS: zs = [raio(*K.xy(c, a, b)) for a in range(0, 75, 6) for b in range(-22, 23, 6)]; log(c['nome'], 'chao', min(q[0] for q in zs), max(q[0] for q in zs), {q[1] for q in zs})
     if VER: return
+    g_ = A('/Game/Mapa/Materiais/M_Gramado'); g_.set_editor_property('used_with_nanite', True); unreal.MaterialEditingLibrary.recompile_material(g_); E.save_loaded_asset(g_, False)
     # ---- modelos
     fonte = open(A0 + '/3_becos.py', encoding='utf-8').read(); d = dict(malha=malha); exec(fonte[fonte.index('CW, CD = 74.0'):fonte.index('# delegacia e servico de reboque: x de')].split('def patio')[0], d); malha.salvar(d['condominio'](), PM + 'condominio', mat, nanite=False)
     M = malha.Malha(); M.caixa(0, 0, .06, .1, 8.5, .14, 'escuro', fundo=True); M.caixa(0, 0, 2.3, .1, 8.5, .12, 'escuro', fundo=True); M.caixa(0, 0, .2, .05, 8.5, 1.15, 'chapa', fundo=True); M.caixa(0, 0, 1.35, .1, 8.5, .08, 'escuro', fundo=True)
@@ -69,7 +70,7 @@ def faz():
         g = math.degrees(c['ang']); pasta = '%s/%s' % (PASTA, c['nome']); zc = max(raio(*K.xy(c, a, b))[0] for a in range(0, 75, 3) for b in range(-22, 23, 4)) + .05; X = unreal.Transform(V(c['x'], c['y'], zc), R(g), unreal.Vector(1, 1, 1)); casas_de[c['nome']] = []
         for q in leva(moldes, XV, X, pasta, ('Vila Serena', c['nome'])):
             if isinstance(q, unreal.TextRenderActor): q.text_render.set_text('CONDOMÍNIO ' + c['nome'].upper())
-        rz = [raio(*K.xy(c, x, 0), [a for a in AS.get_all_level_actors() if str(a.get_folder_path()) == pasta])[0] - zc for x in (-1.2, -2.6, -3.6, -4.6, -5.4)]; RA = malha.Malha(); ps = [(0.0, .0)] + [(x, v + .04) for x, v in zip((-1.2, -2.6, -3.6, -4.6), rz)] + [(-5.4, rz[4] - .02)]; log(c['nome'], 'altura', round(zc, 2), 'rampa', [round(v, 2) for v in rz])
+        rz = [raio(*K.xy(c, x, 0), [a for a in AS.get_all_level_actors() if str(a.get_folder_path()) == pasta])[0] - zc for x in (-1.2, -2.6, -3.6, -4.6, -5.4)]; rz = [max(v, rz[4] * x / 5.4 - .04) for v, x in zip(rz, (1.2, 2.6, 3.6, 4.6, 5.4))]; RA = malha.Malha(); ps = [(0.0, .0)] + [(x, v + .04) for x, v in zip((-1.2, -2.6, -3.6, -4.6), rz)] + [(-5.4, rz[4] - .02)]; log(c['nome'], 'altura', round(zc, 2), 'rampa', [round(v, 2) for v in rz])
         for (x1, z1), (x2, z2) in zip(ps, ps[1:]): RA.face([(x1, -4.0, z1), (x1, 4.0, z1), (x2, 4.0, z2), (x2, -4.0, z2)], 'asfalto', (0, 0, 1))
         m = 'condominio_rampa_' + c['nome'].lower().replace(' ', '_'); malha.salvar(RA, PM + m, mat, nanite=False); a = AS.spawn_actor_from_class(unreal.StaticMeshActor, X.translation, R(g), False); a.set_actor_label('Rampa do condominio'); a.set_folder_path(pasta); a.static_mesh_component.set_static_mesh(A(PM + m))
         for k, (x, y, an) in enumerate(K.casas(c)):
@@ -108,8 +109,18 @@ def faz():
 unreal.EditorLoadingAndSavingUtils.load_map('/Game/Mapa/Ilhas'); t0 = time.time()
 
 
+def chao_pronto():      # enquanto o terreno nao responde, o raio acerta a camada de seguranca que fica por baixo ('Camada ..')
+    import condo35 as K; W = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world(); L = json.load(open(MAPA + '/layout.json', encoding='utf-8')); ox, oy = L['tam'][0] / 2, L['tam'][1] / 2
+    for c in K.SITIOS:
+        for a, b in ((-3, 0), (70, -20), (70, 20), (37, 0)):
+            x, y = K.xy(c, a, b); h = unreal.SystemLibrary.line_trace_single(W, unreal.Vector((x - ox) * 100, (y - oy) * 100, 6000), unreal.Vector((x - ox) * 100, (y - oy) * 100, -500), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [], unreal.DrawDebugTrace.NONE, True)
+            if not h or not h.to_tuple()[9] or h.to_tuple()[9].get_actor_label().startswith('Camada'): return False
+    return True
+
+
 def depois(dt):
     if time.time() - t0 < 5: return          # as colisoes do mapa so respondem alguns segundos depois de abrir
+    if time.time() - t0 < 90 and not chao_pronto(): return
     unreal.unregister_slate_post_tick_callback(h_)
     try: faz()
     except Exception: unreal.log_error('MAPA ' + traceback.format_exc())

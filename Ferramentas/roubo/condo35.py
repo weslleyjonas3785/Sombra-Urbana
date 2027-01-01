@@ -2,7 +2,7 @@
 """Condominios novos (V35): onde ficam. Portaria em (x, y), rua para dentro na direcao ang; terreno de 74 x 46 m. Quem constroi e 3x_condominios.py; mapa/desenha.py e 3v_vida.py tambem leem.
 Os lugares foram escolhidos com a portaria a 4,5 m da pista, chao quase plano e poucas casas no caminho."""
 import math
-SITIOS = [dict(nome='Mar Azul', x=1458.982, y=794.543, ang=-2.151), dict(nome='Praia Bela', x=829.005, y=965.171, ang=2.089), dict(nome='Costa Dourada', x=163.609, y=562.963, ang=-1.054)]
+SITIOS = [dict(nome='Mar Azul', x=1458.982, y=794.543, ang=-2.151), dict(nome='Praia Bela', x=829.005, y=965.171, ang=2.089), dict(nome='Costa Dourada', x=302.354, y=529.915, ang=-3.106)]
 
 
 def xy(c, a, b): return c['x'] + a * math.cos(c['ang']) - b * math.sin(c['ang']), c['y'] + a * math.sin(c['ang']) + b * math.cos(c['ang'])

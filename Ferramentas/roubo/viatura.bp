@@ -295,6 +295,8 @@ var Forte bool
 var PintAnt MaterialInterface
 var MotAnt SkeletalMesh
 var Luxo bool
+;; carro de morador de condominio: tem o controle do portao (roubo/3x_condominios.py)
+var Morador bool
 fn ViraForte (sim:bool)
 ;; motor da oficina: nivel 0 a 3
 var MotorN int

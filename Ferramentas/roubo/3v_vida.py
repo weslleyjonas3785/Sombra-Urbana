@@ -86,7 +86,8 @@ K = {}
 # ---- lojas, casas e vagas
 K['LjP'] = [P(*q) for l in S['lojas'] for q in l['pts']]; K['LjO'] = [P(*l['olha']) for l in S['lojas']]; K['LjL'] = [l['local'] for l in S['lojas']]; K['LjN'] = [l['nome'] for l in S['lojas']]; K['LjC'] = [l['tema'] in ('burger', 'lanche', 'pizza', 'restaurante', 'mar') for l in S['lojas']]
 PT, mal = [], [0, 0]
-for q in S['portas']:       # so portas aonde se chega andando; encurta ate onde da para encostar
+sys.path.insert(0, A0); import condo35
+for q in [q for q in S['portas'] if not condo35.dentro(*q['c'][:2], 2)]:       # so portas aonde se chega andando; encurta ate onde da para encostar
     a_, b_ = P(*q['c']), P(*q['p']); za = chao(a_.x, a_.y, a_.z, 150, 150)
     if za is None or not livre(V(a_.x, a_.y, za), 30): mal[0] += 1; continue
     a_.z = za; zb = chao(b_.x, b_.y, za, 60, 120); b_.z = za if zb is None or abs(zb - za) > 50 else zb; h = SL.sphere_trace_single(W, a_ + V(0, 0, 95), V(b_.x, b_.y, za + 95), 32, CH, False, [], ND, True)

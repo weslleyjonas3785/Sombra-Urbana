@@ -642,6 +642,12 @@ ROUPAS E MOCHILAS|CLOTHES AND BACKPACKS|ROPA Y MOCHILAS
 MOCHILAS PELA INTERNET|ONLINE BACKPACKS|MOCHILAS POR INTERNET
 Há coisas no porta-malas. Tire tudo antes de vender.|There are items in the trunk. Empty it before selling.|Hay cosas en el maletero. Sal y vacíalo antes de vender.
 Condomínio Vila Serena|Vila Serena Gated Community|Condominio Vila Serena
+Condomínio Mar Azul|Blue Sea Gated Community|Condominio Mar Azul
+Condomínio Praia Bela|Praia Bela Gated Community|Condominio Praia Bela
+Condomínio Costa Dourada|Golden Coast Gated Community|Condominio Costa Dorada
+S   Soltar      ESPAÇO   Subir o muro|S   Let go      SPACE   Climb the wall|S   Soltar      ESPACIO   Subir el muro
+E   Abrir o portão (controle do carro)|E   Open the gate (car remote)|E   Abrir el portón (control del auto)
+Só o carro de um morador abre este portão|Only a resident's car opens this gate|Solo el auto de un residente abre este portón
 Micro-ondas|Microwave|Microondas
 _Muito alta|_Very high|_Muy alta
 _Alta|_High|_Alta
