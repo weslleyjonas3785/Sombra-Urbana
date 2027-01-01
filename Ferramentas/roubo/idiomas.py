@@ -508,7 +508,18 @@ Peças de metal|Metal parts|Piezas de metal
 Comida/água|Food/water|Comida/agua
 Broca furando o cofre|Drilling the vault|Perforando la bóveda
 %___vale R$_|%___worth R$_|%___vale R$_
-E___Vender o carro no desmanche|E___Sell the car to the chop shop|E___Vender el coche al desguace
+Pare em cima do círculo, desça e fale com o mecânico|Stop on the circle, get out and talk to the mechanic|Para encima del círculo, baja y habla con el mecánico
+E___Vender o carro ao mecânico: R$_|E___Sell the car to the mechanic: R$_|E___Vender el coche al mecánico: R$_
+Falar com o mecânico|Talk to the mechanic|Hablar con el mecánico
+Mecânico: pare o carro em cima do círculo, desça e fale comigo que eu pago|Mechanic: stop the car on the circle, get out and talk to me and I'll pay|Mecánico: para el coche encima del círculo, baja y habla conmigo que te pago
+segure E: escolher|hold E: choose|mantén E: elegir
+Escolha a ferramenta|Choose the tool|Elige la herramienta
+Mova o mouse ou aperte 1 a 5, depois solte E|Move the mouse or press 1 to 5, then release E|Mueve el ratón o pulsa 1 a 5 y suelta E
+Você não tem essa ferramenta|You don't have that tool|No tienes esa herramienta
+você não tem|you don't have it|no la tienes
+Escolha uma peça diferente da sua antes de comprar|Pick an item different from yours before buying|Elige una prenda distinta de la tuya antes de comprar
+MÁQUINA DE BEBIDAS|DRINKS MACHINE|MÁQUINA DE BEBIDAS
+Comprar bebidas|Buy drinks|Comprar bebidas
 Alguém está ligando para a polícia!|Someone is calling the police!|¡Alguien está llamando a la policía!
 FUJA DA VISTA|GET OUT OF SIGHT|DESAPARECE DE SU VISTA
 SAIA DA ÁREA VERMELHA|LEAVE THE RED AREA|SAL DE LA ZONA ROJA
@@ -629,7 +640,7 @@ Mochila média (25 espaços)|Medium backpack (25 slots)|Mochila mediana (25 espa
 Mochila grande (45 espaços)|Large backpack (45 slots)|Mochila grande (45 espacios)
 ROUPAS E MOCHILAS|CLOTHES AND BACKPACKS|ROPA Y MOCHILAS
 MOCHILAS PELA INTERNET|ONLINE BACKPACKS|MOCHILAS POR INTERNET
-Há coisas no porta-malas. Saia do carro e tire tudo antes de vender.|There are items in the trunk. Get out and empty it before selling.|Hay cosas en el maletero. Sal y vacíalo antes de vender.
+Há coisas no porta-malas. Tire tudo antes de vender.|There are items in the trunk. Empty it before selling.|Hay cosas en el maletero. Sal y vacíalo antes de vender.
 Condomínio Vila Serena|Vila Serena Gated Community|Condominio Vila Serena
 Micro-ondas|Microwave|Microondas
 _Muito alta|_Very high|_Muy alta
@@ -677,7 +688,7 @@ E___Destravar o carro|E___Unlock the car|E___Abrir el coche
 Destravando o carro|Unlocking the car|Abriendo el coche
 Você não sabe ligar carros. Compre o livro de elétrica veicular no notebook.|You don't know how to hotwire. Buy the car electrics book on the laptop.|No sabes puentear coches. Compra el libro de electricidad en el portátil.
 W S A D dirigem, espaço freia, E sai do carro|W S A D drive, space brakes, E gets out|W S A D conducen, espacio frena, E sale del coche
-Ligação direta feita! Leve o carro ao desmanche (rosto mascarado no mapa).|Hotwired! Take the car to the chop shop (masked face on the map).|¡Puenteado! Lleva el coche al desguace (rostro enmascarado en el mapa).
+Ligação direta feita! Leve o carro à oficina clandestina (rosto mascarado no mapa).|Hotwired! Take the car to the chop shop (masked face on the map).|¡Puenteado! Lleva el coche al desguace (rostro enmascarado en el mapa).
 Fio errado! O alarme disparou|Wrong wire! The alarm went off|¡Cable equivocado! Sonó la alarma
 Carro vendido por R$_|Car sold for R$_|Coche vendido por R$_
 O carro afundou!|The car sank!|¡El coche se hundió!
@@ -778,7 +789,7 @@ Caixa de mercadoria|Box of goods|Caja de mercancía
 Malote do banco|Bank bag|Bolsa del banco
 Furadeira|Drill|Taladro
 Armas|Weapons|Armas
-desmanche veicular|chop shop|desguace
+oficina clandestina|chop shop|taller clandestino
 Personagens: Microsoft Rocketbox (MIT).|Characters: Microsoft Rocketbox (MIT).|Personajes: Microsoft Rocketbox (MIT).
 Vozes:|Voices:|Voces:
 Motor e armas:|Engine and weapons:|Motor y armas:
@@ -845,7 +856,7 @@ Roube_|Steal_|Roba_
 _em 4 minutos|_in 4 minutes|_en 4 minutos
 Golpe de R$_|Heist of R$_|Golpe de R$_
 _sem ser visto|_without being seen|_sin ser visto
-Entregue 1 carro roubado no desmanche|Deliver 1 stolen car to the chop shop|Entrega 1 coche robado en el desguace
+Venda 1 carro roubado na oficina clandestina|Deliver 1 stolen car to the chop shop|Entrega 1 coche robado en el desguace
 Missões novas hoje: veja na mochila (Tab)|New jobs today: check the backpack (Tab)|Misiones nuevas hoy: mira la mochila (Tab)
 Missão contra o relógio:_|Job against the clock:_|Misión contrarreloj:_
 MISSÃO CUMPRIDA|JOB DONE|MISIÓN CUMPLIDA
@@ -891,7 +902,7 @@ CARROS ENCOMENDADOS|CARS ON ORDER|AUTOS ENCARGADOS
 ENCOMENDA ENTREGUE|ORDER DELIVERED|ENCARGO ENTREGADO
 ENCOMENDA: + R$_|ORDER: + R$_|ENCARGO: + R$_
 Encomenda: carro muito batido|Order: car too damaged|Encargo: auto demasiado dañado
-Inteiro paga mais. Leve ao desmanche|Undamaged pays more. Take it to the chop shop|Entero paga más. Llévalo al desguace
+Inteiro paga mais. Leve à oficina clandestina|Undamaged pays more. Take it to the chop shop|Entero paga más. Llévalo al desguace
 até R$_|up to R$_|hasta R$_
 Sedã moderno|Modern sedan|Sedán moderno
 Sedã de 1983|1983 sedan|Sedán de 1983

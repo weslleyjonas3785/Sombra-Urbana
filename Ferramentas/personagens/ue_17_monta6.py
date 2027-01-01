@@ -156,12 +156,10 @@ def pisa(nome, fr):      # agachado: poe os pes na altura de quem esta em pe e, 
 
 def agachado():      # pose feita a mao em pose_agachada.py (o usuario achou estranhas as prontas); andando: pernas da captura MOB1 e o mesmo tronco, com as maos balancando de leve
     import importlib, sys; sys.path.insert(0, _a); import pose_agachada as A_; importlib.reload(A_); em = fonte('A_MM_Idle_RB').quadro(0); grava('A6_agacha', pisa('A6_agacha', respira(A_.faz(em, PAI, ORD), 3.2, 1.0)))
-    F = fonte(MCP + 'MOB1_CrouchWalk_F_RB'); fr = []
-    for f in range(F.n + 1):
-        q = F.quadro(f); c = corpo_de(q); k = max(-1, min(1, (c['Bip01-L-Foot'][0][1] - c['Bip01-R-Foot'][0][1]) / 55)); P_ = dict(A_.P)
-        for m, g in (('mao_f', -1 if P_['frente'][0] == 'L' else 1), ('mao_t', -1 if P_['tras'][0] == 'L' else 1)): x, y, z = P_[m]; P_[m] = (x + 3, y + 6 * k * g, z)
-        fr.append(A_.faz(em, PAI, ORD, P_, q))
-    grava('A6_agacha_anda', pisa('A6_agacha_anda', fr))
+    # andando: passo feito a mao (pose_agachada.anda); as capturas convertidas deixavam os dois pes atras do quadril, como se ele caisse para a frente. Com arma: os bracos da captura
+    N = round(A_.W_['T'] * 30); fr = [A_.anda(em, PAI, ORD, k / N) for k in range(N + 1)]; grava('A6_agacha_anda', fr); bracos = sub('Bip01-L-Clavicle') | sub('Bip01-R-Clavicle')
+    for sai, de in (('A6_agacha_anda_p', MCP + 'M_Neutral_Crouch_Loop_F_Pistol_RB'), ('A6_agacha_anda_f', MCP + 'M_Neutral_Crouch_Loop_F_Rifle_RB')): x = fonte(de).quadro(0); grava(sai, [dict(q, **{b: x[b] for b in bracos}) for q in fr])
+    for sai in ('A6_agacha_anda', 'A6_agacha_anda_p', 'A6_agacha_anda_f'): X = Fonte(sai); log(sai, 'ponta do pe', [round(min(c['Bip01-%s-Toe0' % l][0][2] for l in 'LR'), 1) for c in (corpo_de(X.quadro(f)) for f in range(0, X.n + 1, 3))])
 
 
 # faz uma coisa com os bracos e anda com as pernas: (sai, de onde vem o tronco, passos inteiros ou meio, onde comeca o passo)
@@ -255,7 +253,7 @@ def parte_b():
 
 def desenha():
     B = ['Bip01-Pelvis', 'Bip01-Spine', 'Bip01-Spine1', 'Bip01-Spine2', 'Bip01-Neck', 'Bip01-Head'] + ['Bip01-%s-%s' % (l, k) for l in 'LR' for k in ('Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Thigh', 'Calf', 'Foot', 'Toe0')]; R = {}
-    for n in ('Q_anda', 'Q_corre', 'U_fuzil_parado', 'U_corre_Rifle', 'U_corre_Pistol', 'U_pistola_agachado', 'U_recarrega', 'Q_arma_F_Rifle', 'Q_arma_LL_Rifle', 'Q_arma_B_Pistol', 'A6_agacha', 'A6_agacha_anda', 'A6_atropelado', 'A6_atropelado_morre', 'MOB1_Stand_Relaxed_Death_B_IPC_RB'):
+    for n in os.environ['VER'].split(',') if os.environ.get('VER') else ('Q_anda', 'Q_corre', 'U_fuzil_parado', 'U_corre_Rifle', 'U_corre_Pistol', 'U_pistola_agachado', 'U_recarrega', 'Q_arma_F_Rifle', 'Q_arma_LL_Rifle', 'Q_arma_B_Pistol', 'A6_agacha', 'A6_agacha_anda', 'A6_atropelado', 'A6_atropelado_morre', 'MOB1_Stand_Relaxed_Death_B_IPC_RB'):
         F = Fonte(n); R[n] = {'seg': round(F.seg, 2), 'q': [{b: [round(v, 1) for v in c[b][0]] for b in B} for c in (corpo_de(F.quadro(round(F.n * k / 15))) for k in range(16))]}
     json.dump(R, open(_a + '/poses6.json', 'w'))
 
@@ -301,6 +299,7 @@ try:
     if '15p' in PARTE: pulo()
     if 'tira' in PARTE: json.dump(dict(pose=fonte('U_agachado_pose_fem').quadro(0), pe=fonte('A_MM_Idle_RB').quadro(0), pai=PAI, ord=ORD), open(_a + '/pose_tirada.json', 'w'))      # para acertar a pose fora da Unreal
     if 'ag' in PARTE: agachado()
+    if 'ver' in PARTE: desenha()      # VER=nomes: esqueletos em poses6.json para ver_poses.py
     if 'corre' in PARTE: grava('Q_corre', passo('U_correr', fonte('U_andar').fase())); log('correr', VEL.get('U_correr'))      # depois PARTE=b e, noutra rodada, PARTE=c
     if 'n' in PARTE: mede_nova()
     if 'f' in PARTE: parte_f()

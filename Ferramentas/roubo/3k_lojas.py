@@ -21,7 +21,7 @@ if not globals().get('_PRONTO'):          # as colisoes do mapa so respondem alg
 # (nome, tema, perto de x, y em metros do layout)
 NOVOS = [('LOJA DE DEPARTAMENTOS', 'depart', 850, 440), ('LOJA DE DEPARTAMENTOS', 'depart', 330, 640), ('LOJA DE DEPARTAMENTOS', 'depart', 1500, 420), ('LOJA DE DEPARTAMENTOS', 'depart', 1800, 640),
          ('LOTÉRICA', 'loterica', 690, 170), ('LOTÉRICA', 'loterica', 660, 830), ('LOTÉRICA', 'loterica', 1620, 620), ('IMOBILIÁRIA', 'imob', 600, 360),
-         ('DESMANCHE VEICULAR', 'desmanche', 930, 620), ('DESMANCHE VEICULAR', 'desmanche', 1740, 300), ('DESMANCHE VEICULAR', 'desmanche', 1600, 860), ('DESMANCHE VEICULAR', 'desmanche', 290, 720)]
+         ('OFICINA CLANDESTINA', 'desmanche', 930, 620), ('OFICINA CLANDESTINA', 'desmanche', 1740, 300), ('OFICINA CLANDESTINA', 'desmanche', 1600, 860), ('OFICINA CLANDESTINA', 'desmanche', 290, 720)]
 LJ = os.path.join(MAPA, 'layout.json'); L = json.load(open(LJ, encoding='utf-8')); OX, OY = L['tam'][0] / 2, L['tam'][1] / 2; L.setdefault('desmanches', [])
 E = unreal.EditorAssetLibrary; unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous(['/Game'], True); AS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); W = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
 log = lambda *a: unreal.log('MAPA ' + ' '.join(map(str, a))); V = lambda x, y, z: unreal.Vector((x - OX) * 100, (y - OY) * 100, z * 100); R = lambda g: unreal.Rotator(0, 0, g); A = lambda p: E.load_asset(p) or (_ for _ in ()).throw(AssertionError(p))

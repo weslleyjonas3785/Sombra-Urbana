@@ -68,6 +68,47 @@ def faz(pe, pai, ordem, P=P, pernas=None):
     return p
 
 
+# andando agachado (V34): o pe pisa na frente do quadril, fica parado no chao enquanto o corpo passa e empurra atras na ponta. VEL = cm/s em que o pe nao desliza; T = segundos de dois passos
+W_ = dict(VEL=165.0, T=25 / 30, apoio=.56, quadril=(0, 0, 60), tronco=34, cabeca=-29, lado=9, meio=14, sobe=8, calcanhar=38, bate=12, maos=(13, 34, 72), balanca=9, abre=.35)
+
+
+def anda(pe, pai, ordem, fase, W=W_):
+    """um quadro do passo; fase de 0 a 1 = ciclo inteiro"""
+    p = dict(pe); c0 = corpo(pe, pai, ordem); Z = (0, 0, 1); X = (1, 0, 0); pel = 'Bip01-Pelvis'; tau = 2 * math.pi; s_ = lambda k: k * k * (3 - 2 * k); mist = lambda a, b, k: a + (b - a) * s_(max(0, min(1, k)))
+    lado = {l: 1 if c0['Bip01-%s-Thigh' % l][0][0] > 0 else -1 for l in 'LR'}; S = W['VEL'] * W['T'] * W['apoio']; ap = W['apoio']; anda_ = math.cos(tau * (fase - ap / 2))      # 1 = meio do apoio da esquerda
+    b = p['Bip01']; x, y, z = W['quadril']; x += lado['L'] * 1.8 * anda_; z += 1.6 * math.cos(2 * tau * (fase - ap / 2)); torce = 5 * math.cos(tau * fase) * lado['L']      # o quadril acompanha a perna que vai na frente
+    q = mul(eixo(Z, -torce), mul(eixo(X, -W['tronco'] * .25), c0[pel][1])); p[pel] = (gv(inv(b[1]), men((x, y, z), b[0])), un(mul(inv(b[1]), q)))
+    for i, o in enumerate(('Bip01-Spine', 'Bip01-Spine1', 'Bip01-Spine2')): c = corpo(p, pai, ordem); poe(p, c, pai, o, mul(eixo(Z, torce * (0, .6, 1.2)[i]), mul(eixo(X, -W['tronco'] * (.45, .75, 1.0)[i]), c0[o][1])))
+    for o, g in (('Bip01-Neck', W['tronco'] * .55), ('Bip01-Head', W['tronco'] + W['cabeca'])): c = corpo(p, pai, ordem); poe(p, c, pai, o, mul(eixo(X, -g), c0[o][1]))
+    chao = min(c0['Bip01-%s-Toe0' % l][0][2] for l in 'LR') + .6
+    for l, dq in (('L', 0), ('R', .5)):
+        n = 'Bip01-%s-' % l; s = lado[l]; k = (fase + dq) % 1; pe_, dd = c0[n + 'Foot'], c0[n + 'Toe0']; comp = math.dist(pe_[0], dd[0])
+        if k < ap: a = k / ap; yy = S * (.5 - a); g = mist(-W['bate'], 0, a / .16) if a < .5 else mist(0, W['calcanhar'], (a - .58) / .42); alto = 0
+        else: a = (k - ap) / (1 - ap); yy = S * (s_(a) - .5); g = mist(W['calcanhar'], -W['bate'], (a - .1) / .8); alto = W['sobe'] * math.sin(math.pi * a) ** 1.0
+        if g < 0: alto += comp * math.sin(math.radians(-g)) * .8
+        pf = un((dd[0][0] - pe_[0][0], dd[0][1] - pe_[0][1], 0)); endireita = eixo(Z, math.degrees(math.atan2(pf[0], pf[1])) - s * 6); r = mul(eixo(X, -g), endireita); alvo = men((s * W['lado'], yy + W['meio'], chao + alto), gv(r, men(dd[0], pe_[0])))
+        alcanca(p, pai, ordem, (n + 'Thigh', n + 'Calf', n + 'Foot'), alvo, (s * .2, 1, .15), un((pf[0], pf[1], 0)))
+        c = corpo(p, pai, ordem); poe(p, c, pai, n + 'Foot', mul(r, pe_[1])); c = corpo(p, pai, ordem); poe(p, c, pai, n + 'Toe0', mul(mul(eixo(X, -max(0, g) * .15), endireita), dd[1]))
+    for l, dq in (('L', .5), ('R', 0)):      # o braco vai na frente junto com a perna do outro lado
+        n = 'Bip01-%s-' % l; s = lado[l]; c = corpo(p, pai, ordem); v = math.cos(tau * (fase + dq)); o, e, h = (c[n + q][0] for q in ('UpperArm', 'Forearm', 'Hand')); ref = perp(men(e, vez(som(o, h), .5)), men(h, o)); ref = ref if pt(ref, ref) > 1 else (0, -1, 0); mx, my, mz = W['maos']
+        alcanca(p, pai, ordem, (n + 'UpperArm', n + 'Forearm', n + 'Hand'), (s * mx, my + W['balanca'] * v, mz + 2 * v), (s * W['abre'], -.5, -1), ref)
+    return p
+
+
+if __name__ == '__main__' and len(__import__('sys').argv) > 2:      # python pose_agachada.py saida.png anda: o passo inteiro de lado e de frente
+    import json, os, sys
+    from PIL import Image, ImageDraw
+    d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pose_tirada.json'))); pe = {b: (tuple(t), tuple(q)) for b, (t, q) in d['pe'].items()}; pai, ordem = d['pai'], d['ord']; N = 10; I = Image.new('RGB', (N * 190, 760), 'white'); D = ImageDraw.Draw(I); al = []
+    for k in range(N):
+        c = corpo(anda(pe, pai, ordem, k / N), pai, ordem)
+        for j, ex in enumerate((1, 0)):
+            x0, y0, e = 80 + k * 190, 360 + j * 380, 2.5; D.line((x0 - 90, y0, x0 + 100, y0), fill='gray')
+            for b in ordem:
+                if pai[b] and b.startswith('Bip01-') and 'Finger' not in b: a, z = c[b][0], c[pai[b]][0]; D.line((x0 + a[ex] * e, y0 - a[2] * e, x0 + z[ex] * e, y0 - z[2] * e), fill='red' if '-L-' in b else 'blue' if '-R-' in b else 'black', width=5)
+            h = c['Bip01-Head'][0]; D.ellipse((x0 + h[ex] * e - 14, y0 - h[2] * e - 34, x0 + h[ex] * e + 18, y0 - h[2] * e + 4), outline='black', width=3)
+        al.append([round(c['Bip01-%s-Toe0' % l][0][q], 1) for l in 'LR' for q in (1, 2)])
+    print('ponta do pe (y, z) esquerda e direita', al); I.save(sys.argv[1]); sys.exit()
+
 if __name__ == '__main__':
     import json, os, sys
     from PIL import Image, ImageDraw

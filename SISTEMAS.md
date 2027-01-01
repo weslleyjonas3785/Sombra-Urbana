@@ -347,3 +347,11 @@ Comando: `roubo/cidade.bp` (BP_Cidade, um só no mapa). Lugares: `roubo/vida33.p
 - **Só de noite**: show na praça (dias pares, 19h30 às 23h30, sem chuva), carga no porto (dias ímpares, 21h às 3h, 4 caixas e 2 vigias), racha (20h às 4h, R$ 500, dois rivais, às vezes a polícia aparece e o prêmio dobra).
 - **Pesca**: na ponta dos píeres, E para jogar a linha e E quando fisgar. Das 4h às 8h vem peixe melhor.
 - Testes: `rotina33`, `vaga33`, `cidade33`, `noite33`, `racha33`, `pesca33`.
+
+## Versão 34
+- **`roubo/3w_oficina.py`** (pasta `Oficina`, pode repetir; rodar sempre depois de `3_becos.py`): prédio da oficina clandestina com círculo e mecânico (BP_Coisa tipo 49), 11 máquinas de bebidas, garagem do receptador trancada, gramado parado dos condomínios (M_Gramado) e as 82 lixeiras viradas para o beco (só a `Malha` gira; o ator já olhava para o lado certo).
+- **Vender carro**: parar no círculo, E desce do carro, falar com o mecânico (`UsaCoisa` 49, `VendeCarro`).
+- **Escolher a ferramenta**: segurar E na porta ou no cofre (`FsOn`, `FsAb`, `FsSel`, `FsPasso`; lista desenhada por `FsLista` em hud.bp); toque curto usa a última escolhida.
+- **Provador**: quinta aba com as mochilas média e grande; os botões compram de verdade.
+- **Andar agachado**: passo feito à mão em `personagens/pose_agachada.py` e `ue_17_monta6.py` (`A6_agacha_anda`, `_p` pistola, `_f` fuzil); velocidade da animação = velocidade / 165.
+- Testes: `roupa34`, `ferr34`, `oficina34`, `maquina34`, `agacha27b`.

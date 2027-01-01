@@ -29,7 +29,7 @@ L = json.load(open(os.path.join(MAPA, 'layout.json'), encoding='utf-8')); OX, OY
 V = lambda x, y, z: unreal.Vector((x - OX) * 100, (y - OY) * 100, z * 100); R = lambda yaw: unreal.Rotator(0, 0, yaw)
 A = lambda p: E.load_asset(p) or (_ for _ in ()).throw(AssertionError(p))
 VERM = {q['nome'] for q in L['bairros'] if q['cor'] == 'vermelho'}; DE24H = ('burger', 'pizza', 'bebida'); LOJA = dict(ferragem=1, armas=2, farmacia=4, pizza=5, lanche=5, burger=5, restaurante=5, mar=5, bebida=6, roupa=8, depart=20, loterica=24, imob=12)
-mat = lambda n: A('/Game/Mapa/Materiais/' + {'vidro_loja': 'M_VidroLoja', 'folha_coqueiro': 'M_FolhaCoqueiro', 'tela_led': 'M_TelaLed'}.get(n, 'MI_' + n)); PM = '/Game/Roubo/Modelos/SM_'; MO = lambda n: A('/Game/Modelos/%s/SM_%s' % (n, n))
+mat = lambda n: A('/Game/Mapa/Materiais/' + {'vidro_loja': 'M_VidroLoja', 'folha_coqueiro': 'M_FolhaCoqueiro', 'tela_led': 'M_TelaLed', 'gramado': 'M_Gramado'}.get(n, 'MI_' + n)); PM = '/Game/Roubo/Modelos/SM_'; MO = lambda n: A('/Game/Modelos/%s/SM_%s' % (n, n))
 mundo = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
 
 # ------------------------------------------------ modelos
@@ -156,7 +156,7 @@ CW, CD = 74.0, 46.0
 def condominio():
     M = malha.Malha(); M.caixa(CW / 2, 0, -1.3, CW, CD, 1.3, 'calcada'); M.caixa(CW / 2 - 2, 0, 0, CW - 4, 8.4, .03, 'asfalto')
     for q in (-1, 1):
-        M.caixa(CW / 2, q * 13.9, 0, CW - 1, 17.6, .05, 'folha_clara')
+        M.caixa(CW / 2, q * 13.9, 0, CW - 1, 17.6, .05, 'gramado')
         M.caixa(CW / 2, q * (CD / 2 - .15), 0, CW, .25, 2.7, 'branco'); M.caixa(CW / 2, q * (CD / 2 - .15), 2.7, CW + .1, .4, .1, 'concreto', fundo=True); M.caixa(.15, q * (4.3 + (CD / 2 - 4.3) / 2), 0, .25, CD / 2 - 4.3, 2.7, 'branco'); M.caixa(.15, q * (4.3 + (CD / 2 - 4.3) / 2), 2.7, .4, CD / 2 - 4.3, .1, 'concreto', fundo=True)
         M.caixa(.15, q * 4.3, 0, .7, .7, 3.6, 'concreto'); M.caixa(.15, q * 4.3, 3.6, .4, .4, .35, 'luz')
         for x in (12.0, 24.0, 37.0, 49.5, 62.0): M.cilindro(x + 8.5, q * 4.9, 0, .06, 4.6, 'escuro', 8); M.caixa(x + 8.5, q * 4.5, 4.55, .25, 1.0, .1, 'luz', fundo=True)
@@ -526,7 +526,7 @@ json.dump(CASAS + CONDO, open(_g, 'w', encoding='utf-8'), ensure_ascii=False, in
 # moitas para se esconder: 3q_moitas.py (rodar depois deste)
 
 # ------------------------------------------------ desmanche, mundo (hora, chuva, postes, mapa), sons do lugar e chao de seguranca
-g = min((p for p in L['predios'] if p['tipo'].startswith('galpao')), key=lambda p: math.dist((p['x'], p['y']), (269, 731))); o = Local(dict(g, nome='DESMANCHE VEICULAR')); w, d = L['tam_predios'][g['tipo']]
+g = min((p for p in L['predios'] if p['tipo'].startswith('galpao')), key=lambda p: math.dist((p['x'], p['y']), (269, 731))); o = Local(dict(g, nome='OFICINA CLANDESTINA')); w, d = L['tam_predios'][g['tipo']]
 cand = [o.xy(x, y) for x, y in ((0, -d / 2 - 6), (0, d / 2 + 6), (w / 2 + 6, 0), (-w / 2 - 6, 0))]; dx, dy = min(cand, key=lambda p: abs(dist_rua(p) - 1.0)); h = raio(dx, dy, g['z'] + 4, g['z'] - 5)
 t = guarda(AS.spawn_actor_from_class(unreal.TargetPoint, V(dx, dy, (h[1] if h else g['z']) + .5), R(0), False), 'Desmanche', 'Jogo'); t.tags = ['Desmanche']; DESM = [(dx, dy)]
 if L.get('desmanches'):          # patios de 3k_lojas.py; o ponto fica no portao
@@ -537,7 +537,7 @@ for a in atores:
     if a.get_actor_label() == 'Neblina': a.tags = ['Neblina']
     if 'ResgateDoMar' in a.get_class().get_name(): AS.destroy_actor(a)
 m = guarda(AS.spawn_actor_from_class(E.load_blueprint_class('/Game/Roubo/BP_Mundo'), unreal.Vector(0, 0, 0), R(0), False), 'Mundo', 'Jogo')
-Ls = [(('%s - %s' % (l['nome'], l['bairro'])) if l['bairro'] else l['nome'], V(l['x'], l['y'], l['z']), 2 if l['tema'] == 'casa' else 0 if l['tipo'] in ('loja', 'banco') else 1) for l in L['locais']] + [(c['nome'], V(c['x'], c['y'], c['z']), 2 if c['casa'] >= 0 else 0) for c in CASAS[1:]] + [('Condomínio Vila Serena', co.v(CW / 2, 0, 0), 4)] + [('Desmanche veicular', V(x, y, 0), 3) for x, y in DESM] + [('Delegacia de polícia', de.v(-11.5, 5.4, 0), 6), ('Serviço de reboque', de.v(13.0, 5.6, 0), 5)]
+Ls = [(('%s - %s' % (l['nome'], l['bairro'])) if l['bairro'] else l['nome'], V(l['x'], l['y'], l['z']), 2 if l['tema'] == 'casa' else 0 if l['tipo'] in ('loja', 'banco') else 1) for l in L['locais']] + [(c['nome'], V(c['x'], c['y'], c['z']), 2 if c['casa'] >= 0 else 0) for c in CASAS[1:]] + [('Condomínio Vila Serena', co.v(CW / 2, 0, 0), 4)] + [('Oficina clandestina', V(x, y, 0), 3) for x, y in DESM] + [('Delegacia de polícia', de.v(-11.5, 5.4, 0), 6), ('Serviço de reboque', de.v(13.0, 5.6, 0), 5)]
 assert all(c['indice'] == len(L['locais']) + i for i, c in enumerate(CASAS[1:]))
 for q, v in dict(Lugar=[x[0] for x in Ls], LugarPos=[x[1] for x in Ls], LugarTipo=[x[2] for x in Ls], LugarVal=[0] * len(Ls), LugarVolta=[0.0] * len(Ls), Postes=[V(x + 2.4 * math.sin(a), y - 2.4 * math.cos(a), z + 7.8) for x, y, z, a in L['postes']], Portas=[Local(l).v(0, -5.0, .15) for l in L['locais'] if l['tipo'] in ('loja', 'banco')]).items(): m.set_editor_property(q, v)
 

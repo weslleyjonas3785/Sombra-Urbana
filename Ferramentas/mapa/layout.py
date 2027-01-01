@@ -74,7 +74,7 @@ LOCAIS = [
 # lugares que nasceram depois (roubo/3k_lojas.py): nome, tema, pedido em metros (a chave que 3k procura) e posicao na imagem
 DEPOIS = [('LOJA DE DEPARTAMENTOS', 'depart', [850, 440], (700, 380)), ('LOJA DE DEPARTAMENTOS', 'depart', [330, 640], (275, 560)), ('LOJA DE DEPARTAMENTOS', 'depart', [1500, 420], (1200, 330)), ('LOJA DE DEPARTAMENTOS', 'depart', [1800, 640], (1435, 510)),
           ('LOTÉRICA', 'loterica', [690, 170], (560, 145)), ('LOTÉRICA', 'loterica', [660, 830], (520, 660)), ('LOTÉRICA', 'loterica', [1620, 620], (1320, 455)), ('IMOBILIÁRIA', 'imob', [600, 360], (510, 295)),
-          ('DESMANCHE VEICULAR', 'desmanche', [930, 620], (740, 500)), ('DESMANCHE VEICULAR', 'desmanche', [1740, 300], (1430, 250)), ('DESMANCHE VEICULAR', 'desmanche', [1600, 860], (1250, 690)), ('DESMANCHE VEICULAR', 'desmanche', [290, 720], (215, 575))]
+          ('OFICINA CLANDESTINA', 'desmanche', [930, 620], (740, 500)), ('OFICINA CLANDESTINA', 'desmanche', [1740, 300], (1430, 250)), ('OFICINA CLANDESTINA', 'desmanche', [1600, 860], (1250, 690)), ('OFICINA CLANDESTINA', 'desmanche', [290, 720], (215, 575))]
 CONDOMINIO = dict(y=360)          # portaria na avenida vertical do centro (altura na imagem), rua para leste
 DELEGACIA = dict(x=542)           # frente na avenida central, a oeste da praca do monumento
 # casas que se compram: numero, nome, perto de (px); as outras casas de roubo sao sorteadas

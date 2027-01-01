@@ -3469,12 +3469,12 @@ def lixo17():
         poe_var('SucQt', [0, 0, 0]); poe_var('AlvoCoisa', c); chama('AchaLixo'); q = tuple(g('SucQt')); vazias += sum(q) == 0; mudas += sum(q) == 0 and 'Nada de' not in g('Aviso'); achados['eletronica'] = achados.get('eletronica', 0) + q[0]; achados['metalica'] = achados.get('metalica', 0) + q[1]; achados['comum'] = achados.get('comum', 0) + q[2]
     confere17('lixeira nunca da dinheiro', g('Dinheiro'), d0); confere17('vazias perto de 80 de 200', 50 <= vazias <= 110, True); confere17('vazia sempre avisa', mudas, 0)
     diz('200 lixeiras', achados, 'vazias', vazias, 'chaves de fenda', g('Qtd')[36]); bolso17(); H = PC.get_hud()
-    poe_var('SucQt', [0, 2, 2]); yield from aperta('TAB'); yield .5; yield from foto('x17_mochila'); confere17('abre na mochila', g('AbaI', H), 0); yield from clica(1099, 85); yield .3; confere17('clique na aba CRAFT', g('AbaI', H), 1); yield from foto('x17_craft')
+    poe_var('SucQt', [0, 2, 2]); yield from aperta('TAB'); yield .5; yield from foto('x17_mochila'); confere17('abre na mochila', g('AbaI', H), 0); yield from clica(960, 85); yield .3; confere17('clique na aba CRAFT', g('AbaI', H), 1); yield from foto('x17_craft')
     yield from clica(340 + 517, 300 + 109); yield .3; confere17('clique em CRAFTAR faz a gazua', (g('Qtd')[0], list(g('SucQt'))), (1, [0, 1, 1])); yield from foto('x17_feito')
     yield from clica(340 + 517, 300 + 160 + 109); yield .2; confere17('sem material o clique nao faz nada', (g('Qtd')[2], list(g('SucQt'))), (0, [0, 1, 1])); poe_var('SucQt', [20, 20, 20])
     for b, (i, x, y) in enumerate(((0, 0, 0), (36, 632, 0), (2, 0, 160), (1, 632, 160))): n = g('Qtd')[i]; yield from clica(340 + 517 + x, 300 + 109 + y); yield .2; confere17('craft %s' % g('BcNome')[b], g('Qtd')[i], n + 1)
     yield from foto('x17_cheio'); n = list(g('Qtd')); yield from clica(340 + 517, 300 + 320 + 109); yield .2; confere17('sem broca, macarico nem placa na aba CRAFT', list(g('Qtd')), n)
-    yield from clica(820, 85); yield .3; confere17('volta para a mochila', g('AbaI', H), 0); yield from aperta('TAB'); yield .4; confere17('fechou', g('Tela'), 1)
+    yield from clica(680, 85); yield .3; confere17('volta para a mochila', g('AbaI', H), 0); yield from aperta('TAB'); yield .4; confere17('fechou', g('Tela'), 1)
 
 
 def _clica17(x, y):
@@ -3872,6 +3872,65 @@ def mochila17():
 
 
 # ---------------------------------------------------------------- V22 (juntar a testes/jogar.py depois dos testes da V20a e da V20b; usa confere17, limpa17b, rua17b, poe17b). Funcoes: casas22, moveis22, garagem22, salvo22, negocios22, golpe22
+def _pv34(x, y):      # clica num ponto do painel do provador
+    H = PC.get_hud(); e = g('E', H); u = e * .93; yield from clique('Tiro', g('X', H) - u * 650 + u * x, g('Y', H) / 2 - u * 420 + u * y); yield .35
+
+
+def roupa34():
+    """provador clicando nos botoes de verdade: camisa, mochila, comprar, escolher, sair"""
+    yield from comeca(False, None, False); poe_var('Dinheiro', 5000); poe_var('Mochila', 15); c = [c for c in todos(COI) if g('Tipo', c) == 5 and g('Loja', c) == 30][0]
+    def abre(): vai(c.get_actor_location() + c.get_actor_right_vector() * 40, 100); yield 1; yield from aperta('E', .1); yield 1
+    yield from abre(); k0 = g('RoupaK') // 24; confere17('abriu', g('Tela'), 5); yield from _pv34(115, 784); confere17('botao Escolher', g('Aba8'), 0); yield from _pv34(300, 184 + 74 * ((k0 + 2) % 6) + 30); confere17('camisa no corpo', g('RoupaP') // 24, (k0 + 2) % 6); yield from foto('v34_camisa')
+    yield from _pv34(30 + 109 * 4 + 50, 130); confere17('aba Mochilas', (g('Aba8'), list(g('LjFoto'))), (3, [21, 22])); yield from _pv34(300, 184 + 30); confere17('mochila media na conta', g('MocP'), 21); yield from foto('v34_mochilas'); tot = g('ProvaT'); pr = list(g('PPreco')); confere17('total', tot, pr[21] + pr[56 + (k0 + 2) % 6])
+    yield from _pv34(300, 184 + 30); confere17('clicar de novo tira', g('MocP'), 0); yield from _pv34(300, 184 + 30); yield from _pv34(295, 784); yield .6; confere17('botao Comprar', (g('Tela'), g('Dinheiro'), g('Mochila'), g('RoupaK') // 24), (1, 5000 - tot, 25, (k0 + 2) % 6)); yield from foto('v34_comprou')
+    yield from abre(); yield from _pv34(480, 784); confere17('botao Sair', g('Tela'), 1); onde = sorted({v // 100 for v in g('LjP') if v % 100 in (21, 22)}); confere17('mochila so na loja de roupas e na internet', onde, [8, 21])
+
+
+def ferr34():
+    """segurar E escolhe a ferramenta; toque usa a da dica"""
+    yield from comeca(True); quieto17(); Q = list(g('Qtd')); [Q.__setitem__(i, 0) for i in (24, 1, 2, 36)]; Q[0] = 1; Q[2] = 1; poe_var('Qtd', Q); c = next(c for c in coisas8(2) if g('Trancada', c) and g('Reforco', c) == 0 and g('Casa', c) < 0 and g('SoRoubo', c)); ate(c, 90); yield 1
+    diz('dica', g('Dica')); confere17('alvo trancado', (g('TemAlvo'), g('FrOk')), (2, True)); yield from foto('v34_dica'); baixa('E'); yield .6; confere17('lista aberta', (g('FsOn'), g('FsAb'), g('Acao')), (True, True, 0)); yield from foto('v34_lista')
+    yield from aperta('Cinco', .1); confere17('linha 5', g('FsSel'), 4); yield from aperta('Um', .1); solta('E'); yield .3; confere17('sem a ferramenta nao comeca', (g('Acao'), g('Aviso')), (0, 'Você não tem essa ferramenta'))
+    baixa('E'); yield .5; yield from aperta('Cinco', .1); solta('E'); yield .5; confere17('comecou com o alicate', (g('Acao'), g('Ferr')), (2, 2)); yield from foto('v34_alicate'); yield from aperta('E', .1); yield .6; confere17('parou', g('Acao'), 0); yield .5; diz('dica', g('Dica')); confere17('dica lembra a escolhida', 'Alicate' in g('Dica'), True)
+    yield from aperta('E', .1); yield .4; confere17('toque usa a mesma', (g('Acao'), g('Ferr')), (2, 2)); yield from aperta('E', .1); yield .6; baixa('E'); yield .5; yield from aperta('Tres', .1); solta('E'); yield .4; confere17('gazua', (g('Acao'), g('Ferr')), (2, 0))
+
+
+def oficina34():
+    """oficina clandestina: carro no circulo, desce, fala com o mecanico, recebe; dirigindo nao vende"""
+    yield from comeca(False, None, False); ds = sorted(G.get_all_actors_with_tag(W, 'Desmanche'), key=dist); ms = coisas8(49); confere17('oficinas e mecanicos', (len(ds), len(ms)), (4, 4))
+    for n_, d in enumerate(ds):
+        p = d.get_actor_location(); m = min(ms, key=lambda q: (q.get_actor_location() - p).length()); vai(p + unreal.Vector(0, 0, 20), 100); yield 2; ate(m, 110, 60); yield 1; confere17('mecanico', g('Dica'), 'E   Falar com o mecânico'); yield from aperta('E'); yield .3; confere17('sem carro', 'círculo' in g('Aviso'), True)
+        cs = [x for x in sorted(todos(CAR), key=dist) if g('Modo', x) == 0 and not g('Policia', x)]; c = cs[0]; chama('EntraCarro', c); yield .4; r = m.get_actor_right_vector(); gy = math.degrees(math.atan2(r.y, r.x)); c.set_actor_location_and_rotation(p - r * 900 + unreal.Vector(0, 0, 20), unreal.Rotator(0, 0, gy), False, True); yield 1; t0 = time.time(); baixa('W')
+        while time.time() - t0 < 6 and (c.get_actor_location() - p).dot(r) < -260: yield 0
+        solta('W'); baixa('Freio'); yield 1.2; solta('Freio'); ch = (c.get_actor_location() - p); diz('entrou dirigindo, a %.1f m do meio' % (ch.length() / 100), 'hint', g('NoDesmanche')); yield from foto('v34_of%d_carro' % n_)
+        if ch.length() > 400: diz('FALHOU chegar dirigindo'); c.set_actor_location(p, False, True); yield .5
+        d0 = g('Dinheiro'); yield from aperta('E'); yield 3.5; confere17('E so desce do carro', (g('Dirigindo'), g('Dinheiro')), (False, d0)); ate(m, 110, 60); yield .8; diz(g('Dica')); val = chama('Vale', o=c); yield from foto('v34_of%d_mec' % n_); yield from aperta('E'); yield .5; confere17('pagou', g('Dinheiro') - d0, val); confere17('carro sumiu', g('Modo', c), 6)
+        f = m.get_actor_right_vector(); v_ = foto_de(p - f * 1500 + unreal.Vector(0, 0, 420), p + unreal.Vector(0, 0, 200)); yield .5; yield from foto('v34_of%d_fora' % n_); v_()
+
+
+def agarma34():
+    """agachado andando com pistola e com fuzil; grama do condominio em dois instantes"""
+    yield from comeca(False, None); quieto17(); poe_var('Folego', 100.0); poe_var('Mochila', 45); chama('PoeMoch'); chama('BotaMascara', True); yield 1.5; vai(chao(650, 136), 90); yield 1
+    for a, n in ((1, 'pistola'), (4, 'fuzil')):
+        yield from pega_arma(a); yield .6
+        if not g('Agachado'): yield from aperta('C')
+        yield .8; segue(0); yield 1.1; c = J.get_actor_location(); r = J.get_actor_right_vector(); fr = J.get_actor_forward_vector(); v_ = foto_de(c + r * 270 + fr * 150, c + fr * 60 + V0(0, 0, -20)); yield .25; diz(n, 'vel', round(J.get_velocity().length()), 'anim', g('AnimNado'), 'arma', g('Arma')); yield from foto('v34_ag_' + n); yield .3; yield from foto('v34_ag_%s2' % n); segue(); v_(); yield .6
+    p = V(577.2 + 30, 453.6 + 9, 501 + 150); vai(p - V0(0, 0, 40), 90); v_ = foto_de(p + V0(-300, -100, 60), p + V0(100, 250, -120)); yield 1.5; yield from foto('v34_grama1'); yield 1.3; yield from foto('v34_grama2'); v_()
+
+def maquina34():
+    """maquina de bebidas em cada loja de comida; energetico no balcao; garagem do receptador nao abre; grama e lixeiras"""
+    yield from comeca(False, None, False); poe_var('Dinheiro', 1000); ms = [c for c in coisas8(5) if g('Loja', c) == 31]; confere17('maquinas', len(ms), 11)
+    for n_, m in enumerate(ms):
+        ate(m, 70, 30); yield 1.1; dc = g('Dica'); ok = dc == 'E   Comprar bebidas'; confere17('maquina %d' % n_, dc, 'E   Comprar bebidas')
+        if n_ in (0, 3, 7): yield from foto('v34_mq%d' % n_)
+        if n_ == 0: yield from aperta('E'); yield .6; confere17('bebidas', list(g('LjFoto')), [13, 30, 31, 14, 32]); yield from foto('v34_mq_tela'); chama('MudaTela', 1); yield .3
+    b = [c for c in coisas8(5) if g('Loja', c) == 5][0]; ate(b, 60); yield 1; yield from aperta('E'); yield .6; confere17('energetico no balcao', 14 in list(g('LjFoto')), True); chama('MudaTela', 1)
+    gs = [c for c in todos(COI) if c.get_actor_label().startswith('Garagem do receptador')] if hasattr(unreal.Actor, 'get_actor_label') else []; diz('garagens', len(gs))
+    for c in gs[:4]: ate(c, 130); yield 1; confere17('garagem sem dica', 'porta' in g('Dica') and g('TemAlvo') == 2 and g('AlvoCoisa') == c, False)
+    if gs: yield from foto('v34_garagem')
+    lx = sorted([c for c in todos(COI) if g('Tipo', c) == 4], key=dist)[:3]
+    for n_, c in enumerate(lx): q = c.get_actor_location() + unreal.Vector(0, 0, 110); f = c.get_actor_forward_vector(); vai(q + f * 300 + c.get_actor_right_vector() * 700 - unreal.Vector(0, 0, 100)); yield 1; v_ = foto_de(q + f * 330 + unreal.Vector(0, 0, 60), q - unreal.Vector(0, 0, 40)); yield .4; yield from foto('v34_lix%d' % n_); v_()
+
 def provador19():
     """provador da loja de roupas: circulo, E, 4 categorias, prova na hora, compra tudo junto, mascara no modo roubo, no carro e no jogo salvo; ninguem reage no provador"""
     yield from comeca(False, None, False); poe_var('Dinheiro', 5000); cs = [c for c in todos(COI) if g('Tipo', c) == 5 and g('Loja', c) == 30]; diz('provadores', len(cs), 'lojas de roupa', len([c for c in todos(COI) if g('Tipo', c) == 5 and g('Loja', c) == 8])); c = cs[0]
