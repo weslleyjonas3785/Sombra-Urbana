@@ -190,9 +190,9 @@ Direção do jogo (31/12/2026): três pilares, roubar, administrar o próprio im
 - [x] [V36] Muro: usar "Climbing.fbx" para subir e "Hard Landing.fbx" para aterrissar (Mixamo, D:\Downloads)
 - [x] [V36] Muro: ao agarrar, as mãos certinhas no canto de cima do muro
 - [x] [V36] Portas de garagem das casas abrem para cima; nas casas que não são do jogador, só abrem por dentro, no carro, com E (como nos condomínios)
-- [ ] [V37] Andando agachado ele fica jogando o braço: corrigir
-- [ ] [V37] Muro: ele não segura no muro para pular (foto: mãos no ar, abaixo da beirada, corpo de lado)
-- [ ] [V37] Mochilas média e grande viram bolsas de viagem (duffel) iguais à imagem; na compra dá para escolher outras cores
-- [ ] [V37] Pistola errada na mão; ao mirar agachado ele levanta: não é para levantar
-- [ ] [V37] Duas portas para o mesmo cômodo: deixar uma
-- [ ] [V37] Direção ruim nas curvas: mais fluida e dobrar melhor
+- [x] [V37] Andando agachado ele fica jogando o braço: corrigir
+- [x] [V37] Muro: ele não segura no muro para pular (foto: mãos no ar, abaixo da beirada, corpo de lado)
+- [x] [V37] Mochilas média e grande viram bolsas de viagem (duffel) iguais à imagem; na compra dá para escolher outras cores
+- [x] [V37] Pistola errada na mão; ao mirar agachado ele levanta: não é para levantar
+- [x] [V37] Duas portas para o mesmo cômodo: deixar uma
+- [x] [V37] Direção ruim nas curvas: mais fluida e dobrar melhor
