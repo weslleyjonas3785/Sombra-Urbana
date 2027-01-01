@@ -196,4 +196,4 @@ Direção do jogo (31/12/2026): três pilares, roubar, administrar o próprio im
 - [x] [V37] Pistola errada na mão; ao mirar agachado ele levanta: não é para levantar
 - [x] [V37] Duas portas para o mesmo cômodo: deixar uma
 - [x] [V37] Direção ruim nas curvas: mais fluida e dobrar melhor
-- [ ] [V38] Carro bugando nas coisas: travou no poste. Corrigir batida em tudo (poste, muro, árvore, carro)
+- [x] [V38] Carro bugando nas coisas: travou no poste. Corrigir batida em tudo (poste, muro, árvore, carro)
