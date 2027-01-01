@@ -159,7 +159,7 @@ def condominio():
         M.caixa(CW / 2, q * 13.9, 0, CW - 1, 17.6, .05, 'gramado')
         M.caixa(CW / 2, q * (CD / 2 - .15), 0, CW, .25, 2.7, 'branco'); M.caixa(CW / 2, q * (CD / 2 - .15), 2.7, CW + .1, .4, .1, 'concreto', fundo=True); M.caixa(.15, q * (4.3 + (CD / 2 - 4.3) / 2), 0, .25, CD / 2 - 4.3, 2.7, 'branco'); M.caixa(.15, q * (4.3 + (CD / 2 - 4.3) / 2), 2.7, .4, CD / 2 - 4.3, .1, 'concreto', fundo=True)
         M.caixa(.15, q * 4.3, 0, .7, .7, 3.6, 'concreto'); M.caixa(.15, q * 4.3, 3.6, .4, .4, .35, 'luz')
-        for x in (12.0, 24.0, 37.0, 49.5, 62.0): M.cilindro(x + 8.5, q * 4.9, 0, .06, 4.6, 'escuro', 8); M.caixa(x + 8.5, q * 4.5, 4.55, .25, 1.0, .1, 'luz', fundo=True)
+        for x in (12.0, 21.0, 37.0, 54.0, 62.0): M.cilindro(x + 8.5, q * 4.9, 0, .06, 4.6, 'escuro', 8); M.caixa(x + 8.5, q * 4.5, 4.55, .25, 1.0, .1, 'luz', fundo=True)
     M.caixa(CW - .15, 0, 0, .25, CD, 2.7, 'branco'); M.caixa(CW - .15, 0, 2.7, .4, CD, .1, 'concreto', fundo=True)
     M.caixa(.15, 0, 3.7, .5, 9.4, .5, 'concreto', fundo=True)     # portico
     M.caixa(4.2, 6.6, 0, 3.0, 2.6, 2.6, 'branco'); M.caixa(4.2, 6.6, 2.6, 3.5, 3.1, .18, 'telha', fundo=True); M.caixa(4.2, 5.27, 1.0, 1.9, .06, 1.0, 'escuro'); M.caixa(2.67, 6.6, 1.0, .06, 1.6, 1.0, 'escuro')

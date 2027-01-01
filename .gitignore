@@ -37,3 +37,5 @@ __pycache__/
 /Ferramentas/personagens/poses6.json
 /Ferramentas/modelos/portas/
 /Ferramentas/mapa/pedras_fab/
+# quadros das animacoes do Mixamo: nao publicar
+pose_tirada36.json

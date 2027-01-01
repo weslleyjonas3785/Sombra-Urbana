@@ -361,3 +361,12 @@ Comando: `roubo/cidade.bp` (BP_Cidade, um só no mapa). Lugares: `roubo/vida33.p
 - **Muro** (`jogador.bp` `AchaMuro`, `Agarra`, `Escala`, `Muro`; poses em `personagens/pose_muro.py`, gravadas por `ue_17_monta6.py` com `PARTE=muro`): ESPAÇO de frente para um muro de 1,2 a 3,2 m agarra; S solta; ESPAÇO sobe e passa. Vale para qualquer muro de topo plano com lugar livre em cima. As curvas de `Muro` e de `pose_muro.py` têm que ser iguais.
 - **Condomínios novos**: `roubo/condo35.py` (onde ficam) e `roubo/3x_condominios.py` (constrói; pode repetir; `SO_VER=1` só lista o que sai do terreno). Depois dele: `mapa/desenha.py`, `mapa/ue_5b_mapa.py`, `3y_cameras.py`, `3v_vida.py`, `cidade/13_navegacao.py`. As casas são cópias das 24 casas de roubar e não entram em `casas.json`.
 - Testes: `muro35`, `portao35`, `condo35t`.
+
+## V36 — animações do muro e garagens
+
+- **Muro**: a subida é "Climbing" e a queda é "Hard Landing" (Mixamo, mandadas pelo usuário; cópias em `personagens/fab_do_usuario/muro_sobe.fbx` e `muro_pousa.fbx`). Para mexer: `ue_16_mov6.py` com `PARTE16=u SOU=muro_sobe,muro_pousa` importa; `ue_17_monta6.py` com `PARTE=tira36` grava `pose_tirada36.json`; `pose_muro.py saida.png` desenha fora da Unreal; `PARTE=muro` grava `A6_pendura`, `A6_sobe_muro` (2,1333 s) e `A6_pousa_muro` (1,5 s). As curvas R e F e a duração têm que ser iguais em `pose_muro.py` e em `jogador.bp` (`Muro`).
+- As mãos vão na beirada de cima (o chapéu do muro), achada por um segundo raio em `AchaMuro`. `PuloF` 6 = caindo, 7 = levantando. `MuroCam` leva a câmera para o lado, senão o muro cola nela e o corpo some (`CamCola`).
+- **Garagens** (`roubo/3z_garagens.py`, pode repetir, rodar sempre depois de `3_becos.py`, `3w*.py` e `3x_condominios.py`): porta = `BP_Coisa` tipo 48 com Classe 9 (função `Garagem`): sobe e deita no teto; só abre por dentro com carro de morador e E; fecha sozinha. Carro de morador em 32 garagens; nas 16 casas de condomínio com carro na frente a porta fica fechada. As 4 casas antigas do jogador são tipo 2 com Classe 9: abrem com E, a pé.
+- As casas de enfeite (sem interior) têm a garagem desenhada na parede e não abrem.
+- Um poste do condomínio mudou de lugar (`3_becos.py`, `condominio()`): ficava na frente de uma garagem.
+- Testes: `muro36`, `garagem36` (`PASSO36=1` faz todas as casas; `SO36=1,20` só essas).

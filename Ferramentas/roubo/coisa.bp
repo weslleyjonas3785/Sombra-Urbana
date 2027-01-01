@@ -116,19 +116,21 @@ var Dobro bool
 var FechaEm float
 var PassaN int
 fn AbrePortao ()
+;; V36: Tipo 48 com Classe 9 = porta de garagem das casas (roubo/3z_garagens.py): sobe e deita no teto (Giro = graus). So trabalha quando aberta. Tipo 2 com Classe 9 = garagem de casa do jogador: abre com E, tambem para cima
 fn Portao (dt:float)
+fn Garagem (dt:float)
 ---
 (event EventBeginPlay
   (S.EraTrancada G.Trancada) (S.ValorBase G.Valor) (S.T0 ($rf 0.0 12.0))
-  (if (or (== G.Tipo 17) (== G.Tipo 48)) ($tick self true))
+  (if (or (== G.Tipo 17) (and (== G.Tipo 48) (!= G.Classe 9))) ($tick self true))
   (if (== G.Tipo 44) ($some self true))
   (if (and (> G.Valor 0) (!= G.Tipo 16)) (S.Valor ($i (* ($f G.Valor) ($rf (select (and (== G.Tipo 0) (not (or ($eq G.Nome "Dinheiro") ($eq G.Nome "Barra de ouro")))) 0.45 0.7) (select (and (== G.Tipo 0) (not (or ($eq G.Nome "Dinheiro") ($eq G.Nome "Barra de ouro")))) 0.8 1.4)))))))
 
-(event EventTick (DeltaSeconds) (if (== G.Tipo 17) (!Gira DeltaSeconds) (elif (== G.Tipo 48) (!Portao DeltaSeconds) (elif (> G.SobeT 0.0) (!SobePorta DeltaSeconds) (else (!Mexe DeltaSeconds))))))
+(event EventTick (DeltaSeconds) (if (== G.Tipo 17) (!Gira DeltaSeconds) (elif (== G.Tipo 48) (if (== G.Classe 9) (!Garagem DeltaSeconds) (else (!Portao DeltaSeconds))) (elif (> G.SobeT 0.0) (!SobePorta DeltaSeconds) (else (!Mexe DeltaSeconds))))))
 
 (fn AbrePortao ()
   (if (not G.Aberta) ($snd {som:porta_abre} G.Centro))
-  (S.Aberta true) (S.FechaEm (+ ($agora) 9.0)))
+  (S.Aberta true) (S.FechaEm (+ ($agora) 9.0)) ($tick self true))
 
 (fn Portao (dt)
   (S.FagT (- G.FagT dt))
@@ -147,12 +149,24 @@ fn Portao (dt:float)
     (S.Giro (Math|Interpolation|FInterpToConstant G.Giro (select G.Aberta G.Abre 0.0) dt 340.0))
     (Transformation|SetRelativeLocation G.Malha ($vec 0.0 G.Giro 0.0))))
 
+(fn Garagem (dt)
+  (S.FagT (- G.FagT dt))
+  (if (and G.Aberta (and (< G.FagT 0.0) (> ($agora) G.FechaEm)))
+    (S.FagT 0.4)
+    (S.PassaN (select (< ($vd ($loc (Game|GetPlayerPawn 0)) G.Centro) 400.0) 1 0))
+    (for c (Actor|GetAllActorsOfClass {cls:/Game/Cidade/BP_Carro}) (if (< ($vd ($loc c) G.Centro) 430.0) (S.PassaN 1)))
+    (if (== G.PassaN 0) (S.Aberta false) ($snd {som:porta_abre} G.Centro)))
+  (if (!= G.Giro (select G.Aberta 90.0 0.0))
+    (S.Giro (Math|Interpolation|FInterpToConstant G.Giro (select G.Aberta 90.0 0.0) dt 55.0))
+    (Transformation|SetRelativeLocationAndRotation G.Malha ($vec 0.0 0.0 (* 250.0 (- 1.0 (Math|Trig|Cos(Degrees) G.Giro)))) ($rot G.Giro 0.0 0.0))
+    (elif (not G.Aberta) ($tick self false))))
+
 (fn Mexe (DeltaSeconds)
   (S.Giro (Math|Interpolation|FInterpToConstant G.Giro (select G.Aberta G.Abre 0.0) DeltaSeconds (select (== G.Tipo 6) 22.0 190.0)))
   ;; dobradica do cofre gigante: x 149,4 e y 88,8 no modelo
   (if (== G.Tipo 6)
     (bind co (Math|Trig|Cos(Degrees) G.Giro)) (bind se (Math|Trig|Sin(Degrees) G.Giro))
-    (Transformation|SetRelativeLocationAndRotation G.Malha ($vec (- 149.4 (- (* 149.4 co) (* 88.8 se))) (- 88.8 (+ (* 149.4 se) (* 88.8 co))) 0.0) ($rot 0.0 0.0 G.Giro)) (else (Transformation|SetRelativeRotation G.Malha ($rot 0.0 0.0 G.Giro))))
+    (Transformation|SetRelativeLocationAndRotation G.Malha ($vec (- 149.4 (- (* 149.4 co) (* 88.8 se))) (- 88.8 (+ (* 149.4 se) (* 88.8 co))) 0.0) ($rot 0.0 0.0 G.Giro)) (elif (== G.Classe 9) (Transformation|SetRelativeLocationAndRotation G.Malha ($vec 0.0 0.0 (* 250.0 (- 1.0 (Math|Trig|Cos(Degrees) G.Giro)))) ($rot G.Giro 0.0 0.0)) (else (Transformation|SetRelativeRotation G.Malha ($rot 0.0 0.0 G.Giro)))))
   (if (> G.FuraT 0.0)
     (S.FuraT (- G.FuraT DeltaSeconds))
     (S.FagT (- G.FagT DeltaSeconds))

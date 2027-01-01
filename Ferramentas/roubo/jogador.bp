@@ -232,7 +232,7 @@ var LojaF bool
 var PuloF int
 var PuloT float
 fn Pula (dt:float)
-;; V35, muro: ESPACO de frente para um muro de 1,2 a 3,2 m. PuloF 4 agarrado (S solta, ESPACO sobe)  5 subindo. MuA = de onde saiu  MuP = lugar agarrado  MuD = para onde o muro fica. Poses e curvas: personagens/pose_muro.py
+;; V35, muro: ESPACO de frente para um muro de 1,2 a 3,2 m. PuloF 4 agarrado (S solta, ESPACO sobe)  5 subindo  6 caindo do outro lado  7 levantando da queda (V36). MuA = de onde saiu  MuP = lugar agarrado  MuD = para onde o muro fica. Poses e curvas: personagens/pose_muro.py
 var NoMuro bool
 var MuOk bool
 var MuA Vector
@@ -243,6 +243,10 @@ var MuT0 float
 var MuAv float
 var MuR float
 var MuF float
+fn CaiMuro ()
+fn AcabaMuro ()
+;; V36: do outro lado o muro fica colado atras da camera (o corpo sumiria): enquanto ele passa, a camera vai para o lado (sempre com o muro a esquerda: ela fica sobre o ombro direito)
+fn MuroCam (dt:float)
 fn MuroNao (quem:Actor)
 fn AchaMuro ()
 fn Agarra ()
@@ -253,6 +257,8 @@ fn Muro (dt:float)
 var Portoes BP_Coisa[]
 var PoP BP_Coisa
 var PoK int
+;; V36: o portao perto e a garagem de uma casa (BP_Coisa 48, Classe 9)
+var PoGa bool
 fn PertoPortao ()
 var AvisoD float
 var NotaD float
@@ -3963,7 +3969,13 @@ fn SaiPesca ()
           (bind alem (+ dentro (* G.MuD 85.0)))
           (bind (h5 t3) (Collision|SphereTraceByChannel ($vec (.x dentro) (.y dentro) (+ G.MuTopo 60.0)) ($vec (.x alem) (.y alem) (+ G.MuTopo 60.0)) 24.0))
           (if (not (or t1 (or t2 t3)))
-            (S.MuP (+ (* G.MuP ($vec 1.0 1.0 0.0)) (+ (* G.MuD -42.0) ($vec 0.0 0.0 (- G.MuTopo 115.0)))))
+            ;; V36: a beirada de cima (o chapeu do muro) sai para fora da parede: as maos vao nela, nao na parede
+            (bind bd ($vec (.x ($loc)) (.y ($loc)) (- G.MuTopo 4.0)))
+            (bind (h6 t4) ($line bd (+ bd (* G.MuD 140.0))))
+            (if t4
+              (bind (d1 d2 d3 d4 beira) ($hit h6))
+              (S.MuP beira))
+            (S.MuP (+ (* G.MuP ($vec 1.0 1.0 0.0)) (+ (* G.MuD -42.0) ($vec 0.0 0.0 (- G.MuTopo 110.5)))))
             (S.MuOk true)))))))
 
 (fn Agarra ()
@@ -3977,7 +3989,7 @@ fn SaiPesca ()
   ($snd ($get G.SonsPasso ($ri 0 5)) ($loc) :VolumeMultiplier 0.6)
   ;; muro baixo: sobe direto, comecando do meio do movimento
   (if (< (- G.MuTopo (- (.z G.MuA) 90.0)) 192.0)
-    (S.MuT0 ($clamp (+ 0.13 (* 0.0032 (- 190.0 (- G.MuTopo (- (.z G.MuA) 90.0))))) 0.0 0.4)) (!Escala)
+    (S.MuT0 ($clamp (+ 0.47 (* 0.0064 (- 190.0 (- G.MuTopo (- (.z G.MuA) 90.0))))) 0.47 0.92)) (!Escala)
     (else (S.MuT0 0.0) ($play G.Mesh {obj:/Game/Roubo/Anim/V6/A6_pendura} true))))
 
 (fn Escala ()
@@ -3991,24 +4003,56 @@ fn SaiPesca ()
   (if (and (and (not G.Rendido) (== G.CaidoAte 0.0)) (== G.FasePrisao 0))
     ($vis G.MalhaArma (> G.Arma 0)) (!PoeAnim)))
 
-;; agarrado: 0,3 s ate o lugar e fica; subindo: as curvas R (para cima) e F (para a frente) de pose_muro.py, comecando 24 cm mais alto e 6 cm para tras para as maos ficarem em cima do muro
+;; agarrado: 0,3 s ate o lugar e fica; subindo: as curvas R (para cima) e F (para a frente) de pose_muro.py, em 2,1333 s (DUR). MuT0 em segundos
+(fn MuroCam (dt)
+  (bind cr (Pawn|GetControlRotation G.PC))
+  (bind dm (Math|Rotator|Delta(Rotator) cr (Math|Rotator|MakeRotFromX G.MuD)))
+  (bind fy (- -78.0 (.yaw dm)))
+  (bind pt_ (select (> (.pitch cr) 180.0) (- (.pitch cr) 360.0) (.pitch cr)))
+  (bind ps ($clamp (* dt 2.6) 0.0 1.0))
+  (bind np (+ pt_ (* (- -12.0 pt_) ps)))
+  (bind ny (+ (.yaw cr) (* fy ps)))
+  (Pawn|SetControlRotation G.PC ($rot 0.0 np ny)))
+
 (fn Muro (dt)
+  (if (or (and (== G.PuloF 5) (> G.PuloT 0.5)) (or (== G.PuloF 6) (and (== G.PuloF 7) (< G.PuloT 0.5)))) (!MuroCam dt))
   (if (== G.PuloF 4)
     (bind k ($clamp (/ G.PuloT 0.3) 0.0 1.0))
-    ($go self (Math|Vector|Lerp(Vector) G.MuA (+ G.MuP (+ (* G.MuD -6.0) ($vec 0.0 0.0 24.0))) (* k (* k (- 3.0 (* 2.0 k))))))
+    ($go self (Math|Vector|Lerp(Vector) G.MuA G.MuP (* k (* k (- 3.0 (* 2.0 k))))))
     (if (> G.Agora G.MuAv) (S.MuAv (+ G.Agora 3.0)) (!Avisa "S   Soltar      ESPAÇO   Subir o muro"))
     (if (> G.PuloT 0.3)
       (if G.aTras (!SoltaMuro)
         (elif G.aFreio (!Escala))))
-    (else
-      (bind t (+ G.MuT0 G.PuloT))
-      (bind a ($clamp (/ t 0.8) 0.0 1.0))
-      (bind b ($clamp (/ (- t 0.45) 0.55) 0.0 1.0))
-      (S.MuR (+ 24.0 (* 181.0 (* a (* a (- 3.0 (* 2.0 a)))))))
-      (S.MuF (- (* 126.0 (* b (* b (- 3.0 (* 2.0 b))))) 6.0))
+    (elif (== G.PuloF 5)
+      (bind t (/ (+ G.MuT0 G.PuloT) 2.1333))
+      (bind a ($clamp (/ (- t 0.1) 0.75) 0.0 1.0))
+      (bind b ($clamp (/ (- t 0.5) 0.5) 0.0 1.0))
+      (S.MuR (* 205.0 (* a (* a (- 3.0 (* 2.0 a))))))
+      (S.MuF (* 120.0 (* b (* b (- 3.0 (* 2.0 b))))))
       (bind q ($clamp (/ G.PuloT 0.18) 0.0 1.0))
       ($go self (Math|Vector|Lerp(Vector) G.MuA (+ G.MuP (+ (* G.MuD G.MuF) ($vec 0.0 0.0 G.MuR))) q))
-      (if (>= t 1.0) (!SoltaMuro)))))
+      (if (>= t 1.0) (!CaiMuro))
+      (elif (== G.PuloF 6)
+        ;; caindo: a subida termina na pose de queda; queda curta nao precisa da aterrissagem pesada
+        (if (Movement|IsMovingonGround G.CharacterMovement)
+          ($snd ($get G.SonsPasso ($ri 0 5)) (- ($loc) ($vec 0.0 0.0 90.0)) :VolumeMultiplier 1.0)
+          (if G.Orelha (S.Ouvido ($min 100.0 (+ G.Ouvido 14.0))))
+          (if (> G.PuloT 0.3)
+            (S.PuloF 7) (S.PuloT 0.0)
+            (Pawn|Components|CharacterMovement|DisableMovement G.CharacterMovement)
+            ($play G.Mesh {obj:/Game/Roubo/Anim/V6/A6_pousa_muro} false)
+            (else (!AcabaMuro)))
+          (elif (> G.PuloT 4.0) (!SoltaMuro)))
+        (else (if (> G.PuloT 1.48) (!AcabaMuro)))))))
+
+(fn CaiMuro ()
+  (S.PuloF 6) (S.PuloT 0.0)
+  (Pawn|Components|CharacterMovement|SetMovementMode G.CharacterMovement "MOVE_Falling"))
+
+(fn AcabaMuro ()
+  (!SoltaMuro)
+  (S.PuloF 0)
+  (Pawn|Components|CharacterMovement|SetMovementMode G.CharacterMovement "MOVE_Walking"))
 
 (fn Passos (dt)
   (bind v ($tam (Transformation|GetVelocity self)))
@@ -4229,9 +4273,11 @@ fn SaiPesca ()
 (fn PertoPortao ()
   (S.PoK 0)
   (for p G.Portoes
+    (bind ga (== (@BP_Coisa.Classe p) 9))
     (bind vp (- ($loc G.Carro) (@BP_Coisa.Centro p)))
-    (if (and (< ($tam vp) 1000.0) (and (> ($dot ($fwd p) vp) 0.0) (not (@BP_Coisa.Aberta p))))
-      (S.PoP p) (S.PoK (select (@BP_Carro.Morador G.Carro) 1 2)))))
+    (if (and (< ($tam vp) (select ga 800.0 1000.0)) (and (> ($dot (select ga ($right p) ($fwd p)) vp) 0.0) (not (@BP_Coisa.Aberta p))))
+      (if (or (not ga) (< ($abs ($dot ($fwd p) vp)) 230.0))
+        (S.PoP p) (S.PoGa ga) (S.PoK (select (@BP_Carro.Morador G.Carro) 1 2))))))
 
 (fn AchaMolde (a)
   (S.TemMolde false)

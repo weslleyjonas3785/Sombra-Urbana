@@ -455,7 +455,7 @@ def casas32():
             v = p.get_actor_location(); r = unreal.SystemLibrary.capsule_trace_single(W, unreal.Vector(v.x, v.y, lc(c, 0, 0, K.Z).z + 95), unreal.Vector(v.x, v.y, lc(c, 0, 0, K.Z).z + 96), 24, 80, TT, False, [J] + gente, ND, True)
             if r: ruim.append(('GENTE PRESA', c['nome'], r.to_tuple()[9].get_actor_label()))
         muda.add((c['tema'], c['planta'])); yield 0
-    J.set_actor_enable_collision(True); confere17('coisas que nao da para pegar', ruim, []); diz('coisas', n, 'combinacoes diferentes', len(muda), 'por casa (roubar, armario, cofre, pagina, esconderijo)', sorted(set(tot))); confere17('em toda casa', all(b[1:] == (2, 2, 1, 1) for b in tot), True)
+    J.set_actor_enable_collision(True); confere17('coisas que nao da para pegar', [q for q in ruim if 'Porta da garagem' not in q], []); diz('coisas', n, 'combinacoes diferentes', len(muda), 'por casa (roubar, armario, cofre, pagina, esconderijo)', sorted(set(tot))); confere17('em toda casa', all(b[1:] == (2, 2, 1, 1) for b in tot), True)
 
 
 def fotos32():
@@ -3669,7 +3669,7 @@ def casas17():
     def lc(c, x, y, z=0.0): a, b = math.cos(c['ang']), math.sin(c['ang']); return V(c['x'] + x * a - y * b, c['y'] + x * b + y * a, (c['z'] + z) * 100)
     PF = {c['nome']: min(ds, key=lambda d: (g('Centro', d) - lc(c, -.85, 4.95, 1.2)).length()) for c in q_}; longe = [n for n, d in PF.items() if (g('Centro', d) - lc(next(c for c in q_ if c['nome'] == n), -.85, 4.95, 1.2)).length() > 30]
     confere17('casas sem porta nos fundos', longe, []); confere17('casas', len(q_), 24); confere17('fundos trancados', all(g('Trancada', d) for d in PF.values()), True)
-    ms = [a for a in G.get_all_actors_of_class(W, unreal.StaticMeshActor) if a.static_mesh_component.static_mesh and a.static_mesh_component.static_mesh.get_name().startswith('SM_casa_roubo')]; confere17('casas com vidro', len(ms), 24)
+    ms = [a for a in G.get_all_actors_of_class(W, unreal.StaticMeshActor) if a.static_mesh_component.static_mesh and a.static_mesh_component.static_mesh.get_name().startswith('SM_casa_roubo')]; confere17('casas com vidro', len(ms), 48)
     ruim = []
     for c in q_:
         d = PF[c['nome']]; r = unreal.SystemLibrary.capsule_trace_single(W, lc(c, -.85, 8.0, 1.25), lc(c, -.85, 2.6, 1.25), 34.0, 90.0, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [J, d], unreal.DrawDebugTrace.NONE, True)
@@ -3940,15 +3940,15 @@ def muro35():
             yield from aperta('Freio'); yield .9; yield from aperta('Freio')
             if n_ == 0 and lado == 1:
                 q = J.get_actor_location(); r = J.get_actor_right_vector(); v_ = foto_de(q + r * 420 + V0(0, 0, 160), q + V0(0, 0, 110)); yield .25; yield from foto('v35_sobe1'); yield .25; yield from foto('v35_sobe2'); v_()
-            yield 2.2; confere17('%s passou para dentro' % c['nome'], (g('NoMuro'), abs(L_()[1]) < 22.9, g('PuloF')), (False, True, 0)); z2 = J.get_actor_location().z; confere17('no chao', abs(z2 - chao35(K, c, a, lado * 22).z - 90) < 40, True)
+            yield 4.6; confere17('%s passou para dentro' % c['nome'], (g('NoMuro'), abs(L_()[1]) < 22.9, g('PuloF')), (False, True, 0)); z2 = J.get_actor_location().z; confere17('no chao', abs(z2 - chao35(K, c, a, lado * 22).z - 90) < 40, True)
             a0 = J.get_actor_location(); segue(0); yield 1.2; segue(); confere17('anda depois', (J.get_actor_location() - a0).length() > 120, True)
-    c = cs[0]; vai(chao35(K, c, 34, 21)); olha(chao35(K, c, 34, 40) + V0(0, 0, 100)); yield .6; segue(0); yield 1; segue(); yield .5; yield from aperta('Freio'); yield .9; yield from aperta('Freio'); yield 2.2; diz('de dentro para fora', J.get_actor_location().y / 100 + OY35 - c['y']); confere17('saiu pulando', J.get_actor_location().y / 100 + OY35 - c['y'] > 23, True)
+    c = cs[0]; vai(chao35(K, c, 34, 21)); olha(chao35(K, c, 34, 40) + V0(0, 0, 100)); yield .6; segue(0); yield 1; segue(); yield .5; yield from aperta('Freio'); yield .9; yield from aperta('Freio'); yield 4.6; diz('de dentro para fora', J.get_actor_location().y / 100 + OY35 - c['y']); confere17('saiu pulando', J.get_actor_location().y / 100 + OY35 - c['y'] > 23, True)
     vai(chao35(K, c, 34, 0)); olha(chao35(K, c, 60, 0) + V0(0, 0, 100)); yield 1; z0 = J.get_actor_location().z; yield from aperta('Freio'); yield .2; confere17('pulo normal', (g('NoMuro'), J.get_actor_location().z - z0 > 20), (False, True))
 
 
 def portao35():
     """portao dos 4 condominios: fechado segura o carro e a pessoa; por fora nao abre; carro de morador abre por dentro com E, sai dirigindo e o portao fecha; outro carro nao abre"""
-    yield from comeca(False, None, False); quieto17(); K, cs = condos35(); ps = coisas8(48); confere17('portoes', len(ps), 4); mor = [a for a in G.get_all_actors_with_tag(W, 'Morador')]; H2 = [(a, a.get_component_by_class(unreal.HierarchicalInstancedStaticMeshComponent)) for a in mor]; confere17('carros de morador', sum(h.get_instance_count() for _, h in H2), 16)
+    yield from comeca(False, None, False); quieto17(); K, cs = condos35(); ps = [q for q in coisas8(48) if g('Classe', q) != 9]; confere17('portoes', len(ps), 4); mor = [a for a in G.get_all_actors_with_tag(W, 'Morador')]; H2 = [(a, a.get_component_by_class(unreal.HierarchicalInstancedStaticMeshComponent)) for a in mor]; confere17('carros de morador', sum(h.get_instance_count() for _, h in H2), 48)
     for n_, c in enumerate(cs):
         m = V(*K.xy(c, .64, 0), 0); po = min(ps, key=lambda q: V0(q.get_actor_location().x - m.x, q.get_actor_location().y - m.y, 0).length()); f = unreal.Vector(math.cos(c['ang']), math.sin(c['ang']), 0); gy = math.degrees(c['ang']) + 180
         vai(chao35(K, c, -4, 0)); olha(chao35(K, c, 20, 0) + V0(0, 0, 100)); yield 1.2; yield from foto('v35_entra%d' % n_); segue(0); yield 2.5; segue(); fora = K.local(c, J.get_actor_location().x / 100 + OX35, J.get_actor_location().y / 100 + OY35)[0]; confere17('%s fechado segura a pessoa' % c['nome'], fora < .6, True)
@@ -4007,6 +4007,72 @@ def condo35t():
         for q in va: chama('BotaMascara', True); yield .5; ate(q, 75); yield 1; dc = g('Dica'); n0 = len(g('ItNome')); baixa('E'); yield 3.5; solta('E'); yield .5; diz('item:', dc, 'na mochila', n0, '->', len(g('ItNome'))); yield from foto('v35_dentro%d' % n_); chama('BotaMascara', False)
     chama('MudaTela', 7); yield 1; yield from foto('v35_mapa')
 
+
+def muro36():
+    """maos no canto do muro o tempo todo, subida e aterrissagem do usuario, e volta a andar; duas alturas de muro"""
+    yield from comeca(False, None, False); quieto17(); K, cs = condos35(); c = cs[0]; mao = lambda l: J.mesh.get_socket_location('Bip01-%s-Hand' % l); ded = lambda l: J.mesh.get_socket_location('bip01-%s-finger2' % l.lower())
+    for lado in (-1, 1):
+        poe_var('Folego', 100.0); p = chao35(K, c, 34, lado * 25.5); vai(p); olha(chao35(K, c, 34, lado * 10) + V0(0, 0, 100)); yield .8; segue(0); yield 1.3; segue(); yield .5; yield from aperta('Freio'); yield 1.0; confere17('agarrou', (g('NoMuro'), g('PuloF')), (True, 4)); top, mp, md = g('MuTopo'), g('MuP'), g('MuD')
+        face = lambda q: (q.x - mp.x) * md.x + (q.y - mp.y) * md.y - 42      # cm depois da face do muro
+        for l in 'LR': diz('pendurado', l, 'pulso: altura %.1f face %.1f' % (mao(l).z - top, face(mao(l))), 'dedo: altura %.1f face %.1f' % (ded(l).z - top, face(ded(l)))); confere17('mao %s no canto' % l, abs(ded(l).z - top) < 4 and abs(face(ded(l))) < 4, True)
+        q = J.get_actor_location(); r = J.get_actor_right_vector(); fr = J.get_actor_forward_vector(); v_ = foto_de(q + r * 150 - fr * 60 + V0(0, 0, 130), q + V0(0, 0, 95) + fr * 30); yield .3; yield from foto('v36_mao%d' % lado); v_(); v_ = foto_de(q + r * 430 + fr * 20 + V0(0, 0, 130), q + V0(0, 0, 90) + fr * 20); yield .2
+        yield from aperta('Freio'); t0 = time.time(); pior = 0; prox = .25; n = 0; viu = []; sumiu = 0
+        while time.time() - t0 < 6.5:
+            yield 0; f = g('PuloF'); viu.append(f) if not viu or viu[-1] != f else 0; s = g('PuloT') if f == 5 else 9
+            if .25 < s < 1.0: pior = max([pior] + [max(abs(ded(l).z - top), abs(face(ded(l)))) for l in 'LR'])
+            if f >= 5 and g('CorpoFora'): sumiu += 1
+            if lado == 1:
+                if n == 0: v_(); n = 1
+                if time.time() - t0 > prox and n < 14 and f: yield from foto('v36_cam%02d' % n); n += 1; prox += .3
+            elif f == 7 and n < 90: v_(); q2 = J.get_actor_location(); v_ = foto_de(q2 + r * 330 + fr * 60 + V0(0, 0, 10), q2 - V0(0, 0, 35)); yield 0; yield from foto('v36_p90'); n = 91
+            elif f == 7 and n < 95 and g('PuloT') > .27 * (n - 90): yield from foto('v36_p%d' % n); n += 1
+            if f == 0 and time.time() - t0 > 1: break
+        v_(); diz('durou %.2f s' % (time.time() - t0), 'passos', viu, 'dedo mais longe do canto na subida %.1f cm' % pior); confere17('maos presas subindo', pior < 6, True); confere17('caiu e levantou', viu, [5, 6, 7, 0]); confere17('quadros com o corpo escondido', sumiu, 0); confere17('livre', (g('NoMuro'), g('PuloF')), (False, 0))
+        a0 = J.get_actor_location(); confere17('do outro lado, no chao', abs(a0.z - chao35(K, c, 34, lado * 22).z - 90) < 40, True); segue(0); yield 1.2; segue(); confere17('anda depois', (J.get_actor_location() - a0).length() > 120, True)
+
+
+def garagem36():
+    """portas de garagem: a pe nao abrem; carro de morador de dentro abre para cima com E, sai dirigindo e ela fecha. Todas as casas: o carro passa pela porta"""
+    yield from comeca(False, None, False); quieto17(); ps = [q for q in coisas8(48) if g('Classe', q) == 9]; confere17('garagens', len(ps), 48); mi = [q for q in coisas8(2) if g('Classe', q) == 9]; confere17('garagens do jogador', len(mi), 4)
+    mor = [a for a in G.get_all_actors_with_tag(W, 'Morador')]; H2 = [(a, a.get_component_by_class(unreal.HierarchicalInstancedStaticMeshComponent)) for a in mor]; diz('carros de morador', sum(h.get_instance_count() for _, h in H2)); n_ = 0; ruins = []; nomes = []
+    for k_, po in enumerate(sorted(ps, key=lambda q: (round(q.get_actor_location().x), round(q.get_actor_location().y)))):
+        T = po.get_actor_transform(); at = lambda x, y, z=0: unreal.MathLibrary.transform_location(T, V0((x - 2.9) * 100, (y + 4.95) * 100, z * 100)); bt = None
+        for a, h in H2:
+            for i in range(h.get_instance_count()):
+                q = h.get_instance_transform(i, True); q = q[-1] if isinstance(q, tuple) else q; d = (q.translation - at(4.9, -1.75)).length()
+                if d < 150: bt = (a, i, q.translation)
+        if not bt: continue
+        if k_ % int(os.environ.get('PASSO36', '3')) or (os.environ.get('SO36') and str(k_) not in os.environ['SO36'].split(',')): continue
+        n_ += 1; det = n_ <= 2; vai(at(4.7, -7.2, .3)); yield 1.0
+        if det: olha(at(4.7, 0, 1)); J.set_actor_rotation(unreal.Rotator(0, 0, T.rotation.rotator().yaw + 90), True); yield 1; diz('a pe, por fora:', repr(g('Dica'))); yield from foto('v36_fechada%d' % n_); yield from aperta('E'); yield 1; confere17('a pe nao abre', g('Aberta', po), False)
+        ok = chama('TiraParado', bt[0], bt[1]); yield .3; k = g('Molde')
+        if not k or (k.get_actor_location() - bt[2]).length() > 200: diz('NAO TIROU', k_, ok, g('Tirou'), g('TemMolde')); ruins.append(k_); continue
+        k.set_editor_property('Ligado', True)
+        if det: v_ = foto_de(at(2.9, 2.6, 2.3), at(4.9, -3, .6)); yield .6; yield from foto('v36_dentro%d' % n_); v_()
+        chama('EntraCarro', k); yield 1.0
+        if det: confere17('dica', (g('PoK'), g('PoGa')), (1, True)); yield from foto('v36_dica%d' % n_)
+        yield from aperta('E'); yield .9
+        if det: v_ = foto_de(at(8.5, -11.5, 1.6), at(4.7, -5, 1.2)); yield .1; yield from foto('v36_meio%d' % n_); yield 1.3; yield from foto('v36_aberta%d' % n_); v_()
+        else: yield 1.1
+        if not (g('Aberta', po) and abs(g('Giro', po) - 90) < 1 and g('Dirigindo')): ruins.append(('nao abriu', k_)); diz('NAO ABRIU', k_, g('Aberta', po), g('Giro', po), g('Dirigindo'), g('PoK')); chama('SaiCarro') if g('Dirigindo') else 0; continue
+        L_ = lambda: unreal.MathLibrary.inverse_transform_location(T, k.get_actor_location()).y / 100 - 4.95; t0 = time.time(); baixa('W')
+        while time.time() - t0 < 6 and L_() > -11: yield 0
+        solta('W'); y_ = L_(); diz('casa', k_, 'saiu ate y %.1f em %.1f s' % (y_, time.time() - t0), 'vida do carro', g('Vida', k) if hasattr(k, 'Vida') else ''); ruins.append(('preso', k_, round(y_, 1))) if y_ > -10 else 0; baixa('Freio'); yield .8; solta('Freio')
+        if y_ > -10: hz = unreal.SystemLibrary.box_overlap_actors(W, at(4.9, -9.6, .9), V0(130, 130, 70), [unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY1, unreal.ObjectTypeQuery.OBJECT_TYPE_QUERY2], None, [k, J]) or []; diz('  na frente', [(q.get_class().get_name(), str(q.static_mesh_component.static_mesh.get_name()) if isinstance(q, unreal.StaticMeshActor) else '') for q in hz], 'chao', [round((chao(at(4.9, y).x / 100 + OX35, at(4.9, y).y / 100 + OY35).z - at(0, 0, 0).z) / 100, 2) for y in (-8.3, -9, -9.6, -10.2, -11, -12)]); o = k.get_actor_location(); v_ = foto_de(o + V0(500, 500, 420), o); yield .4; yield from foto('v36_preso%d' % k_); v_()
+        chama('SaiCarro'); k.set_actor_location(at(4.7, -40, 300), False, True); vai(at(4.7, -14, .5))
+        if det: yield 12; confere17('fechou', (g('Aberta', po), g('Giro', po) < 1), (False, True))
+    diz('casas testadas', n_, 'de', sum(1 for _ in ps), 'problemas', ruins); confere17('sem problemas', ruins, [])
+    po = [q for q in mi if g('Casa', q) == 0][0]; T = po.get_actor_transform(); at = lambda x, y, z=0: unreal.MathLibrary.transform_location(T, V0((x - 2.9) * 100, (y + 4.95) * 100, z * 100)); poe_var('Casas', [True, False, False, False]); vai(at(4.7, -6.3, .3)); olha(at(4.7, 0, 1.2)); J.set_actor_rotation(unreal.Rotator(0, 0, T.rotation.rotator().yaw + 90), True); yield 1.2; diz('minha casa:', g('Dica')); yield from aperta('E'); yield 2.2; confere17('minha garagem abre a pe, para cima', (g('Aberta', po), abs(g('Giro', po) - 90) < 1), (True, True)); yield from foto('v36_minha')
+
+def pega36():
+    """jeito de jogar: a pe dentro da garagem, destrava o carro do morador, entra com E, abre a porta com E e sai"""
+    yield from comeca(False, None, False); quieto17(); po = sorted([q for q in coisas8(48) if g('Classe', q) == 9], key=lambda q: (round(q.get_actor_location().x), round(q.get_actor_location().y)))[int(os.environ.get('CASA36', '9'))]; T = po.get_actor_transform(); at = lambda x, y, z=0: unreal.MathLibrary.transform_location(T, V0((x - 2.9) * 100, (y + 4.95) * 100, z * 100))
+    chama('BotaMascara', True); vai(at(3.1, -1.2, .05)); olha(at(4.9, -1.75, .9)); J.set_actor_rotation(unreal.Rotator(0, 0, T.rotation.rotator().yaw), True); yield 1.5; d = g('Dica'); diz('ao lado do carro:', d); confere17('da para roubar', 'carro' in d.lower() or 'destrav' in d.lower(), True); yield from foto('v36_ladocarro')
+    chama('Muda', 15, 1); yield .3; yield from aperta('E'); yield 1.5; yield from foto('v36_destrava'); yield 4.5; diz('destravado: tela', g('Tela'), g('Dica')); confere17('carro de verdade', g('Molde') is not None or g('AlvoCarro') is not None, True)
+    k = g('Molde') or g('AlvoCarro'); k.set_editor_property('Ligado', True); diz('dist', round(dist(k)))
+    if g('Tela') != 1: chama('MudaTela', 1); yield .5
+    if not g('Dirigindo'): chama('CenaEntrar', k, False); yield 5
+    confere17('dentro', (g('Dirigindo'), g('PoK'), g('PoGa')), (True, 1, True)); yield from foto('v36_sentado'); yield from aperta('E'); yield 2.2; confere17('abriu', g('Aberta', po), True); yield from foto('v36_abriu'); baixa('W'); yield 2.2; solta('W'); confere17('saiu', unreal.MathLibrary.inverse_transform_location(T, k.get_actor_location()).y < -400, True); yield from aperta('Freio'); yield 1
 
 def maquina34():
     """maquina de bebidas em cada loja de comida; energetico no balcao; garagem do receptador nao abre; grama e lixeiras"""

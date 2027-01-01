@@ -154,10 +154,9 @@ def pisa(nome, fr):      # agachado: poe os pes na altura de quem esta em pe e, 
         r.append(p)
     d = [alt(corpo_de(q), 'Toe0') for q in r]; log(nome, 'subiu', round(sobe, 1), 'dobrou ate', round(dobra), 'graus; ponta do pe de', round(min(d), 1), 'a', round(max(d), 1)); return r
 
-def muro():      # V35: agarrado no muro e subindo (pose_muro.py)
-    import importlib, sys; sys.path.insert(0, _a); import pose_agachada, pose_muro as M_; importlib.reload(pose_agachada); importlib.reload(M_); em = fonte('A_MM_Idle_RB').quadro(0)
-    grava('A6_pendura', [M_.pendura(em, PAI, ORD, k / 60) for k in range(61)]); grava('A6_sobe_muro', [M_.sobe(em, PAI, ORD, k / 30) for k in range(31)])
-
+def muro():      # V36: agarrado no muro, subindo e pousando (pose_muro.py, com as animacoes do usuario tiradas por PARTE=tira36)
+    import importlib, sys; sys.path.insert(0, _a); import pose_agachada, pose_muro as M_; importlib.reload(pose_agachada); importlib.reload(M_); m = M_.Muro(); n = round(M_.DUR * 30); k = round(M_.SEG_POUSA * 30)
+    grava('A6_pendura', [m.pendura(i / 90) for i in range(91)]); grava('A6_sobe_muro', [m.sobe(i / n) for i in range(n + 1)]); grava('A6_pousa_muro', [m.pousa(i / 30, M_.SEG_POUSA) for i in range(k + 1)])
 
 def agachado():      # pose feita a mao em pose_agachada.py (o usuario achou estranhas as prontas); andando: pernas da captura MOB1 e o mesmo tronco, com as maos balancando de leve
     import importlib, sys; sys.path.insert(0, _a); import pose_agachada as A_; importlib.reload(A_); em = fonte('A_MM_Idle_RB').quadro(0); grava('A6_agacha', pisa('A6_agacha', respira(A_.faz(em, PAI, ORD), 3.2, 1.0)))
@@ -293,7 +292,7 @@ def mede15():      # animacoes de 29/12: andar, correr, agachado parado e andand
 
 
 def mede_nova():      # animacoes novas do usuario: lugar do quadril, da cabeca, das maos e dos pes a cada 0,1 s
-    for n in ('U_pula_carro', 'U_carrinho_levanta', 'U_andar_ferido'):
+    for n in os.environ['MEDE'].split(',') if os.environ.get('MEDE') else ('U_pula_carro', 'U_carrinho_levanta', 'U_andar_ferido'):
         F = fonte(n); log(n, round(F.seg, 2), F.n, VEL.get(n))
         for k in range(0, int(F.seg * 10) + 1, 1 if F.seg < 3 else 2): c = corpo_de(F.pose(k / 10)); log('  %.1f' % (k / 10), 'quadril', [round(v) for v in c['Bip01-Pelvis'][0]], 'cabeca', [round(v) for v in c['Bip01-Head'][0]], 'pes', [[round(v) for v in c['Bip01-%s-Foot' % l][0]] for l in 'LR'], 'maos', [round(c['Bip01-%s-Hand' % l][0][2]) for l in 'LR'])
 
@@ -303,6 +302,7 @@ try:
     if 'anda' in PARTE: andando()
     if '15p' in PARTE: pulo()
     if 'tira' in PARTE: json.dump(dict(pose=fonte('U_agachado_pose_fem').quadro(0), pe=fonte('A_MM_Idle_RB').quadro(0), pai=PAI, ord=ORD), open(_a + '/pose_tirada.json', 'w'))      # para acertar a pose fora da Unreal
+    if 'tira36' in PARTE: json.dump(dict(pe=fonte('A_MM_Idle_RB').quadro(0), pai=PAI, ord=ORD, seg={n: fonte(n).seg for n in ('U_muro_sobe', 'U_muro_pousa', 'A_MM_Fall_Loop_RB')}, **{n: [fonte(n).pose(k / 30) for k in range(int(fonte(n).seg * 30) + 1)] for n in ('U_muro_sobe', 'U_muro_pousa', 'A_MM_Fall_Loop_RB')}), open(_a + '/pose_tirada36.json', 'w'))
     if 'ag' in PARTE: agachado()
     if 'muro' in PARTE: muro()
     if 'ver' in PARTE: desenha()      # VER=nomes: esqueletos em poses6.json para ver_poses.py

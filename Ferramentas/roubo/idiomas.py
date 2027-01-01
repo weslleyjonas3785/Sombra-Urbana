@@ -646,6 +646,8 @@ Condomínio Mar Azul|Blue Sea Gated Community|Condominio Mar Azul
 Condomínio Praia Bela|Praia Bela Gated Community|Condominio Praia Bela
 Condomínio Costa Dourada|Golden Coast Gated Community|Condominio Costa Dorada
 S   Soltar      ESPAÇO   Subir o muro|S   Let go      SPACE   Climb the wall|S   Soltar      ESPACIO   Subir el muro
+E   Abrir a garagem (controle do carro)|E   Open the garage (car remote)|E   Abrir el garaje (control del auto)
+Só o carro de um morador abre esta garagem|Only a resident's car opens this garage|Solo el auto de un residente abre este garaje
 E   Abrir o portão (controle do carro)|E   Open the gate (car remote)|E   Abrir el portón (control del auto)
 Só o carro de um morador abre este portão|Only a resident's car opens this gate|Solo el auto de un residente abre este portón
 Micro-ondas|Microwave|Microondas

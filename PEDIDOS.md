@@ -182,8 +182,11 @@ Direção do jogo (31/12/2026): três pilares, roubar, administrar o próprio im
 - [x] [V34] Loja de roupas não está comprando (botão Comprar do PROVADOR); mochilas média e grande vendidas somente aqui ou na internet
 - [x] [V34] Lixeiras estão do lado errado: desvirar todas
 - [x] [V34] Grama do condomínio está mexendo: deixar parada
-- [ ] [V35] Portão na entrada do condomínio: só abre com carro de morador roubado, E no carro pelo lado de dentro (controle)
-- [ ] [V35] Pular no muro e agarrar: S solta, ESPAÇO sobe e pula para o outro lado
-- [ ] [V35] Mais condomínios pelo mapa
+- [x] [V35] Portão na entrada do condomínio: só abre com carro de morador roubado, E no carro pelo lado de dentro (controle)
+- [x] [V35] Pular no muro e agarrar: S solta, ESPAÇO sobe e pula para o outro lado
+- [x] [V35] Mais condomínios pelo mapa
 - [x] [V34] Energético na pizzaria e hamburgueria; máquina de bebidas no canto de dentro (água, refrigerante, suco, energético)
 - [x] [V34] Casa do receptador: só abre a porta da casa, não a da garagem
+- [ ] [V36] Muro: usar "Climbing.fbx" para subir e "Hard Landing.fbx" para aterrissar (Mixamo, D:\Downloads)
+- [ ] [V36] Muro: ao agarrar, as mãos certinhas no canto de cima do muro
+- [ ] [V36] Portas de garagem das casas abrem para cima; nas casas que não são do jogador, só abrem por dentro, no carro, com E (como nos condomínios)
