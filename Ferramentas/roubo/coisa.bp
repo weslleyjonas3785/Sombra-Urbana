@@ -110,6 +110,8 @@ var Raro int = -1
 var Hist int = -1
 var Pag int
 var Par BP_Coisa
+;; V33: loja do novo dono com o caixa em dobro. Tipo 46 informante  47 lugar de pesca
+var Dobro bool
 ---
 (event EventBeginPlay
   (S.EraTrancada G.Trancada) (S.ValorBase G.Valor) (S.T0 ($rf 0.0 12.0))
@@ -222,7 +224,8 @@ var Par BP_Coisa
 (fn ValeHora ()
   (for mu ($todos {cls:/Game/Roubo/BP_Mundo})
     (bind ho (@BP_Mundo.Hora mu))
-    (S.Valor ($i ($clamp (* (+ 1000.0 (* 538.0 (select (or (< ho 6.0) (> ho 19.0)) 13.0 (- ho 6.0)))) ($rf 0.8 1.2)) 900.0 8000.0)))))
+    (S.Valor ($i ($clamp (* (+ 1000.0 (* 538.0 (select (or (< ho 6.0) (> ho 19.0)) 13.0 (- ho 6.0)))) ($rf 0.8 1.2)) 900.0 8000.0))))
+  (if G.Dobro (S.Valor (* 2 G.Valor))))
 
 (fn Enche ()
   ($clear G.ItNomes) ($clear G.ItValores)

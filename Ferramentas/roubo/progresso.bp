@@ -108,4 +108,10 @@ var RpT bool[]
 var RrT bool[]
 var HsT bool[]
 var TrT bool[]
+;; V33: donos das lojas, roubos de cada uma, calor dos bairros, dia da dica e rachas ganhos
+var CdDono int[]
+var CdRb int[]
+var CdCalor float[]
+var CdInfo int = -1
+var CdRcV int
 ---

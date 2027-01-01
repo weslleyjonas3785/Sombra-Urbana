@@ -169,8 +169,8 @@ Imagens em `Pedidos_imagens/`. Marcar [x] só depois de testado jogando e public
 - [x] [V31] Na garagem da mansão, personalizar os carros: mudar a cor, colocar rodão, neon embaixo, peças etc.
 - [x] [V31] Pegar assets grátis de peças personalizáveis e de veículos de luxo (tipo Ferrari, Lamborghini)
 Direção do jogo (31/12/2026): três pilares, roubar, administrar o próprio império e viver na cidade. Melhor 15 atividades bem feitas, com variações e imprevistos, do que 100 repetitivas; não preencher cada metro.
-- [ ] [V32] Casas com interiores exploráveis e diferentes entre si: algumas com objetos valiosos, segredos e histórias
-- [ ] [V32] Objetivos que não dependem de dinheiro: carros, roupas, propriedades, troféus e itens raros
+- [x] [V32] Casas com interiores exploráveis e diferentes entre si: algumas com objetos valiosos, segredos e histórias
+- [x] [V32] Objetivos que não dependem de dinheiro: carros, roupas, propriedades, troféus e itens raros
 - [ ] [V33] NPCs com rotina: ir trabalhar, fazer compras, passear, dirigir, frequentar estabelecimentos
 - [ ] [V33] Cidade muda com o progresso: mais policiamento em algumas áreas, lojas trocam de dono, NPCs novos, atividades novas, eventos só de noite, regiões mais movimentadas em certos horários
 - [x] [V31] (achado nos testes) dois carros do trânsito às vezes ficam um dentro do outro quando param: medir e corrigir.

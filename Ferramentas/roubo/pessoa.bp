@@ -282,11 +282,52 @@ fn DeitaCivil (r:int)
 fn DeitaTodos ()
 ;; recepcionista da loterica: leva a chave da sala do cofre (cidade/3_povoar.py)
 var ChaveSala bool
+;; V33 rotina. Estado 20 andando por uma lista de pontos (Cm)  21 comprando no balcao  22 assistindo ao show
+;; CmF = o que faz no fim: 1 compra  2 entra e some (casa, trabalho)  3 volta para o carro  4 volta para a calcada. NaLj = dentro da loja
+var Cm Vector[]
+var CmI int
+var CmF int
+var CmO Vector
+var CmPa bool
+var CmOk bool
+var NaLj bool
+var PauA float
+var ProxCm float
+var ChegCar bool
+var TemCar bool
+var CarA Vector
+var CarB Vector
+var CarD Vector
+;; Fora = nao pode estar em cena agora (vigias da carga, informante de outro dia). SorM = sorteio para o movimento da hora. Turista leva mais dinheiro
+var Fora bool
+var SorM float
+var Turista bool
+var RtB Actor
+comp Sacola StaticMeshComponent
+fn ComecaCm (f:int)
+fn VaiLoja (a:Vector b:Vector c:Vector o:Vector)
+fn VaiPorta (c:Vector p:Vector)
+fn SaiDe (p:Vector c:Vector)
+fn DesceCarro (car:BP_Carro a:Vector b:Vector c:Vector o:Vector)
+fn Surge (onde:Vector)
+fn AchaRota ()
+fn NaCalcada () -> p:Vector
+fn VoltaRota ()
+fn PassoCm (dt:float)
+fn FimCm ()
+fn Compra21 (dt:float)
+fn SemCarro ()
+fn VaiShow (p:Vector palco:Vector musico:bool)
+fn PassoShow (dt:float)
+fn DancaS ()
+fn TrocaCorpo (m:SkeletalMesh)
+fn Some33 ()
 ---
 (event EventBeginPlay
   (S.Rotas (Actor|GetAllActorsWithTag :Tag "RotaPedestre"))
-  (!Renova)
+  (Transformation|AttachComponentToComponent G.Sacola G.Corpo "Bip01-L-Hand")
   (!PegaJogador)
+  (!Renova)
   (!Comeca))
 
 (fn PegaJogador ()
@@ -314,13 +355,14 @@ var ChaveSala bool
     (!Avista)
     (if (and (and G.Pm (< G.Estado 2)) (@BP_Ladrao.RoupaVista G.Jog)) (!Reconhece))
     (if (and (and (@BP_Ladrao.LojaRec G.Jog) (or G.Fixo G.Interno)) (and (not G.Pm) (or (< G.Estado 2) (or (== G.Estado 10) (== G.Estado 11))))) (!LembraLoja))
-    (if (or (or (== G.Estado 0) (== G.Estado 19)) (or (== G.Estado 1) (or (== G.Estado 11) (== G.Estado 10)))) (!Vigia) (if (or (< G.Estado 2) (and (> G.Estado 9) (and (!= G.Estado 14) (!= G.Estado 12)))) (!Susto)) (if (or (< G.Estado 2) (and (> G.Estado 9) (and (!= G.Estado 14) (!= G.Estado 12)))) (!Esbarra) (!Papo)))
+    (if (or (or (== G.Estado 0) (>= G.Estado 19)) (or (== G.Estado 1) (or (== G.Estado 11) (== G.Estado 10)))) (!Vigia) (if (or (< G.Estado 2) (and (> G.Estado 9) (and (!= G.Estado 14) (!= G.Estado 12)))) (!Susto)) (if (or (< G.Estado 2) (and (> G.Estado 9) (and (!= G.Estado 14) (!= G.Estado 12)))) (!Esbarra) (!Papo)))
     (!Panico)
     (if G.TemCasa (!Expediente))
+    (if (and G.Fora (and (!= G.Estado 12) (or (== G.Estado 10) (> ($dist self G.Jog) 2500.0)))) (!Renova) (!Sumir))
     (if (== G.Estado 12) (!Acorda))
     (if (and G.Virou (and (== G.Banco 3) (and (and (== (@BP_Ladrao.Procurado G.Jog) 0) (== (@BP_Ladrao.FasePrisao G.Jog) 0)) (> ($dist self G.Jog) 6000.0))))
       (S.Virou false) (!Refaz G.PosV G.GirV) (!Ganha "Pistola do segurança" 900))
-    (if (and (!= G.Estado 12) (and (not G.Fixo) (not G.Interno)))
+    (if (and (and (!= G.Estado 12) (!= G.Estado 22)) (and (not G.Fixo) (not G.Interno)))
       (if (and (and (not G.Coruja) (> (@BP_Ladrao.Noite G.Jog) 0.5)) (or (> ($dist self G.Jog) 5000.0) (and (and (< G.Estado 2) (> ($dist self G.Jog) 1500.0)) (< ($dot (Math|Vector|GetForwardVector (Camera|GetCameraRotation (Game|GetPlayerCameraManager 0))) (- ($loc) ($loc G.Jog))) 0.0)))) (!Sumir))
       (if (> (Transformation|GetDistanceTo self G.Jog) 13500.0) (!Recicla)))))
 
@@ -387,6 +429,9 @@ var ChaveSala bool
       (if (and (== G.Estado 16) (or G.ChegAc (< G.T 0.0))) (!Foge false) (S.T 2.0) (S.Viu false)))
     (:18 (!VeBarulho dt))
     (:19 (!Sentado dt))
+    (:20 (!PassoCm dt))
+    (:21 (!Compra21 dt))
+    (:22 (!PassoShow dt))
     (:17 (S.T (- G.T dt)) (!ViraPara ($loc G.Jog) dt)
       (if (and (not G.Gritou) (< G.T 2.4)) (S.Gritou true) (!DizF 1) (!GritaLiga))
       (if (< G.T 0.0) (!Foge false)
@@ -401,6 +446,8 @@ var ChaveSala bool
 ;; o que a pessoa leva no bolso
 (fn Renova ()
   (S.Roubado false) (S.Viu false) (S.Vida 100.0) (S.LigaDepois false) (S.DeFrente false) (S.DeCostas false) (S.Reparou false) (S.MedoEm 0.0) (S.RecT 0.0) (S.Desarm false) (S.Balas ($ri 5 12))
+  (!Some33) (S.SorM ($rf 0.0 1.0))
+  (S.Turista (and (and (not (or G.Fixo (or G.Interno G.Pm))) (and (>= (@BP_Ladrao.Nivel G.Jog) 3) (or (== (@BP_Ladrao.BaiT G.Jog) 1) (== (@BP_Ladrao.BaiT G.Jog) 3)))) (< ($rf 0.0 1.0) 0.18)))
   (Utilities|Array|Clear G.ItNomes) (Utilities|Array|Clear G.ItValores)
   (Utilities|Array|Add G.ItNomes "Dinheiro") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 20 260))
   (if (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.85) (Utilities|Array|Add G.ItNomes "Celular") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 250 900)))
@@ -409,6 +456,7 @@ var ChaveSala bool
   (if (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.25) (Utilities|Array|Add G.ItNomes "Anel") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 200 900)))
   (if (< (Math|Random|RandomFloatInRange 0.0 1.0) 0.3) (Utilities|Array|Add G.ItNomes "Fone de ouvido") (Utilities|Array|Add G.ItValores (Math|Random|RandomIntegerInRange 60 300)))
   (if (< ($rf 0.0 1.0) 0.45) (!Ganha "Cartão de crédito" ($ri 150 1600)))
+  (if G.Turista (!Ganha "Câmera fotográfica" ($ri 500 1200)) (!Ganha "Dinheiro" ($ri 250 800)))
   (if G.ChaveSala (!Ganha "Chave da sala do cofre" 0)))
 
 (fn Poe (e an volta tempo)
@@ -543,8 +591,8 @@ var ChaveSala bool
   (S.Viu true)
   (if grita (!Fala G.SomSocorro))
   (S.Preso 0.0)
-  (if (or G.Fixo G.Interno)
-    (S.Fuga 1)
+  (if (or (or G.Fixo G.Interno) G.NaLj)
+    (S.Fuga 1) (S.NaLj false)
     (else (S.Fuga 2)
       (S.RotaFuga G.Rota)
       (S.Saida2 (Spline|FindLocationClosesttoWorldLocation G.Spl ($loc) "World"))
@@ -730,12 +778,12 @@ var ChaveSala bool
 ;; civil comum, solto e ainda nao roubado: da para assaltar com E
 (fn DaParaAssaltar ()
   (bind e G.Estado)
-  (return (and (and (not G.Roubado) (== G.Banco 0)) (and (not (or G.Pm G.Fixo)) (or (or (or (< e 2) (== e 19)) (== e 3)) (or (== e 4) (or (== e 10) (or (== e 11) (== e 13)))))))))
+  (return (and (and (not G.Roubado) (== G.Banco 0)) (and (not (or G.Pm G.Fixo)) (or (or (or (< e 2) (>= e 19)) (== e 3)) (or (== e 4) (or (== e 10) (or (== e 11) (== e 13)))))))))
 
 ;; ------------------------------------------------------------ furto por tras
 ;; andando, parada na rua ou na loja; atendente atras do balcao nao, guarda sim
 (fn Espera ()
-  (S.EsperaAte (+ ($agora) 0.5))
+  (S.EsperaAte (+ ($agora) 0.5)) (S.PauA (+ ($agora) 0.8))
   (if (and (== G.Estado 19) (== G.AsE 0)) (!SaiDoBanco))
   (if (== G.Estado 0) (S.Estado 1) ($play G.Corpo G.AnimPara true) (Components|Animation|SetPlayRate G.Corpo 1.0))
   (if (== G.Estado 1) (S.Tempo ($max G.Tempo 0.8)))
@@ -743,7 +791,7 @@ var ChaveSala bool
 
 (fn DaParaFurtar ()
   (bind ef G.Estado)
-  (return (and (and (not G.Roubado) (== G.Banco 0)) (and (or G.Pm (not G.Fixo)) (or (or (< ef 2) (== ef 19)) (or (== ef 10) (== ef 11)))))))
+  (return (and (and (not G.Roubado) (== G.Banco 0)) (and (or G.Pm (not G.Fixo)) (or (or (< ef 2) (>= ef 19)) (or (== ef 10) (== ef 11)))))))
 
 ;; guarda com o bolso vazio mas ainda armado continua valendo
 (fn BolsoVazio () (if (or (not G.Pm) G.Desarm) (S.Roubado true)))
@@ -768,7 +816,7 @@ var ChaveSala bool
 (fn OuveJa () (S.Reparou true) (!Ouve))
 (fn VeArte ()
   (S.OlhoVe false)
-  (if (and (and (or (< G.Estado 2) (== G.Estado 19)) (> G.Vida 0.0)) (> ($dot ($fwd) ($norm (- ($loc G.Jog) ($loc)))) 0.2))
+  (if (and (and (or (< G.Estado 2) (>= G.Estado 19)) (> G.Vida 0.0)) (> ($dot ($fwd) ($norm (- ($loc G.Jog) ($loc)))) 0.2))
     (bind (h tapado) (Collision|LineTraceByChannel (+ ($loc) ($vec 0.0 0.0 160.0)) (+ ($loc G.Jog) ($vec 0.0 0.0 60.0)) :ActorsToIgnore (Utilities|Array|MakeArray G.Jog)))
     (if (not tapado)
       (S.OlhoVe true)
@@ -923,7 +971,8 @@ var ChaveSala bool
     (Rendering|SetActorHiddenInGame self false)
     (Collision|SetActorEnableCollision self true)
     (Components|Animation|PlayAnimation G.Corpo G.AnimAnda true)
-    (Components|Animation|SetPlayRate G.Corpo (/ G.VelBase G.VelNatural))))
+    (Components|Animation|SetPlayRate G.Corpo (/ G.VelBase G.VelNatural)))
+  (if (and (not G.Pm) (> G.SorM (@BP_Ladrao.Movim G.Jog))) (!Sumir)))
 
 ;; ---------------------------------------------------------------- andar solto sem atravessar parede, carro nem gente
 (fn AndaAte (onde vel dt)
@@ -955,7 +1004,7 @@ var ChaveSala bool
 (fn Livre () (return (and (not (or G.Fixo G.Interno)) (and (not G.Pm) (or (< G.Estado 2) (== G.Estado 12))))))
 
 (fn Sumir ()
-  (!LargaTelefone)
+  (!LargaTelefone) (!Some33)
   (Audio|Components|Audio|Stop G.Voz)
   (S.Estado 12)
   ($some self true) ($col self false)
@@ -963,7 +1012,7 @@ var ChaveSala bool
 
 ;; volta a cena quando amanhece ou para de chover
 (fn Acorda ()
-  (if (or G.NaHora (and (not G.TemCasa) (and (< (@BP_Ladrao.Chuva G.Jog) 0.3) (or (and G.Coruja (not G.Fecha)) (< (@BP_Ladrao.Noite G.Jog) 0.45)))))
+  (if (and (and (not G.Fora) (or (or G.Pm (or G.Fixo G.Interno)) (<= G.SorM (@BP_Ladrao.Movim G.Jog)))) (or G.NaHora (and (not G.TemCasa) (and (< (@BP_Ladrao.Chuva G.Jog) 0.3) (or (and G.Coruja (not G.Fecha)) (< (@BP_Ladrao.Noite G.Jog) 0.45))))))
     (Actor|Tick|SetActorTickInterval self 0.0)
     ($some self false) ($col self true)
     (if G.Fixo
@@ -1103,7 +1152,7 @@ var ChaveSala bool
 (fn Panico ()
   (if (and (> (@BP_Ladrao.BalaEm G.Jog) ($agora)) (and (not G.Pm) (and (not G.Fixo) (not G.Interno))))
     (if (< ($vd ($loc) (@BP_Ladrao.BalaPos G.Jog)) 6000.0)
-      (if (or (< G.Estado 2) (== G.Estado 19))
+      (if (or (< G.Estado 2) (>= G.Estado 19))
         (S.Perigo (@BP_Ladrao.BalaPos G.Jog)) (!Foge (< ($rf 0.0 1.0) 0.4))
         (elif (== G.Estado 3) (S.T ($max G.T 7.0)))))))
 
@@ -1252,3 +1301,131 @@ var ChaveSala bool
     (S.Viu true) (S.Reparou true) (S.Olho 0.0) (S.Perigo ($loc G.Jog))
     (if G.Mulher (!Poe 5 {obj:/Game/Roubo/Anim/V6/A6_caido_F} true ($rf 45.0 70.0)) (else (!Poe 5 {obj:/Game/Roubo/Anim/V6/A6_caido} true ($rf 45.0 70.0))))
     (if (< ($rf 0.0 1.0) 0.2) (!Fala G.SomMedo))))
+
+;; ------------------------------------------------------------ V33: rotina (quem manda e BP_Cidade)
+(fn Some33 () ($vis G.Sacola false) (S.NaLj false) (S.TemCar false) (S.CmPa false))
+
+(fn ComecaCm (f)
+  ($clear G.Cm) (S.CmI 0) (S.CmF f) (S.CmPa false) (S.Preso 0.0) (S.ProxCm (+ ($agora) ($rf 50.0 120.0)))
+  (!Poe 20 G.AnimAnda true 28.0)
+  (Components|Animation|SetPlayRate G.Corpo (/ G.VelBase G.VelNatural)))
+
+(fn VaiLoja (a b c o)
+  (!ComecaCm 1)
+  ($add G.Cm a) ($add G.Cm b) ($add G.Cm c)
+  (S.CmO o) (S.Saida2 a) (S.Saida1 b) (S.RotaFuga G.Rota))
+
+(fn VaiPorta (c p)
+  (!ComecaCm 2) (S.CmO ($vec 0.0 0.0 0.0))
+  ($add G.Cm c) ($add G.Cm p))
+
+;; aparece num lugar novo (estava fora de cena ou longe): bolso cheio de novo e a calcada mais perto
+(fn Surge (onde)
+  (!LargaTelefone) (!Renova)
+  (S.SorM 0.0) (S.LadoEx 0.0) (S.LadoAlvo 0.0) (S.Fator 1.0) (S.FerAte 0.0)
+  (Actor|Tick|SetActorTickInterval self 0.0)
+  ($some self false) ($col self true)
+  ($go self onde :bTeleport true) (S.ChaoZ (.z onde))
+  (!AchaRota))
+
+(fn AchaRota ()
+  (S.TmpD 9999999.0) (S.RtB G.Rota)
+  (for r G.Rotas
+    (!PegaCurva r)
+    (S.TmpE ($vd (Spline|FindLocationClosesttoWorldLocation G.Spl ($loc) "World") ($loc)))
+    (if (< G.TmpE G.TmpD) (S.TmpD G.TmpE) (S.RtB r)))
+  (!PegaCurva G.RtB) (S.RotaFuga G.RtB))
+
+(fn NaCalcada () (return (Spline|FindLocationClosesttoWorldLocation G.Spl ($loc) "World")))
+
+(fn SaiDe (p c)
+  (!Surge p) (!ComecaCm 4) (S.CmO ($vec 0.0 0.0 0.0))
+  (Transformation|SetActorRotation :NewRotation ($rot 0.0 0.0 (.yaw (Math|Rotator|FindLookatRotation p c))))
+  (if (< ($dist self G.Jog) 3500.0) ($snd {som:porta_fecha} p))
+  (bind nc (!NaCalcada))
+  ($add G.Cm c) ($add G.Cm nc))
+
+;; o motorista desce, da a volta por tras do carro e vai a loja
+(fn DesceCarro (car a b c o)
+  (S.CarD (- (+ ($loc car) (* ($fwd car) 15.0)) (* ($right car) 168.0)))
+  (S.CarB (- (- ($loc car) (* ($fwd car) 330.0)) (* ($right car) 168.0)))
+  (S.CarA (+ (- ($loc car) (* ($fwd car) 330.0)) (* ($right car) 190.0)))
+  (!Surge G.CarD)
+  (Transformation|SetActorRotation :NewRotation (Transformation|GetActorRotation car))
+  (if (< ($dist self G.Jog) 3500.0) ($snd {som:porta_carro} G.CarD))
+  (!VaiLoja a b c o)
+  ($clear G.Cm) ($add G.Cm G.CarB) ($add G.Cm G.CarA) ($add G.Cm a) ($add G.Cm b) ($add G.Cm c)
+  (S.ChegCar false) (S.TemCar true))
+
+(fn VoltaRota ()
+  (!ComecaCm 4)
+  (bind nc (!NaCalcada))
+  ($add G.Cm nc))
+
+(fn PassoCm (dt)
+  (if (> G.PauA ($agora))
+    (if (not G.CmPa) (S.CmPa true) ($play G.Corpo G.AnimPara true) (Components|Animation|SetPlayRate G.Corpo 1.0))
+    (else
+      (if G.CmPa (S.CmPa false) ($play G.Corpo G.AnimAnda true) (Components|Animation|SetPlayRate G.Corpo (/ G.VelBase G.VelNatural)))
+      (S.T (- G.T dt))
+      (S.NaLj (< ($vd ($loc) G.CmO) 1050.0))
+      (S.CmOk (!AndaAte ($get G.Cm G.CmI) G.VelBase dt))
+      ;; na porta de casa ou do trabalho basta encostar nela
+      (if (and (== G.CmF 2) (== G.CmI 1)) (if (< ($vd ($loc) ($get G.Cm G.CmI)) 95.0) (S.CmOk true)))
+      (if G.CmOk
+        (S.Preso 0.0) (S.T 28.0) (S.CmI (+ G.CmI 1))
+        (if (>= G.CmI ($len G.Cm)) (!FimCm))
+        (elif (< G.T 0.0)
+          (if (== G.CmF 4) (!SaiDoBanco) (else (!VoltaRota))))))))
+
+(fn FimCm ()
+  (switch int G.CmF
+    (:1 (if G.Mulher (!Poe 21 {obj:/Game/Pessoas/Animacoes/A_f_gestic_talk_neutral_01} true ($rf 6.0 13.0)) (else (!Poe 21 {obj:/Game/Pessoas/Animacoes/A_m_gestic_talk_neutral_01} true ($rf 6.0 13.0)))))
+    (:2 (if (< ($dist self G.Jog) 3500.0) ($snd {som:porta_abre} ($loc))) (!Sumir))
+    (:3 (S.ChegCar true) (if (< ($dist self G.Jog) 3500.0) ($snd {som:porta_carro} ($loc))) (!Sumir))
+    (:4 (!SaiDoBanco))
+    (:Default)))
+
+;; no balcao: conversa, pega a sacola e sai pelo mesmo caminho
+(fn Compra21 (dt)
+  (S.T (- G.T dt)) (S.NaLj true)
+  (!ViraPara G.CmO dt)
+  (if (< G.T 0.0)
+    ($vis G.Sacola true)
+    (!ComecaCm (select G.TemCar 3 4))
+    ($add G.Cm G.Saida1) ($add G.Cm G.Saida2)
+    (if G.TemCar ($add G.Cm G.CarA) ($add G.Cm G.CarB) ($add G.Cm G.CarD)
+      (else ($add G.Cm (Spline|FindLocationClosesttoWorldLocation G.Spl G.Saida2 "World"))))))
+
+;; levaram o carro dele enquanto comprava
+(fn SemCarro () (S.TemCar false) (S.Reparou true) (!VoltaRota) (!Ouve))
+
+(fn VaiShow (p palco musico)
+  (!Surge p) (S.CmO palco) (S.TemCar musico)
+  (Transformation|SetActorRotation :NewRotation ($rot 0.0 0.0 (.yaw (Math|Rotator|FindLookatRotation p palco))))
+  (!Poe 22 G.AnimPara true ($rf 0.0 3.0)))
+
+(fn PassoShow (dt)
+  (S.T (- G.T dt))
+  (if (not (@BP_Ladrao.ShowOn G.Jog)) (!VoltaRota)
+    (elif (< G.T 0.0) (S.T ($rf 5.0 12.0)) (!DancaS))))
+
+;; publico: ri, conversa, olha, dança; o artista nao para
+(fn DancaS ()
+  (S.TmpI (select G.TemCar 0 ($ri 0 4)))
+  (if G.Mulher
+    (switch int G.TmpI
+      (:0 ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_f_gestic_talk_excited_01} true))
+      (:1 ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_f_gestic_laugh_low} true))
+      (:2 ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_f_idle_look_around_01} true))
+      (:3 ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_f_gestic_talk_relaxed_01} true))
+      (:Default ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_f_idle_stretch_arms_01} true)))
+    (else
+      (switch int G.TmpI
+        (:0 ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_m_gestic_talk_excited_01} true))
+        (:1 ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_m_gestic_laugh_low} true))
+        (:2 ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_m_idle_look_around_01} true))
+        (:3 ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_m_gestic_talk_relaxed_01} true))
+        (:Default ($play G.Corpo {obj:/Game/Pessoas/Animacoes/A_m_idle_stretch_arms_01} true))))))
+
+(fn TrocaCorpo (m) (Components|SkeletalMesh|SetSkeletalMeshAsset G.Corpo m) ($play G.Corpo G.AnimFixo true))

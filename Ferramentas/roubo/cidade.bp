@@ -1,0 +1,538 @@
+;; CIDADE VIVA (V33): quem manda pessoas e carros as compras, ao trabalho e para casa; movimento por hora e bairro; policiamento que cresce onde ele age;
+;; lojas que trocam de dono; e as atividades: show na praca, carga no porto e racha (so de noite), informante. Listas gravadas por roubo/3v_vida.py.
+classe BP_Cidade : Actor
+var Jog BP_Ladrao
+var Mu BP_Mundo
+var Pronta bool
+var T1 float
+var T2 float
+var T3 float
+;; lojas: LjP = frente, porta e balcao (3 por loja); LjO = para onde o cliente olha; LjL = numero em layout.json; LjC = vende comida
+var LjP Vector[]
+var LjO Vector[]
+var LjL int[]
+var LjC bool[]
+var LjN string[]
+;; vagas: onde um carro do transito encosta (VgQ = quem esta usando, VgE 0 livre 1 vindo 2 parado)
+var VgL int[]
+var VgR Actor[]
+var VgD float[]
+var VgP Vector[]
+var VgE int[]
+var VgT float[]
+var VgQ BP_Carro[]
+var VgM BP_Pedestre[]
+var VgX BP_Carro
+var VgY BP_Pedestre
+;; casas (0) e trabalho (1): porta e ponto na frente dela
+var CsP Vector[]
+var CsC Vector[]
+var CsT int[]
+;; BrT = tipo de cada bairro (0 casas 1 comercio 2 trabalho 3 orla); Calor = quanto ele agiu ali; MvT = movimento por tipo e faixa de hora
+var BrT int[]
+var Calor float[]
+var MvT float[] = 1.0|0.7|0.6|0.65|1.0|0.6|0.6|0.9|1.0|0.95|0.8|0.7|1.0|0.75|0.7|0.75|1.0|0.45|0.45|0.7|1.0|1.0|0.9|0.8
+var Fx int
+var Rua BP_Pedestre[]
+var Car BP_Carro[]
+var K int
+var K2 int
+var D float
+var DM float
+var Ok bool
+var P BP_Pedestre
+var Pa Vector
+var ProcA int
+var ProxPat float
+;; donos das lojas, pelo numero em layout.json: 0 o de sempre  1 preco menor  2 caixa em dobro  3 paga seguranca. Rb = quantas vezes foi roubada
+var Dono int[]
+var Rb int[]
+var DonoT string[] = |preços 20% menores|caixa com o dobro de dinheiro|segurança particular: a polícia chega mais rápido
+var Faixa Actor[]
+var DiaC int = -1
+var CorpoM SkeletalMesh[] = /Game/Pessoas/Modelos/SKM_Male_Adult_01|/Game/Pessoas/Modelos/SKM_Male_Adult_04|/Game/Pessoas/Modelos/SKM_Male_Adult_10|/Game/Pessoas/Modelos/SKM_Male_Adult_14|/Game/Pessoas/Modelos/SKM_Business_Male_01
+var CorpoF SkeletalMesh[] = /Game/Pessoas/Modelos/SKM_Female_Adult_01|/Game/Pessoas/Modelos/SKM_Female_Adult_03|/Game/Pessoas/Modelos/SKM_Female_Adult_05|/Game/Pessoas/Modelos/SKM_Female_Adult_07|/Game/Pessoas/Modelos/SKM_Business_Female_01
+;; atividades: 0 show  1 carga  2 racha  3 informante. AtOn = acontecendo; AtP = onde
+var AtOn bool[] = false|false|false|false
+var AtP Vector[]
+var AtN string[] = SHOW NA PRAÇA|CARGA NO PORTO|RACHA|INFORMANTE
+var ShP Vector[]
+var ShC Vector
+var ShN int
+var ShT float
+var CgC BP_Coisa[]
+var CgG BP_Pedestre[]
+var InG BP_Pedestre[]
+var InC BP_Coisa[]
+var InDia int = -1
+var InK int = -9
+;; racha: RcE 0 fechado 1 aberto 2 contagem 3 correndo. RcPg = quanto ele andou; RvPg = quanto cada rival andou
+var RcR Actor[]
+var RcI float[]
+var RcE int
+var RcK int
+var RcT float
+var RcF int
+var RcPg float
+var RcD float
+var RcS SplineComponent
+var RcL float
+var Rv BP_Carro[]
+var RvPg float[]
+var RvD float[]
+var RcV int
+var RcPos int
+var RcPol bool
+var RcFora float
+var RcVolta float
+var Tx1 string
+var Tx2 string
+comp SomShow AudioComponent
+comp Lu1 PointLightComponent
+comp Lu2 PointLightComponent
+comp Lu3 PointLightComponent
+comp Anel StaticMeshComponent
+fn Prepara ()
+fn Junta (a:Actor)
+fn Hora () -> h:float
+fn Movimento ()
+fn Cliente ()
+fn Portas ()
+fn DaCasa (k:int)
+fn ParaCasa (k:int)
+fn SorteiaP () -> ok:bool
+fn SorteiaLonge () -> ok:bool
+fn Vagas ()
+fn ChamaCarro (v:int)
+fn OlhaVaga (v:int)
+fn VagaLivre (v:int)
+fn Policiar ()
+fn Crime (onde:Vector)
+fn FoiRoubada (onde:Vector)
+fn DiaNovo ()
+fn NovoDono (k:int)
+fn PoeDono (k:int)
+fn Aplica ()
+fn DonoDe (local:int) -> t:int
+fn Segura (onde:Vector) -> sim:bool
+fn DonoAqui (onde:Vector) -> t:int
+fn Atividades ()
+fn Liga (k:int sim:bool)
+fn LigaShow (sim:bool)
+fn LigaCarga (sim:bool)
+fn LigaInfo ()
+fn CargaResta () -> n:int
+fn Pisca ()
+fn Informa ()
+fn Dica1 ()
+fn Dica2 ()
+fn Dica3 ()
+fn Racha (dt:float)
+fn RcAbre (sim:bool)
+fn RcLarga ()
+fn RcCorre (dt:float)
+fn RcAcaba (pos:int)
+fn PegaSp (a:Actor)
+---
+(event EventBeginPlay
+  (Actor|Tick|SetActorTickInterval self 0.1)
+  ($vis G.Anel false) ($vis G.Lu1 false) ($vis G.Lu2 false) ($vis G.Lu3 false))
+
+(event EventTick (DeltaSeconds)
+  (if (not G.Pronta) (!Prepara)
+    (elif (== (@BP_Ladrao.Tela G.Jog) 1)
+      (S.T1 (+ G.T1 DeltaSeconds)) (S.T2 (+ G.T2 DeltaSeconds)) (S.T3 (+ G.T3 DeltaSeconds))
+      (if (> G.RcE 0) (!Racha DeltaSeconds))
+      (if ($get G.AtOn 0) (!Pisca))
+      (if (> G.T1 0.6) (S.T1 0.0) (!Cliente) (!Portas) (!Vagas))
+      (if (> G.T2 2.0) (S.T2 0.0) (!Movimento) (!Policiar) (!Atividades)))))
+
+(fn Hora () (return (@BP_Mundo.Hora G.Mu)))
+
+(fn Junta (a)
+  (bind co (Utilities|Casting|CastToBP_Coisa a)
+    (:then (if (== (@BP_Coisa.Tipo co) 46) ($add G.InC co) (else ($add G.CgC co))))
+    (:CastFailed
+      (bind pe (Utilities|Casting|CastToBP_Pedestre a)
+        (:then (if (== (@BP_Pedestre.Banco pe) 3) ($add G.CgG pe) (else ($add G.InG pe))))))))
+
+(fn Prepara ()
+  (bind j (Utilities|Casting|CastToBP_Ladrao (Game|GetPlayerPawn 0))
+    (:then
+      (S.Jog j)
+      (if (and (> (@BP_Ladrao.NCo j) 0) (> ($agora) 1.0))
+        (S.Mu (@BP_Ladrao.Mundo j)) (@BP_Ladrao=Cid self j) (@BP_Ladrao=CidOk true j)
+        (for q (@BP_Ladrao.Pessoas j) (if (not (or (@BP_Pedestre.Fixo q) (or (@BP_Pedestre.Interno q) (@BP_Pedestre.Pm q)))) ($add G.Rua q)))
+        (for c ($todos {cls:/Game/Cidade/BP_Carro}) (if (and (== (@BP_Carro.Origem c) 0) (not (@BP_Carro.Policia c))) ($add G.Car c)))
+        (for v G.VgL ($add G.VgE 0) ($add G.VgT 0.0) ($add G.VgQ ($get G.Car 0)) ($add G.VgM ($get G.Rua 0)))
+        (for a ($tag :Tag "CidadeViva") (!Junta a))
+        (for b G.BrT (if (< ($len G.Calor) ($len G.BrT)) ($add G.Calor 0.0)))
+        (for i (range ($len (@BP_Mundo.Lugar G.Mu))) (if (< ($len G.Dono) ($len (@BP_Mundo.Lugar G.Mu))) ($add G.Dono 0) ($add G.Rb 0)))
+        (for g G.CgG (@BP_Pedestre=Fora true g))
+        (for m G.CgC (@BP_Coisa!Some m) (@BP_Coisa=VoltaEm 0.0 m))
+        (S.DiaC (@BP_Mundo.DiaS G.Mu))
+        (S.Pronta true) (!Aplica) (!LigaInfo)))))
+
+;; ------------------------------------------------------------ movimento por hora e bairro
+(fn Movimento ()
+  (bind h (!Hora)) (bind b (@BP_Ladrao.BaiK G.Jog))
+  (S.Fx (select (< h 6.0) 5 (select (< h 9.0) 0 (select (< h 11.0) 1 (select (< h 14.0) 2 (select (< h 17.0) 3 (select (< h 19.0) 4 5)))))))
+  (if (< b ($len G.BrT))
+    (@BP_Ladrao=Movim ($get G.MvT (+ G.Fx (* 6 ($get G.BrT b)))) G.Jog)
+    (@BP_Ladrao=BaiT ($get G.BrT b) G.Jog)
+    (@BP_Ladrao=Reforco (or (>= ($get G.Calor b) 2.0) (and (@BP_Ladrao.Vermelha G.Jog) (>= (@BP_Ladrao.Nivel G.Jog) 5))) G.Jog))
+  (if (!= (@BP_Mundo.DiaS G.Mu) G.DiaC) (!DiaNovo)))
+
+;; alguem andando na rua, sorteado
+(fn SorteiaP ()
+  (S.Ok false)
+  (for q (range 5)
+    (if (not G.Ok)
+      (S.P ($get G.Rua ($ri 0 (- ($len G.Rua) 1))))
+      (S.Ok (and (== (@BP_Pedestre.Estado G.P) 0) (and (> ($agora) (@BP_Pedestre.ProxCm G.P)) (< ($dist G.P G.Jog) 11000.0))))))
+  (return G.Ok))
+
+;; alguem fora de cena ou bem longe, para aparecer em outro lugar sem ninguem notar
+(fn SorteiaLonge ()
+  (S.Ok false)
+  (for q (range 8)
+    (if (not G.Ok)
+      (S.P ($get G.Rua ($ri 0 (- ($len G.Rua) 1))))
+      (S.Ok (or (== (@BP_Pedestre.Estado G.P) 12) (and (== (@BP_Pedestre.Estado G.P) 0) (> ($dist G.P G.Jog) 10500.0))))))
+  (return G.Ok))
+
+;; quem passa perto de uma loja entra, compra e sai de sacola. Na hora do almoco, mais gente nos lugares de comida
+(fn Cliente ()
+  (bind h (!Hora))
+  (if (and (> h 6.3) (< h 18.6))
+    (if (!SorteiaP)
+      (S.K -1) (S.DM 2600.0)
+      (for i (range ($len G.LjL))
+        (S.D ($vd ($get G.LjP (* 3 i)) ($loc G.P)))
+        (if (< G.D G.DM) (S.DM G.D) (S.K i)))
+      (if (>= G.K 0)
+        (if (< ($rf 0.0 1.0) (select (and ($get G.LjC G.K) (and (> h 11.0) (< h 14.0))) 0.8 0.35))
+          (bind (h1 tapado) ($line (+ ($loc G.P) ($vec 0.0 0.0 95.0)) (+ ($get G.LjP (* 3 G.K)) ($vec 0.0 0.0 95.0)) :ActorsToIgnore ($arr G.P)))
+          (if (not tapado) (@BP_Pedestre!VaiLoja G.P ($get G.LjP (* 3 G.K)) ($get G.LjP (+ 1 (* 3 G.K))) ($get G.LjP (+ 2 (* 3 G.K))) ($get G.LjO G.K))
+            (else (@BP_Pedestre=ProxCm (+ ($agora) 8.0) G.P))))))))
+
+;; de manha saem de casa e entram no trabalho; no fim da tarde, o contrario; no meio do dia, so de vez em quando
+(fn Portas ()
+  (bind h (!Hora))
+  (if (and (> h 6.0) (< h 19.6))
+    (for q (range 14)
+      (S.K ($ri 0 (- ($len G.CsT) 1)))
+      (S.D ($vd ($get G.CsP G.K) ($loc G.Jog)))
+      (if (and (> G.D 2200.0) (< G.D 9500.0))
+        (S.K2 ($get G.CsT G.K))
+        (if (or (and (< h 9.0) (== G.K2 0)) (and (> h 17.0) (== G.K2 1))) (!DaCasa G.K)
+          (elif (or (and (> h 17.0) (== G.K2 0)) (and (< h 9.0) (== G.K2 1))) (!ParaCasa G.K)
+            (elif (< ($rf 0.0 1.0) 0.12) (if (Math|Random|RandomBool) (!DaCasa G.K) (else (!ParaCasa G.K))))))))))
+
+(fn DaCasa (k)
+  (if (!SorteiaLonge) (@BP_Pedestre!SaiDe G.P ($get G.CsP k) ($get G.CsC k))))
+
+(fn ParaCasa (k)
+  (S.K2 -1) (S.DM 2000.0)
+  (for i (range ($len G.Rua))
+    (if (and (== (@BP_Pedestre.Estado ($get G.Rua i)) 0) (> ($agora) (@BP_Pedestre.ProxCm ($get G.Rua i))))
+      (S.D ($vd ($loc ($get G.Rua i)) ($get G.CsC k)))
+      (if (< G.D G.DM) (S.DM G.D) (S.K2 i))))
+  (if (>= G.K2 0)
+    (S.P ($get G.Rua G.K2))
+    (bind (h1 tapado) ($line (+ ($loc G.P) ($vec 0.0 0.0 95.0)) (+ ($get G.CsC k) ($vec 0.0 0.0 95.0)) :ActorsToIgnore ($arr G.P)))
+    (if (not tapado) (@BP_Pedestre!VaiPorta G.P ($get G.CsC k) ($get G.CsP k)))))
+
+;; ------------------------------------------------------------ motorista que encosta, faz compra e vai embora
+(fn Vagas ()
+  (bind h (!Hora))
+  (for v (range ($len G.VgL))
+    (if (== ($get G.VgE v) 0)
+      (S.D ($vd ($get G.VgP v) ($loc G.Jog)))
+      (if (and (and (> h 6.5) (< h 18.3)) (and (and (> G.D 2500.0) (< G.D 11000.0)) (> ($agora) ($get G.VgT v)))) (!ChamaCarro v))
+      (else (!OlhaVaga v)))))
+
+(fn ChamaCarro (v)
+  ($set G.VgT v (+ ($agora) 4.0)) (S.Ok false)
+  (for c G.Car
+    (if (and (not G.Ok) (and (== (@BP_Carro.Modo c) 0) (and (== (@BP_Carro.PaE c) 0) (== (@BP_Carro.Rota c) ($get G.VgR v)))))
+      (S.D (@BP_Carro!FaltaAte c ($get G.VgD v)))
+      (if (and (> G.D 2500.0) (< G.D 16000.0))
+        (S.Ok true) (@BP_Carro!VaiParar c ($get G.VgD v))
+        ($set G.VgQ v c) ($set G.VgE v 1) ($set G.VgT v (+ ($agora) 45.0))))))
+
+(fn OlhaVaga (v)
+  (S.VgX ($get G.VgQ v)) (S.VgY ($get G.VgM v))
+  (if (== ($get G.VgE v) 1)
+    (if (== (@BP_Carro.PaE G.VgX) 2)
+      ;; parou: o motorista desce e vai a loja
+      (if (!SorteiaLonge)
+        ($set G.VgM v G.P) ($set G.VgE v 2) ($set G.VgT v (+ ($agora) 130.0))
+        (S.K ($get G.VgL v))
+        (@BP_Pedestre!DesceCarro G.P G.VgX ($get G.LjP (* 3 G.K)) ($get G.LjP (+ 1 (* 3 G.K))) ($get G.LjP (+ 2 (* 3 G.K))) ($get G.LjO G.K)))
+      (elif (or (> ($agora) ($get G.VgT v)) (!= (@BP_Carro.Modo G.VgX) 0)) (@BP_Carro!DesistePara G.VgX) (!VagaLivre v)))
+    (else
+      (if (!= (@BP_Carro.Modo G.VgX) 4)
+        ;; levaram o carro: o dono ve a vaga vazia e liga
+        (if (>= (@BP_Pedestre.Estado G.VgY) 20) (@BP_Pedestre!SemCarro G.VgY))
+        (@BP_Carro=PaE 0 G.VgX) (!VagaLivre v)
+        (elif (@BP_Pedestre.ChegCar G.VgY)
+          (if (@BP_Carro!Parte G.VgX) (@BP_Pedestre=ChegCar false G.VgY) (!VagaLivre v))
+          (elif (and (or (> ($agora) ($get G.VgT v)) (< (@BP_Pedestre.Estado G.VgY) 20)) (> ($dist G.VgX G.Jog) 6000.0))
+            (if (>= (@BP_Pedestre.Estado G.VgY) 20) (@BP_Pedestre!Sumir G.VgY))
+            (if (@BP_Carro!Parte G.VgX) (!VagaLivre v))))))))
+
+(fn VagaLivre (v) ($set G.VgE v 0) ($set G.VgT v (+ ($agora) ($rf 12.0 30.0))))
+
+;; ------------------------------------------------------------ policiamento
+(fn Policiar ()
+  (if (!= (@BP_Ladrao.Procurado G.Jog) G.ProcA)
+    (if (== G.ProcA 0) (!Crime (@BP_Ladrao!Onde G.Jog)))
+    (S.ProcA (@BP_Ladrao.Procurado G.Jog)))
+  ;; bairro com policiamento reforcado: uma viatura de longe vem patrulhar por perto
+  (if (and (@BP_Ladrao.Reforco G.Jog) (and (== G.ProcA 0) (> ($agora) G.ProxPat)))
+    (S.ProxPat (+ ($agora) 35.0)) (S.Ok false)
+    (for v (@BP_Ladrao.Viaturas G.Jog)
+      (if (and (not G.Ok) (and (== (@BP_Carro.Modo v) 0) (> ($dist v G.Jog) 16000.0))) (S.Ok true) (@BP_Carro!Recicla v)))))
+
+(fn Crime (onde)
+  (bind b (@BP_Ladrao.BaiK G.Jog))
+  (if (< b ($len G.Calor))
+    (bind antes ($get G.Calor b))
+    ($set G.Calor b ($min 5.0 (+ antes 1.0)))
+    (if (and (< antes 2.0) (>= ($get G.Calor b) 2.0)) (@BP_Ladrao!Avisa G.Jog "Você agiu demais neste bairro: o policiamento foi reforçado")))
+  (!FoiRoubada onde))
+
+(fn FoiRoubada (onde)
+  (for i (range ($len G.LjL))
+    (if (< ($vd ($get G.LjP (+ 1 (* 3 i))) onde) 1100.0) ($set G.Rb ($get G.LjL i) (+ 1 ($get G.Rb ($get G.LjL i)))))))
+
+;; ------------------------------------------------------------ dia novo: a policia relaxa e lojas trocam de dono
+(fn DiaNovo ()
+  (S.DiaC (@BP_Mundo.DiaS G.Mu))
+  (for b (range ($len G.Calor)) ($set G.Calor b ($max 0.0 (- ($get G.Calor b) 1.0))))
+  (S.K2 0)
+  (for i (range ($len G.LjL))
+    (if (and (< G.K2 2) (and (>= ($get G.Rb ($get G.LjL i)) 2) (< ($rf 0.0 1.0) 0.7))) (S.K2 (+ G.K2 1)) (!NovoDono i)))
+  (if (and (== G.K2 0) (and (>= (@BP_Ladrao.Nivel G.Jog) 2) (< ($rf 0.0 1.0) 0.6))) (!NovoDono ($ri 0 (- ($len G.LjL) 1))))
+  (!LigaInfo))
+
+(fn NovoDono (k)
+  (bind l ($get G.LjL k))
+  ($set G.Rb l 0) ($set G.Dono l (+ 1 (% (+ ($get G.Dono l) ($ri 0 1)) 3)))
+  (@BP_Ladrao!EsqueceLoja G.Jog ($get G.LjP (+ 1 (* 3 k))))
+  (!PoeDono k)
+  ;; quem trabalha ali tambem muda
+  (for q (@BP_Ladrao.Pessoas G.Jog)
+    (if (and (@BP_Pedestre.Fixo q) (and (== (@BP_Pedestre.Banco q) 0) (< ($vd ($loc q) ($get G.LjO k)) 420.0)))
+      (@BP_Pedestre!TrocaCorpo q (select (@BP_Pedestre.Mulher q) ($get G.CorpoF ($ri 0 4)) ($get G.CorpoM ($ri 0 4))))))
+  (@BP_Ladrao!Avisa G.Jog (cat "NOVO DONO: " ($get G.LjN k) ", " ($get G.DonoT ($get G.Dono l)))))
+
+(fn PoeDono (k)
+  (bind dn ($get G.Dono ($get G.LjL k)))
+  (if (< k ($len G.Faixa)) ($some ($get G.Faixa k) (== dn 0)))
+  (for c (@BP_Ladrao.Coisas G.Jog) (if (and (== (@BP_Coisa.Tipo c) 19) (== (@BP_Coisa.Local c) ($get G.LjL k))) (@BP_Coisa=Dobro (== dn 2) c))))
+
+(fn Aplica () (if G.Pronta (for k (range ($len G.LjL)) (!PoeDono k))))
+
+(fn DonoDe (local)
+  (S.K2 0)
+  (if (and (>= local 0) (< local ($len G.Dono))) (S.K2 ($get G.Dono local)))
+  (return G.K2))
+
+;; dono da loja onde fica este balcao
+(fn DonoAqui (onde)
+  (S.K2 0)
+  (for i (range ($len G.LjL)) (if (< ($vd ($get G.LjP (+ 2 (* 3 i))) onde) 950.0) (S.K2 ($get G.Dono ($get G.LjL i)))))
+  (return G.K2))
+
+(fn Segura (onde)
+  (S.Ok false)
+  (for i (range ($len G.LjL)) (if (and (== ($get G.Dono ($get G.LjL i)) 3) (< ($vd ($get G.LjP (+ 1 (* 3 i))) onde) 1500.0)) (S.Ok true)))
+  (return G.Ok))
+
+;; ------------------------------------------------------------ atividades
+;; show: noites pares, 19h30 as 23h30. carga: noites impares, 21h as 3h. racha: toda noite, 20h as 4h
+(fn Atividades ()
+  (bind h (!Hora)) (bind par (== (% G.DiaC 2) 0))
+  (!Liga 0 (and par (and (and (> h 19.5) (< h 23.5)) (< (@BP_Ladrao.Chuva G.Jog) 0.4))))
+  (!Liga 1 (or (and (not par) (> h 21.0)) (and par (< h 3.0))))
+  (!Liga 2 (and (> ($agora) G.RcVolta) (or (> h 20.0) (< h 4.0))))
+  (if ($get G.AtOn 1) (if (== (!CargaResta) 0) (!LigaCarga false))))
+
+(fn Liga (k sim)
+  (if (!= sim ($get G.AtOn k))
+    (if (== k 0) (!LigaShow sim))
+    (if (and (== k 1) (or (not sim) (> (!CargaResta) -1))) (!LigaCarga sim))
+    (if (== k 2) (!RcAbre sim))))
+
+(fn LigaShow (sim)
+  ($set G.AtOn 0 sim) (@BP_Ladrao=ShowOn sim G.Jog)
+  ($vis G.Lu1 sim) ($vis G.Lu2 sim) ($vis G.Lu3 sim)
+  (if sim
+    ($ligasom G.SomShow) (S.ShN 0)
+    (for q G.Rua
+      (if (and (< G.ShN ($len G.ShP)) (and (or (== (@BP_Pedestre.Estado q) 12) (> ($dist q G.Jog) 9000.0)) (< (@BP_Pedestre.Estado q) 20)))
+        (@BP_Pedestre!VaiShow q ($get G.ShP G.ShN) G.ShC (== G.ShN 0)) (S.ShN (+ G.ShN 1))))
+    (@BP_Ladrao!Avisa G.Jog "HOJE À NOITE: show na praça do Centro. Muita gente distraída")
+    (else ($parasom G.SomShow))))
+
+(fn Pisca ()
+  (S.ShT (+ G.ShT 0.1))
+  (Rendering|Components|Light|SetIntensity G.Lu1 (+ 25.0 (* 25.0 (Math|Trig|Sin(Degrees) (* G.ShT 300.0)))))
+  (Rendering|Components|Light|SetIntensity G.Lu2 (+ 25.0 (* 25.0 (Math|Trig|Sin(Degrees) (+ 120.0 (* G.ShT 340.0))))))
+  (Rendering|Components|Light|SetIntensity G.Lu3 (+ 25.0 (* 25.0 (Math|Trig|Sin(Degrees) (+ 240.0 (* G.ShT 260.0)))))))
+
+(fn CargaResta ()
+  (S.K2 0)
+  (for c G.CgC (if (@BP_Coisa.Ativo c) (S.K2 (+ G.K2 1))))
+  (return G.K2))
+
+;; quatro caixas importadas entre os conteineres e dois vigias armados
+(fn LigaCarga (sim)
+  (if sim
+    (S.K (select (< (!Hora) 12.0) (- G.DiaC 1) G.DiaC))      ;; a noite de hoje, mesmo depois da meia-noite
+    (if (!= G.InK G.K)
+      (S.InK G.K) ($set G.AtOn 1 true)
+      (for c G.CgC (@BP_Coisa!Volta c) (@BP_Coisa=Valor ($ri 1400 3200) c))
+      (for g G.CgG (@BP_Pedestre=Fora false g))
+      (@BP_Ladrao!Avisa G.Jog "HOJE À NOITE: chegou carga importada no porto, com dois vigias"))
+    (else
+      ($set G.AtOn 1 false)
+      (for c G.CgC (if (@BP_Coisa.Ativo c) (@BP_Coisa!Some c)) (@BP_Coisa=VoltaEm 0.0 c))
+      (for g G.CgG (@BP_Pedestre=Fora true g)))))
+
+;; ------------------------------------------------------------ informante: um lugar por dia, uma dica por dia
+(fn LigaInfo ()
+  (for i (range ($len G.InC))
+    (bind hoje (== i (% G.DiaC ($len G.InC))))
+    (@BP_Coisa=Ativo hoje ($get G.InC i))
+    (if (< i ($len G.InG)) (@BP_Pedestre=Fora (not hoje) ($get G.InG i)))
+    (if hoje ($set G.AtP 3 ($loc ($get G.InC i)))))
+  ($set G.AtOn 3 (and (>= (@BP_Ladrao.Nivel G.Jog) 2) (!= G.InDia G.DiaC))))
+
+(fn Informa ()
+  (if (< (@BP_Ladrao.Nivel G.Jog) 2) (@BP_Ladrao!Avisa G.Jog "Ele não confia em você ainda. Volte com reputação nível 2")
+    (elif (== G.InDia G.DiaC) (@BP_Ladrao!Avisa G.Jog "Por hoje é só. Amanhã tem mais")
+      (elif (not (@BP_Ladrao!PagaConta G.Jog 400)) (@BP_Ladrao!Avisa G.Jog "A dica custa R$ 400")
+        (else
+          (S.InDia G.DiaC) ($set G.AtOn 3 false)
+          (S.K ($ri 1 3))
+          (if (== G.K 1) (!Dica1))
+          (if (== G.K 2) (!Dica2))
+          (if (== G.K 3) (!Dica3)))))))
+
+;; o lugar com mais dinheiro agora
+(fn Dica1 ()
+  (S.K -1) (S.K2 0)
+  (for i (range ($len (@BP_Mundo.LugarVal G.Mu)))
+    (if (and (== ($get (@BP_Mundo.LugarTipo G.Mu) i) 0) (> ($get (@BP_Mundo.LugarVal G.Mu) i) G.K2)) (S.K2 ($get (@BP_Mundo.LugarVal G.Mu) i)) (S.K i)))
+  (if (>= G.K 0)
+    (@BP_Ladrao=Marca ($get (@BP_Mundo.LugarPos G.Mu) G.K) G.Jog) (@BP_Ladrao=TemMarca true G.Jog)
+    (@BP_Ladrao!Avisa G.Jog (cat "DICA: o lugar mais cheio de dinheiro hoje é " ($get (@BP_Mundo.Lugar G.Mu) G.K) ". Marquei no mapa"))))
+
+;; um evento comeca agora
+(fn Dica2 ()
+  (if (== (@BP_Mundo.EvTipo G.Mu) 0) (@BP_Mundo!EvSorteia G.Mu))
+  (if (> (@BP_Mundo.EvTipo G.Mu) 0)
+    (@BP_Ladrao=Marca (@BP_Mundo.EvPos G.Mu) G.Jog) (@BP_Ladrao=TemMarca true G.Jog)
+    (@BP_Ladrao!Avisa G.Jog "DICA: tem coisa boa acontecendo agora. Marquei no mapa")
+    (else (!Dica1))))
+
+;; a casa onde esta um item raro que ele ainda nao tem
+(fn Dica3 ()
+  (S.Ok false)
+  (for c (@BP_Ladrao.Coisas G.Jog)
+    (if (and (not G.Ok) (and (== (@BP_Coisa.Tipo c) 3) (>= (@BP_Coisa.Raro c) 0)))
+      (if (not ($get (@BP_Ladrao.RrT G.Jog) (@BP_Coisa.Raro c)))
+        (S.Ok true)
+        (@BP_Ladrao=Marca ($loc c) G.Jog) (@BP_Ladrao=TemMarca true G.Jog)
+        (@BP_Ladrao!Avisa G.Jog "DICA: tem um item raro num cofre. Marquei no mapa"))))
+  (if (not G.Ok) (!Dica1)))
+
+;; ------------------------------------------------------------ racha
+(fn PegaSp (a)
+  (bind sc (Utilities|Casting|CastToSplineComponent (Actor|GetComponentbyClass a "/Script/Engine.SplineComponent"))
+    (:then (S.RcS sc) (S.RcL (Spline|GetSplineLength sc)))))
+
+(fn RcAbre (sim)
+  (if (< G.RcE 2)
+    ($set G.AtOn 2 sim)
+    (if sim
+      (S.RcK (% G.DiaC ($len G.RcR)))
+      (!PegaSp ($get G.RcR G.RcK))
+      ($set G.AtP 2 (Spline|GetLocationAtDistanceAlongSpline G.RcS ($get G.RcI G.RcK) "World"))
+      (S.RcE 1) (S.RcT 0.0)
+      (Transformation|SetWorldLocation G.Anel ($get G.AtP 2)) ($vis G.Anel true)
+      (else (S.RcE 0) ($vis G.Anel false)))))
+
+(fn Racha (dt)
+  (if (== G.RcE 1)
+    (S.Tx1 "")
+    (if (and (@BP_Ladrao.Dirigindo G.Jog) (< ($vd ($loc G.Jog) ($get G.AtP 2)) 1300.0))
+      (S.Tx1 "RACHA") (S.Tx2 "Pare o carro no círculo por 3 s. Inscrição: R$ 500")
+      (if (< ($abs (@BP_Carro.Vel (@BP_Ladrao.Carro G.Jog))) 90.0) (S.RcT (+ G.RcT dt)) (else (S.RcT 0.0)))
+      (if (> G.RcT 3.0)
+        (S.RcT 0.0)
+        (if (> (@BP_Ladrao.Procurado G.Jog) 0) (@BP_Ladrao!Avisa G.Jog "Despiste a polícia antes de correr")
+          (elif (@BP_Ladrao!PagaConta G.Jog 500) (!RcLarga)
+            (else (@BP_Ladrao!Avisa G.Jog "A inscrição custa R$ 500")))))
+      (else (S.RcT 0.0)))
+    (else (!RcCorre dt))))
+
+;; dois rivais largam na frente; ficam mais rapidos a cada vitoria dele
+(fn RcLarga ()
+  ($clear G.Rv) ($clear G.RvPg) ($clear G.RvD)
+  (for c G.Car
+    (if (and (< ($len G.Rv) 2) (and (== (@BP_Carro.PaE c) 0) (or (== (@BP_Carro.Modo c) 7) (and (== (@BP_Carro.Modo c) 0) (> ($dist c G.Jog) 5000.0)))))
+      (S.D (+ ($get G.RcI G.RcK) (* 1100.0 ($f (+ 1 ($len G.Rv))))))
+      (@BP_Carro!EntraRacha c ($get G.RcR G.RcK) G.D (+ (+ 1350.0 (* 130.0 ($f ($len G.Rv)))) (* 45.0 ($f (Math|Integer|Min(Integer) G.RcV 10)))))
+      ($add G.RvPg (* 1100.0 ($f (+ 1 ($len G.Rv))))) ($add G.RvD G.D) ($add G.Rv c)))
+  (S.RcE 2) (S.RcT 0.0) (S.RcF 4) (S.RcPg 0.0) (S.RcD ($get G.RcI G.RcK)) (S.RcPol false) (S.RcFora 0.0) (S.Tx1 "RACHA") (S.Tx2 "Uma volta. Siga os círculos"))
+
+(fn RcCorre (dt)
+  (S.RcT (+ G.RcT dt))
+  (if (== G.RcE 2)
+    (if (!= G.RcF (- 3 ($i G.RcT)))
+      (S.RcF (- 3 ($i G.RcT)))
+      ($snd2 {som:bip})
+      (@BP_Ladrao=BigT (select (> G.RcF 0) (num G.RcF) "JÁ!") G.Jog) (@BP_Ladrao=BigS "" G.Jog) (@BP_Ladrao=BigAte (+ ($agora) 0.9) G.Jog))
+    (if (> G.RcT 3.0) (S.RcE 3) (S.RcT 0.0) (for c G.Rv (@BP_Carro=FreiaAte 0.0 c)))
+    (else
+      ;; quanto cada um andou na volta (so conta indo para a frente, perto do caminho)
+      (bind mim (@BP_Ladrao!Onde G.Jog))
+      (S.D (Spline|GetDistanceAlongSplineatSplineInputKey G.RcS (Spline|FindInputKeyClosesttoWorldLocation G.RcS mim)))
+      (S.DM (Math|Float|%(Float) (+ (- G.D G.RcD) (* 1.5 G.RcL)) G.RcL))
+      (S.DM (- G.DM (* 0.5 G.RcL)))
+      (if (< ($abs G.DM) 7000.0) (S.RcPg (+ G.RcPg G.DM)) (S.RcD G.D))
+      (S.RcPos 1)
+      (for i (range ($len G.Rv))
+        (S.DM (- (@BP_Carro!DistDe ($get G.Rv i)) ($get G.RvD i)))
+        (if (< G.DM (* -0.5 G.RcL)) (S.DM (+ G.DM G.RcL)))
+        (if (< ($abs G.DM) 5000.0) ($set G.RvPg i (+ ($get G.RvPg i) G.DM)))
+        ($set G.RvD i (@BP_Carro!DistDe ($get G.Rv i)))
+        (if (> ($get G.RvPg i) G.RcPg) (S.RcPos (+ G.RcPos 1))))
+      (S.Pa (Spline|GetLocationAtDistanceAlongSpline G.RcS (Math|Float|%(Float) (+ ($get G.RcI G.RcK) (* 7000.0 ($f (+ 1 ($i ($max 0.0 (/ G.RcPg 7000.0))))))) G.RcL) "World"))
+      (Transformation|SetWorldLocation G.Anel G.Pa)
+      (@BP_Ladrao=Marca G.Pa G.Jog) (@BP_Ladrao=TemMarca true G.Jog)
+      (S.Tx1 (cat "RACHA   " (num G.RcPos) "º de " (num (+ 1 ($len G.Rv)))))
+      (S.Tx2 (cat "Volta: " (num ($i ($clamp (/ (* 100.0 G.RcPg) G.RcL) 0.0 100.0))) "%   Tempo: " (num ($i G.RcT)) " s"))
+      ;; as vezes a policia aparece: quem termina assim mesmo ganha o dobro
+      (if (and (not G.RcPol) (and (> G.RcPg (* 0.4 G.RcL)) (< G.RcPg (* 0.45 G.RcL))))
+        (S.RcPol true)
+        (if (< ($rf 0.0 1.0) 0.35) (@BP_Ladrao!ChamaPolicia G.Jog mim) (@BP_Ladrao!Avisa G.Jog "A POLÍCIA DESCOBRIU O RACHA! Termine a volta e ganhe o dobro") (S.RcF 9)))
+      (if (or (not (@BP_Ladrao.Dirigindo G.Jog)) (> ($vd mim (Spline|GetLocationAtDistanceAlongSpline G.RcS G.RcD "World")) 9000.0)) (S.RcFora (+ G.RcFora dt)) (else (S.RcFora 0.0)))
+      (if (>= G.RcPg (* 0.985 G.RcL)) (!RcAcaba G.RcPos)
+        (elif (or (> (@BP_Ladrao.FasePrisao G.Jog) 0) (or (> G.RcFora 14.0) (> G.RcT 420.0))) (!RcAcaba 9))))))
+
+(fn RcAcaba (pos)
+  (for c G.Rv (@BP_Carro!SaiRacha c))
+  (S.RcE 0) (S.RcVolta (+ ($agora) 90.0)) ($set G.AtOn 2 false) (S.Tx1 "") ($vis G.Anel false) (@BP_Ladrao=TemMarca false G.Jog)
+  (S.K2 (* (select (== G.RcF 9) 2 1) (select (== pos 1) (+ 2500 (* 300 (@BP_Ladrao.Nivel G.Jog))) (select (== pos 2) 800 0))))
+  (if (== pos 9) (@BP_Ladrao!Avisa G.Jog "Você abandonou o racha")
+    (else
+      (if (== pos 1) (S.RcV (+ G.RcV 1)) (@BP_Ladrao!RepMais G.Jog 25))
+      (@BP_Ladrao!GanhaGrana G.Jog G.K2)
+      ($snd2 {som:compra})
+      (@BP_Ladrao=BigT (cat (num pos) "º LUGAR") G.Jog) (@BP_Ladrao=BigS (cat "Prêmio: R$ " (num G.K2)) G.Jog) (@BP_Ladrao=BigAte (+ ($agora) 6.0) G.Jog)))
+  (S.RcF 0))

@@ -3691,6 +3691,146 @@ def casas17():
 
 
 import random
+
+
+# ------------------------------------------------------------ V33: cidade viva
+def _cid():
+    c = todos('/Game/Roubo/BP_Cidade'); m = todos('/Game/Roubo/BP_Mundo')[0]; assert c, 'sem BP_Cidade'; return c[0], m
+
+
+def _espera(seg, f, passo=.25):
+    t = time.time()
+    while time.time() - t < seg and not f(): yield passo
+
+
+def rotina33():
+    """cliente entra na loja, compra e sai de sacola; gente sai de casa de manha e entra no trabalho; motorista encosta, compra e vai embora"""
+    yield from comeca(False, None, False); C, M = _cid(); chama('PoeHora', 12.0, o=M); yield 3; confere17('cidade pronta', (g('Pronta', C), g('CidOk')), (True, True)); poe_var('Dinheiro', 100)
+    lj, vi = list(g('LjP', C)), {}; diz('lojas', len(lj) // 3, 'vagas', len(g('VgL', C)), 'portas', len(g('CsP', C)), 'gente', len(g('Rua', C)), 'carros', len(g('Car', C)))
+    vai(lj[0] + unreal.Vector(0, 0, 0)); olha(lj[2]); yield 2; rua = [p for p in g('Rua', C) if g('Estado', p) in (0, 12)]
+    p = rua[0]; chama('Surge', lj[0] + unreal.Vector(150, 0, 0), o=p); chama('VaiLoja', lj[0], lj[1], lj[2], list(g('LjO', C))[0], o=p); yield 1; confere17('indo', g('Estado', p), 20)
+    yield from _espera(20, lambda: g('Estado', p) == 21); confere17('chegou no balcao', g('Estado', p), 21); d = (p.get_actor_location() - lj[2]).length(); confere17('no lugar certo', d < 110, True); u = foto_de(lj[1] + unreal.Vector(0, 0, 190), lj[2] + unreal.Vector(0, 0, 100)); yield .5; yield from foto('r33_balcao')
+    yield from _espera(16, lambda: g('Estado', p) == 20); u = foto_de(lj[0] + unreal.Vector(0, 0, 160) + (lj[0] - lj[1]) * .7, lj[1] + unreal.Vector(0, 0, 100)); yield 1.6; yield from foto('r33_saindo'); u(); yield from _espera(25, lambda: g('Estado', p) == 0); confere17('voltou para a calcada', g('Estado', p), 0)
+    # casa e trabalho
+    cp, cc, ct = list(g('CsP', C)), list(g('CsC', C)), list(g('CsT', C)); k = min((i for i in range(len(ct)) if ct[i] == 0), key=lambda i: (cp[i] - lj[0]).length()); w = min((i for i in range(len(ct)) if ct[i] == 1), key=lambda i: (cp[i] - cp[k]).length())
+    fora = cc[k] - cp[k]; fora = fora * (1 / max(1, fora.length())); vai(cc[k] + fora * 900); yield 1.5; p = next(q for q in g('Rua', C) if g('Estado', q) in (0, 1, 12)); chama('SaiDe', cp[k], cc[k], o=p); yield .8; olha(p); yield .4; yield from foto('r33_casa'); yield from _espera(30, lambda: g('Estado', p) != 20); confere17('saiu de casa e foi andar', g('Estado', p), 0)
+    fora = cc[w] - cp[w]; fora = fora * (1 / max(1, fora.length())); vai(cc[w] + fora * 700); yield 1.5; p = next(q for q in g('Rua', C) if g('Estado', q) in (0, 1, 12)); chama('Surge', cc[w] + fora * 250, o=p); chama('VaiPorta', cc[w], cp[w], o=p); yield 1.2; olha(p); yield from foto('r33_trabalho'); yield from _espera(25, lambda: g('Estado', p) != 20, .05); d = (p.get_actor_location() - cp[w]).length(); confere17('entrou no trabalho', g('Estado', p) == 12 or d > 3000, True); diz('  estado', g('Estado', p), 'a', round(d / 100), 'm da porta: entrou e reapareceu longe')
+    # sozinhos: conta o que a cidade faz em 25 s de manha
+    chama('PoeHora', 7.5, o=M); vis = {}; t = time.time()
+    while time.time() - t < 25:
+        for q in g('Rua', C):
+            if g('Estado', q) in (20, 21): vis[q.get_name()] = g('CmF', q)
+        yield .5
+    diz('em 25 s, de manha: compras', sum(v == 1 for v in vis.values()), 'entrando', sum(v == 2 for v in vis.values()), 'saindo', sum(v == 4 for v in vis.values())); confere17('cidade se mexe', len(vis) >= 3, True)
+
+
+def vaga33():
+    """carro do transito encosta perto da loja, o motorista desce, compra, volta e vai embora; se levarem o carro, o dono reclama"""
+    yield from comeca(False, None, False); C, M = _cid(); chama('PoeHora', 10.0, o=M); yield 3; VP, VR, VD = list(g('VgP', C)), list(g('VgR', C)), list(g('VgD', C)); certo = 0
+    for v in range(min(3, len(VP))):
+        vai(VP[v] + unreal.Vector(0, 0, 30) + VR[v].get_component_by_class(unreal.SplineComponent).get_right_vector_at_distance_along_spline(VD[v], unreal.SplineCoordinateSpace.WORLD) * 620); olha(VP[v]); yield 1.5
+        c = next((k for k in g('Car', C) if g('Modo', k) == 0 and g('PaE', k) == 0), None)
+        if not c: diz('sem carro livre'); continue
+        [chama('VagaLivre', q, o=C) for q in range(len(VP))]; chama('PegaCurva', VR[v], o=c); comp = g('Comp', c); poe17b(c, 'Dist', (VD[v] - 3600) % comp); yield .2; chama('VaiParar', VD[v], o=c); E_, Q_, T_ = list(g('VgE', C)), list(g('VgQ', C)), list(g('VgT', C)); E_[v], Q_[v], T_[v] = 1, c, 9e9; poe17b(C, 'VgE', E_); poe17b(C, 'VgQ', Q_); poe17b(C, 'VgT', T_)
+        yield from _espera(25, lambda: g('PaE', c) == 2); d = (c.get_actor_location() - VP[v]).length(); diz('vaga', v, 'parou', g('PaE', c), 'a', round(d), 'cm do ponto (1,9 m e o encostar)'); yield 1.5; m = list(g('VgM', C))[v]; confere17('motorista desceu', g('Estado', m), 20); olha(m); yield 1.5; yield from foto('v33_desce_%d' % v)
+        yield from _espera(40, lambda: g('Estado', m) == 21); confere17('entrou e comprou', g('Estado', m), 21); yield from _espera(60, lambda: g('Modo', c) == 0); confere17('voltou e foi embora', (g('Modo', c), g('PaE', c)), (0, 0)); certo += g('Modo', c) == 0
+        if v == 0: olha(c); yield 1; yield from foto('v33_vai')
+        break
+    # leva o carro enquanto o dono compra
+    v = 1 if len(VP) > 1 else 0; vai(VP[v] + unreal.Vector(0, 0, 30) + VR[v].get_component_by_class(unreal.SplineComponent).get_right_vector_at_distance_along_spline(VD[v], unreal.SplineCoordinateSpace.WORLD) * 520); olha(VP[v]); yield 1.5
+    c = next(k for k in g('Car', C) if g('Modo', k) == 0 and g('PaE', k) == 0); chama('PegaCurva', VR[v], o=c); poe17b(c, 'Dist', (VD[v] - 2600) % g('Comp', c)); yield .2; chama('VaiParar', VD[v], o=c); E_, Q_, T_ = list(g('VgE', C)), list(g('VgQ', C)), list(g('VgT', C)); E_[v], Q_[v], T_[v] = 1, c, 9e9; poe17b(C, 'VgE', E_); poe17b(C, 'VgQ', Q_); poe17b(C, 'VgT', T_)
+    yield from _espera(25, lambda: g('PaE', c) == 2); yield 3; m = list(g('VgM', C))[v]; vai(c.get_actor_location() - c.get_actor_right_vector() * 190); olha(c, -15); yield 1; diz('dica', g('Dica')); yield from foto('v33_dica'); yield from aperta('E'); yield 4; confere17('levei o carro', g('Modo', c), 3); yield 1.5; confere17('dono sem carro', g('TemCar', m), False)
+
+
+def cidade33():
+    """loja troca de dono: preco menor, caixa em dobro e seguranca; bairro com policiamento reforcado; movimento por hora; salva e carrega"""
+    yield from comeca(False, None, True); C, M = _cid(); chama('PoeHora', 12.0, o=M); yield 3; lj, loc, nm = list(g('LjP', C)), list(g('LjL', C)), list(g('LjN', C)); LO = L['locais']
+    k = next(i for i, l in enumerate(loc) if LO[l]['tema'] in ('burger', 'lanche')); l = loc[k]; dn = list(g('Dono', C)); confere17('dono de sempre', dn[l], 0)
+    for tipo in (1, 2, 3):
+        dn[l] = tipo; poe17b(C, 'Dono', dn); chama('PoeDono', k, o=C); yield .2; reg = [c for c in g('Coisas') if g('Tipo', c) == 19 and g('Local', c) == l]
+        if tipo == 2 and reg: confere17('caixa em dobro', g('Dobro', reg[0]), True)
+        if tipo == 3: confere17('seguranca particular', chama('Segura', lj[3 * k + 1], o=C), True)
+        confere17('dono %d' % tipo, chama('DonoDe', l, o=C), tipo)
+    vai(lj[3 * k] + (lj[3 * k] - lj[3 * k + 1]) * 1.2); olha(lj[3 * k + 1], 8); yield 7; yield from foto('c33_faixa')
+    # preco 20% menor no balcao
+    b = min((c for c in g('Coisas') if g('Tipo', c) == 5 and (g('Centro', c) - lj[3 * k + 2]).length() < 900), key=lambda c: (g('Centro', c) - lj[3 * k + 2]).length(), default=None)
+    if b:
+        P = {}
+        for tipo in (0, 1): dn[l] = tipo; poe17b(C, 'Dono', dn); poe_var('AlvoCoisa', b); poe_var('TemAlvo', 2); poe_var('Net', False); poe_var('DnAte', 0.0); P[tipo] = chama('Preco', 30)
+        diz('preco do item 30', P); confere17('20% menor', P[1], P[0] * 8 // 10)
+    else: diz('sem balcao com Local', l)
+    # reforco
+    vai(lj[0]); yield 2.5; b = g('BaiK'); ca = list(g('Calor', C)); diz('bairro', b, S33()['bairros'][b], 'movimento', round(g('Movim'), 2)); confere17('sem reforco', g('Reforco'), False); chama('Crime', lj[1], o=C); chama('Crime', lj[1], o=C); yield 2.5; confere17('reforcado', (g('Reforco'), round(list(g('Calor', C))[b], 1)), (True, 2.0)); yield from foto('c33_reforco')
+    v0 = {};
+    for h in (7.5, 12.5, 15.0, 22.0): chama('PoeHora', h, o=M); yield 2.6; v0[h] = round(g('Movim'), 2)
+    diz('movimento por hora', v0)
+    # dia novo troca donos; salva e carrega
+    rb = list(g('Rb', C)); rb[l] = 5; poe17b(C, 'Rb', rb); a = list(g('Dono', C))
+    for _ in range(8): chama('DiaNovo', o=C)
+    b_ = list(g('Dono', C)); diz('trocaram de dono', sum(x != y for x, y in zip(a, b_)), g('Aviso')); confere17('trocou', a != b_, True); chama('SalvaJogo', False); yield .5; poe17b(C, 'Dono', [0] * len(b_)); chama('CarregaJogo'); yield 1.5; confere17('salvo e lido', list(g('Dono', C)), b_)
+    yield from aperta('M'); yield 1; yield from foto('c33_mapa'); yield from aperta('M')
+
+
+def S33(): return json.load(open('E:/jogo da Unreal engine de roubar/Ferramentas/roubo/vida33.json', encoding='utf-8'))
+
+
+def noite33():
+    """show na praca, carga no porto com vigias, informante"""
+    yield from comeca(False, None, True); C, M = _cid(); confere17('de dia nada de noite', list(g('AtOn', C))[:3], [False] * 3); d = g('DiaS', M); poe17b(M, 'DiaS', d + d % 2); yield 2.5; q = g('ShC', C); vai(q + unreal.Vector(900, 0, 100)); chama('PoeHora', 20.5, o=M); yield 5
+    confere17('show ligado', (list(g('AtOn', C))[0], g('ShowOn')), (True, True)); ps = [p for p in g('Rua', C) if g('Estado', p) == 22]; diz('publico', len(ps), 'chuva', round(g('Chuva'), 2)); confere17('publico', len(ps) >= 8, True); pl = list(g('ShP', C))[0]; e = q - pl; e.z = 0; e = e * (1 / e.length()); u = foto_de(pl + e * 1050 + unreal.Vector(0, 0, 230), pl + unreal.Vector(0, 0, 90)); yield 1; yield from foto('n33_show'); u = foto_de(pl + e * 620 + unreal.Vector(250, 250, 170), pl + unreal.Vector(0, 0, 120)); yield .6; yield from foto('n33_palco'); u()
+    if ps: confere17('da para furtar', chama('DaParaFurtar', o=ps[0]), True)
+    chama('PoeHora', 23.8, o=M); yield 5; confere17('show acabou', list(g('AtOn', C))[0], False); confere17('publico foi embora', sum(g('Estado', p) == 22 for p in g('Rua', C)), 0)
+    # carga: noite impar
+    poe17b(M, 'DiaS', g('DiaS', M) + 1); a = list(g('AtP', C))[1]; vai(a + unreal.Vector(0, 0, 60)); chama('PoeHora', 21.6, o=M); yield 5; cs, vs = list(g('CgC', C)), list(g('CgG', C)); confere17('carga ligada', (list(g('AtOn', C))[1], [g('Ativo', c) for c in cs]), (True, [True] * 4)); confere17('vigias', [g('Estado', v) in (0, 1, 10, 11) for v in vs], [True] * len(vs)); diz('vigias', [g('Estado', v) for v in vs], 'valores', [g('Valor', c) for c in cs])
+    u = foto_de(a + unreal.Vector(900, 700, 700), a); yield .8; yield from foto('n33_carga'); u(); poe_var('Modo', True); c = cs[0]; [v.set_actor_tick_enabled(False) for v in vs]; n0 = len(g('ItNome')); vai(c.get_actor_location() + unreal.Vector(110, 0, 0)); olha(c, -35); yield 1; diz('dica', g('Dica')); yield from foto('n33_caixa'); yield from aperta('E'); yield 2.5; confere17('peguei a carga', (g('Ativo', c), 'Carga importada' in list(g('ItNome'))), (False, True))
+    yield from aperta('M'); yield 1; yield from foto('n33_mapa'); yield from aperta('M')
+    # informante
+    limpa17b(); chama('PoeHora', 12.0, o=M); yield 2.5; poe17b(C, 'InDia', -1); chama('LigaInfo', o=C); ic, ig = list(g('InC', C)), list(g('InG', C)); k = next(i for i, c in enumerate(ic) if g('Ativo', c)); confere17('um informante por dia', sum(g('Ativo', c) for c in ic), 1); p = ic[k].get_actor_location(); vai(p + ic[k].get_actor_forward_vector() * 190); olha(p, -5); yield 3; confere17('ele esta la', [g('Estado', q) for q in ig if (q.get_actor_location() - p).length() < 100 and g('Estado', q) != 12] != [], True); poe_var('Rep', 5000) if False else None
+    diz('nivel', g('Nivel'), 'dica', g('Dica')); yield from foto('n33_informante'); poe_var('Nivel', 5); d = g('Dinheiro'); chama('Informa', o=C); yield .5; confere17('paguei e marcou', (d - g('Dinheiro'), g('TemMarca'), g('InDia', C) == g('DiaC', C)), (400, True, True)); diz(g('Aviso')); chama('Informa', o=C); diz(g('Aviso')); yield from foto('n33_dica')
+
+
+def racha33():
+    """abre a noite, larga com dois rivais, conta a volta, da o premio e devolve os carros ao transito"""
+    yield from comeca(False, None, True); C, M = _cid(); chama('PoeHora', 20.6, o=M); yield 4; confere17('racha aberto', (list(g('AtOn', C))[2], g('RcE', C)), (True, 1)); a = list(g('AtP', C))[2]; vai(a + unreal.Vector(400, 400, 80)); yield 1.5
+    c = next(k for k in g('Car', C) if g('Modo', k) in (0, 7) and g('PaE', k) == 0); s = list(g('RcR', C))[g('RcK', C)].get_component_by_class(unreal.SplineComponent); WS = unreal.SplineCoordinateSpace.WORLD; ini = list(g('RcI', C))[g('RcK', C)]; tr = lambda d: s.get_transform_at_distance_along_spline(d % s.get_spline_length(), WS); chama('Estaciona', tr(ini), o=c); yield .5
+    poe_var('AlvoCarro', c); chama('CenaEntrar', c, False); yield 5; diz('dirigindo', g('Dirigindo')); d0 = g('Dinheiro'); yield from _espera(6, lambda: g('RcE', C) > 1); confere17('largou', g('RcE', C) in (2, 3), True); confere17('pagou', d0 - g('Dinheiro') >= 500 or g('Banco') > 0, True); rv = list(g('Rv', C)); confere17('dois rivais', len(rv), 2); yield 1; yield from foto('k33_largada'); yield from _espera(5, lambda: g('RcE', C) == 3); yield 6; pg = [round(v) for v in g('RvPg', C)]; diz('rivais andaram', pg, 'vel', [round(g('Vel', r)) for r in rv]); confere17('rivais correndo', min(pg) > 4000, True); yield from foto('k33_correndo')
+    # anda pela rota sem dirigir de verdade: leva o carro de ponto em ponto
+    comp = s.get_spline_length(); d = ini; t = time.time()
+    while g('RcE', C) == 3 and time.time() - t < 60:
+        d += 2500; f = tr(d); c.set_actor_location_and_rotation(f.translation + unreal.Vector(0, 0, 10), f.rotation.rotator(), False, True); yield .3
+        if abs(d - ini - comp / 2) < 1300: yield from foto('k33_meio'); diz(g('Tx1', C), '|', g('Tx2', C))
+    confere17('terminou', g('RcE', C), 0); diz('final', g('BigT'), g('BigS'), 'dinheiro', d0, '->', g('Dinheiro')); yield from foto('k33_fim'); confere17('rivais de volta', [g('Racer', r) for r in rv], [False, False])
+
+
+def turista33():
+    """turistas so na orla e no centro, com nivel 3 ou mais, e com mais coisa no bolso; dica muda"""
+    yield from comeca(False, None, False); C, M = _cid(); chama('PoeHora', 12.0, o=M); yield 3; p = g('Rua', C)[0]; r = {}
+    for nv, bt in ((1, 3), (5, 0), (5, 3)):
+        poe_var('Nivel', nv); poe_var('BaiT', bt); k = 0
+        for _ in range(80):
+            chama('Renova', o=p); k += g('Turista', p)
+            if g('Turista', p): cam = 'Câmera fotográfica' in list(g('ItNomes', p))
+        r[nv, bt] = k
+    diz('turistas em 80', r, 'com camera', cam); confere17('so onde deve', (r[1, 3], r[5, 0], r[5, 3] > 4, cam), (0, 0, True, True)); poe17b(p, 'Turista', True); limpa17b(); poe_var('Modo', True); chama('Surge', J.get_actor_location() + J.get_actor_forward_vector() * 160 - unreal.Vector(0, 0, 95), o=p); poe17b(p, 'Turista', True); olha(p); yield .6; diz('dica', g('Dica'))
+
+
+def porta33():
+    """cinco portas de trabalho e de casa: a pessoa chega, some na porta e so depois reaparece longe"""
+    yield from comeca(False, None, False); C, M = _cid(); chama('PoeHora', 8.0, o=M); yield 3; cp, cc, ct = list(g('CsP', C)), list(g('CsC', C)), list(g('CsT', C)); ids = [i for i in range(len(ct)) if ct[i] == 1][::12][:3] + [i for i in range(len(ct)) if ct[i] == 0][::250][:2]
+    for w in ids:
+        fora = cc[w] - cp[w]; fora = fora * (1 / max(1, fora.length())); vai(cc[w] + fora * 700); olha(cp[w]); yield 1.2; p = next(q for q in g('Rua', C) if g('Estado', q) in (0, 1, 12)); chama('Surge', cc[w] + fora * 200, o=p); chama('VaiPorta', cc[w], cp[w], o=p); m = 9e9; t = time.time()
+        while g('Estado', p) == 20 and time.time() - t < 15: m = min(m, (p.get_actor_location() - cp[w]).length()); yield .03
+        confere17('porta %d (%s)' % (w, 'trabalho' if ct[w] else 'casa'), m < 130 and time.time() - t < 15, True); diz('  chegou a', round(m), 'cm em', round(time.time() - t, 1), 's')
+
+
+def pesca33():
+    """linha na agua, fisgou, puxou; cedo demais; demorou"""
+    yield from comeca(False, None, False); C, M = _cid(); chama('PoeHora', 10.0, o=M); ps = [c for c in todos(COI) if g('Tipo', c) == 47]; diz('lugares de pesca', len(ps)); confere17('ha lugares', len(ps) >= 8, True); limpa17b(); c = ps[0]; bom = 0
+    for i, k in enumerate(ps):
+        vai(k.get_actor_location() - k.get_actor_forward_vector() * 90); olha(g('Centro', k), -20); yield .9; bom += g('TemAlvo') == 2 and g('AlvoCoisa') == k and not g('Nadando')
+        if i in (0, 5): yield from foto('p33_pier_%d' % i)
+    confere17('todos ao alcance do E', bom, len(ps)); vai(c.get_actor_location() - c.get_actor_forward_vector() * 90); olha(g('Centro', c), -20); yield 1; diz('dica', g('Dica')); yield from aperta('E'); yield .3; confere17('pescando', g('PsE'), 1); yield from foto('p33_linha'); yield from aperta('E'); yield .2; confere17('cedo demais', g('PsE'), 0); diz(g('Aviso'))
+    yield 1; yield from aperta('E'); yield .3; yield from _espera(12, lambda: g('PsE') == 2, .03); confere17('fisgou', g('PsE'), 2); n = len(g('ItNome')); m = g('Dinheiro'); yield from foto('p33_fisgou'); yield from aperta('E'); yield .3; diz(g('Aviso'), list(g('ItNome')), list(g('ItValor'))); confere17('pescou', len(g('ItNome')) > n or g('Dinheiro') > m, True); yield 1; yield from aperta('E'); yield .3; yield from _espera(12, lambda: g('PsE') == 0, .1); diz(g('Aviso')); confere17('escapou e soltou', (g('PsE'), PC.is_move_input_ignored()), (0, False))
 def limbo17():
     """camada por baixo da cidade: cobre toda a terra, nao cobre agua, segura o jogador e o devolve para o lugar seguro; no mar ele nada normalmente"""
     yield from comeca(False); rnd = random.Random(7); T1 = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1

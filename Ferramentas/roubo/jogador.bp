@@ -1214,6 +1214,30 @@ var CqC int
 fn CqOlha ()
 fn CqPasso ()
 fn Falta22 (t:string)
+;; V33: Cid = comando da cidade (cidade.bp). BaiK e BaiT = numero e tipo do bairro em que ele esta; Movim = quanta gente na rua; Reforco = policiamento reforcado aqui
+var Cid BP_Cidade
+var CidOk bool
+var BaiK int
+var BaiT int
+var Movim float = 1.0
+var Reforco bool
+var ShowOn bool
+;; dono da loja do balcao que ele esta usando (guardado 2 s)
+var DnC BP_Coisa
+var DnT int
+var DnAte float
+;; pesca: PsE 0 nao  1 esperando  2 fisgou. PsT = quanto falta
+var PsE int
+var PsT float
+var PsI int
+var PsNm string[] = Tilápia|Tainha|Robalo|Dourado|Bota velha|Relógio
+var PsVl int[] = 60|95|190|420|3|380
+fn EsqueceLoja (onde:Vector)
+fn GanhaGrana (n:int)
+fn Pesca ()
+fn PassoPesca (dt:float)
+fn Fisga ()
+fn SaiPesca ()
 ---
 (event EventBeginPlay
   (S.PC (Game|GetPlayerController 0))
@@ -2088,7 +2112,7 @@ fn Falta22 (t:string)
         (bind e (@BP_Pedestre.Estado p))
         ;; civil que ainda nao se rendeu: assaltar, com ou sem arma
         (if (and (< ($dist p self) 240.0) (@BP_Pedestre!DaParaAssaltar p))
-          (S.MelhorD ($dist p self)) (S.AlvoPessoa p) (S.TemAlvo 1) (S.AlvoPos (+ ($loc p) ($vec 0.0 0.0 205.0))) (S.Dica "E   Assaltar"))
+          (S.MelhorD ($dist p self)) (S.AlvoPessoa p) (S.TemAlvo 1) (S.AlvoPos (+ ($loc p) ($vec 0.0 0.0 205.0))) (S.Dica (select (@BP_Pedestre.Turista p) "E   Assaltar o turista" "E   Assaltar")))
         (if (and (not (@BP_Pedestre.Roubado p)) (or (== e 2) (or (== e 5) (or (== e 6) (== e 14)))))
           (S.MelhorD (Transformation|GetDistanceTo p self)) (S.AlvoPessoa p) (S.TemAlvo 1)
           (S.AlvoPos (+ (Transformation|GetActorLocation p) (Math|Vector|MakeVector 0.0 0.0 (select (== e 5) 60.0 205.0))))
@@ -2259,10 +2283,11 @@ fn Falta22 (t:string)
   (Transformation|SetActorRotation :NewRotation ($rot 0.0 0.0 (.yaw (Math|Rotator|MakeRotFromX ve)))))
 
 (fn Interage (dt)
+  (if (> G.PsE 0) (!PassoPesca dt))
   (!Furto dt)
   (if (!= G.FtMv G.FtAtivo) (!FtMao))
   (S.RelAlvo (+ G.RelAlvo dt))
-  (if (and (> G.RelAlvo 0.12) (and (== G.Acao 0) (and (not G.Escondido) (and (not G.Nadando) (not G.Rendido)))))
+  (if (and (> G.RelAlvo 0.12) (and (and (== G.PsE 0) (== G.Acao 0)) (and (not G.Escondido) (and (not G.Nadando) (not G.Rendido)))))
     (S.RelAlvo 0.0)
     (!Procura)
     (if G.Mirando
@@ -2280,7 +2305,7 @@ fn Falta22 (t:string)
     (if (>= G.Acao 20) (!PassoCena))
     (if (>= G.AcaoT G.AcaoDur) (!FimAcao)
       (elif (and G.aE (< G.Acao 20)) (!Cancela)))
-    (elif G.aE
+    (elif (and G.aE (== G.PsE 0))
       (if G.Escondido (!Esconde false)
        (elif (and G.SoAviso (>= G.TemAlvo 2)) ($snd2 {som:bip_erro}) (!Avisa (select G.LojaF (select (> (@BP_Coisa.AbreH G.AlvoCoisa) 6.5) "Fechado. O horário é das 8h às 19h" "Loja fechada à noite. Volte de dia ou entre pelos fundos, no modo roubo") "Você precisa estar no modo roubo: segure G"))
         (elif (== G.TemAlvo 1)
@@ -2424,6 +2449,8 @@ fn Falta22 (t:string)
     (:31 (!UsaMaq))
     (:34 (S.Net false) (S.NgI (@BP_Coisa.Imovel G.AlvoCoisa)) (S.Loja 28) (!MudaTela 5) (S.Titulo ($get G.NgN G.NgI)))
     (:35 (S.Net false) (S.Loja 29) (!AchaOfi) (!MudaTela 5))
+    (:46 (@BP_Cidade!Informa G.Cid))
+    (:47 (!Pesca))
     (:Default)))
 
 ;; caixa eletronico, registradora e cofre: usa a ferramenta mais rapida que tiver
@@ -3418,10 +3445,11 @@ fn Falta22 (t:string)
     (!Avisa (select G.RoupaVista "A POLÍCIA FOI CHAMADA e sabe como você está vestido!" "A POLÍCIA FOI CHAMADA!"))
     (S.Calibre cal)
     (S.Frota (select (>= cal 4) 3 (select (>= cal 2) 2 1)))
+    (if G.CidOk (bind sg (@BP_Cidade!Segura G.Cid onde)) (if sg (S.Frota (+ G.Frota 1))))
     (!MandaViatura)))
 
 (fn MandaViatura ()
-  (S.ProxViatura (+ G.Agora (* (select (> G.BuscaAte G.Agora) 0.13 (select G.Vermelha 0.6 1.0)) (select (>= G.Forca 2) 22.0 35.0))))
+  (S.ProxViatura (+ G.Agora (* (* (select G.Reforco 0.7 1.0) (select (> G.BuscaAte G.Agora) 0.13 (select G.Vermelha 0.6 1.0))) (select (>= G.Forca 2) 22.0 35.0))))
   (S.TemEscolhida false)
   (S.QuerPicape (or (== G.Calibre 1) (and (>= G.Calibre 2) (or (!= (% G.Frota 2) 1) (and (>= G.Calibre 4) (> G.Frota 2))))))
   (S.Frota (Math|Integer|Max(Integer) 0 (- G.Frota 1))) (S.ProxFrota (+ G.Agora 5.0))
@@ -3866,7 +3894,7 @@ fn Falta22 (t:string)
           (S.SoAviso false) (S.AlvoCarro c) (S.TemAlvo 3) (S.AlvoPos (+ onde ($vec 0.0 0.0 95.0)))
           ;; atras do para-choque: porta-malas
           (if (and (< ($dot (- eu ($loc c)) ($fwd c)) -165.0) (< ($abs ($dot (- eu ($loc c)) ($right c))) 115.0)) (S.TemAlvo 5))
-          (S.Dica (select (== G.TemAlvo 5) "E   Abrir o porta-malas" (select (@BP_Carro.Ligado c) "E   Entrar no carro" "E   Entrar e ligar os fios")))
+          (S.Dica (select (== G.TemAlvo 5) "E   Abrir o porta-malas" (select (== (@BP_Carro.PaE c) 2) "E   Levar o carro (a chave ficou nele)" (select (@BP_Carro.Ligado c) "E   Entrar no carro" "E   Entrar e ligar os fios"))))
           (elif (and (== (@BP_Carro.Modo c) 0) (and (not (@BP_Carro.Policia c)) (and G.Modo (and (> G.Arma 0) (< (@BP_Carro.Vel c) 250.0)))))
             (S.AlvoCarro c) (S.TemAlvo 3) (S.AlvoPos (+ onde ($vec 0.0 0.0 95.0))) (S.Dica "E   Tomar o carro")
             (elif (and (== (@BP_Carro.Modo c) 0) (and (not (@BP_Carro.Policia c)) (and (not G.Modo) (< (@BP_Carro.Vel c) 250.0))))
@@ -3891,6 +3919,8 @@ fn Falta22 (t:string)
       (if (== (@BP_Carro.Modo G.AlvoCarro) 0)
         (S.Crime (+ G.Agora 6.0))
         (@BP_Carro!ExpulsaMotorista G.AlvoCarro))
+      ;; o dono foi a loja e deixou a chave: levar e crime do mesmo jeito
+      (if (== (@BP_Carro.PaE G.AlvoCarro) 2) (S.Crime (+ G.Agora 6.0)))
       (!CenaEntrar G.AlvoCarro false)
       (else (!CenaEntrar G.AlvoCarro true)))))))
 
@@ -4292,6 +4322,10 @@ fn Falta22 (t:string)
       (elif (or (or (and (>= id 5) (<= id 10)) (or (== id 21) (== id 22))) (or (>= id 42) (and (>= id 33) (<= id 35)))) (S.PrecoV (/ (* pb 13) 10)))))
   ;; reputacao: nivel 3 ferragens e nivel 7 internet, 10% a menos
   (if (or (and G.Net (>= G.Nivel 7)) (and (not G.Net) (and (== G.Loja 1) (>= G.Nivel 3)))) (S.PrecoV (/ (* G.PrecoV 9) 10)))
+  ;; loja com dono novo que baixou os precos
+  (if (and (and (not G.Net) G.CidOk) (== G.TemAlvo 2))
+    (if (not (and (== G.DnC G.AlvoCoisa) (< G.Agora G.DnAte))) (S.DnC G.AlvoCoisa) (S.DnAte (+ G.Agora 2.0)) (bind dn (@BP_Cidade!DonoAqui G.Cid (@BP_Coisa.Centro G.AlvoCoisa))) (S.DnT dn))
+    (if (== G.DnT 1) (S.PrecoV (/ (* G.PrecoV 8) 10))))
   (return G.PrecoV))
 
 ;; espacos novos que o produto ocupa na mochila
@@ -5000,6 +5034,7 @@ fn Falta22 (t:string)
 
 ;; ---- jogo salvo: dentro de casa, guarda a rua na frente dela e o carro na vaga
 (fn Salva22 (n)
+  (if G.CidOk (@BP_Progresso=CdDono (@BP_Cidade.Dono G.Cid) n) (@BP_Progresso=CdRb (@BP_Cidade.Rb G.Cid) n) (@BP_Progresso=CdCalor (@BP_Cidade.Calor G.Cid) n) (@BP_Progresso=CdInfo (@BP_Cidade.InDia G.Cid) n) (@BP_Progresso=CdRcV (@BP_Cidade.RcV G.Cid) n))
   (@BP_Progresso=ImTem G.ImTem n) (@BP_Progresso=MvCasa G.MvCasa n) (@BP_Progresso=NaCasa G.NaCasa n) (@BP_Progresso=Carro2 G.Carro2 n)
   (@BP_Progresso=NgNv G.NgNv n) (@BP_Progresso=NgCx G.NgCx n) (@BP_Progresso=NgMu G.NgMu n) (@BP_Progresso=NgDia G.NgDia n)
   (@BP_Progresso=GoFez G.GoFez n) (@BP_Progresso=GoK G.GoK n) (@BP_Progresso=GoE G.GoE n) (@BP_Progresso=GoV G.GoV n) (@BP_Progresso=GoPos G.GoPos n)
@@ -5021,6 +5056,9 @@ fn Falta22 (t:string)
 
 ;; jogo salvo antigo: as listas vem vazias e fica o valor de fabrica
 (fn Le22 (n)
+  (if (and G.CidOk (> ($len (@BP_Progresso.CdDono n)) 0))
+    (@BP_Cidade=Dono (@BP_Progresso.CdDono n) G.Cid) (@BP_Cidade=Rb (@BP_Progresso.CdRb n) G.Cid) (@BP_Cidade=Calor (@BP_Progresso.CdCalor n) G.Cid) (@BP_Cidade=InDia (@BP_Progresso.CdInfo n) G.Cid) (@BP_Cidade=RcV (@BP_Progresso.CdRcV n) G.Cid)
+    (@BP_Cidade=DiaC (@BP_Mundo.DiaS G.Mundo) G.Cid) (@BP_Cidade!Aplica G.Cid) (@BP_Cidade!LigaInfo G.Cid))
   (for k (range ($len (@BP_Progresso.ImTem n))) (if (< k 34) ($set G.ImTem k ($get (@BP_Progresso.ImTem n) k))))
   (S.Carro2 (@BP_Progresso.Carro2 n))
   (if (== ($len (@BP_Progresso.NgNv n)) 4) (S.NgNv (@BP_Progresso.NgNv n)) (S.NgCx (@BP_Progresso.NgCx n)) (S.NgMu (@BP_Progresso.NgMu n)) (S.NgDia (@BP_Progresso.NgDia n)))
@@ -5318,3 +5356,46 @@ fn Falta22 (t:string)
     (if G.CqS
       ($set G.CqT G.CqI true) (S.Banco (+ G.Banco ($get G.CqP G.CqI)))
       ($snd2 {som:compra}) (S.BigT "CONQUISTA") (S.BigS (cat ($get G.CqN G.CqI) ": + R$ " (num ($get G.CqP G.CqI)))) (S.BigAte (+ G.Agora 5.5)))))
+
+;; ------------------------------------------------------------ V33: dono novo nao conhece a roupa dele; premio na carteira; pesca
+(fn EsqueceLoja (onde)
+  (for i (range ($len G.RlOnde)) (if (< ($vd ($get G.RlOnde i) onde) 1600.0) ($set G.RlOnde i ($vec 0.0 0.0 -900000.0)))))
+
+(fn GanhaGrana (n) (if (> n 0) (S.Dinheiro (+ G.Dinheiro n)) (!Conta) ($snd2 {som:dinheiro})))
+
+(fn Pesca ()
+  (if (> G.Procurado 0) (!Avisa "Agora não: a polícia está atrás de você")
+    (else
+      (S.PsE 1) (S.PsT ($rf 4.0 9.0))
+      (Input|SetIgnoreMoveInput G.PC true) ($vis G.MalhaArma false)
+      (Transformation|SetActorRotation :NewRotation ($rot 0.0 0.0 (.yaw (Transformation|GetActorRotation G.AlvoCoisa))))
+      ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_idle_waiting_01} true)
+      ($snd {som:splash} (@BP_Coisa.Centro G.AlvoCoisa) :VolumeMultiplier 0.5)
+      (!Avisa "Linha na água. Espere o peixe fisgar e aperte E"))))
+
+;; apertou antes da hora: assusta o peixe e guarda a linha. Fisgou: 1,2 s para puxar
+(fn PassoPesca (dt)
+  (S.PsT (- G.PsT dt))
+  (S.TemAlvo 0)
+  (if (or (> G.Procurado 0) (or (> G.CaidoAte 0.0) (or (> G.FasePrisao 0) (!= G.Tela 1)))) (!SaiPesca)
+    (elif (== G.PsE 1)
+      (if G.aE (!Avisa "Cedo demais: o peixe fugiu") (!SaiPesca)
+        (elif (< G.PsT 0.0) (S.PsE 2) (S.PsT 1.2) ($snd {som:splash} ($loc)) (S.BigT "FISGOU!") (S.BigS "Aperte E agora") (S.BigAte (+ G.Agora 1.2))))
+      (elif G.aE (S.BigAte 0.0) (!Fisga) (!SaiPesca)
+        (elif (< G.PsT 0.0) (!Avisa "Demorou: o peixe escapou") (!SaiPesca))))))
+
+(fn SaiPesca ()
+  (S.PsE 0) (S.aE false)
+  (if (and (== G.FasePrisao 0) (== G.CaidoAte 0.0)) (Input|ResetIgnoreMoveInput G.PC) ($vis G.MalhaArma (> G.Arma 0)) (!PoeAnim)))
+
+;; de madrugada e cedinho (4h as 8h) vem peixe melhor; raramente, uma mala perdida
+(fn Fisga ()
+  (bind hp (@BP_Mundo.Hora G.Mundo))
+  (bind sr ($rf 0.0 1.0))
+  (if (< sr 0.03)
+    (S.PsI ($ri 1500 4000)) (!GanhaGrana G.PsI)
+    (S.BigT "MALA PERDIDA") (S.BigS (cat "R$ " (num G.PsI))) (S.BigAte (+ G.Agora 5.0))
+    (else
+      (S.PsI (select (< sr 0.12) 4 (select (< sr 0.16) 5 (select (< sr (select (and (> hp 4.0) (< hp 8.0)) 0.4 0.24)) 3 (select (< sr 0.5) 2 (select (< sr 0.75) 1 0))))))
+      (bind pg (!Guarda ($get G.PsNm G.PsI) ($get G.PsVl G.PsI)))
+      (if pg (!Avisa (cat "Você pescou: " ($get G.PsNm G.PsI))) (else (!Avisa "Não cabe na mochila"))))))

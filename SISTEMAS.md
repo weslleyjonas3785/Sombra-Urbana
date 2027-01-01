@@ -336,3 +336,14 @@ Em `.bp`, dentro do próprio `BP_Carro`, `(@BP_Carro.X c)` lê o próprio carro:
 - Aba ÁLBUM no Tab (`Album` em hud.bp) e tela 14 (`LeHist`). Listas salvas: CrT, RpT, RrT, HsT, TrT. Troféus dão reputação, nunca dinheiro.
 - Figuras: `roubo/raros.py` e depois `3h_roda.py` com SO=T_Raros.
 - Testes: `casas32`, `fotos32`, `hist32`.
+
+## Versão 33: cidade viva
+Comando: `roubo/cidade.bp` (BP_Cidade, um só no mapa). Lugares: `roubo/vida33.py` calcula e grava `vida33.json`; `roubo/3v_vida.py` põe no mapa (pasta CidadeViva, pode repetir).
+- **Rotina** (`pessoa.bp`, estados 20 andando por pontos, 21 no balcão, 22 no show): de manhã saem de casa e entram no trabalho; no fim da tarde, o contrário; o dia todo entram nas lojas, compram e saem de sacola (almoço enche os lugares de comida). Motoristas encostam (`viatura.bp`, PaE), compram e vão embora; dá para levar o carro com a chave dentro.
+- **Movimento**: `MvT` = quanta gente por tipo de bairro (casas, comércio, trabalho, orla) e faixa de hora.
+- **Policiamento**: `Calor` do bairro sobe a cada perseguição que começa nele e cai 1 por dia. A partir de 2: "(Policiamento reforçado)", mais viatura por perto e reação mais rápida.
+- **Donos das lojas**: loja roubada 2 vezes (ou sorteio diário, a partir do nível 2) troca de dono: 1 preço 20% menor, 2 caixa em dobro, 3 segurança (vem uma viatura a mais e mais cedo). Faixa SOB NOVA DIREÇÃO na frente, aviso no mapa, e o dono novo não reconhece o jogador.
+- **Pessoas novas**: turistas (nível 3 ou mais, orla e centro, câmera e mais dinheiro) e informante (um lugar por dia, R$ 400, marca no mapa o lugar mais cheio, um evento ou um item raro).
+- **Só de noite**: show na praça (dias pares, 19h30 às 23h30, sem chuva), carga no porto (dias ímpares, 21h às 3h, 4 caixas e 2 vigias), racha (20h às 4h, R$ 500, dois rivais, às vezes a polícia aparece e o prêmio dobra).
+- **Pesca**: na ponta dos píeres, E para jogar a linha e E quando fisgar. Das 4h às 8h vem peixe melhor.
+- Testes: `rotina33`, `vaga33`, `cidade33`, `noite33`, `racha33`, `pesca33`.

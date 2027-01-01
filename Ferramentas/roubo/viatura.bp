@@ -300,6 +300,21 @@ fn ViraForte (sim:bool)
 var MotorN int
 ;; muda o carro parado de lugar sem consertar nem trocar nada (garagem das casas)
 fn Leva (p:Vector g:float)
+;; V33: PaE 1 vai encostar em PaD (distancia na rota)  2 encostado, o motorista foi a loja. Racer = rival do racha
+var PaE int
+var PaD float
+var PaF float
+var Racer bool
+var VelMx float
+var LivreV bool
+fn FaltaAte (d:float) -> f:float
+fn VaiParar (d:float)
+fn PertoVaga ()
+fn ParaVaga ()
+fn DesistePara ()
+fn Parte () -> ok:bool
+fn EntraRacha (r:Actor d:float v:float)
+fn SaiRacha ()
 ---
 (event EventBeginPlay
   (S.Rotas (Actor|GetAllActorsWithTag :Tag "RotaCarro"))
@@ -334,8 +349,8 @@ fn Leva (p:Vector g:float)
       (:0 (!Olha) (!Atropela) (!AtropelaP)
         (if (> G.FreiaAte ($agora)) (S.VelAlvo 0.0))
         (if (and (> G.XingaEm 0.0) (> ($agora) G.XingaEm)) (!Xingar))
-        (if (and (not G.Policia) (and (not G.Coruja) (and (> (@BP_Ladrao.Noite G.Jog) 0.5) (> ($dist self G.Jog) 8000.0)))) (S.Modo 7) (S.Vel 0.0) (!Mostra false))
-        (if (> ($dist self G.Jog) 18000.0) (!Recicla))
+        (if (and (not (or G.Policia G.Racer)) (and (not G.Coruja) (and (> (@BP_Ladrao.Noite G.Jog) 0.5) (> ($dist self G.Jog) 8000.0)))) (S.Modo 7) (S.Vel 0.0) (!Mostra false))
+        (if (and (not G.Racer) (> ($dist self G.Jog) 18000.0)) (S.PaE 0) (!Recicla))
         (if G.Policia (!Vigia)))
       (:1 (!Atropela)
         (S.Falta (Math|Float|%(Float) (+ (- G.DistAlvo G.Dist) G.Comp) G.Comp))
@@ -648,7 +663,7 @@ fn Leva (p:Vector g:float)
   (if (and (> (@BP_Ladrao.BalaEm G.Jog) ($agora)) (< ($vd ($loc) (@BP_Ladrao.BalaPos G.Jog)) 8000.0))
     (if (not G.Pan) (S.FreiaAte 0.0) (S.XingaEm 0.0) (if (< ($rf 0.0 1.0) 0.4) ($snd {som:buzina} ($loc))))
     (S.PanAte (+ ($agora) 9.0)) (S.MedoAte (+ ($agora) 9.0)))
-  (S.Pan (and (not G.Policia) (> G.PanAte ($agora)))))
+  (S.Pan (and (not G.Policia) (or G.Racer (> G.PanAte ($agora))))))
 
 (fn SoCarro ()
   (bind c (Utilities|Casting|CastToBP_Carro G.QuemO)
@@ -705,7 +720,7 @@ fn Leva (p:Vector g:float)
     (bind (b1 b2 b3 b4 b5 b6 b7 b8 b9 quem) ($hit hit)) (S.QuemO quem)
     (if G.Pan (bind sc (!SoCarro)) (S.Trava sc)
       (else (S.JogF (or (== G.QuemO G.Jog) (and (@BP_Ladrao.Dirigindo G.Jog) (== G.QuemO (@BP_Ladrao.Carro G.Jog))))))))
-  (S.VelAlvo (select G.Trava 0.0 (select (< curva 0.5) (select G.Pan 430.0 330.0) (select (< curva 0.93) (select G.Pan 750.0 520.0) (select G.Pan ($min 1600.0 (* G.VelMax 1.7)) G.VelMax)))))
+  (S.VelAlvo (select G.Trava 0.0 (select (< curva 0.5) (select G.Pan 430.0 330.0) (select (< curva 0.93) (select G.Pan 750.0 520.0) (select G.Pan ($min (select G.Racer 2300.0 1600.0) (* G.VelMax 1.7)) G.VelMax)))))
   ;; sirene chegando: encosta e diminui
   ;; e continua encostado enquanto passa ao lado de uma viatura parada
   (S.PertoV false)
@@ -716,6 +731,7 @@ fn Leva (p:Vector g:float)
     (else (S.Encosta 0.0)))
   (!Sinal)
   (!Encara)
+  (if (== G.PaE 1) (!PertoVaga))
   ;; na fila do sinal ninguem buzina
   (if (and (and (and bateu (not G.JogF)) (not G.NoSinal)) (< G.Vel 30.0))
     (S.Parado (+ G.Parado 0.15))
@@ -1092,3 +1108,44 @@ fn Leva (p:Vector g:float)
     (!Tinge false)))
 
 (fn Leva (p g) ($go self p :bTeleport true) (Transformation|SetActorRotation :NewRotation ($rot 0.0 0.0 g)))
+
+;; ------------------------------------------------------------ V33: motorista que faz compras, e racha (BP_Cidade comanda)
+(fn FaltaAte (d) (return (Math|Float|%(Float) (+ (- d G.Dist) G.Comp) G.Comp)))
+
+(fn VaiParar (d) (S.PaE 1) (S.PaD d))
+
+;; diminui, encosta na direita e para na vaga
+(fn PertoVaga ()
+  (S.PaF (!FaltaAte G.PaD))
+  (if (or (> G.PaF (* G.Comp 0.92)) (< G.PaF 40.0)) (!ParaVaga)
+    (elif (< G.PaF 3500.0)
+      (S.VelAlvo ($min G.VelAlvo (Math|Float|Sqrt (* 420.0 ($max 12.0 (- G.PaF 20.0))))))
+      (if (< G.PaF 2000.0) (S.Encosta 190.0)))))
+
+(fn ParaVaga ()
+  (S.PaE 2) (S.Modo 4) (S.Vel 0.0) (S.VelAlvo 0.0) (S.Ligado true)
+  ($vis G.Motorista false) ($vis G.Carona false)
+  ($parasom G.Motor) (!PoeFarol))
+
+(fn DesistePara () (S.PaE 0) (S.Encosta 0.0))
+
+;; so sai da vaga quando nao vem ninguem na faixa
+(fn Parte ()
+  (S.LivreV true)
+  (bind (la tem) (Collision|SphereOverlapActors :SpherePos (+ (!NaCurva (- G.Dist 350.0)) ($vec 0.0 0.0 90.0)) :SphereRadius 420.0 :ObjectTypes (Utilities|Array|MakeArray (Utilities|Enum|LiteralenumEObjectTypeQuery "ObjectTypeQuery3")) :ActorClassFilter {cls:/Game/Cidade/BP_Carro} :ActorsToIgnore (Utilities|Array|MakeArray self)))
+  (if tem (S.LivreV false))
+  (if (and G.LivreV (== G.Modo 4))
+    (S.PaE 0) (S.Modo 0) (S.Encosta 0.0) (S.Parado 0.0)
+    ($vis G.Motorista true) ($ligasom G.Motor)
+    (if (< ($dist self G.Jog) 3500.0) ($snd {som:carro_liga} ($loc))))
+  (return G.LivreV))
+
+(fn EntraRacha (r d v)
+  (!Limpa) (!Mostra true)
+  (if (not G.Racer) (S.VelMx G.VelMax))
+  (S.Racer true) (S.VelMax (/ v 1.7)) (S.Modo 0) (S.PaE 0)
+  (!PegaCurva r) (S.Dist d) (S.Vel 0.0) (S.VelAlvo 0.0) (S.Desvio 0.0) (S.Encosta 0.0) (S.Cont false) (S.ReAte 0.0)
+  (S.FreiaAte (+ ($agora) 30.0)) (S.MedoAte (+ ($agora) 460.0))
+  ($vis G.Motorista true) ($ligasom G.Motor))
+
+(fn SaiRacha () (if G.Racer (S.Racer false) (S.VelMax G.VelMx) (S.MedoAte 0.0) (S.FreiaAte 0.0)))

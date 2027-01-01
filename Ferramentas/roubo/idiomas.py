@@ -1240,6 +1240,55 @@ Página_|Page_|Página_
 _de 4|_of 4|_de 4
 E fecha|E closes|E cierra
 Cofre escondido|Hidden safe|Caja oculta
+NOVO DONO:_|NEW OWNER:_|NUEVO DUEÑO:
+_(novo dono)|_(new owner)|_(nuevo dueño)
+preços 20% menores|20% lower prices|precios 20% más bajos
+caixa com o dobro de dinheiro|register with twice the money|caja con el doble de dinero
+segurança particular: a polícia chega mais rápido|private security: the police arrive faster|seguridad privada: la policía llega más rápido
+SHOW NA PRAÇA|SHOW IN THE SQUARE|SHOW EN LA PLAZA
+CARGA NO PORTO|CARGO AT THE PORT|CARGA EN EL PUERTO
+INFORMANTE|INFORMANT|INFORMANTE
+Comprar uma dica do informante (R$ 400)|Buy a tip from the informant (R$ 400)|Comprar una pista del informante (R$ 400)
+Carga importada|Imported cargo|Carga importada
+Você agiu demais neste bairro: o policiamento foi reforçado|You did too much in this area: police presence was increased|Actuaste demasiado en este barrio: se reforzó la vigilancia
+(Policiamento reforçado)|(Increased police)|(Vigilancia reforzada)
+HOJE À NOITE: show na praça do Centro. Muita gente distraída|TONIGHT: show in the downtown square. Lots of distracted people|ESTA NOCHE: show en la plaza del Centro. Mucha gente distraída
+HOJE À NOITE: chegou carga importada no porto, com dois vigias|TONIGHT: imported cargo arrived at the port, with two guards|ESTA NOCHE: llegó carga importada al puerto, con dos vigilantes
+Ele não confia em você ainda. Volte com reputação nível 2|He does not trust you yet. Come back with reputation level 2|Aún no confía en ti. Vuelve con reputación nivel 2
+Por hoje é só. Amanhã tem mais|That is all for today. More tomorrow|Es todo por hoy. Mañana hay más
+A dica custa R$ 400|The tip costs R$ 400|La pista cuesta R$ 400
+DICA: o lugar mais cheio de dinheiro hoje é_|TIP: the place with the most money today is_|PISTA: el lugar con más dinero hoy es_
+. Marquei no mapa|. I marked it on the map|. Lo marqué en el mapa
+DICA: tem coisa boa acontecendo agora. Marquei no mapa|TIP: something good is happening now. I marked it on the map|PISTA: algo bueno está pasando ahora. Lo marqué en el mapa
+DICA: tem um item raro num cofre. Marquei no mapa|TIP: there is a rare item in a safe. I marked it on the map|PISTA: hay un objeto raro en una caja fuerte. Lo marqué en el mapa
+RACHA|STREET RACE|CARRERA
+º de_|_of_|º de_
+º LUGAR|_PLACE|º LUGAR
+Volta:_|Lap:_|Vuelta:_
+%   Tempo:_|%   Time:_|%   Tiempo:_
+Uma volta. Siga os círculos|One lap. Follow the circles|Una vuelta. Sigue los círculos
+Pare o carro no círculo por 3 s. Inscrição: R$ 500|Stop the car in the circle for 3 s. Entry: R$ 500|Para el coche en el círculo 3 s. Inscripción: R$ 500
+Despiste a polícia antes de correr|Lose the police before racing|Despista a la policía antes de correr
+A inscrição custa R$ 500|The entry costs R$ 500|La inscripción cuesta R$ 500
+A POLÍCIA DESCOBRIU O RACHA! Termine a volta e ganhe o dobro|THE POLICE FOUND THE RACE! Finish the lap and earn double|¡LA POLICÍA DESCUBRIÓ LA CARRERA! Termina la vuelta y gana el doble
+Você abandonou o racha|You left the race|Abandonaste la carrera
+JÁ!|GO!|¡YA!
+E   Assaltar o turista|E   Rob the tourist|E   Asaltar al turista
+E   Levar o carro (a chave ficou nele)|E   Take the car (the key is in it)|E   Llevarse el coche (la llave está puesta)
+Pescar|Fish|Pescar
+Agora não: a polícia está atrás de você|Not now: the police are after you|Ahora no: la policía te persigue
+Linha na água. Espere o peixe fisgar e aperte E|Line in the water. Wait for a bite and press E|Línea en el agua. Espera a que pique y pulsa E
+Cedo demais: o peixe fugiu|Too early: the fish got away|Demasiado pronto: el pez huyó
+FISGOU!|BITE!|¡PICÓ!
+Aperte E agora|Press E now|Pulsa E ahora
+Demorou: o peixe escapou|Too slow: the fish escaped|Muy lento: el pez escapó
+MALA PERDIDA|LOST SUITCASE|MALETA PERDIDA
+Você pescou:_|You caught:_|Pescaste:_
+Tilápia|Tilapia|Tilapia
+Tainha|Mullet|Lisa
+Robalo|Sea bass|Róbalo
+Dourado|Golden dorado|Dorado
+Bota velha|Old boot|Bota vieja
 '''
 
 
