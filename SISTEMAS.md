@@ -370,3 +370,14 @@ Comando: `roubo/cidade.bp` (BP_Cidade, um só no mapa). Lugares: `roubo/vida33.p
 - As casas de enfeite (sem interior) têm a garagem desenhada na parede e não abrem.
 - Um poste do condomínio mudou de lugar (`3_becos.py`, `condominio()`): ficava na frente de uma garagem.
 - Testes: `muro36`, `garagem36` (`PASSO36=1` faz todas as casas; `SO36=1,20` só essas).
+
+## V37 — mira agachada, bolsas, curvas
+
+- **Membros** (`personagens/pose_agachada.py` `alcanca`): o giro em volta do osso sai do eixo da dobradiça. Antes o braço ou a canela dava meia volta por um quadro ("jogando o braço"). Depois de mexer em poses, conferir o salto entre quadros.
+- **Agachado com arma** (`personagens/pose_mira.py`, gravado por `ue_17_monta6.py` com `PARTE=mira`; `jogador.bp` `MiraAg`): pernas do agachado com braços e mãos da mira em pé (`testes/braco_jogo.json`, feito pelo teste `braco_mede`). `A6_ag_*` parado, `A6_agf_*` de frente, `A6_agl_*` de lado; o quadro é escolhido pela altura da câmera e pelo passo. Vale também para recarregar.
+- **Muro** (`AchaMuro`, `OlhaMuro`, `TentaMuro`): procura na frente do corpo, na da câmera e a 45 graus para cada lado, e de novo no ar.
+- **Bolsas** (`personagens/ue_24_bolsas.py`): `SM_mochila_m` e `SM_mochila_g`; a cor é o material 0 (`M_bolsa_0` a `7`, `CorMoc`). `MochCor` é salva (-1 = de fábrica); `CorP` = cor escolhida na loja; `Cores37` em `hud.bp` desenha os quadradinhos. Trocar só a cor custa R$ 80 no provador.
+- **Fundos das lojas**: sem a "Porta da copa"; banco e museu com uma porta por sala (`3_becos.py`, `3y_salas.py`).
+- **Direção** (`viatura.bp` `Dirige`): `GirW` = giro em rad/s, limitado pela geometria devagar e pela aderência rápido; vira em volta do eixo de trás; freio de mão fecha a curva; a câmera acompanha com atraso (`CamF`).
+- Fotos da loja e da mochila: a primeira foto de cada vez sai vazia; ao usar `SO`, ponha antes um item que não importa.
+- Testes: `mira37`, `braco37`, `muro37`, `bolsa37`, `porta37`, `curva37`.

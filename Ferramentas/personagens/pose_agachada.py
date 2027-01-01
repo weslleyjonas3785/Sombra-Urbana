@@ -38,8 +38,10 @@ def alcanca(p, pai, ordem, ossos, alvo, dobra, frente):
     """dois ossos (coxa e canela, ou braco e antebraco) ate o alvo; dobra = para onde o joelho ou cotovelo aponta; frente = esse mesmo lado na pose de agora"""
     A, B, C = ossos; c = corpo(p, pai, ordem); a, b, f = c[A][0], c[B][0], c[C][0]; l1, l2 = math.dist(a, b), math.dist(b, f); d = men(alvo, a); n = min(math.sqrt(pt(d, d)), (l1 + l2) * .995); d = un(d); alvo = som(a, vez(d, n))
     k = (l1 * l1 + n * n - l2 * l2) / (2 * n); h = math.sqrt(max(0, l1 * l1 - k * k)); joelho = som(som(a, vez(d, k)), vez(un(perp(dobra, d)), h))
-    for osso, de, ate, ref in ((A, men(b, a), men(joelho, a), frente), (B, men(f, b), men(alvo, joelho), frente)):
-        r = leva(de, ate); v, w = un(perp(gv(r, ref), ate)), un(perp(dobra, ate)); e = un(ate); g = math.degrees(math.atan2(pt(cr(v, w), e), pt(v, w))); q = mul(mul(eixo(e, g), r), c[osso][1]); poe(p, corpo(p, pai, ordem), pai, osso, q)
+    # V37: o giro em volta do osso sai do eixo da dobradica (normal do plano do membro). Pela direcao do joelho, a canela na horizontal dava meia volta por um quadro e a mao ou o pe saltava
+    N0, N1 = un(cr(frente, men(f, a))), un(cr(dobra, d))
+    for osso, de, ate in ((A, men(b, a), men(joelho, a)), (B, men(f, b), men(alvo, joelho))):
+        r = leva(de, ate); v, w = un(perp(gv(r, N0), ate)), un(perp(N1, ate)); e = un(ate); g = math.degrees(math.atan2(pt(cr(v, w), e), pt(v, w))); q = mul(mul(eixo(e, g), r), c[osso][1]); poe(p, corpo(p, pai, ordem), pai, osso, q)
 
 
 def faz(pe, pai, ordem, P=P, pernas=None):
@@ -63,13 +65,13 @@ def faz(pe, pai, ordem, P=P, pernas=None):
             c = corpo(p, pai, ordem); poe(p, c, pai, n + 'Foot', mul(r, pe_[1])); c = corpo(p, pai, ordem); poe(p, c, pai, n + 'Toe0', mul(endireita, dd[1]))
     c = corpo(p, pai, ordem); base = c[pel][0][2] - P['quadril'][2]; fy = c[pel][0][1] - P['quadril'][1]
     for l, m in ((P['frente'][0], P['mao_f']), (P['tras'][0], P['mao_t'])):
-        n = 'Bip01-%s-' % l; s = lado[l]; o, e, h = (c[n + k][0] for k in ('UpperArm', 'Forearm', 'Hand')); ref = men(e, vez(som(o, h), .5)); ref = perp(ref, men(h, o)); ref = ref if pt(ref, ref) > 1 else (0, -1, 0)
+        n = 'Bip01-%s-' % l; s = lado[l]; o, e, h = (c[n + k][0] for k in ('UpperArm', 'Forearm', 'Hand')); ref = men(e, vez(som(o, h), .5)); ref = perp(ref, men(h, o)); ref = ref if pt(ref, ref) > .01 else (0, -1, 0)
         alcanca(p, pai, ordem, (n + 'UpperArm', n + 'Forearm', n + 'Hand'), (s * m[0], m[1] + fy, m[2] + base), (s * P['abre'], -.35, -1), ref)
     return p
 
 
 # andando agachado (V34): o pe pisa na frente do quadril, fica parado no chao enquanto o corpo passa e empurra atras na ponta. VEL = cm/s em que o pe nao desliza; T = segundos de dois passos
-W_ = dict(VEL=165.0, T=25 / 30, apoio=.56, quadril=(0, 0, 60), tronco=34, cabeca=-29, lado=9, meio=14, sobe=8, calcanhar=38, bate=12, maos=(13, 34, 72), balanca=9, abre=.35)
+W_ = dict(VEL=165.0, T=25 / 30, apoio=.56, quadril=(0, 0, 60), tronco=34, cabeca=-29, lado=9, meio=14, sobe=8, calcanhar=38, bate=12, maos=(12, 35, 70), balanca=1.5, abre=.30)      # V37: bracos quietos, juntos na frente (balancando 9 cm parecia que ele jogava o braco)
 
 
 def anda(pe, pai, ordem, fase, W=W_):
@@ -86,11 +88,12 @@ def anda(pe, pai, ordem, fase, W=W_):
         if k < ap: a = k / ap; yy = S * (.5 - a); g = mist(-W['bate'], 0, a / .16) if a < .5 else mist(0, W['calcanhar'], (a - .58) / .42); alto = 0
         else: a = (k - ap) / (1 - ap); yy = S * (s_(a) - .5); g = mist(W['calcanhar'], -W['bate'], (a - .1) / .8); alto = W['sobe'] * math.sin(math.pi * a) ** 1.0
         if g < 0: alto += comp * math.sin(math.radians(-g)) * .8
-        pf = un((dd[0][0] - pe_[0][0], dd[0][1] - pe_[0][1], 0)); endireita = eixo(Z, math.degrees(math.atan2(pf[0], pf[1])) - s * 6); r = mul(eixo(X, -g), endireita); alvo = men((s * W['lado'], yy + W['meio'], chao + alto), gv(r, men(dd[0], pe_[0])))
+        dl = W.get('de_lado', 0)      # 1 = passo de lado (pose_mira.py)
+        pf = un((dd[0][0] - pe_[0][0], dd[0][1] - pe_[0][1], 0)); endireita = eixo(Z, math.degrees(math.atan2(pf[0], pf[1])) - s * 6); r = mul(eixo(X, -g), endireita); alvo = men((s * W['lado'] + yy * dl, yy * (1 - dl) + W['meio'] + s * 7 * dl, chao + alto), gv(r, men(dd[0], pe_[0])))
         alcanca(p, pai, ordem, (n + 'Thigh', n + 'Calf', n + 'Foot'), alvo, (s * .2, 1, .15), un((pf[0], pf[1], 0)))
         c = corpo(p, pai, ordem); poe(p, c, pai, n + 'Foot', mul(r, pe_[1])); c = corpo(p, pai, ordem); poe(p, c, pai, n + 'Toe0', mul(mul(eixo(X, -max(0, g) * .15), endireita), dd[1]))
     for l, dq in (('L', .5), ('R', 0)):      # o braco vai na frente junto com a perna do outro lado
-        n = 'Bip01-%s-' % l; s = lado[l]; c = corpo(p, pai, ordem); v = math.cos(tau * (fase + dq)); o, e, h = (c[n + q][0] for q in ('UpperArm', 'Forearm', 'Hand')); ref = perp(men(e, vez(som(o, h), .5)), men(h, o)); ref = ref if pt(ref, ref) > 1 else (0, -1, 0); mx, my, mz = W['maos']
+        n = 'Bip01-%s-' % l; s = lado[l]; c = corpo(p, pai, ordem); v = math.cos(tau * (fase + dq)); o, e, h = (c[n + q][0] for q in ('UpperArm', 'Forearm', 'Hand')); ref = perp(men(e, vez(som(o, h), .5)), men(h, o)); ref = ref if pt(ref, ref) > .01 else (0, -1, 0); mx, my, mz = W['maos']
         alcanca(p, pai, ordem, (n + 'UpperArm', n + 'Forearm', n + 'Hand'), (s * mx, my + W['balanca'] * v, mz + 2 * v), (s * W['abre'], -.5, -1), ref)
     return p
 

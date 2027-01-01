@@ -158,6 +158,11 @@ def muro():      # V36: agarrado no muro, subindo e pousando (pose_muro.py, com 
     import importlib, sys; sys.path.insert(0, _a); import pose_agachada, pose_muro as M_; importlib.reload(pose_agachada); importlib.reload(M_); m = M_.Muro(); n = round(M_.DUR * 30); k = round(M_.SEG_POUSA * 30)
     grava('A6_pendura', [m.pendura(i / 90) for i in range(91)]); grava('A6_sobe_muro', [m.sobe(i / n) for i in range(n + 1)]); grava('A6_pousa_muro', [m.pousa(i / 30, M_.SEG_POUSA) for i in range(k + 1)])
 
+def mira():      # V37: agachado com arma, as duas maos nela e mirando sem levantar (pose_mira.py)
+    import importlib, sys; sys.path.insert(0, _a); import pose_agachada as A_, pose_mira as Q_; importlib.reload(A_); importlib.reload(Q_); em = fonte('A_MM_Idle_RB').quadro(0); N = round(A_.W_['T'] * 30); grava('A6_agacha_anda', [A_.anda(em, PAI, ORD, k / N) for k in range(N + 1)])
+    for arma in ('pistola', 'escopeta', 'fuzil'): grava('A6_ag_' + arma, Q_.parado(em, PAI, ORD, arma)); grava('A6_agf_' + arma, Q_.andando(em, PAI, ORD, arma)); grava('A6_agl_' + arma, Q_.andando(em, PAI, ORD, arma, True))
+
+
 def agachado():      # pose feita a mao em pose_agachada.py (o usuario achou estranhas as prontas); andando: pernas da captura MOB1 e o mesmo tronco, com as maos balancando de leve
     import importlib, sys; sys.path.insert(0, _a); import pose_agachada as A_; importlib.reload(A_); em = fonte('A_MM_Idle_RB').quadro(0); grava('A6_agacha', pisa('A6_agacha', respira(A_.faz(em, PAI, ORD), 3.2, 1.0)))
     # andando: passo feito a mao (pose_agachada.anda); as capturas convertidas deixavam os dois pes atras do quadril, como se ele caisse para a frente. Com arma: os bracos da captura
@@ -304,6 +309,7 @@ try:
     if 'tira' in PARTE: json.dump(dict(pose=fonte('U_agachado_pose_fem').quadro(0), pe=fonte('A_MM_Idle_RB').quadro(0), pai=PAI, ord=ORD), open(_a + '/pose_tirada.json', 'w'))      # para acertar a pose fora da Unreal
     if 'tira36' in PARTE: json.dump(dict(pe=fonte('A_MM_Idle_RB').quadro(0), pai=PAI, ord=ORD, seg={n: fonte(n).seg for n in ('U_muro_sobe', 'U_muro_pousa', 'A_MM_Fall_Loop_RB')}, **{n: [fonte(n).pose(k / 30) for k in range(int(fonte(n).seg * 30) + 1)] for n in ('U_muro_sobe', 'U_muro_pousa', 'A_MM_Fall_Loop_RB')}), open(_a + '/pose_tirada36.json', 'w'))
     if 'ag' in PARTE: agachado()
+    if 'mira' in PARTE: mira()
     if 'muro' in PARTE: muro()
     if 'ver' in PARTE: desenha()      # VER=nomes: esqueletos em poses6.json para ver_poses.py
     if 'corre' in PARTE: grava('Q_corre', passo('U_correr', fonte('U_andar').fase())); log('correr', VEL.get('U_correr'))      # depois PARTE=b e, noutra rodada, PARTE=c

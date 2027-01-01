@@ -114,4 +114,6 @@ var CdRb int[]
 var CdCalor float[]
 var CdInfo int = -1
 var CdRcV int
+;; V37: cor da mochila (-1 = de fabrica)
+var MochCor int = -1
 ---

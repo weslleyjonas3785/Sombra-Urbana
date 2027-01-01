@@ -1308,6 +1308,8 @@ Tainha|Mullet|Lisa
 Robalo|Sea bass|Róbalo
 Dourado|Golden dorado|Dorado
 Bota velha|Old boot|Bota vieja
+Cor da mochila|Backpack color|Color de la mochila
+Mochila com cor nova|Backpack recolored|Mochila con color nuevo
 '''
 
 

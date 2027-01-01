@@ -4410,6 +4410,112 @@ def golpe22():
     confere17('colecao reliquias', chama('ColFeita', 2), True); yield 7; diz('conquistas', list(g('CqT')), 'ESPERADO Grande golpe e Colecionador ligados')
 
 
+def mira37():
+    """agachado com cada arma: as duas maos na arma, nao levanta ao mirar, anda de frente e de lado; e os bracos quietos sem arma"""
+    yield from comeca(False, None, True); quieto17(); vai(chao(650, 136)); yield 1; PC.set_control_rotation(unreal.Rotator(0, -4, 0)); yield from aperta('C'); yield 1; M_ = J.mesh; CS = unreal.RelativeTransformSpace.RTS_COMPONENT; em = lambda b: M_.get_socket_transform(b, CS).translation; alt = lambda: em('Bip01-Head').z
+    def junta(t, f=None):
+        t0 = time.time(); r = []
+        while time.time() - t0 < t: r.append([em('Bip01-L-Hand'), em('Bip01-R-Hand'), alt(), em('Bip01-L-Toe0').z, em('Bip01-R-Toe0').z]); yield 0
+        return r
+    def lado(nome):
+        q = J.get_actor_location(); fr = J.get_actor_forward_vector(); ld = J.get_actor_right_vector(); yield from foto(nome + '_cam')
+        for n_, d in (('lado', ld * -190 + fr * 30), ('frente', fr * 200 + ld * 60)): v_ = foto_de(q + d + V0(0, 0, 10), q - V0(0, 0, 25)); yield .15; yield from foto(nome + '_' + n_); v_()
+    segue(0); yield .8; r = yield from junta(2.0); a = [[max(p[i].to_tuple()[k] for p in r) - min(p[i].to_tuple()[k] for p in r) for k in range(3)] for i in (0, 1)]; diz('andando sem arma: quanto cada mao mexe (lado, frente, altura)', [[round(v, 1) for v in x] for x in a]); confere17('bracos quietos', max(max(x[:2]) for x in a) < 14, True); yield from lado('v37_semarma'); segue(); yield .5
+    chama('BotaMascara', True); yield 3
+    if not g('Agachado'): yield from aperta('C'); yield .5
+    for n, nm, quer in ((1, 'pistola', 11.3), (2, 'escopeta', 0), (4, 'fuzil', 21.6)):
+        vai(chao(650, 136)); PC.set_control_rotation(unreal.Rotator(0, -4, 0)); yield from pega_arma(n); yield 1.2; confere17(nm + ' agachado', (g('Arma'), g('Agachado'), g('AnimNado')), (n, True, 20 + 3 * n)); h0 = alt(); d = (em('Bip01-L-Hand') - em('Bip01-R-Hand')).length(); diz(nm, 'maos a %.1f cm' % d, 'cabeca', round(h0)); confere17('maos juntas na arma', d < 48, True); yield from lado('v37_%s_solta' % nm)
+        baixa('DIR'); yield 1.5; h1 = alt(); d = (em('Bip01-L-Hand') - em('Bip01-R-Hand')).length(); diz('mirando: cabeca %.0f' % h1, 'maos %.1f' % d); confere17('nao levanta ao mirar', (g('Mirando'), h1 < 132), (True, True)); yield from lado('v37_%s_mira' % nm)
+        for pi in (-35, 30): PC.set_control_rotation(unreal.Rotator(0, pi, 0)); yield .7; yield from foto('v37_%s_%d' % (nm, pi)); confere17('altura da mira', abs(g('AgP') - pi) < 4, True)
+        PC.set_control_rotation(unreal.Rotator(0, -4, 0)); yield .4
+        for l, no in ((0, 'frente'), (1, 'direita')):
+            segue(l); yield .8; r = yield from junta(1.2); confere17('andando ' + no, (g('AgT'), max(p[2] for p in r) < 134), (1 if l == 0 else 2, True)); diz('  altura da ponta dos pes', [round(min(p[i] for p in r), 1) for i in (3, 4)], [round(max(p[i] for p in r), 1) for i in (3, 4)], 'vel', round(J.get_velocity().length())); yield from lado('v37_%s_%s' % (nm, no)); segue(); yield .4
+        pe = list(g('Pente')); baixa('Tiro'); yield .25; solta('Tiro'); yield .3; confere17('atira agachado', list(g('Pente'))[n] < pe[n], True); chama('Recarrega'); yield .6; confere17('recarrega agachado', (g('Recarregando'), alt() < 132), (True, True)); t0 = time.time()
+        while g('Recarregando') and time.time() - t0 < 12: yield .1
+        yield .3; confere17('recarregou', (g('Recarregando'), alt() < 132), (False, True)); solta('DIR'); yield .5
+    baixa('DIR'); yield .5; yield from aperta('C'); yield 1; confere17('levantou', (g('Agachado'), alt() > 145), (False, True)); yield from lado('v37_empe'); solta('DIR')
+
+
+def muro37():
+    """pula do lado do muro, com o corpo virado para o lado e a camera para o muro; correndo de lado; e de frente, um pouco longe"""
+    yield from comeca(False, None, False); quieto17(); K, cs = condos35(); c = cs[0]; mao = lambda l: J.mesh.get_socket_location('bip01-%s-finger2' % l.lower())
+    a_, b_ = chao35(K, c, 34, 26.5), chao35(K, c, 34, 15); d_ = V0(b_.x - a_.x, b_.y - a_.y, 0); d_ = d_ * (1 / d_.length()); r_ = unreal.SystemLibrary.line_trace_single(W, a_ + V0(0, 0, 100), a_ + V0(0, 0, 100) + d_ * 900, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [J], unreal.DrawDebugTrace.NONE, True); face_ = r_.to_tuple()[4] - V0(0, 0, 100); diz('muro a', round((face_ - a_).length()))
+    for nome, dist_, giro, anda in (('parado de lado, camera no muro', 62, 90, None), ('parado de lado para o outro lado', 75, -90, None), ('a 45 graus', 65, 45, None), ('correndo para o muro', 330, 0, 0)):
+        poe_var('Folego', 100.0); p = face_ - d_ * dist_; vai(p); olha(chao35(K, c, 34, 10) + V0(0, 0, 100)); J.set_actor_rotation(unreal.Rotator(0, 0, PC.get_control_rotation().yaw + giro), True); yield .7
+        if anda is not None: segue(anda); baixa('SHIFT'); yield .55
+        yield from aperta('Freio'); yield .9; segue(); solta('SHIFT'); confere17(nome, (g('NoMuro'), g('PuloF')), (True, 4))
+        if g('NoMuro'):
+            top = g('MuTopo'); mp, md = g('MuP'), g('MuD'); r = [(round(mao(l).z - top, 1), round((mao(l).x - mp.x) * md.x + (mao(l).y - mp.y) * md.y - 42, 1)) for l in 'LR']; diz('  dedos (altura, face)', r); confere17('  maos no canto', max(abs(v) for q in r for v in q) < 4, True); q = J.get_actor_location(); v_ = foto_de(q - J.get_actor_forward_vector() * 260 + J.get_actor_right_vector() * 160 + V0(0, 0, 90), q + V0(0, 0, 60)); yield .2; yield from foto('v37_muro_%d' % giro); v_(); yield from aperta('Freio'); yield 4.2; confere17('  passou', g('NoMuro'), False)
+    vai(chao(710, 132)); yield 1; yield from aperta('Freio'); yield .3; confere17('no meio do nada pula normal', (g('NoMuro'), g('PuloF')), (False, 2)); yield 1
+
+
+def bolsa37():
+    """bolsas novas nas costas, cor escolhida no provador e na internet, trocar a cor da que ja tem, e jogo salvo"""
+    yield from comeca(False, None, False); quieto17(); poe_var('Dinheiro', 20000); poe_var('Mochila', 15); chama('PoeMoch'); c = [c for c in todos(COI) if g('Tipo', c) == 5 and g('Loja', c) == 30][0]; Co = g('Costas'); mat = lambda: (Co.static_mesh.get_name(), Co.get_material(0).get_name())
+    def abre(): vai(c.get_actor_location() + c.get_actor_right_vector() * 40, 100); yield 1; yield from aperta('E', .1); yield 1
+    def costas(nome):
+        vai(chao(650, 136)); yield 1; q = J.get_actor_location(); f, r = J.get_actor_forward_vector(), J.get_actor_right_vector()
+        for n_, d in (('tras', f * -190 + r * 50), ('frente', f * 190 + r * 50), ('lado', r * 190)): v_ = foto_de(q + d + V0(0, 0, 45), q + V0(0, 0, 25)); yield .2; yield from foto('v37_%s_%s' % (nome, n_)); v_()
+    diz('pequena', mat()); yield from abre(); yield from _pv34(30 + 109 * 4 + 50, 130); yield from _pv34(300, 184 + 30); confere17('media escolhida', (g('MocP'), mat()), (21, ('SM_mochila_m', 'M_bolsa_0'))); yield from foto('v37_prova_media'); tot = g('ProvaT')
+    yield from _pv34(42 + 168 + 39 * 3 + 17, 204 + 148 + 20); confere17('cor vermelha', (g('CorP'), mat()), (3, ('SM_mochila_m', 'M_bolsa_3'))); yield from foto('v37_prova_cor'); yield from _pv34(295, 784); yield .6; confere17('comprou a media', (g('Mochila'), g('MochCor'), mat(), g('Dinheiro')), (25, 3, ('SM_mochila_m', 'M_bolsa_3'), 20000 - tot)); yield from costas('media')
+    yield from abre(); yield from _pv34(30 + 109 * 4 + 50, 130); yield from _pv34(42 + 168 + 39 * 2 + 17, 204 + 148 + 20); confere17('so trocar a cor', (g('MocP'), g('ProvaT')), (0, 80)); yield from _pv34(295, 784); yield .6; confere17('cor nova', (g('Mochila'), g('MochCor'), mat()), (25, 2, ('SM_mochila_m', 'M_bolsa_2')))
+    yield from abre(); yield from _pv34(30 + 109 * 4 + 50, 130); yield from _pv34(300, 184 + 74 + 30); yield from _pv34(42 + 168 + 39 * 1 + 17, 204 + 148 + 20); yield from foto('v37_prova_grande'); yield from _pv34(480, 784); yield .5; confere17('saiu sem comprar', (g('Mochila'), g('MochCor'), mat()), (25, 2, ('SM_mochila_m', 'M_bolsa_2')))
+    poe_var('Net', True); poe_var('Banco', 20000); poe_var('Loja', 21); chama('MudaTela', 5); yield .5; i = list(g('LjFoto')).index(22); chama('Escolhe5', i); yield .3; yield from foto('v37_internet'); chama('ProvaCor', 1); yield .2; chama('Clica', i); yield .6; chama('MudaTela', 1); yield .4; confere17('grande azul pela internet', (g('Mochila'), g('MochCor'), mat()), (45, 1, ('SM_mochila_g', 'M_bolsa_1'))); poe_var('Net', False); yield from costas('grande')
+    yield from aperta('C'); yield 1; yield from costas('agachado'); yield from aperta('C'); chama('SalvaJogo', True); yield .5; poe_var('MochCor', 5); poe_var('Mochila', 15); chama('PoeMoch'); chama('CarregaJogo'); yield 1.5; confere17('salvou a cor', (g('Mochila'), g('MochCor'), mat()), (45, 1, ('SM_mochila_g', 'M_bolsa_1')))
+
+
+def porta37():
+    """uma porta so por comodo nos fundos das lojas, no banco e no museu; entra andando no estoque"""
+    yield from comeca(False, None, False); quieto17(); ps = [d for d in todos(COI) if g('Tipo', d) in (2, 48)]; nome = lambda d: d.get_actor_label() if hasattr(d, 'get_actor_label') else d.get_name(); diz('portas', len(ps), 'copa', [nome(d) for d in ps if 'copa' in nome(d).lower()]); perto_ = []
+    for i, a in enumerate(ps):
+        for b in ps[i + 1:]:
+            p, q = a.get_actor_location(), b.get_actor_location(); d = (p - q).length(); ya, yb = a.get_actor_rotation().yaw, b.get_actor_rotation().yaw
+            if 150 < d < 330 and abs(p.z - q.z) < 60: fx = math.degrees(math.atan2(q.y - p.y, q.x - p.x)); perto_.append((nome(a), nome(b), round(d)))
+    diz('portas a menos de 3,3 m uma da outra', perto_[:12], len(perto_)); es = [d for d in ps if 'estoque' in nome(d).lower()]; diz('estoques', len(es))
+    ab = []; tr_ = lambda p, q, ig: unreal.SystemLibrary.sphere_trace_single(W, p, q, 12.0, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [J] + ig, unreal.DrawDebugTrace.NONE, True)
+    for d in es:
+        T = d.get_actor_transform(); at = lambda x, y, z: unreal.MathLibrary.transform_location(T, V0(x, y, z)); ab.append((tr_(at(290, 60, 150), at(290, -60, 150), ps) is not None, tr_(at(50, 60, 150), at(50, -60, 150), ps) is None))
+    confere17('vao da copa fechado', sum(x[0] for x in ab), 41); confere17('porta do estoque aberta para passar', sum(x[1] for x in ab), 41)
+    for n_, d in enumerate(es[:2]):
+        T = d.get_actor_transform(); at = lambda x, y, z: unreal.MathLibrary.transform_location(T, V0(x, y, z)); c = g('Centro', d)
+        for s_ in (-1, 1): v_ = foto_de(at(160, s_ * 330, 190), at(160, 0, 100)); yield .5; yield from foto('v37_porta%d_%d' % (n_, s_)); v_()
+
+
+def livre37(c):      # quanto de caminho livre ha na frente e na diagonal direita
+    a = c.get_actor_location() + V0(0, 0, 90); f, r = c.get_actor_forward_vector(), c.get_actor_right_vector(); s = 9000
+    for d in (f, f * .9 + r * .4, f * .7 + r * .7, f * .3 + r * .95):
+        q = unreal.SystemLibrary.line_trace_single(W, a, a + d * 9000, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, [c, J], unreal.DrawDebugTrace.NONE, True); s = min(s, (q.to_tuple()[4] - a).length() if q else 9000)
+    return s
+
+
+def braco37():
+    """mao esquerda agachado andando: quadro a quadro no jogo"""
+    yield from comeca(False, None, False); quieto17(); vai(chao(650, 136)); yield 1; PC.set_control_rotation(unreal.Rotator(0, -4, 0)); CS = unreal.RelativeTransformSpace.RTS_COMPONENT; M_ = J.mesh
+    diz('malhas', [(m.get_name(), m.get_skeletal_mesh_asset() and m.get_skeletal_mesh_asset().get_name()) for m in J.get_components_by_class(unreal.SkeletalMeshComponent)])
+    yield from aperta('C'); yield 1; segue(0); yield 1
+    for k in range(26): diz('t %.2f' % M_.get_position(), {b[6:]: [round(v) for v in M_.get_socket_transform(b, CS).translation.to_tuple()] for b in ('Bip01-L-Clavicle', 'Bip01-L-UpperArm', 'Bip01-L-Forearm', 'Bip01-L-Hand', 'Bip01-R-Hand')}, M_.get_play_rate()); yield .03
+    a = unreal.load_asset('/Game/Roubo/Anim/V6/A6_agacha_anda'); q0 = None; ok = []
+    for k in range(26): q = unreal.AnimationLibrary.get_bone_pose_for_frame(a, 'Bip01-L-UpperArm', k, False).rotation; ok.append([round(v, 2) for v in (q.x, q.y, q.z, q.w)])
+    diz('braco no arquivo', ok[::3]); segue()
+
+
+def curva37():
+    """quanto o carro vira em cada velocidade, quanto demora para virar e voltar, e o freio de mao; e dirige uma volta fotografando"""
+    yield from comeca(True); c = next(c for c in g('Moldes') if g('Modelo', c) == 'mazda3'); q = max([c_ for c_ in todos(CAR) if g('Modo', c_) == 0 and not g('Policia', c_) and not g('Origem', c_)], key=livre37); diz('livre na frente', round(livre37(q) / 100)); tr = q.get_actor_transform(); q.set_actor_location(tr.translation + V0(0, 0, -5000), False, True); chama('Guarda', o=q); quieto17()
+    for kmh, fm in ((15, 0), (30, 0), (50, 0), (70, 0), (95, 0), (50, 1)):
+        chama('Estaciona', tr, o=c); chama('EntraCarro', c); yield .6; c.set_editor_property('VidaC', 100.0); v = kmh / .036; ts = []; t0 = time.time(); baixa('W'); baixa('D')
+        if fm: baixa('Freio')
+        y0 = c.get_actor_rotation().yaw; cam0 = PC.get_control_rotation().yaw
+        while time.time() - t0 < .9: c.set_editor_property('Vel', v); ts.append((time.time() - t0, g('GirW', c), g('Volante', c))); yield 0
+        solta('D'); w = max(x[1] for x in ts); t90 = next((x[0] for x in ts if x[1] > .9 * w), 9); y1 = c.get_actor_rotation().yaw; t1 = time.time(); tv = None
+        while time.time() - t1 < .8:
+            c.set_editor_property('Vel', v)
+            if tv is None and g('GirW', c) < .1 * w: tv = time.time() - t1
+            yield 0
+        solta('W'); solta('Freio'); d = lambda a, b: (b - a + 180) % 360 - 180; diz('%d km/h%s' % (kmh, ' freio de mao' if fm else ''), 'gira %.0f graus/s' % math.degrees(w), 'raio %.1f m' % (v / max(w, .01) / 100), 'chega em %.2f s' % t90, 'endireita em', tv and round(tv, 2), 'virou %.0f' % d(y0, y1), 'camera %.0f' % d(cam0, PC.get_control_rotation().yaw), 'bateu', g('Bateu', c)); confere17('obedece', .3 < w < 2.3 and t90 < .6 and (tv or 9) < .6, True); chama('SaiCarro'); yield .3
+    chama('Estaciona', tr, o=c); chama('EntraCarro', c); yield .6; baixa('W'); yield 1.5; baixa('D'); yield .45; yield from foto('v37_curva'); solta('D'); yield .2; solta('W'); baixa('S'); yield 2.5; baixa('A'); yield .6; diz('de re girando', round(g('GirW', c), 2), 'vel', round(g('Vel', c))); confere17('re com volante para a esquerda', g('GirW', c) > 0, True); solta('A'); solta('S'); chama('SaiCarro')
+
+
 e = dict(t=0, n=0, r=None)
 
 

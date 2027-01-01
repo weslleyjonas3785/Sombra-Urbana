@@ -4,7 +4,7 @@ As medidas dos modelos estao em 3_becos.py (anexo e anexo_banco); aqui so muda d
 import json, math, os, sys, traceback, unreal
 A0 = os.path.dirname(os.path.abspath(__file__)); MAPA = os.path.join(os.path.dirname(A0), 'mapa'); sys.path.insert(0, MAPA); import importlib, malha, escala; importlib.reload(malha); importlib.reload(escala)
 log = lambda *a: unreal.log('MAPA ' + ' '.join(map(str, a))); E = unreal.EditorAssetLibrary; PM = '/Game/Roubo/Modelos/SM_'
-MOVE = [('Porta do estoque', -4.2, 6.4, -3.75, 6.6, 165.0), ('Porta da copa', -4.2, 9.0, -3.75, 9.0, 165.0), ('Porta do deposito', -.3, 8.7, -.3, 9.5, -165.0), ('Porta do escritorio', 2.6, 9.4, 2.6, 9.9, -165.0),
+MOVE = [('Porta do estoque', -4.2, 6.4, -3.75, 6.6, 165.0), ('Porta do deposito', -.3, 8.7, -.3, 9.5, -165.0), ('Porta do escritorio', 2.6, 9.4, 2.6, 9.9, -165.0),
         ('Caixa', -4.8, 7.9, -5.85, 7.95, None), ('Caixa de mercadoria', -4.8, 7.9, -5.85, 7.95, None), ('Caixa', 3.4, 11.0, 3.05, 8.1, None), ('Colar', 3.4, 11.0, 3.05, 8.1, None), ('Expositor', 3.4, 11.0, 3.05, 8.1, None),
         ('Notebook', -1.4, 5.95, -1.3, 5.95, None), ('Notebook', 4.6, 10.6, 4.85, 10.6, None), ('Dinheiro', 4.0, 10.5, 4.25, 10.5, None), ('Computador', 5.12, 10.62, 5.52, 10.62, None)]
 try:
@@ -17,6 +17,7 @@ try:
     for l in L['locais']:
         nome = 'Becos/%s %s' % (l['nome'], l['bairro'] or 'Orla'); pasta = T.get(nome, [])
         if not any(a.get_actor_label().startswith('Anexo ') for a in pasta): continue
+        copa = [a for a in pasta if a.get_actor_label().startswith('Porta da copa')]; AS.destroy_actors(copa); feito['copa tirada'] = feito.get('copa tirada', 0) + len(copa); pasta = [a for a in pasta if a not in copa]; T[nome] = pasta      # V37: era a segunda porta da mesma sala
         lojas += 1; c, s = math.cos(l['ang']), math.sin(l['ang'])
         def w(x, y): x, y = escala.ida(l, x, y); return (l['x'] + x * c - y * s - OX) * 100, (l['y'] + x * s + y * c - OY) * 100
         for r, x0, y0, x1, y1, ab in MOVE:
@@ -40,9 +41,9 @@ try:
         for a in v:
             if a.get_class().get_name() == 'StaticMeshActor' and a.static_mesh_component.static_mesh and a.static_mesh_component.static_mesh.get_name() == 'SM_notebook': a.modify(); a.set_actor_scale3d(unreal.Vector(1.1, 1.1, 1.1)); note['enfeite'] = note.get('enfeite', 0) + 1
             if a.get_class().get_name() != 'BP_Coisa_C': continue
-            if a.get_actor_label().startswith('Porta ') and a.get_editor_property('Tipo') == 2 and abs(a.get_editor_property('Abre')) == 100 and str(a.get_folder_path()) in salas:      # segunda porta das salas do banco e do museu
+            if a.get_actor_label().startswith('Porta ') and a.get_editor_property('Tipo') == 2 and abs(a.get_editor_property('Abre')) in (100, 165) and str(a.get_folder_path()) in salas:      # segunda porta das salas do banco e do museu
                 l = salas[str(a.get_folder_path())]; p = a.get_actor_location(); y = -(p.x / 100 + OX - l['x']) * math.sin(l['ang']) + (p.y / 100 + OY - l['y']) * math.cos(l['ang'])
-                if abs(y - 13.8) < .05: a.modify(); a.set_editor_property('Abre', math.copysign(165.0, a.get_editor_property('Abre'))); note['porta'] = note.get('porta', 0) + 1
+                if abs(y - 13.8) < .05: AS.destroy_actor(a); note['porta repetida tirada'] = note.get('porta repetida tirada', 0) + 1; continue      # V37
             k = next((q for q in a.get_components_by_class(unreal.StaticMeshComponent) if q.get_name() == 'Malha'), None); sm = k.static_mesh if k else None
             if not sm or sm.get_name() not in ('SM_notebook', 'SM_tablet'): continue
             n = str(a.get_editor_property('Nome')); e = 1.0 if n.startswith('Tablet') else 1.3; a.modify(); k.modify(); k.set_static_mesh(A('/Game/Modelos/tablet/SM_tablet' if n.startswith('Tablet') else '/Game/Modelos/notebook/SM_notebook')); a.set_actor_scale3d(unreal.Vector(e, e, e)); note[n] = note.get(n, 0) + 1
