@@ -205,7 +205,7 @@ Direção do jogo (31/12/2026): três pilares, roubar, administrar o próprio im
 - [x] [V39] Sucata só na lixeira, de nenhuma outra forma
 - [x] [V39] Coisas aleatórias dentro das lojinhas, não as mesmas nos mesmos lugares
 - [x] [V39] Cardápio: pizza com foto de hambúrguer (pôr uma fatia de pizza); "Sanduíche" vira "Misto quente"
-- [ ] [V40] "o carro que comprei ta aparecendo em todas as garagens das minhas casas, coloca so na que eu comprei e pronto, nao aparece em outra"
-- [ ] [V40] "estou tentando abrir o porta malas do meu carro e nao deixa, corrige isso tambem" (aviso "Suas coisas estão no porta-malas do outro carro."): cada carro com o seu porta-malas (imagem v40_portamalas)
-- [ ] [V41] "o carro na curva ainda parece deslizar, procura na Fab um sistema de dirigir veiculo e aplica em todos os carros"
+- [x] [V40] "o carro que comprei ta aparecendo em todas as garagens das minhas casas, coloca so na que eu comprei e pronto, nao aparece em outra"
+- [x] [V40] "estou tentando abrir o porta malas do meu carro e nao deixa, corrige isso tambem" (aviso "Suas coisas estão no porta-malas do outro carro."): cada carro com o seu porta-malas (imagem v40_portamalas)
+- [x] [V41, feito na 40] "o carro na curva ainda parece deslizar, procura na Fab um sistema de dirigir veiculo e aplica em todos os carros"
       [V41] "mas so quero o sistema de direção dele e de dirigir sem erro, nao quero os carros dele"
