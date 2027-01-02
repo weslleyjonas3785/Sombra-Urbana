@@ -829,6 +829,30 @@ fn LigaFio (lado:int i:int)
 fn ErraFio ()
 fn VendeCarro ()
 fn PoeMeuCarro ()
+;; V40: garagem de cada carro comprado (CarLar, pelo Numero) e porta-malas de cada carro (MalaN e MalaV em BP_Carro; o que esta aberto ou em uso fica em BauNome e BauValor)
+var CarLar int[] = 0|0|0|0|0|0|0|0
+var LarP Vector
+var LarG float
+var LarD float
+var LarS int
+var LarK int
+var LarH int
+var LarT int
+var LarO bool
+var LarN bool
+var SmC int[]
+var SmN string[]
+var SmV int[]
+fn MinhaCasa (h:int) -> sim:bool
+fn LarCabe (h:int) -> q:int
+fn LarCasa (n:int) -> h:int
+fn LarOk (n:int) -> sim:bool
+fn AchaLar (h:int v:int)
+fn LarVaga (h:int n:int) -> v:int
+fn EscolheLar (n:int)
+fn MudaLar (n:int h:int)
+fn AnotaLar ()
+fn TrocaBau (c:BP_Carro)
 fn FerirPor (d:float m:int)
 fn Atropelado (c:BP_Carro vel:float)
 fn PegaCaixa (sim:bool)
@@ -1153,7 +1177,6 @@ fn TemElite () -> sim:bool
 fn NovoCarro (n:int)
 fn Troca2 (c:BP_Carro)
 fn PerdeCarro (n:int)
-fn PoeC2 ()
 fn CenaEnt2 (c:BP_Carro fio:bool)
 fn CaixaIm ()
 fn UsaMaq ()
@@ -2982,18 +3005,25 @@ fn SaiPesca ()
     (else (return false))))
 
 ;; E atras do carro: abre o porta-malas (tela 10). Cada clique passa uma coisa: 0 a 99 da mochila para o carro, 100 em diante do carro para a mochila
+(fn TrocaBau (c)
+  (S.LarN true)
+  (if G.TemBau
+    (if (or (== (@BP_Carro.Modo G.BauCarro) 5) (and (== (@BP_Carro.Modo G.BauCarro) 6) (!= (@BP_Carro.Origem G.BauCarro) 2))) ($clear G.BauNome) ($clear G.BauValor))
+    (if (== G.BauCarro c) (S.LarN false)
+      (else (@BP_Carro=MalaN G.BauNome G.BauCarro) (@BP_Carro=MalaV G.BauValor G.BauCarro))))
+  (if G.LarN
+    (S.BauNome (@BP_Carro.MalaN c)) (S.BauValor (@BP_Carro.MalaV c)) (@BP_Carro!LimpaMala c)
+    (S.BauCarro c) (S.TemBau true))
+  (!Conta))
+
 (fn UsaBau ()
-  (if G.TemBau (if (== (@BP_Carro.Modo G.BauCarro) 5) ($clear G.BauNome) ($clear G.BauValor) (!Conta)))
-  (if (and G.TemBau (and (!= G.AlvoCarro G.BauCarro) (> ($len G.BauNome) 0)))
-    (!Avisa "Suas coisas estão no porta-malas do outro carro.")
-    (else
-      (S.BauCarro G.AlvoCarro) (S.TemBau true) (!Conta)
+      (!TrocaBau G.AlvoCarro)
       ($snd {som:porta_carro_abre} ($loc))
       (@BP_Carro!Mala G.BauCarro true)
       (S.MalaAb true) (S.MalaT 0.65) (S.Mirando false)
       (Input|SetIgnoreMoveInput G.PC true)
       ;; tampa de cacamba desce para tras: um passo para fora do caminho dela
-      (if (== (@BP_Carro.MalaTipo G.BauCarro) 1) (Transformation|SetActorLocation self (- ($loc) (* ($fwd G.BauCarro) 45.0)) :bSweep true)))))
+      (if (== (@BP_Carro.MalaTipo G.BauCarro) 1) (Transformation|SetActorLocation self (- ($loc) (* ($fwd G.BauCarro) 45.0)) :bSweep true)))
 
 (fn FechaMala ()
   (if G.MalaAb
@@ -3053,7 +3083,7 @@ fn SaiPesca ()
     (S.TemVisto false)
     (if (!= (@BP_Carro.Modo G.CarroV) 5)
       (!FechaMovel) (!FechaMala)
-      (@BP_Carro!Guarda G.CarroV)
+      (@BP_Carro!Guarda G.CarroV) (@BP_Carro!LimpaMala G.CarroV)
       (if (and G.TemBau (== G.BauCarro G.CarroV)) ($clear G.BauNome) ($clear G.BauValor) (S.TemBau false) (!Conta))
       (if (and (== (@BP_Carro.Origem G.CarroV) 2) (== (@BP_Carro.Numero G.CarroV) G.CarroMeu))
         (S.Levou 1)
@@ -3088,7 +3118,7 @@ fn SaiPesca ()
     (@BP_Carro!Estaciona G.Molde (Transformation|GetActorTransform v)))
   (S.ApN (+ G.ApN 1))
   (@BP_Carro=Ligado true G.Molde)
-  (S.BauCarro G.Molde) (S.TemBau true)
+  (!TrocaBau G.Molde)
   (!MudaTela 1)
   (!Avisa "Conta paga! Seu carro está no pátio, do lado de fora."))
 
@@ -3397,7 +3427,10 @@ fn SaiPesca ()
     (S.PosS (+ base (* ($right G.Carro) (select tapado 200.0 -200.0))))
     (else
       (if G.TemBau
-        (if (and (== (@BP_Carro.Modo G.BauCarro) 4) (not (!EstaAp G.BauCarro))) (S.CarroS G.BauCarro) (S.TemCS true)))))
+        (if (and (== (@BP_Carro.Modo G.BauCarro) 4) (not (!EstaAp G.BauCarro))) (S.CarroS G.BauCarro) (S.TemCS true)))
+      ;; V40: o ultimo que ele dirigiu vale mais que o do porta-malas
+      (if G.TemUC
+        (if (and (== (@BP_Carro.Modo G.UltC) 4) (not (!EstaAp G.UltC))) (S.CarroS G.UltC) (S.TemCS true)))))
   (if G.TemCS (if (or (<= (@BP_Carro.VidaC G.CarroS) 0.0) (@BP_Carro.Policia G.CarroS)) (S.TemCS false))))
 
 (fn VoltaCarro ()
@@ -3441,12 +3474,20 @@ fn SaiPesca ()
         (for m G.Moldes
           (if (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) G.CarroMeu)) ($add G.ApCarros m) ($add G.ApValor G.ApMeu))))
       (!Le22 n)
+      (if (== ($len (@BP_Progresso.CarLar n)) 8) (S.CarLar (@BP_Progresso.CarLar n)))
+      (for m G.Moldes
+        (if (== (@BP_Carro.Origem m) 2)
+          (@BP_Carro!LimpaMala m)
+          (for q (range ($len (@BP_Progresso.SmC n))) (if (== ($get (@BP_Progresso.SmC n) q) (@BP_Carro.Numero m)) (@BP_Carro!PoeMala m ($get (@BP_Progresso.SmN n) q) ($get (@BP_Progresso.SmV n) q))))))
       (!ArrumaCasas) (!PoeMeuCarro) (!VoltaCarro) (!LeMov n) (!Le22b n)
       ;; o que estava no porta-malas volta para o carro da garagem; sem carro, vai para a mochila
       (if (or G.TemCS (and (> G.CarroMeu 0) (== G.ApMeu 0)))
         (S.BauNome (@BP_Progresso.BauNome n)) (S.BauValor (@BP_Progresso.BauValor n)) (S.TemBau true)
         (if G.TemCS (S.BauCarro G.CarroS) (else (S.BauCarro G.Molde)))
         (S.UltC G.BauCarro) (S.TemUC true)
+        (if (> (@BP_Progresso.BauDe n) 0)
+          (for m G.Moldes (if (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) (@BP_Progresso.BauDe n))) (S.BauCarro m))))
+        (for v (@BP_Carro.MalaN G.BauCarro) ($add G.BauNome v)) (for v (@BP_Carro.MalaV G.BauCarro) ($add G.BauValor v)) (@BP_Carro!LimpaMala G.BauCarro)
         (else (for v (@BP_Progresso.BauNome n) ($add G.ItNome v)) (for v (@BP_Progresso.BauValor n) ($add G.ItValor v))))
       (S.Rep (@BP_Progresso.Rep n)) (!RepNiv)
       (if (== ($len (@BP_Progresso.SucQt n)) 3) (S.SucQt (@BP_Progresso.SucQt n)))
@@ -4190,8 +4231,7 @@ fn SaiPesca ()
 
 (fn EntraCarro (c)
   (!Troca2 c)
-  (if (or (not G.TemBau) (== ($len G.BauNome) 0)) (S.BauCarro c) (S.TemBau true)
-    (elif (== (@BP_Carro.Modo G.BauCarro) 5) ($clear G.BauNome) ($clear G.BauValor) (!Conta) (S.BauCarro c)))
+  (!TrocaBau c)
   (S.CrI (Utilities|Array|FindItem G.CrMd (@BP_Carro.Modelo c))) (if (>= G.CrI 0) ($set G.CrT G.CrI true))
   (S.Carro c) (S.UltC c) (S.TemUC true) (S.Dirigindo true) (S.Mirando false) (S.TemAlvo 0)
   (if (> G.Arma 0) (!TrocaArma 0))
@@ -4403,6 +4443,7 @@ fn SaiPesca ()
   (return G.OfOk))
 
 (fn VendeCarro ()
+  (!TrocaBau G.Carro)
   (if (and (== G.Carro G.BauCarro) (> ($len G.BauNome) 0))
     (!Avisa "Há coisas no porta-malas. Tire tudo antes de vender.")
     (else
@@ -4418,23 +4459,72 @@ fn SaiPesca ()
 
 ;; carro comprado: na garagem da casa propria mais perto
 (fn PoeMeuCarro ()
-  (S.MelhorD 9999999.0) (S.OndeV (!Onde))
   (for m G.Moldes
-    (if (and (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) G.CarroMeu)) (not (!EstaAp m)))
-      (S.Molde m)
-      (for k (range 4)
-        (for v ($tag :Tag (Utilities|String|StringToName (cat "Vaga" (num k))))
-          (if (and ($get G.Casas k) (< ($vd ($loc v) G.OndeV) G.MelhorD))
-            (S.MelhorD ($vd ($loc v) G.OndeV))
-            (@BP_Carro!Estaciona m (Transformation|GetActorTransform v)))))
-      (for q (range ($len G.ImC))
-        (if (and ($get G.ImTem q) (< ($vd (@BP_Coisa.Vg1 ($get G.ImC q)) G.OndeV) G.MelhorD))
-          (S.MelhorD ($vd (@BP_Coisa.Vg1 ($get G.ImC q)) G.OndeV))
-          (@BP_Carro!Estaciona m (Math|Transform|MakeTransform (@BP_Coisa.Vg1 ($get G.ImC q)) ($rot 0.0 0.0 (@BP_Coisa.VgG ($get G.ImC q)))))))
-      ;; sem casa: fica na frente da concessionaria (roubo/3i_extras.py)
-      (if (> G.MelhorD 9000000.0) (for v ($tag :Tag "VagaLoja") (@BP_Carro!Estaciona m (Transformation|GetActorTransform v))))
-      (elif (== (@BP_Carro.Origem m) 2) (bind nx (!ENoX (@BP_Carro.Numero m))) (if (and (not nx) (!= (@BP_Carro.Numero m) G.Carro2)) (@BP_Carro!Guarda m)))))
-  (!PoeC2))
+    (if (== (@BP_Carro.Origem m) 2)
+      (if (!EMeuCar (@BP_Carro.Numero m))
+        (if (not (!EstaAp m))
+          (if (== (@BP_Carro.Numero m) G.CarroMeu) (S.Molde m))
+          ;; V40: cada carro tem a sua garagem (CarLar) e nao pula para outra casa
+          (S.LarN (not (!LarOk (@BP_Carro.Numero m))))
+          (if G.LarN (!EscolheLar (@BP_Carro.Numero m)))
+          (if (and (!= (@BP_Carro.Modo m) 3) (or G.LarN (!= (@BP_Carro.Modo m) 4)))
+            (S.LarK ($get G.CarLar (@BP_Carro.Numero m)))
+            (if (> G.LarK 0)
+              (!AchaLar (/ (- G.LarK 1) 4) (% (- G.LarK 1) 4))
+              (@BP_Carro!Estaciona m (Math|Transform|MakeTransform G.LarP ($rot 0.0 0.0 G.LarG)))
+              ;; sem casa: fica na frente da concessionaria (roubo/3i_extras.py)
+              (else (for v ($tag :Tag "VagaLoja") (@BP_Carro!Estaciona m (Transformation|GetActorTransform v)))))))
+        (else (@BP_Carro!Guarda m))))))
+
+;; V40: a garagem de cada carro comprado. CarLar[Numero] = 0 sem garagem, ou 1 + vaga + 4 x casa (casa 0 a 3 = antigas, 4 em diante = ImC)
+(fn MinhaCasa (h) (if (< h 4) (return ($get G.Casas h)) (else (return ($get G.ImTem (- h 4))))))
+(fn LarCabe (h) (return (select (< h 24) 1 (select (< h 34) 2 4))))
+(fn LarCasa (n) (return (select (> ($get G.CarLar n) 0) (/ (- ($get G.CarLar n) 1) 4) -1)))
+(fn LarOk (n)
+  (S.LarH (!LarCasa n))
+  (if (< G.LarH 0) (return false) (else (bind mi (!MinhaCasa G.LarH)) (return mi))))
+
+(fn AchaLar (h v)
+  (if (< h 4)
+    (for a ($tag :Tag (Utilities|String|StringToName (cat "Vaga" (num h)))) (S.LarP ($loc a)) (S.LarG (.yaw (Transformation|GetActorRotation a))))
+    (else (S.LarP (!VagaK (- h 4) v)) (S.LarG (@BP_Coisa.VgG ($get G.ImC (- h 4)))))))
+
+;; vaga livre na casa h para o carro n (-1 = cheia)
+(fn LarVaga (h n)
+  (S.LarS -1)
+  (for v (range (!LarCabe h))
+    (S.LarO false)
+    (for k (range 1 8) (if (and (and (!= k n) (!EMeuCar k)) (== ($get G.CarLar k) (+ 1 (+ v (* 4 h))))) (S.LarO true)))
+    (if (and (not G.LarO) (< G.LarS 0)) (S.LarS v)))
+  (return G.LarS))
+
+;; a casa do jogador mais perto com vaga
+(fn EscolheLar (n)
+  (S.MelhorD 9999999.0) (S.LarK 0) (S.OndeV (!Onde))
+  (for h (range (+ 4 ($len G.ImC)))
+    (if (!MinhaCasa h)
+      (!AchaLar h 0) (S.LarD ($vd G.LarP G.OndeV))
+      (if (< G.LarD G.MelhorD)
+        (S.LarT (!LarVaga h n))
+        (if (>= G.LarT 0) (S.MelhorD G.LarD) (S.LarK (+ 1 (+ G.LarT (* 4 h))))))))
+  ($set G.CarLar n G.LarK))
+
+;; o jogador guardou o carro em outra casa dele: passa a morar la
+(fn MudaLar (n h)
+  (if (!= h (!LarCasa n))
+    (S.LarT (!LarVaga h n))
+    (if (>= G.LarT 0) ($set G.CarLar n (+ 1 (+ G.LarT (* 4 h)))))))
+
+;; ao salvar: carro parado na frente de uma casa dele fica sendo dela
+(fn AnotaLar ()
+  (for m G.Moldes
+    (if (and (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Modo m) 4)) (!EMeuCar (@BP_Carro.Numero m)))
+      (S.MelhorD 900.0) (S.LarK -1)
+      (for h (range (+ 4 ($len G.ImC)))
+        (if (!MinhaCasa h)
+          (!AchaLar h 0) (S.LarD ($vd G.LarP ($loc m)))
+          (if (< G.LarD G.MelhorD) (S.MelhorD G.LarD) (S.LarK h))))
+      (if (>= G.LarK 0) (!MudaLar (@BP_Carro.Numero m) G.LarK)))))
 
 (fn Agacha (sim)
   (S.Agachado sim) (S.AnimNado 0)
@@ -5242,7 +5332,8 @@ fn SaiPesca ()
     (if (and (and (== (@BP_Carro.Modo m) 4) (not (@BP_Carro.Policia m))) (and (< ($len G.Gar) (select (== cc 4) 4 (select (== cc 3) 2 1))) (< ($vd ($loc m) (@BP_Coisa.Vg1 ($get G.ImC i))) (select (== cc 4) 1250.0 900.0))))
       (S.GaK (+ (* 2 cc) ($len G.Gar)))
       (@BP_Carro!Leva m (+ ($get G.InP cc) ($vec (* 100.0 ($get G.GaX G.GaK)) (* 100.0 ($get G.GaY G.GaK)) 4.0)) -90.0)
-      ($add G.Gar m))))
+      ($add G.Gar m)
+      (if (and (== (@BP_Carro.Origem m) 2) (!EMeuCar (@BP_Carro.Numero m))) (!MudaLar (@BP_Carro.Numero m) (+ 4 i))))))
 
 (fn SaiGar (i)
   (for k (range ($len G.Gar)) (bind vk (!VagaK i k)) (@BP_Carro!Leva ($get G.Gar k) vk (@BP_Coisa.VgG ($get G.ImC i))))
@@ -5286,8 +5377,12 @@ fn SaiPesca ()
     (bind el (!TemElite)) (bind ms (!TemMansao))
     (if (and (== G.Carro2 0) el) (S.Carro2 G.CarroMeu) (S.CxK 9)
       (elif ms (for q (range 2) (if (and (< G.CxK 0) (== ($get G.CarX q) 0)) ($set G.CarX q G.CarroMeu) (S.CxK q)))))
+    ;; V40: o carro antigo que nao cabe mais deixa no novo o que tinha no porta-malas
+    (if (< G.CxK 0)
+      (for m G.Moldes (if (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) G.CarroMeu)) (!TrocaBau m)))
+      (for m G.Moldes (if (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) n)) (@BP_Carro!LimpaMala m) (S.BauCarro m))))
     (for m G.Moldes (if (and (== (@BP_Carro.Origem m) 2) (== (@BP_Carro.Numero m) G.CarroMeu)) (if (not (!EstaAp m)) (@BP_Carro!Guarda m)))))
-  (S.CarroMeu n) (!PoeMeuCarro))
+  (S.CarroMeu n) ($set G.CarLar n 0) (!PoeMeuCarro))
 
 (fn Troca2 (c)
   (if (== (@BP_Carro.Origem c) 2)
@@ -5298,6 +5393,7 @@ fn SaiPesca ()
         (if (and (>= G.CxK 0) (> (@BP_Carro.Numero c) 0)) (S.TmpC G.CarroMeu) (S.CarroMeu (@BP_Carro.Numero c)) ($set G.CarX G.CxK G.TmpC))))))
 
 (fn PerdeCarro (n)
+  ($set G.CarLar n 0)
   (if (== n G.CarroMeu) (S.CarroMeu G.Carro2) (S.Carro2 0)
     (elif (== n G.Carro2) (S.Carro2 0)
       (else (S.CxK (Utilities|Array|FindItem G.CarX n)) (if (>= G.CxK 0) ($set G.CarX G.CxK 0)))))
@@ -5305,19 +5401,6 @@ fn SaiPesca ()
   (for q (range 2)
     (if (== G.CarroMeu 0) (S.CarroMeu ($get G.CarX q)) ($set G.CarX q 0)
       (elif (== G.Carro2 0) (S.Carro2 ($get G.CarX q)) ($set G.CarX q 0)))))
-
-(fn PoeC2 ()
-  (if (and (or (> G.Carro2 0) (or (> ($get G.CarX 0) 0) (> ($get G.CarX 1) 0))) (> ($len G.ImC) 33))
-    (S.GaK -1)
-    (for q (range 20 34) (if ($get G.ImTem q) (S.GaK q)))
-    (if (>= G.GaK 0)
-      (for m G.Moldes
-        (if (and (== (@BP_Carro.Origem m) 2) (> (@BP_Carro.Numero m) 0))
-          (S.CxK (Utilities|Array|FindItem G.CarX (@BP_Carro.Numero m)))
-          (S.CxK (select (== (@BP_Carro.Numero m) G.Carro2) 1 (select (>= G.CxK 0) (+ 2 G.CxK) 0)))
-          (if (and (and (> G.CxK 0) (or (< G.CxK 2) (>= G.GaK 30))) (and (!= (@BP_Carro.Modo m) 4) (not (!EstaAp m))))
-            (bind vc (!VagaK G.GaK G.CxK))
-            (@BP_Carro!Estaciona m (Math|Transform|MakeTransform vc ($rot 0.0 0.0 (@BP_Coisa.VgG ($get G.ImC G.GaK)))))))))))
 
 (fn CarId (n) (return (select (< n 5) (+ 16 n) (+ 73 n))))
 (fn ENoX (n) (return (and (> n 0) (>= (Utilities|Array|FindItem G.CarX n) 0))))
@@ -5355,6 +5438,14 @@ fn SaiPesca ()
 
 ;; ---- jogo salvo: dentro de casa, guarda a rua na frente dela e o carro na vaga
 (fn Salva22 (n)
+  (!AnotaLar) (@BP_Progresso=CarLar G.CarLar n)
+  ($clear G.SmC) ($clear G.SmN) ($clear G.SmV)
+  (for m G.Moldes
+    (if (and (== (@BP_Carro.Origem m) 2) (!EMeuCar (@BP_Carro.Numero m)))
+      (if (or (not G.TemBau) (!= m G.BauCarro))
+        (for v (@BP_Carro.MalaN m) ($add G.SmC (@BP_Carro.Numero m)) ($add G.SmN v)) (for v (@BP_Carro.MalaV m) ($add G.SmV v)))))
+  (@BP_Progresso=SmC G.SmC n) (@BP_Progresso=SmN G.SmN n) (@BP_Progresso=SmV G.SmV n)
+  (if G.TemBau (if (== (@BP_Carro.Origem G.BauCarro) 2) (@BP_Progresso=BauDe (@BP_Carro.Numero G.BauCarro) n)))
   (if G.CidOk (@BP_Progresso=CdDono (@BP_Cidade.Dono G.Cid) n) (@BP_Progresso=CdRb (@BP_Cidade.Rb G.Cid) n) (@BP_Progresso=CdCalor (@BP_Cidade.Calor G.Cid) n) (@BP_Progresso=CdInfo (@BP_Cidade.InDia G.Cid) n) (@BP_Progresso=CdRcV (@BP_Cidade.RcV G.Cid) n))
   (@BP_Progresso=ImTem G.ImTem n) (@BP_Progresso=MvCasa G.MvCasa n) (@BP_Progresso=NaCasa G.NaCasa n) (@BP_Progresso=Carro2 G.Carro2 n)
   (@BP_Progresso=NgNv G.NgNv n) (@BP_Progresso=NgCx G.NgCx n) (@BP_Progresso=NgMu G.NgMu n) (@BP_Progresso=NgDia G.NgDia n)

@@ -116,4 +116,10 @@ var CdInfo int = -1
 var CdRcV int
 ;; V37: cor da mochila (-1 = de fabrica)
 var MochCor int = -1
+;; V40: garagem de cada carro comprado (pelo Numero), de qual carro comprado e o BauNome (0 = roubado) e as coisas nos outros: SmC carro, SmN nome, SmV valor
+var CarLar int[]
+var BauDe int
+var SmC int[]
+var SmN string[]
+var SmV int[]
 ---

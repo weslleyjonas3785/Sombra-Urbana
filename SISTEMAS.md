@@ -397,3 +397,9 @@ Comando: `roubo/cidade.bp` (BP_Cidade, um só no mapa). Lugares: `roubo/vida33.p
 - Arma repetida: `jogador.bp` `ArmaRep` (3 espaços, vira mercadoria). Sucata só em `AchaLixo`.
 - Comida: `roubo/0g_lanches39.py` (`SM_pizza_fatia`, `SM_misto`). A primeira foto de `3j_fotos.py`/`3q_fotos_loja.py` sai vazia: pôr antes em SO um item qualquer.
 - Testes: `arma39`, `punho39`, `coisa39`, `sorteio39`, `malha39`, `giro39`, `bancos39`.
+## V40: uma garagem por carro, um porta-malas por carro
+- `CarLar[Numero]` (jogador e progresso): 0 sem garagem, ou 1 + vaga + 4 x casa (casas 0 a 3 = antigas; 4 em diante = `ImC`). `EscolheLar` escolhe ao comprar (casa do jogador mais perto com vaga livre) e não muda mais quando ele compra outra casa. Só muda se ele mesmo guardar o carro em outra casa dele (`MudaLar`, chamado por `GuardaGar` e `AnotaLar` ao salvar). Antes, `PoeMeuCarro` levava o carro para a casa mais perto do jogador.
+- Porta-malas: cada `BP_Carro` tem `MalaN`/`MalaV`. O que está em uso fica em `BauNome`/`BauValor` e `TrocaBau` troca um pelo outro. Carro roubado perde as coisas ao sumir, explodir ou ser levado; carro comprado guarda tudo no jogo salvo (`SmC`, `SmN`, `SmV`, `BauDe`).
+- Teste: `garagem40`.
+- Direção: o corpo do carro vira a curva inteira no mesmo quadro (antes um `RInterpTo` virava só uma parte e a traseira escorregava, pior com mais quadros por segundo); só a inclinação da rua continua suave. Curva rápida um pouco mais aberta. Empurrão ao encostar em poste mais lento (240 cm/s). Testes: `giro40`, `toca40`, `longe40` (porta-malas de várias distâncias).
+- Fab, 01/01/2027: os sistemas grátis achados (MsxWheeledComponent, DataDrivenVehicle, Cinematic Car Rig Lite) não trazem direção pronta: os dois primeiros só ajustam a física Chaos, o terceiro é para filmagem. Nada foi baixado.

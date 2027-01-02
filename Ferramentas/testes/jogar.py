@@ -4375,6 +4375,30 @@ def moveis22():
     diz('ATENCAO: as listas de moveis foram trocadas; recomece o jogo antes do proximo teste')
 
 
+def garagem40():
+    """cada carro comprado fica em uma casa so; cada carro com o seu porta-malas; tudo volta do jogo salvo"""
+    yield from rua17b(); cs = ims22(); meus = {g('Numero', c): c for c in todos(CAR) if g('Origem', c) == 2}; T = [False] * 34; T[10] = T[3] = True
+    for v in ('CarroMeu', 'Carro2'): poe_var(v, 0)
+    poe_var('CarX', [0, 0]); poe_var('CarLar', [0] * 8); poe_var('Casas', [True, False, False, False]); poe_var('ImTem', T)
+    def onde(c): return min((((c.get_actor_location() - g('Vg1', h)).length()), i) for i, h in enumerate(cs))
+    def vivos(): return sorted(n for n, c in meus.items() if g('Modo', c) == 4)
+    J.set_actor_location(g('Pe', cs[10]) + unreal.Vector(0, 0, 100), False, True); yield .3
+    chama('NovoCarro', 1); yield .3; p0 = meus[1].get_actor_location(); confere17('carro na casa em que comprou', (onde(meus[1])[1], onde(meus[1])[0] < 50, vivos()), (10, True, [1])); yield from foto('g40_casa10')
+    for i in (3, 10, 3):
+        J.set_actor_location(g('Pe', cs[i]) + unreal.Vector(0, 0, 100), False, True); yield .3; chama('PoeMeuCarro'); yield .2; confere17('perto da casa %d o carro nao muda' % i, (meus[1].get_actor_location() - p0).length() < 30, True)
+        vai22(i); yield .8; confere17('garagem por dentro da casa %d' % i, len(g('Gar')), 1 if i == 10 else 0); yield from foto('g40_dentro%d' % i); chama('SaiDeCasa'); yield .5
+    T[20] = T[31] = True; poe_var('ImTem', T); J.set_actor_location(g('Pe', cs[20]) + unreal.Vector(0, 0, 100), False, True); chama('PoeMeuCarro'); yield .3; confere17('comprar outra casa nao leva o carro', (meus[1].get_actor_location() - p0).length() < 30, True)
+    chama('NovoCarro', 2); chama('NovoCarro', 3); yield .4; L = list(g('CarLar')); confere17('tres carros, uma vaga para cada', (vivos(), len({L[1], L[2], L[3]}), L[1]), ([1, 2, 3], 3, 57)); confere17('os dois novos na casa 20', (onde(meus[2])[1], onde(meus[3])[1]), (20, 20))
+    for n in (1, 2):
+        c = meus[n]; J.set_actor_location(c.get_actor_location() - c.get_actor_forward_vector() * 330 + unreal.Vector(0, 0, 100), False, True); yield .3; poe_var('AlvoCarro', c); chama('UsaBau'); yield .9; confere17('abriu o porta-malas %d' % n, (g('MalaAb'), g('BauCarro') == c, list(g('BauNome'))), (True, True, [])); poe_var('BauNome', ['Coisa %d' % n]); poe_var('BauValor', [100 * n]); yield from foto('g40_mala%d' % n); chama('MudaTela', 1); chama('FechaMala'); yield .5
+    poe_var('AlvoCarro', meus[1]); chama('UsaBau'); yield .5; confere17('cada carro guarda o seu', (list(g('BauNome')), list(g('MalaN', meus[2]))), (['Coisa 1'], ['Coisa 2'])); chama('MudaTela', 1); chama('FechaMala'); yield .4
+    chama('Leva', g('Vg1', cs[3]), g('VgG', cs[3]), o=meus[1]); yield .2; chama('SalvaJogo', False); yield .4; confere17('guardou em outra casa: mora la', g('CarLar')[1], 29)
+    poe_var('CarLar', [0] * 8); poe_var('BauNome', []); poe_var('BauValor', [])
+    for c in meus.values(): chama('LimpaMala', o=c); chama('Guarda', o=c)
+    print('MAPA carrega por cima'); chama('CarregaJogo'); yield 1; confere17('voltou do jogo salvo', (vivos(), onde(meus[1])[1], onde(meus[2])[1], onde(meus[3])[1]), ([1, 2, 3], 3, 20, 20))
+    b = g('BauCarro'); v = {n: (list(g('BauNome')) if c == b else list(g('MalaN', c))) for n, c in meus.items()}; confere17('porta-malas voltaram', (v[1], v[2], v[3]), (['Coisa 1'], ['Coisa 2'], []))
+
+
 def garagem22():
     """o carro na frente entra junto; na elite entram dois; dirigir de dentro volta para a rua; segundo carro"""
     yield from rua17b(); T = [False] * 34; T[10] = T[20] = True; poe_var('ImTem', T); cs = ims22(); meus = sorted([c for c in todos(CAR) if g('Origem', c) == 2], key=lambda c: g('Numero', c)); poe_var('CarroMeu', 0); poe_var('Carro2', 0); chama('NovoCarro', 1); chama('NovoCarro', 2); confere17('dois carros com casa de elite', (g('CarroMeu'), g('Carro2')), (2, 1))
@@ -4602,6 +4626,51 @@ def vaga39(c, tr):
     """tira o transito de perto da vaga, para o teste nao por um carro em cima do outro"""
     for x in todos(CAR):
         if x != c and (x.get_actor_location() - tr.translation).length() < 4500: x.set_actor_location(x.get_actor_location() + V0(0, 0, -5000), False, True); x.set_actor_tick_enabled(False)
+
+
+def giro40():
+    """o carro desliza? com 30, 60 e 120 quadros por segundo: quanto a traseira anda de lado, e se o corpo vira tudo o que a curva manda"""
+    SL = unreal.SystemLibrary; yield from comeca(True); c = next(c for c in g('Moldes') if g('Modelo', c) == 'sedan2010'); q = max([c_ for c_ in todos(CAR) if g('Modo', c_) == 0 and not g('Policia', c_) and not g('Origem', c_)], key=livre37); tr = q.get_actor_transform(); q.set_actor_location(tr.translation + V0(0, 0, -5000), False, True); chama('Guarda', o=q); quieto17(); d = lambda a, b: (b - a + 180) % 360 - 180
+    for k in ('r.VSync 0', 't.IdleWhenNotForeground 0', 'r.ScreenPercentage 40'): SL.execute_console_command(W, k)
+    for fps in (30, 60, 120):
+        SL.execute_console_command(W, 't.MaxFPS %d' % fps)
+        for kmh in (35, 60):
+            vaga39(c, tr); chama('Estaciona', tr, o=c); chama('EntraCarro', c); yield .6; c.set_editor_property('VidaC', 100.0); v = kmh / .036; baixa('W'); baixa('D'); t0 = time.time(); tras = lambda: c.get_actor_location() - c.get_actor_forward_vector() * g('Meio', c); p0 = tras(); y0 = c.get_actor_rotation().yaw; lado = anda = vira = manda = 0.0; n = 0; cam = []
+            while time.time() - t0 < .9:
+                c.set_editor_property('Vel', v); yield 0; p1 = tras(); y1 = c.get_actor_rotation().yaw; m = p1 - p0; r = c.get_actor_right_vector()
+                if abs(m.x * r.x + m.y * r.y) > 4 and n < 8: diz('   quadro %.2f lado %.1f frente %.1f bateu %s toque ha %.1f s' % (time.time() - t0, m.x * r.x + m.y * r.y, math.hypot(m.x, m.y), g('Bateu', c), SL.get_game_time_in_seconds(W) - g('TocT', c)), 'perto', [x.get_name() for x in (SL.box_overlap_actors(W, c.get_actor_location() + unreal.Vector(0, 0, 100), unreal.Vector(300, 300, 60), [], None, [c, J]) or [])][:5])
+                if time.time() - t0 > .25 and SL.get_game_time_in_seconds(W) - g('TocT', c) > .2: lado += m.x * r.x + m.y * r.y; anda += math.hypot(m.x, m.y); vira += d(y0, y1); manda += g('GiroV', c); n += 1; cam.append(d(PC.get_control_rotation().yaw, y1))
+                p0, y0 = p1, y1
+            solta('D'); solta('W'); a = math.degrees(math.atan2(abs(lado), max(1, anda))); diz('limite', fps, 'quadros', round(n / .65), kmh, 'km/h  traseira de lado %.0f cm em %.0f (%.1f graus)' % (lado, anda, a), 'corpo virou %.0f de %.0f' % (vira, manda), 'camera %.1f a %.1f' % (min(cam or [0]), max(cam or [0])), 'bateu', g('Bateu', c)); confere17('nao escorrega', (a < 1.5, abs(vira - manda) < .06 * abs(manda) + 1), (True, True)); chama('SaiCarro'); yield .3
+    SL.execute_console_command(W, 't.MaxFPS 0')
+
+
+def toca40():
+    """na curva devagar, em que o carro encosta: mostra cada quadro em que a traseira anda de lado e o objeto que esta junto"""
+    yield from comeca(True); c = next(c for c in g('Moldes') if g('Modelo', c) == 'sedan2010'); q = max([c_ for c_ in todos(CAR) if g('Modo', c_) == 0 and not g('Policia', c_) and not g('Origem', c_)], key=livre37); tr = q.get_actor_transform(); q.set_actor_location(tr.translation + V0(0, 0, -5000), False, True); chama('Guarda', o=q); quieto17(); KS = unreal.SystemLibrary
+    for te in 'DA':
+        for kmh in (20, 35):
+            vaga39(c, tr); chama('Estaciona', tr, o=c); chama('EntraCarro', c); yield .6; c.set_editor_property('VidaC', 100.0); v = kmh / .036; baixa('W'); baixa(te); t0 = time.time(); tras = lambda: c.get_actor_location() - c.get_actor_forward_vector() * g('Meio', c); p0 = tras(); tot = 0; n = 0
+            while time.time() - t0 < 1.4:
+                c.set_editor_property('Vel', v); yield 0; p1 = tras(); m = p1 - p0; p0 = p1; r = c.get_actor_right_vector(); l = m.x * r.x + m.y * r.y; tot += l
+                if (abs(l) > 2 or g('Bateu', c)) and n < 6:
+                    n += 1; e = g('Ext', c); o = KS.box_overlap_actors(W, c.get_actor_location() + unreal.Vector(0, 0, e.z + 38), unreal.Vector(e.x + 45, e.y + 45, e.z - 12), [], None, [c, J]) or []
+                    diz('  quadro %.2f s lado %.1f empurrao %s bateu %s perto:' % (time.time() - t0, l, [round(x) for x in (g('Empu', c).x, g('Empu', c).y)], g('Bateu', c)), [(x.get_actor_label() if hasattr(x, 'get_actor_label') else x.get_name()) for x in o][:6])
+            solta(te); solta('W'); diz(te, kmh, 'km/h lado total %.0f cm' % tot); chama('SaiCarro'); yield .3
+
+
+def longe40():
+    """porta-malas de varias distancias: o E abre em todas em que a dica aparece?"""
+    yield from comeca(False); quieto17(); q = chao(710, 132); ms = {g('Modelo', c): c for c in todos(CAR) if g('Origem', c)}
+    for n in ('jipe_g', 'ranger', 'luxo_laranja'):
+        c = ms[n]; chama('Estaciona', unreal.Transform(q + unreal.Vector(0, 0, 5), unreal.Rotator(0, 0, 0)), o=c); c.set_editor_property('Ligado', True); d, r = c.get_actor_forward_vector(), c.get_actor_right_vector(); b = c.get_actor_location(); res = []
+        for m in (270, 300, 330, 370, 410):
+            for l in (-70, 0, 70):
+                vai(b - d * m + r * l, 100); J.set_actor_rotation(unreal.Rotator(0, 0, c.get_actor_rotation().yaw), True); PC.set_control_rotation(unreal.Rotator(0, -12, c.get_actor_rotation().yaw)); yield .35; al = g('TemAlvo')
+                if al != 5: res.append((m, l, 'alvo %s' % al)); continue
+                baixa('E'); yield .1; solta('E'); yield .9; ok = g('Tela') == 10; res.append((m, l, 'abriu' if ok else 'NAO ABRIU tela %s mala %s ignora %s ocupado %s' % (g('Tela'), g('MalaAb'), PC.is_move_input_ignored(), g('TemAlvo'))))
+                if g('MalaAb') or ok: baixa('E'); yield .1; solta('E'); yield .7
+        diz(n, res); confere17('%s: E abre sempre que a dica aparece' % n, not [x for x in res if 'NAO' in x[2]] and len([x for x in res if x[2] == 'abriu']) > 2, True); chama('Guarda', o=c); yield .2
 
 
 def curva37():
