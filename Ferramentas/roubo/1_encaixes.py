@@ -79,4 +79,6 @@ if not E.does_asset_exist(iv):
     x.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED); x.set_editor_property('used_with_skeletal_mesh', True)
     k = L.create_material_expression(x, unreal.MaterialExpressionConstant, -300, 0); k.set_editor_property('r', 0.0); L.connect_material_property(k, '', unreal.MaterialProperty.MP_OPACITY_MASK); L.recompile_material(x); E.save_loaded_asset(x, False)
 malha.salvar(M, '/Game/Roubo/Modelos/SM_capuz', lambda n: E.load_asset(mt), nanite=False, colisao=False)
+r['pistola_pol'] = dict(r['pistola'])      # a da policia fica como saiu da conta: a pose dela e outra
+r['pistola']['pos'] = [7.72, -2.49, .41]      # V39: cabo dentro da palma, escolhido por foto (punho39)
 json.dump(r, open(os.path.join(A, 'encaixes.json'), 'w'), indent=1); log('encaixes ok', r['mascara'], r['capuz'])

@@ -12,7 +12,7 @@ def cor(nome, c, asp):
     ML = unreal.MaterialEditingLibrary; ML.set_material_instance_parent(mi, E.load_asset(P + 'Base/M_Modelo')); ML.set_material_instance_vector_parameter_value(mi, 'Tinta', unreal.LinearColor(*c, 1)); ML.set_material_instance_scalar_parameter_value(mi, 'Aspereza', asp); ML.update_material_instance(mi); E.save_loaded_asset(mi, False); return mi
 
 
-FORRO, BANCO = cor('Forro', (.018, .018, .02), .75), cor('BancoCarro', (.045, .04, .038), .8)
+FORRO, BANCO = cor('Forro', (.05, .05, .054), .75), cor('BancoCarro', (.20, .15, .105), .7)
 
 
 def faz(caminho, partes, nomes, mats):

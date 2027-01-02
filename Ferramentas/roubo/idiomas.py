@@ -718,7 +718,8 @@ Sem arma|No weapon|Sin arma
 Pistola|Pistol|Pistola
 Escopeta|Shotgun|Escopeta
 Fuzil|Rifle|Fusil
-Sanduíche|Sandwich|Sándwich
+Misto quente|Ham and cheese toastie|Sándwich mixto caliente
+Mais uma arma na mochila: ocupa 3 espaços|Another weapon in the backpack: takes 3 slots|Otra arma en la mochila: ocupa 3 espacios
 Energético|Energy drink|Bebida energética
 Água|Water|Agua
 Sedan usado|Used sedan|Sedán usado
@@ -833,9 +834,9 @@ _eletrônica,|_electronic,|_electrónica,
 _metálica,|_metal,|_metálica,
 _comum|_common|_común
 _e 1 furadeira|_and 1 drill|_y 1 taladro
-Vasculhe lixeiras, arrombe cofres e portas. Use na aba CRAFT|Search dumpsters, break into safes and doors. Use the CRAFT tab|Registra contenedores, fuerza cajas fuertes y puertas. Usa la pestaña CRAFT
-Falta material. Vasculhe lixeiras ou arrombe cofres e portas para achar sucata|Missing material. Search dumpsters or break into safes and doors to find scrap|Falta material. Registra contenedores o fuerza cajas fuertes y puertas para hallar chatarra
-Vasculhe lixeiras (F), arrombe cofres, alarmes e portas|Search dumpsters (F), break into safes, alarms and doors|Registra contenedores (F), fuerza cajas fuertes, alarmas y puertas
+Só sai das lixeiras. Use na aba CRAFT|Only found in dumpsters. Use the CRAFT tab|Solo sale de los contenedores. Usa la pestaña CRAFT
+Falta material. Vasculhe as lixeiras para achar sucata|Missing material. Search dumpsters to find scrap|Falta material. Registra contenedores para hallar chatarra
+Vasculhe as lixeiras (F) para achar sucata|Search dumpsters (F) to find scrap|Registra contenedores (F) para hallar chatarra
 E   Esconder na lixeira      F   Vasculhar o lixo|E   Hide in the dumpster      F   Search the trash|E   Esconderse en el contenedor      F   Registrar la basura
 E   Esconder na lixeira      (já vasculhada hoje)|E   Hide in the dumpster      (already searched today)|E   Esconderse en el contenedor      (ya registrado hoy)
 + Chave de fenda|+ Screwdriver|+ Destornillador

@@ -95,8 +95,7 @@ def faz():
         if isinstance(a, unreal.StaticMeshActor) and a.static_mesh_component.static_mesh == m: log('condominio', [q.get_name() for q in a.static_mesh_component.get_materials()])
     # ---- lixeiras: o ator ja aponta para o beco (saida dele e lugar do policial usam essa frente); so o modelo estava de costas
     li = [a for a in al if a.get_class().get_name() == 'BP_Coisa_C' and a.get_editor_property('Tipo') == 4]
-    for a in li: next(q for q in a.get_components_by_class(unreal.StaticMeshComponent) if q.get_name() == 'Malha').set_relative_rotation(R(180), False, True)
-    log('lixeiras viradas', len(li), sorted({round(next(q for q in a.get_components_by_class(unreal.StaticMeshComponent) if q.get_name() == 'Malha').get_editor_property('relative_rotation').yaw) for a in li}))
+    for a in li: a.set_editor_property('LixVira', 'lixeira' in next(q for q in a.get_components_by_class(unreal.StaticMeshComponent) if q.get_name() == 'Malha').static_mesh.get_name().lower())      # V39: meia-volta no BeginPlay de coisa.bp; container verde nao
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True); log('oficina ok')
 
 

@@ -95,6 +95,19 @@ fn PoeCofre (k:int)
 var Fator float = 1.0
 var SorteA float
 fn PoeArma ()
+;; V39: mercadoria das lojinhas sorteada a cada dia do jogo (roubo/3ab_sorteio.py poe Sorte). Sorte: 1 coisa pequena  2 colar (fica no busto)  3 coisa grande  4 vitrine da joalheria (pulseira). SoDia = dia do ultimo sorteio, SoYaw = giro de origem
+var Sorte int
+;; V39: lixeira azul: o modelo da meia-volta ao comecar (desenho USAB na parede; o giro posto no editor nao fica)
+var LixVira bool
+var SoDia int
+var SoYaw float
+var SoK int
+var SoNome string[] = Dinheiro|Dinheiro|Celular|Notebook|Tablet|Relógio de luxo|Mala|Caixa de mercadoria|Pulseira de prata|Furadeira|Colar de perolas|Colar de ouro|Colar de brilhantes|TV|Micro-ondas|Caixa de mercadoria|Notebook|Mala|Pulseira de ouro|Pulseira de prata|Relógio de luxo
+var SoMalha StaticMesh[] = /Game/Modelos/grana/SM_grana|/Game/Modelos/grana/SM_grana|/Game/Modelos/celular/SM_celular|/Game/Modelos/notebook/SM_notebook|/Game/Modelos/tablet/SM_tablet|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/furadeira/SM_furadeira|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Roubo/Modelos/SM_tv_led|/Game/Roubo/Modelos/SM_microondas|/Game/Modelos/mala/SM_mala|/Game/Modelos/notebook/SM_notebook|/Game/Modelos/mala/SM_mala|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira
+var SoMin int[] = 80|200|230|450|300|350|250|120|300|200|650|700|1100|420|220|150|450|250|650|320|450
+var SoMax int[] = 300|520|460|900|560|900|480|480|560|360|1100|1300|2400|720|360|520|900|480|1200|560|1000
+var SoEsc float[] = 1.3|1.5|1|1.3|1|1.3|0.7|0.6|1.3|1|1|1|1|1|1|0.6|1.3|0.7|1.4|1.4|1.3
+fn Sorteia ()
 ;; casas da imobiliaria (roubo/3u_casas.py): Preco nao muda como o Valor; Vg1 e Vg2 = vagas na frente da garagem, VgG = giro do carro; Pe = chao na frente da porta; Rot = bairro escrito no mapa da imobiliaria
 var Imovel int = -1
 var Classe int
@@ -124,9 +137,11 @@ fn Garagem (dt:float)
   (S.EraTrancada G.Trancada) (S.ValorBase G.Valor) (S.T0 ($rf 0.0 12.0))
   (if (or (== G.Tipo 17) (and (== G.Tipo 48) (!= G.Classe 9))) ($tick self true))
   (if (== G.Tipo 44) ($some self true))
+  (S.SoYaw (.yaw (Transformation|GetActorRotation self)))
+  (if G.LixVira (Transformation|SetRelativeRotation G.Malha ($rot 0.0 0.0 180.0)))
   (if (and (> G.Valor 0) (!= G.Tipo 16)) (S.Valor ($i (* ($f G.Valor) ($rf (select (and (== G.Tipo 0) (not (or ($eq G.Nome "Dinheiro") ($eq G.Nome "Barra de ouro")))) 0.45 0.7) (select (and (== G.Tipo 0) (not (or ($eq G.Nome "Dinheiro") ($eq G.Nome "Barra de ouro")))) 0.8 1.4)))))))
 
-(event EventTick (DeltaSeconds) (if (== G.Tipo 17) (!Gira DeltaSeconds) (elif (== G.Tipo 48) (if (== G.Classe 9) (!Garagem DeltaSeconds) (else (!Portao DeltaSeconds))) (elif (> G.SobeT 0.0) (!SobePorta DeltaSeconds) (else (!Mexe DeltaSeconds))))))
+(event EventTick (DeltaSeconds) (if (== G.Tipo 17) (!Gira DeltaSeconds) (elif (== G.Tipo 4) ($tick self false) (elif (== G.Tipo 48) (if (== G.Classe 9) (!Garagem DeltaSeconds) (else (!Portao DeltaSeconds))) (elif (> G.SobeT 0.0) (!SobePorta DeltaSeconds) (else (!Mexe DeltaSeconds)))))))
 
 (fn AbrePortao ()
   (if (not G.Aberta) ($snd {som:porta_abre} G.Centro))
@@ -296,6 +311,18 @@ fn Garagem (dt:float)
   (if (< (Utilities|Array|FindItem G.ItNomes "Dinheiro") 0) (!PoeCofre 2))
   (if (== ($len G.ItNomes) 0) (S.Ativo false)))
 
+;; V39: outra coisa (ou nada, 1 em cada 4) neste lugar. So mexe no que nao foi roubado
+(fn Sorteia ()
+  (if (and (> G.Sorte 0) (== G.VoltaEm 0.0))
+    (S.SoK (select (== G.Sorte 1) ($ri 0 9) (select (== G.Sorte 2) ($ri 10 12) (select (== G.Sorte 3) ($ri 13 17) ($ri 18 20)))))
+    (S.Nome ($get G.SoNome G.SoK))
+    (Components|StaticMesh|SetStaticMesh G.Malha ($get G.SoMalha G.SoK))
+    (Transformation|SetActorScale3D :NewScale3D ($vec ($get G.SoEsc G.SoK) ($get G.SoEsc G.SoK) ($get G.SoEsc G.SoK)))
+    (Transformation|SetActorRotation :NewRotation ($rot (select (== G.SoK 2) 90.0 0.0) 0.0 (+ G.SoYaw (select (== G.Sorte 1) ($rf -28.0 28.0) 0.0))))
+    (S.Valor ($i (* G.Fator ($rf ($f ($get G.SoMin G.SoK)) ($f ($get G.SoMax G.SoK))))))
+    (S.Ativo (> ($rf 0.0 1.0) 0.25))
+    ($some self (not G.Ativo))))
+
 ;; camera: vira devagar de um lado para o outro; tiro quebra (volta depois de 20 minutos)
 (fn Gira (dt)
   (if (< G.Estado 3) (Transformation|SetRelativeRotation G.Malha ($rot 0.0 -12.0 (* 32.0 (Math|Trig|Sin(Radians) (* 0.55 (+ ($agora) G.T0))))))))
@@ -329,7 +356,8 @@ fn Garagem (dt:float)
   (if (== G.Tipo 16) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_armario}))
   (if (== G.Tipo 18) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_caixa_eletronico}))
   (if (== G.Tipo 19) (Components|StaticMesh|SetStaticMesh G.Malha {obj:/Game/Roubo/Modelos/SM_registradora}))
-  ($some self false) ($col self true) ($tick self true))
+  ($some self false) ($col self true) ($tick self true)
+  (!Sorteia))
 
 (fn Cala ()
   (if (and (== G.Tipo 17) (!= G.Estado 3))

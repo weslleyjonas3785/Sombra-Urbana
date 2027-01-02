@@ -197,3 +197,11 @@ Direção do jogo (31/12/2026): três pilares, roubar, administrar o próprio im
 - [x] [V37] Duas portas para o mesmo cômodo: deixar uma
 - [x] [V37] Direção ruim nas curvas: mais fluida e dobrar melhor
 - [x] [V38] Carro bugando nas coisas: travou no poste. Corrigir batida em tudo (poste, muro, árvore, carro)
+- [ ] [V39] Pistola atravessa a mão (agachado, arma baixa): corrigir
+- [ ] [V39] Lixeira: o lado 1 (da pichação) virado para a parede; colocar também containers verdes (Fab grátis)
+- [ ] [V39] Carro com a porta aberta mostra preto dentro: mostrar os bancos
+- [ ] [V39] Carro deslizando quando dobra: fluido, sem escorregar
+- [ ] [V39] Pegar arma mesmo já tendo uma igual, se houver espaço na mochila
+- [ ] [V39] Sucata só na lixeira, de nenhuma outra forma
+- [ ] [V39] Coisas aleatórias dentro das lojinhas, não as mesmas nos mesmos lugares
+- [ ] [V39] Cardápio: pizza com foto de hambúrguer (pôr uma fatia de pizza); "Sanduíche" vira "Misto quente"

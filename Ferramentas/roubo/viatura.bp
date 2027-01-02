@@ -223,6 +223,7 @@ comp La1 StaticMeshComponent
 comp La2 StaticMeshComponent
 var MaeA MaterialInterface
 var MaeV MaterialInterface
+var MaeR MaterialInterface
 fn PneuTiro (de:Vector ate:Vector lim:float) -> furou:bool
 fn Fura (k:int)
 fn PoePneus ()
@@ -247,6 +248,8 @@ comp Motor AudioComponent
 comp Sirene AudioComponent
 comp LuzA PointLightComponent
 comp LuzB PointLightComponent
+;; V39: luz do teto, acende com uma porta aberta (mostra os bancos)
+comp LuzC PointLightComponent
 comp Faisca StaticMeshComponent
 comp FaLuz PointLightComponent
 fn PegaCurva (r:Actor)
@@ -520,13 +523,14 @@ fn SaiRacha ()
 
 ;; troca cada material por uma copia "batida" com as mesmas cores; so na primeira vez (o batido nao tem M_Modelo como mae)
 (fn Batidos ()
-  (S.MaeA {obj:/Game/Modelos/Base/M_Modelo}) (S.MaeV {obj:/Game/Modelos/Base/M_ModeloVidro})
+  (S.MaeA {obj:/Game/Modelos/Base/M_Modelo}) (S.MaeV {obj:/Game/Modelos/Base/M_ModeloVidro}) (S.MaeR {obj:/Game/Modelos/Base/M_ModeloRanger})
   (for i (range (Rendering|Material|GetNumMaterials G.Carroceria))
     (bind mo (Rendering|Material|GetMaterial G.Carroceria i))
     (S.MidE false)
     (bind ba (Direto|Base mo))
     (if (== ba G.MaeA) (S.MidN (Direto|MID :Parent {obj:/Game/Modelos/Base/M_ModeloBatido})) (S.MidE true)
-      (elif (== ba G.MaeV) (S.MidN (Direto|MID :Parent {obj:/Game/Modelos/Base/M_ModeloVidroBatido})) (S.MidE true)))
+      (elif (== ba G.MaeV) (S.MidN (Direto|MID :Parent {obj:/Game/Modelos/Base/M_ModeloVidroBatido})) (S.MidE true)
+      (elif (== ba G.MaeR) (S.MidN (Direto|MID :Parent {obj:/Game/Modelos/Base/M_ModeloRangerBatido})) (S.MidE true))))
     (if G.MidE
       (Direto|MIDC G.MidN mo true)
       (Rendering|Material|SetMaterial G.Carroceria i G.MidN)
@@ -644,6 +648,7 @@ fn SaiRacha ()
   (for k (range 4)
     ($set G.PortaAng k ($reto ($get G.PortaAng k) ($get G.PortaAlvo k) dt 150.0))
     (if (> ($abs (- ($get G.PortaAng k) ($get G.PortaAlvo k))) 0.01) (S.PortaMexe true)))
+  ($vis G.LuzC (> (+ (+ ($get G.PortaAng 0) ($get G.PortaAng 1)) (+ ($get G.PortaAng 2) ($get G.PortaAng 3))) 3.0))
   (Transformation|SetRelativeRotation G.Porta1 ($rot 0.0 0.0 ($get G.PortaAng 0)))
   (Transformation|SetRelativeRotation G.Porta2 ($rot 0.0 0.0 (* -1.0 ($get G.PortaAng 1))))
   (Transformation|SetRelativeRotation G.Porta3 ($rot 0.0 0.0 ($get G.PortaAng 2)))
@@ -1036,7 +1041,7 @@ fn SaiRacha ()
   (S.Gas (select (and on (@BP_Ladrao.sFrente G.Jog)) 1.0 (select (and on (@BP_Ladrao.sTras G.Jog)) -1.0 0.0)))
   ;; V37: o volante vira macio (mais devagar quanto mais rapido o carro) e volta ligeiro quando solta ou troca de lado
   (bind alvoV (select G.Solto 0.0 (select (@BP_Ladrao.sDir G.Jog) 1.0 (select (@BP_Ladrao.sEsq G.Jog) -1.0 0.0))))
-  (S.Volante ($reto G.Volante alvoV dt (select (> (* alvoV G.Volante) 0.0) (/ 4.2 (+ 1.0 (/ ($abs G.Vel) 3200.0))) 6.0)))
+  (S.Volante ($reto G.Volante alvoV dt (select (> (* alvoV G.Volante) 0.0) (/ 5.0 (+ 1.0 (/ ($abs G.Vel) 4200.0))) 10.0)))
   (bind frm (and (not G.Solto) (@BP_Ladrao.sFreio G.Jog)))
   (if (and G.Solto (< ($abs G.Vel) 6.0)) (S.Solto false) (S.Vel 0.0))
   ;; as maos giram o volante: quadro 0 = esquerda, 0.5 s = reto, 1 s = direita (personagens/ue_4_acoes.py POSES=volante)
@@ -1045,12 +1050,13 @@ fn SaiRacha ()
     (elif (== G.Gas 0.0) (S.Vel ($reto G.Vel 0.0 dt 380.0))
       (elif (< (* G.Gas G.Vel) 0.0) (S.Vel ($reto G.Vel 0.0 dt 1900.0))
         (else (S.Vel ($reto G.Vel (* (- 1.0 (* 0.18 ($f G.NFuros))) (select (> G.Gas 0.0) (* (* 2700.0 (+ 1.0 (* 0.1 ($f G.MotorN)))) (+ 0.45 (* 0.0055 G.VidaC))) -700.0)) dt (select (> G.Gas 0.0) (* 620.0 (+ 1.0 (* 0.2 ($f G.MotorN)))) 450.0)))))))
-  (S.Dobrado (/ (* G.Volante 36.0) (+ 1.0 (/ ($abs G.Vel) 2600.0))))
   ;; V37: devagar vira pela geometria (raio de uns 3,5 m); rapido, pelo quanto o pneu segura. Freio de mao na curva fecha mais. O giro entra e sai aos poucos
   (bind lim ($min (select frm 2.1 1.6) (/ (select frm 3000.0 2200.0) ($max 60.0 ($abs G.Vel)))))
   (bind geo (* (/ G.Vel (* 2.0 G.Meio)) (Math|Trig|Tan(Degrees) 38.0)))
-  (S.GirW (Math|Interpolation|FInterpTo G.GirW (* (+ G.Volante (* G.Puxa 0.6)) ($clamp geo (- 0.0 lim) lim)) dt 8.0))
+  (S.GirW (Math|Interpolation|FInterpTo G.GirW (* (+ G.Volante (* G.Puxa 0.6)) ($clamp geo (- 0.0 lim) lim)) dt 16.0))
   (if (< ($abs G.Vel) 12.0) (S.GirW 0.0))
+  ;; V39: as rodas da frente apontam para a curva que o carro faz mesmo (antes viravam mais que ele e parecia derrapar)
+  (S.Dobrado (select (< ($abs G.Vel) 150.0) (* G.Volante 36.0) ($clamp (* 1.25 (Math|Trig|Atan2(Degrees) (* (* 2.0 G.Meio) (* G.GirW (select (< G.Vel 0.0) -1.0 1.0))) ($abs G.Vel))) -36.0 36.0)))
   (S.Vel (* G.Vel (- 1.0 ($min 0.05 (* (* ($abs G.GirW) 0.16) dt)))))
   (S.GiroV (* G.GirW (* 57.3 dt)))
   (bind eu ($loc))
@@ -1074,9 +1080,9 @@ fn SaiRacha ()
     (bind cr (Pawn|GetControlRotation (@BP_Ladrao.PC G.Jog)))
     ;; a camera acompanha a curva um pouco atrasada
     (S.CamF (+ G.CamF G.GiroV))
-    (bind solta (* G.CamF ($min 1.0 (* dt 4.5))))
+    (bind solta (* G.CamF ($min 1.0 (* dt 11.0))))
     (if (not G.Solto) (Pawn|SetControlRotation (@BP_Ladrao.PC G.Jog) ($rot 0.0 (.pitch cr) (+ (.yaw cr) solta))))
-    (S.CamF (* G.CamF (- 1.0 ($min 1.0 (* dt 4.5)))))
+    (S.CamF (* G.CamF (- 1.0 ($min 1.0 (* dt 11.0)))))
     (else (S.GirW 0.0) (Transformation|SetActorLocation :NewLocation (+ ($loc) G.Empu))))
   (!Entala dt)
   (!GiraRodas dt)

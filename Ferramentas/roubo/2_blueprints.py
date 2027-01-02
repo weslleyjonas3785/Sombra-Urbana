@@ -43,7 +43,7 @@ def modelos():
     malha(m['Algemas'], '/Game/Roubo/Modelos/SM_algemas_m', None, False)
     ct = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'cartucho.json'))); malha(m['Cartucho'], '/Engine/BasicShapes/Cylinder', None, False); poe(m['Cartucho'], relative_location=V(*ct['pos']), relative_rotation=giro(ct), relative_scale3d=V(.021, .021, .066)); m['Cartucho'].set_material(0, E.load_asset('/Game/Modelos/Base/MI_Cartucho'))
     m = bps['policial'].modelo
-    malha(m['Pistola'], enc['pistola']['malha'], enc['pistola']); luz(m['Clarao'], (255, 190, 90), 40.0, 900.0); poe(m['Voz'], auto_activate=False)
+    malha(m['Pistola'], enc['pistola_pol']['malha'], enc['pistola_pol']); luz(m['Clarao'], (255, 190, 90), 40.0, 900.0); poe(m['Voz'], auto_activate=False)
     m = bps['pessoa'].modelo; poe(m['Voz'], auto_activate=False, relative_location=V(0, 0, 160)); malha(m['Guarda'], None, None, False); malha(m['Algemas'], None, None, False); malha(m['Fone'], '/Game/Modelos/celular/SM_celular', None, False); malha(m['Sacola'], '/Engine/BasicShapes/Cube', None, False); m['Sacola'].set_material(0, E.load_asset('/Game/Roubo/Modelos/SM_papelao').get_material(0)); poe(m['Sacola'], relative_scale3d=V(.3, .13, .24), relative_location=V(20, 0, 0), ld_max_draw_distance=5000.0); poe(m['Guarda'], ld_max_draw_distance=9000.0)
     poe(bps['assalto'].modelo['Som'], auto_activate=False)
     m = bps['cidade'].modelo; poe(m['SomShow'], auto_activate=False)
@@ -56,7 +56,7 @@ def modelos():
     for n in ('Motorista', 'Carona'):
         poe(m[n], relative_rotation=R(0, 0, -90), animation_mode=unreal.AnimationMode.ANIMATION_SINGLE_NODE, ld_max_draw_distance=4500.0, visibility_based_anim_tick_option=unreal.VisibilityBasedAnimTickOption.ONLY_TICK_POSE_WHEN_RENDERED, enable_update_rate_optimizations=True, cast_shadow=False); m[n].set_collision_profile_name('NoCollision')
     poe(m['Motor'], auto_activate=False, volume_multiplier=1.0); m['Motor'].set_sound(E.load_asset('/Game/Roubo/Sons/motor_loop')); poe(m['Sirene'], auto_activate=False); m['Sirene'].set_sound(E.load_asset('/Game/Roubo/Sons/sirene_loop'))
-    luz(m['LuzA'], (255, 20, 20), 120.0, 1400.0); luz(m['LuzB'], (20, 60, 255), 120.0, 1400.0); poe(m['LuzA'], relative_location=V(-20, -40, 175)); poe(m['LuzB'], relative_location=V(-20, 40, 175))
+    luz(m['LuzA'], (255, 20, 20), 120.0, 1400.0); luz(m['LuzB'], (20, 60, 255), 120.0, 1400.0); poe(m['LuzA'], relative_location=V(-20, -40, 175)); poe(m['LuzB'], relative_location=V(-20, 40, 175)); luz(m['LuzC'], (255, 236, 205), 3.0, 120.0); poe(m['LuzC'], relative_location=V(5, 0, 92), max_draw_distance=3500.0)
     # farois e lanternas: o lugar de cada um vem de cidade/8_semaforos.py
     malha(m['Aero'], None, None, False); malha(m['NeoT'], '/Game/Roubo/Modelos/SM_neon', None, False); poe(m['NeoT'], cast_shadow=False, ld_max_draw_distance=9000.0); luz(m['Neo1'], (255, 0, 255), 30.0, 260.0); luz(m['Neo2'], (255, 0, 255), 30.0, 260.0)      # carro personalizado (V31)
     for n, x in (('Fa1', 'B'), ('Fa2', 'B'), ('La1', 'V'), ('La2', 'V')): malha(m[n], '/Engine/BasicShapes/Sphere', None, False); m[n].set_material(0, E.load_asset('/Game/Mapa/Sinais/M_Farol' + x)); poe(m[n], relative_scale3d=V(.05, .15, .09), cast_shadow=False, ld_max_draw_distance=12000.0)
@@ -106,7 +106,7 @@ def fase2():
     poe(o, VozPt=ps(pt), VozEn=ps(en), VozEs=ps(es)); log('vozes com 3 idiomas', len(ks), 'de', len(pt))
     import idiomas, importlib; a, b, c = importlib.reload(idiomas).listas(); kit.B.compile_blueprint(bps['hud'].b); poe(unreal.get_default_object(bps['hud'].b.generated_class()), FrPt=a, FrEn=b, FrEs=c); log('frases', len(a))
     fo = json.load(open(os.path.join(A, 'fone.json'))); gd = json.load(open(os.path.join(os.path.dirname(A), 'personagens', 'guarda.json'))); kit.B.compile_blueprint(bps['pessoa'].b); poe(unreal.get_default_object(bps['pessoa'].b.generated_class()), PosGC=[V(*gd[k]['pos']) for k in 'mf'], GiroGC=[giro(gd[k]) for k in 'mf'], PosFone=[V(*q['pos']) for q in fo], GiroFone=[unreal.Rotator(*q['giro']) for q in fo])
-    o = corpo(bps['policial'].b, 'Police_Male_06', 'ABP_TP_Pistol_RB'); poe(o, GiroP=giro(enc['pistola']))
+    o = corpo(bps['policial'].b, 'Police_Male_06', 'ABP_TP_Pistol_RB'); poe(o, GiroP=giro(enc['pistola_pol']))
     poe(o, auto_possess_ai=unreal.AutoPossessAI.PLACED_IN_WORLD_OR_SPAWNED, use_controller_rotation_yaw=False); o.capsule_component.set_capsule_size(34, 96); o.capsule_component.set_collision_response_to_channel(unreal.CollisionChannel.ECC_VISIBILITY, unreal.CollisionResponseType.ECR_BLOCK); o.capsule_component.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE); o.mesh.set_collision_response_to_channel(unreal.CollisionChannel.ECC_CAMERA, unreal.CollisionResponseType.ECR_IGNORE)
     poe(o.character_movement, orient_rotation_to_movement=True, rotation_rate=R(0, 0, 420), max_walk_speed=400.0)
     for n in ('jogador', 'policial', 'coisa', 'mundo', 'fogo', 'viatura', 'pessoa', 'impacto', 'sangue', 'bala', 'assalto', 'cidade', 'hud'): kit.B.compile_blueprint(bps[n].b); E.save_loaded_asset(bps[n].b, False)

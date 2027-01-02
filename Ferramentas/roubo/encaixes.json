@@ -2,9 +2,9 @@
  "pistola": {
   "malha": "/Game/Weapons/Pistol/Meshes/SM_Pistol",
   "pos": [
-   7.08,
-   0.15,
-   1.68
+   7.72,
+   -2.49,
+   0.41
   ],
   "giro": [
    2.02,
@@ -80,5 +80,19 @@
    108.24
   ],
   "esc": 1.29
+ },
+ "pistola_pol": {
+  "malha": "/Game/Weapons/Pistol/Meshes/SM_Pistol",
+  "pos": [
+   7.08,
+   0.15,
+   1.68
+  ],
+  "giro": [
+   2.02,
+   -25.14,
+   -76.41
+  ],
+  "esc": 0.85
  }
 }

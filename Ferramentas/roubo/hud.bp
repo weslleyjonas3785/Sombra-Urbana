@@ -26,7 +26,7 @@ var ArNm string[] = Quadro: Pôr do sol no mar|Quadro: Serra azul|Quadro: Campo 
 var FoDe string[] = Pendrive com dados|Notebook da oficina|Tablet da farmacia|Mala de couro|Pistola da vitrine|Escopeta da vitrine|Livro: elétrica|Livro: chaveiro|Livro: passos leves|Cartão de crédito|Pistola sem munição|Escopeta sem munição|Fuzil sem munição|Fuzil
 var FoPara string[] = Pendrive|Notebook|Tablet|Mala|Pistola|Escopeta|Livro|Livro|Livro|Documentos valiosos|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto
 var FoNm string
-var FoNome string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Bandagem|Sanduíche|Água|Energético|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco|Café|Colete médio|Colete pesado|Placa de colete|Dinheiro|Pistola|Escopeta|Fuzil de assalto|TV|Micro-ondas|Caixa de som|Notebook|Mochila grande|Tablet|Munição|Celular|Mala|Bancada|Caixa de mercadoria|Bolsa de grife|Mochila impermeavel|Furadeira da vitrine|Livro|Mochila média|Colar de perolas|Colar de brilhantes|Colar historico|Colar de ouro|Pulseira de ouro|Pulseira de prata|Pulseira antiga|Relógio|Relógio de luxo|Anel|Barra de ouro|Fone de ouvido|Documentos valiosos|Joias de família|Câmera fotográfica|Roupas|Perfume|Moedas|Chave de fenda|Pendrive|Armário|Baú
+var FoNome string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Bandagem|Misto quente|Água|Energético|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco|Café|Colete médio|Colete pesado|Placa de colete|Dinheiro|Pistola|Escopeta|Fuzil de assalto|TV|Micro-ondas|Caixa de som|Notebook|Mochila grande|Tablet|Munição|Celular|Mala|Bancada|Caixa de mercadoria|Bolsa de grife|Mochila impermeavel|Furadeira da vitrine|Livro|Mochila média|Colar de perolas|Colar de brilhantes|Colar historico|Colar de ouro|Pulseira de ouro|Pulseira de prata|Pulseira antiga|Relógio|Relógio de luxo|Anel|Barra de ouro|Fone de ouvido|Documentos valiosos|Joias de família|Câmera fotográfica|Roupas|Perfume|Moedas|Chave de fenda|Pendrive|Armário|Baú
 var FoI int
 var LW int
 var LH int
@@ -725,7 +725,7 @@ fn AtivMapa (x0:float y0:float w:float a:float)
   (!AbasI)
   (!Texto "SUCATA" xe (* e 150.0) 1.2 false "(R=1.0,G=0.7,B=0.2,A=1.0)")
   (!Sucatas xe (* e 184.0) (* e 86.0))
-  (!Texto "Vasculhe lixeiras (F), arrombe cofres, alarmes e portas" (+ xe (* e 580.0)) (* e 196.0) 0.95 false "(R=0.7,G=0.72,B=0.76,A=1.0)")
+  (!Texto "Vasculhe as lixeiras (F) para achar sucata" (+ xe (* e 580.0)) (* e 196.0) 0.95 false "(R=0.7,G=0.72,B=0.76,A=1.0)")
   (if (>= G.IdF 0) (!Texto (cat G.NomeF "  x" (num G.QtF)) (+ xe (* e 580.0)) (* e 232.0) 1.1 false "(R=1.0,G=0.85,B=0.4,A=1.0)"))
   ;; so as quatro improvisadas, feitas na mao; broca gigante, macarico e placa (as seguintes) so aparecem na bancada
   (for b (range 4)
@@ -822,7 +822,7 @@ fn AtivMapa (x0:float y0:float w:float a:float)
   (for k (range 6 10) (bind idg ($get G.FeIds k)) (bind qg (!Quanto idg)) (if (> qg 0) (!CaixaSlot idg qg G.NtX (* e 456.0) (* e 66.0)) (S.NtX (+ G.NtX (* e 72.0)))))
   (!Texto "SUCATA" xe (* e 540.0) 1.2 false "(R=1.0,G=0.7,B=0.2,A=1.0)")
   (!Sucatas xe (* e 572.0) (* e 86.0))
-  (!Texto "Vasculhe lixeiras, arrombe cofres e portas. Use na aba CRAFT" xe (* e 668.0) 0.85 false "(R=0.6,G=0.62,B=0.66,A=1.0)")
+  (!Texto "Só sai das lixeiras. Use na aba CRAFT" xe (* e 668.0) 0.85 false "(R=0.6,G=0.62,B=0.66,A=1.0)")
   (if (>= G.IdF 0) (!Texto (cat G.NomeF "  x" (num G.QtF)) xe (* e 712.0) 1.2 false "(R=1.0,G=0.85,B=0.4,A=1.0)"))
   ;; quadrados: so o que foi roubado (e o que sobrou dos 6 espacos)
   (!Bloco (- xd (* e 14.0)) (* e 190.0) (* e 700.0) (* e 642.0) "(R=0.01,G=0.012,B=0.018,A=0.92)")

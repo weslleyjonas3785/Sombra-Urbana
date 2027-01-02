@@ -387,3 +387,13 @@ Comando: `roubo/cidade.bp` (BP_Cidade, um só no mapa). Lugares: `roubo/vida33.p
 - `viatura.bp` `Esbarra`/`EsbarraD`/`Raspa` (chamadas por `Dirige`): encostado por dentro, `Empu` tira o carro um pouco a cada quadro (antes ficava preso, sem ir nem voltar); de lado, raspa e continua; só a ponta num poste ou tronco, escorrega para o lado se houver lugar; de frente, `Choque` como antes.
 - `Entala`/`Livra`: se ele tentou ir e voltar encostando nas coisas e não andou 60 cm, o carro escorrega devagar para o lado livre (carro entalado entre parede e poste).
 - Testes: `canto38` (`PT38=x,y,z`), `bate38` (`SO38=poste,palmeira` escolhe as coisas) e `solto38` (dirige ao acaso; `SEM38` muda o sorteio).
+## V39 — pistola, lixeiras, bancos, mercadoria sorteada
+
+- Pistola: `encaixes.json` "pistola" (do jogador, escolhido por foto com `punho39`) e "pistola_pol" (da polícia, pose diferente). `personagens/pose_mira.py` agora copia também a 2ª e a 3ª junta dos dedos.
+- Lixeiras (`BP_Coisa` Tipo 4): `LixVira` = meia-volta do modelo no BeginPlay (pichação na parede). O Tick não chama mais `Mexe` no Tipo 4: ele zerava o giro posto no editor. Container verde = `SM_Supermarket_Dumpster_A`, um por beco, mesmo Tipo 4. Quem põe tudo: `roubo/3ab_sorteio.py` (rodar de novo depois de `3_becos.py`).
+- Mercadoria sorteada (`coisa.bp` `Sorteia`): `Sorte` 1 pequena, 2 colar, 3 grande, 4 vitrine da joalheria; listas `SoNome/SoMalha/SoMin/SoMax/SoEsc`; 1 em cada 4 lugares fica vazio. Sorteia ao começar, quando volta depois do roubo e a cada dia do jogo (`mundo.bp` `Confere`, só longe do jogador). O dinheiro do caixa não entra.
+- Carros: `modelos/ue_10_cabine.py` clareia vidro e bancos; a ranger tem `M_ModeloRanger` (máscara `ranger_vidro.png`). `LuzC` = luz do teto com porta aberta. Depois dele, rodar `ue_7_estrago.py`.
+- Curva (`viatura.bp` `Dirige`): `Dobrado` sai da curva que o carro faz de verdade, a câmera acompanha mais depressa e a direção volta ao centro em 0,2 s.
+- Arma repetida: `jogador.bp` `ArmaRep` (3 espaços, vira mercadoria). Sucata só em `AchaLixo`.
+- Comida: `roubo/0g_lanches39.py` (`SM_pizza_fatia`, `SM_misto`). A primeira foto de `3j_fotos.py`/`3q_fotos_loja.py` sai vazia: pôr antes em SO um item qualquer.
+- Testes: `arma39`, `punho39`, `coisa39`, `sorteio39`, `malha39`, `giro39`, `bancos39`.

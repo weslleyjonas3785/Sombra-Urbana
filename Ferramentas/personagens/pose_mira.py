@@ -15,6 +15,7 @@ def cima(p, pai, ordem, arma, graus, inclina=14):
     R = D[arma]; p = dict(p)
     for b in ordem:
         if b in FR: k, i = FR[b]; A.poe(p, A.corpo(p, pai, ordem), pai, b, A.mul(A.eixo((1, 0, 0), graus * k - inclina * i), tuple(R[b.lower()][1]))); continue
+        if 'finger' in b and b[-2:].isdigit(): p[b] = (p[b][0], A.un(A.mul(A.inv(tuple(R[b[:-1] if b[-1] == '1' else b[:-1] + '1'][1])), tuple(R[b][1])))); continue      # V39: segundo e terceiro no dos dedos (nome em minuscula, sem pai na lista): sem isto a mao ficava aberta
         q = pai[b]
         while q is not None and not q.endswith('Clavicle'): q = pai[q]
         if q: p[b] = (p[b][0], A.un(A.mul(A.inv(tuple(R[pai[b].lower()][1])), tuple(R[b.lower()][1]))))      # braco, mao e dedos: mesmo giro em relacao ao pai que na mira em pe

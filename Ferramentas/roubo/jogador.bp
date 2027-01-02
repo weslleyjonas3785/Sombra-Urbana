@@ -86,7 +86,7 @@ var GrNome string[]
 var GrTam int[]
 var GrId int[]
 var GrQt int[]
-var Curto string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Fuzil|Fuzil|Munição|Colete|Bandagem|Sanduíche|Água|Energético|Livro: elétrica|Bancada|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média|Mochila grande|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco|Café|Colete médio|Colete pesado|Placa de colete|Chave de fenda|Pendrive|Armário|Baú|Livro: chaveiro|Livro: passos leves|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho|Touca preta|Touca vermelha|Máscara de palhaço|Máscara de caveira|Máscara de demônio|Máscara de coelho|Esportivo japonês|Superesportivo V10|Hiperesportivo
+var Curto string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Fuzil|Fuzil|Munição|Colete|Bandagem|Misto quente|Água|Energético|Livro: elétrica|Bancada|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média|Mochila grande|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco|Café|Colete médio|Colete pesado|Placa de colete|Chave de fenda|Pendrive|Armário|Baú|Livro: chaveiro|Livro: passos leves|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho|Touca preta|Touca vermelha|Máscara de palhaço|Máscara de caveira|Máscara de demônio|Máscara de coelho|Esportivo japonês|Superesportivo V10|Hiperesportivo
 ;; onde a mochila esta: 0 costas 1 mao esquerda 2 no chao. Cena = virar bandido (Acao 20) ou guardar a touca (21); Furt = andando furtivo
 var MocOnde int = -1
 var PosMoc Vector[]
@@ -372,12 +372,12 @@ var Cheia bool = false
 var Jogou bool
 var CamMenu Actor
 var Qtd int[] = 0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0
-var PNome string[] = Gazua (portas e cofres: até 25 s)|Furadeira (portas e cofres: até 15 s)|Alicate (portas e cofres: até 40 s)|Broca gigante (só o cofre do banco)|Peças de metal (para a bancada)|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico (+60% de vida)|Maçarico (portas e cofres: até 10 s)|Chave de cofre|Algemas (prender quem se rendeu)|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda (portas e cofres: até 30 s)|Pendrive (invadir computador)|Armário de armazenamento (45 espaços)|Baú de armazenamento (30 espaços)|Livro: chaveiro (gazua mais rápida)|Livro: passos leves (menos barulho)|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho|Touca preta|Touca vermelha|Máscara de palhaço|Máscara de caveira|Máscara de demônio|Máscara de coelho|Esportivo japonês|Superesportivo V10|Hiperesportivo
+var PNome string[] = Gazua (portas e cofres: até 25 s)|Furadeira (portas e cofres: até 15 s)|Alicate (portas e cofres: até 40 s)|Broca gigante (só o cofre do banco)|Peças de metal (para a bancada)|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Misto quente|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico (+60% de vida)|Maçarico (portas e cofres: até 10 s)|Chave de cofre|Algemas (prender quem se rendeu)|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda (portas e cofres: até 30 s)|Pendrive (invadir computador)|Armário de armazenamento (45 espaços)|Baú de armazenamento (30 espaços)|Livro: chaveiro (gazua mais rápida)|Livro: passos leves (menos barulho)|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho|Touca preta|Touca vermelha|Máscara de palhaço|Máscara de caveira|Máscara de demônio|Máscara de coelho|Esportivo japonês|Superesportivo V10|Hiperesportivo
 var PPreco int[] = 30|500|100|8000|40|1500|3200|4500|7000|250|1200|80|40|15|70|1800|2500|9000|14000|28000|60000|900|2600|320|1400|0|150|28|70|25|8|14|7|2400|4200|450|35|180|1400|750|1200|900|250|400|600|0|0|0|0|0|0|0|0|0|0|0|90|110|130|150|140|220|120|140|160|180|150|200|160|180|190|210|40|60|350|450|650|550|180000|320000|450000
 ;; o que cada loja vende, na ordem da tela: loja * 100 + produto. 20 = loja de departamentos, 21 = internet (aba do meio)
 var LjP int[] = 100|101|102|136|124|126|205|206|208|242|243|244|210|233|234|235|411|423|527|528|529|530|531|532|512|513|514|613|614|717|718|719|720|778|779|780|8156|8157|8158|8159|8160|8161|8262|8263|8264|8265|8266|8267|8368|8369|8370|8371|821|822|2015|2040|2041|2002|2036|2001|2037|2016|2038|2039|2115|2140|2141|2100|2101|2102|2136|2137|2124|2126|2116|2138|2139|2121|2122|2105|2106|2108|2142|2143|2144|2110|2133|2134|2135|2111|2123|2112|2113|2611|2623|3113|3130|3131|3114|3132|8572|8573|8574|8575|8576|8577
 ;; tela das lojas (hud.bp, LojaT): uma linha por produto. LjSel = linha escolhida; LjFoto = casa em roubo/loja_tela.py; LjAcao vazio = nada a comprar
-var PCur string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Sanduíche|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda|Pendrive|Armário (45 espaços)|Baú (30 espaços)|Livro: chaveiro|Livro: passos leves|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho|Touca preta|Touca vermelha|Máscara de palhaço|Máscara de caveira|Máscara de demônio|Máscara de coelho|Esportivo japonês|Superesportivo V10|Hiperesportivo
+var PCur string[] = Gazua|Furadeira|Alicate corta-aço|Broca gigante|Peças de metal|Pistola|Escopeta|Fuzil de assalto|Fuzil de assalto|Munição para todas as armas|Colete leve (1 barra)|Bandagem|Misto quente|Água|Energético|Livro: elétrica veicular|Bancada de criação|Sedan usado|Picape antiga|Hatch esportivo|Jipe de luxo|Mochila média (25 espaços)|Mochila grande (45 espaços)|Kit médico|Maçarico|Chave de cofre|Algemas|Hambúrguer|Pizza|Batata frita|Refrigerante|Suco natural|Café|Colete médio (2 barras)|Colete pesado (3 barras)|Placa de colete (conserta 1 barra)|Chave de fenda|Pendrive|Armário (45 espaços)|Baú (30 espaços)|Livro: chaveiro|Livro: passos leves|Munição para pistola|Cartucho de escopeta|Munição para fuzil|-|-|-|-|-|-|-|-|-|-|-|Camisa azul|Camisa branca|Camisa xadrez|Camisa preta|Camisa verde-militar|Camisa listrada|Jeans escuro|Calça bege|Jeans azul|Calça preta|Calça marrom|Calça social cinza|Sapato preto|Sapato marrom|Sapato branco|Sapato vinho|Touca preta|Touca vermelha|Máscara de palhaço|Máscara de caveira|Máscara de demônio|Máscara de coelho|Esportivo japonês|Superesportivo V10|Hiperesportivo
 var PDesA string[] = Abre porta e cofre comum|Abre porta e cofre comum|Abre porta e cofre comum|A única que fura o cofre|Servem para criar ferramentas|Uma arma básica, confiável|Muito forte de perto,|Tiro rápido e muito dano,|Tiro rápido e muito dano,|Dois pentes para cada arma.|Protege pouco: aguenta|Cura 20% da vida.|Mata 55% da fome.|Mata 60% da sede.|9 segundos correndo sem|Ensina a fazer ligação|Móvel para criar gazua|Simples e econômico.|Forte e boa para carga.|Baixo e muito rápido.|Grande, forte e confortável.|Leva mais coisas|A maior de todas:|Cura 60% da vida.|Abre porta e cofre comum|Abre um cofre pequeno.|Prendem quem se rendeu.|Mata 35% da fome.|Mata 45% da fome.|Mata 15% da fome.|Mata 25% da sede.|Mata a sede e um pouco|Mata um pouco da sede.|Protege bem: aguenta|A maior proteção|Conserta uma barra|Abre tudo em até 30 segundos.|Invade computadores e leva|Guarda suas coisas em casa.|Guarda suas coisas em casa.|Depois de ler, a gazua|Depois de ler, seus passos|Pacote com 60 balas|Pacote com 30 cartuchos|Pacote com 60 balas|-|-|-|-|-|-|-|-|-|-|-|Azul-clara, de botão.|Branca, de botão.|Xadrez vermelha.|Toda preta.|Verde-militar.|Branca com listras azuis.|Jeans azul-escuro.|De sarja, clara.|Jeans azul clássico.|Toda preta.|De sarja, marrom.|Cinza, de corte social.|De couro preto.|De couro marrom.|De couro branco.|De couro vinho.|Clássica, de lã.|De lã, bem chamativa.|Sorriso de circo.|Osso velho e um dente de ouro.|Chifres e presas.|Orelhas grandes, uma dobrada.|Clássico das corridas de rua.|Motor V10, colado no chão.|O mais rápido da cidade.
 var PDesB string[] = em até 25 segundos.|em até 15 segundos.|em até 40 segundos.|do banco. Só serve lá.|na bancada.|para situações de emergência.|fraca de longe.|até de longe.|até de longe.|-|alguns tiros.|-|-|-|cansar. Mata 10% da sede.|direta em carros.|e broca gigante.|-|-|-|-|que a pequena.|cabe até uma TV.|-|em até 10 segundos.|-|Cada uma serve uma vez.|-|-|-|-|da fome.|-|o dobro do leve.|que existe.|do seu colete.|Duas viram uma gazua.|o dinheiro da conta da loja.|-|-|abre tudo mais rápido.|fazem menos barulho.|de pistola.|para a escopeta.|de fuzil.|-|-|-|-|-|-|-|-|-|-|-|Discreta, para o dia a dia.|Leve, boa para o calor.|Chama um pouco a atenção.|Some bem no escuro.|Resistente, de trabalho.|Para parecer gente séria.|Combina com tudo.|Leve e confortável.|Combina com tudo.|Some bem no escuro.|Resistente, de trabalho.|Para parecer gente séria.|Combina com tudo.|Bom com calça clara.|Leve, bom para o calor.|Para parecer gente séria.|Cobre o rosto todo.|Cobre o rosto todo.|Aparece no modo roubo.|Aparece no modo roubo.|Aparece no modo roubo.|Aparece no modo roubo.|-|-|Já vem com aerofólio.
 var LjNome string[]
@@ -533,8 +533,8 @@ fn Aceita (id:int s:int) -> sim:bool
 fn TemCasa (id:int) -> sim:bool
 fn PoeRoda0 (id:int s:int)
 ;; coisas largadas no chao (BP_Coisa Tipo 26). Valor negativo = produto: -(1 + id + 100 x (quantos - 1))
-var LgNomes string[] = Dinheiro|Celular|Notebook|Notebook da oficina|Tablet|Tablet da farmacia|TV|Mala|Mala de couro|Bolsa de grife|Mochila impermeavel|Colar de ouro|Colar de perolas|Colar de brilhantes|Colar historico|Joias de família|Pulseira de ouro|Pulseira de prata|Pulseira antiga|Relógio de luxo|Furadeira da vitrine|Furadeira|Alicate corta-aço|Gazua|Sanduíche|Água|Bandagem|Escopeta|Escopeta da vitrine|Fuzil|Barra de ouro|Micro-ondas|Maçarico|Hambúrguer|Pizza|Batata frita|Refrigerante|Placa de colete|Chave de fenda|Pendrive|Algemas|Armário|Baú|Bancada|Pistola|Pistola da vitrine|Quadro: Pôr do sol no mar|Quadro: Serra azul|Quadro: Campo de trigo|Quadro: Noite na cidade|Quadro: Floresta|Quadro: Barco à vela|Quadro: Composição|Quadro: Círculos|Quadro: Ondas|Quadro: Frutas na mesa|Quadro: Deserto|Quadro: Inverno|Vaso antigo|Taça de ouro
-var LgMalhas StaticMesh[] = /Game/Modelos/grana/SM_grana|/Game/Modelos/celular/SM_celular|/Game/Modelos/notebook/SM_notebook|/Game/Modelos/notebook/SM_notebook|/Game/Modelos/tablet/SM_tablet|/Game/Modelos/tablet/SM_tablet|/Game/Roubo/Modelos/SM_tv_led|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/furadeira/SM_furadeira|/Game/Modelos/parafusadeira/SM_parafusadeira|/Game/Modelos/corta_aco/SM_corta_aco|/Game/Modelos/lockpick/SM_lockpick|/Game/Modelos/sanduiche/SM_sanduiche|/Game/Modelos/agua/SM_agua|/Game/Modelos/bandagem/SM_bandagem|/Game/Modelos/escopeta2/SM_escopeta2|/Game/Modelos/escopeta2/SM_escopeta2|/Game/Modelos/ak47/SM_ak47|/Game/Roubo/Modelos/SM_barras|/Game/Roubo/Modelos/SM_microondas|/Game/Roubo/Modelos/SM_macarico|/Game/Roubo/Modelos/SM_hamburguer|/Game/Roubo/Modelos/SM_pizza|/Game/Roubo/Modelos/SM_batata|/Game/Roubo/Modelos/SM_lata|/Game/Roubo/Modelos/SM_placa|/Game/Roubo/Modelos/SM_chave_fenda|/Game/Roubo/Modelos/SM_pendrive|/Game/Roubo/Modelos/SM_algemas_m|/Game/Roubo/Modelos/SM_armario_casa|/Game/Roubo/Modelos/SM_bau|/Game/Modelos/bancada/SM_bancada|/Game/Weapons/Pistol/Meshes/SM_Pistol|/Game/Weapons/Pistol/Meshes/SM_Pistol|/Game/Roubo/Modelos/SM_quadro_0|/Game/Roubo/Modelos/SM_quadro_1|/Game/Roubo/Modelos/SM_quadro_2|/Game/Roubo/Modelos/SM_quadro_3|/Game/Roubo/Modelos/SM_quadro_4|/Game/Roubo/Modelos/SM_quadro_5|/Game/Roubo/Modelos/SM_quadro_6|/Game/Roubo/Modelos/SM_quadro_7|/Game/Roubo/Modelos/SM_quadro_8|/Game/Roubo/Modelos/SM_quadro_9|/Game/Roubo/Modelos/SM_quadro_10|/Game/Roubo/Modelos/SM_quadro_11|/Game/Roubo/Modelos/SM_vaso_museu|/Game/Roubo/Modelos/SM_taca_museu
+var LgNomes string[] = Dinheiro|Celular|Notebook|Notebook da oficina|Tablet|Tablet da farmacia|TV|Mala|Mala de couro|Bolsa de grife|Mochila impermeavel|Colar de ouro|Colar de perolas|Colar de brilhantes|Colar historico|Joias de família|Pulseira de ouro|Pulseira de prata|Pulseira antiga|Relógio de luxo|Furadeira da vitrine|Furadeira|Alicate corta-aço|Gazua|Misto quente|Água|Bandagem|Escopeta|Escopeta da vitrine|Fuzil|Barra de ouro|Micro-ondas|Maçarico|Hambúrguer|Pizza|Batata frita|Refrigerante|Placa de colete|Chave de fenda|Pendrive|Algemas|Armário|Baú|Bancada|Pistola|Pistola da vitrine|Quadro: Pôr do sol no mar|Quadro: Serra azul|Quadro: Campo de trigo|Quadro: Noite na cidade|Quadro: Floresta|Quadro: Barco à vela|Quadro: Composição|Quadro: Círculos|Quadro: Ondas|Quadro: Frutas na mesa|Quadro: Deserto|Quadro: Inverno|Vaso antigo|Taça de ouro
+var LgMalhas StaticMesh[] = /Game/Modelos/grana/SM_grana|/Game/Modelos/celular/SM_celular|/Game/Modelos/notebook/SM_notebook|/Game/Modelos/notebook/SM_notebook|/Game/Modelos/tablet/SM_tablet|/Game/Modelos/tablet/SM_tablet|/Game/Roubo/Modelos/SM_tv_led|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/mala/SM_mala|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/colar/SM_colar|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/pulseira/SM_pulseira|/Game/Modelos/furadeira/SM_furadeira|/Game/Modelos/parafusadeira/SM_parafusadeira|/Game/Modelos/corta_aco/SM_corta_aco|/Game/Modelos/lockpick/SM_lockpick|/Game/Roubo/Modelos/SM_misto|/Game/Modelos/agua/SM_agua|/Game/Modelos/bandagem/SM_bandagem|/Game/Modelos/escopeta2/SM_escopeta2|/Game/Modelos/escopeta2/SM_escopeta2|/Game/Modelos/ak47/SM_ak47|/Game/Roubo/Modelos/SM_barras|/Game/Roubo/Modelos/SM_microondas|/Game/Roubo/Modelos/SM_macarico|/Game/Roubo/Modelos/SM_hamburguer|/Game/Roubo/Modelos/SM_pizza_fatia|/Game/Roubo/Modelos/SM_batata|/Game/Roubo/Modelos/SM_lata|/Game/Roubo/Modelos/SM_placa|/Game/Roubo/Modelos/SM_chave_fenda|/Game/Roubo/Modelos/SM_pendrive|/Game/Roubo/Modelos/SM_algemas_m|/Game/Roubo/Modelos/SM_armario_casa|/Game/Roubo/Modelos/SM_bau|/Game/Modelos/bancada/SM_bancada|/Game/Weapons/Pistol/Meshes/SM_Pistol|/Game/Weapons/Pistol/Meshes/SM_Pistol|/Game/Roubo/Modelos/SM_quadro_0|/Game/Roubo/Modelos/SM_quadro_1|/Game/Roubo/Modelos/SM_quadro_2|/Game/Roubo/Modelos/SM_quadro_3|/Game/Roubo/Modelos/SM_quadro_4|/Game/Roubo/Modelos/SM_quadro_5|/Game/Roubo/Modelos/SM_quadro_6|/Game/Roubo/Modelos/SM_quadro_7|/Game/Roubo/Modelos/SM_quadro_8|/Game/Roubo/Modelos/SM_quadro_9|/Game/Roubo/Modelos/SM_quadro_10|/Game/Roubo/Modelos/SM_quadro_11|/Game/Roubo/Modelos/SM_vaso_museu|/Game/Roubo/Modelos/SM_taca_museu
 var LgId int
 var LgN int
 var LgK int
@@ -555,7 +555,8 @@ var MacV int
 var SucQt int[] = 0|0|0
 var SucT string
 fn GanhaSuc (el:int me:int co:int jun:bool)
-fn SucataCofre ()
+fn ArmaRep (k:int)
+var RepOk bool
 ;; lixeira: E esconde, F vasculha (Acao 9)
 fn NoLixo () -> sim:bool
 fn Vasculha ()
@@ -2315,8 +2316,8 @@ fn SaiPesca ()
   (S.FtB (@BP_Pedestre.Balas G.FtP))
   (bind cabe (!TemLugar 0 (!Pesa 5)))
   (if ($get G.Tem 1)
-    ($set G.Reserva 1 (+ ($get G.Reserva 1) G.FtB)) (@BP_Pedestre=Desarm true G.FtP) ($snd2 {som:pegar})
-    (!Avisa (cat "+ Balas da pistola do guarda: " (num G.FtB)))
+    ($set G.Reserva 1 (+ ($get G.Reserva 1) G.FtB)) (@BP_Pedestre=Desarm true G.FtP) (!ArmaRep 1)
+    (!Avisa (select G.RepOk (cat "+ Pistola do guarda. Balas: " (num G.FtB)) (cat "+ Balas da pistola do guarda: " (num G.FtB))))
     (elif cabe
       ($set G.Tem 1 true) ($set G.Pente 1 G.FtB) (!PoeNovo 5) (!Conta) (@BP_Pedestre=Desarm true G.FtP) ($snd2 {som:pegar})
       (!Avisa (cat "+ Pistola do guarda. Balas: " (num G.FtB)))
@@ -2651,7 +2652,7 @@ fn SaiPesca ()
     (Transformation|SetRelativeScale3D G.NaMao ($vec 1.00 1.00 1.00))
     ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_comer_mao} true))
   (if ($eq nome "sanduiche")
-    (Components|StaticMesh|SetStaticMesh G.NaMao {obj:/Game/Modelos/sanduiche/SM_sanduiche})
+    (Components|StaticMesh|SetStaticMesh G.NaMao {obj:/Game/Roubo/Modelos/SM_misto})
     (Transformation|SetRelativeLocationAndRotation G.NaMao ($vec 12.50 -3.00 6.00) ($rot 90.0 90.0 0.0))
     (Transformation|SetRelativeScale3D G.NaMao ($vec 1.00 1.00 1.00))
     ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_comer_mao} true))
@@ -2661,7 +2662,7 @@ fn SaiPesca ()
     (Transformation|SetRelativeScale3D G.NaMao ($vec 0.72 0.72 0.72))
     ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_comer_mao} true))
   (if ($eq nome "pizza")
-    (Components|StaticMesh|SetStaticMesh G.NaMao {obj:/Game/Roubo/Modelos/SM_pizza})
+    (Components|StaticMesh|SetStaticMesh G.NaMao {obj:/Game/Roubo/Modelos/SM_pizza_fatia})
     (Transformation|SetRelativeLocationAndRotation G.NaMao ($vec 8.50 -3.82 6.70) ($rot 90.0 90.0 0.0))
     (Transformation|SetRelativeScale3D G.NaMao ($vec 0.72 0.72 0.72))
     ($play G.Mesh {obj:/Game/Pessoas/Animacoes/A_m_comer_mao} true))
@@ -2773,7 +2774,7 @@ fn SaiPesca ()
 (fn Conclui ()
   (switch int G.Acao
     (:13 ($vis G.NaMao true) (S.AnimNado 0))
-    (:1 (@BP_Coisa!Desliga G.AlvoCoisa) (for c G.Cams (@BP_Coisa!CalaSe c G.AlvoCoisa)) (!Avisa "Alarme e câmeras desligados. Agora a porta.") (!GanhaSuc ($ri 1 3) 0 ($ri 0 1) true))
+    (:1 (@BP_Coisa!Desliga G.AlvoCoisa) (for c G.Cams (@BP_Coisa!CalaSe c G.AlvoCoisa)) (!Avisa "Alarme e câmeras desligados. Agora a porta."))
     ;; so gasta a algema se a pessoa ainda esta rendida e ao alcance da mao
     (:15 (if (and (== (@BP_Pedestre.Estado G.AlvoPessoa) 2) (< ($dist G.AlvoPessoa self) 210.0))
         (!Muda 26 -1) (@BP_Pedestre!Algema G.AlvoPessoa) ($snd {som:algema} ($loc))
@@ -2784,7 +2785,7 @@ fn SaiPesca ()
         (else (!Avisa "A pessoa escapou. A algema continua com você"))))
     (:16 (for a G.Assaltos (if (< ($dist a self) 4500.0) (@BP_Assalto!Computador a G.AlvoCoisa))))
     (:2 (if (>= G.Ferr 0) (!Muda G.Ferr -1) (elif (== (@BP_Coisa.Reforco G.AlvoCoisa) 4) (S.ChaveLot -1)))
-        (@BP_Coisa!Destranca G.AlvoCoisa) (!GanhaSuc 0 ($ri 1 2) ($ri 1 2) false))
+        (@BP_Coisa!Destranca G.AlvoCoisa))
     (:5 (!TiraParado G.ParadoA G.ParadoI) (if G.Tirou (S.Crime (+ G.Agora 3.0)) ($snd {som:porta_carro_abre} ($loc)) (!Avisa "Carro destravado! Aperte E para entrar e fazer a ligação direta") (else (!Avisa "A porta deste carro emperrou"))))
     (:6 (!Muda 3 -1) (S.Furo G.AlvoCoisa) (S.Furando true) (@BP_Coisa!Fura G.AlvoCoisa) (!Avisa "A broca está furando. Defenda a posição!") (for a G.Assaltos (if (< ($dist a self) 4500.0) (@BP_Assalto!Broca a))))
     (:10 (!Muda 11 -1) (S.Vida ($min 100.0 (+ G.Vida 20.0))))
@@ -2800,7 +2801,7 @@ fn SaiPesca ()
         (!Avisa "Conta invadida! Leve o pendrive ao notebook do receptador")))
     (:19 (!PassaDados))
     (:3 (if (>= G.Ferr 0) (!Muda G.Ferr -1))
-        (@BP_Coisa!AbreCofre G.AlvoCoisa) (S.AbreDepois true) (!SucataCofre))
+        (@BP_Coisa!AbreCofre G.AlvoCoisa) (S.AbreDepois true))
     (:Default)))
 
 (fn Guarda (nome valor)
@@ -3215,12 +3216,7 @@ fn SaiPesca ()
   (S.SucT (cat "Sucata: +" (num el) " eletrônica, +" (num me) " metálica, +" (num co) " comum"))
   (!Avisa (select jun (cat G.Aviso "   " G.SucT) G.SucT)))
 
-;; so com ferramenta: a chave e o armario destrancado nao deixam sucata
-(fn SucataCofre ()
-  (if (and (>= G.Ferr 0) (!= G.Ferr 25))
-    (if (== (@BP_Coisa.Tipo G.AlvoCoisa) 16) (!GanhaSuc 0 ($ri 0 1) ($ri 1 2) false)
-      (else (!GanhaSuc ($ri 1 2) ($ri 1 3) ($ri 0 1) false)))))
-
+;; V39: sucata so sai do lixo (Vasculha, AchaLixo)
 (fn NoLixo ()
   (if (and (== G.TemAlvo 2) (not G.Escondido))
     (return (== (@BP_Coisa.Tipo G.AlvoCoisa) 4))
@@ -3242,7 +3238,7 @@ fn SaiPesca ()
 
 (fn FazSuc (b)
   (if (or (or (< ($get G.SucQt 0) ($get G.BcE b)) (< ($get G.SucQt 1) ($get G.BcM b))) (or (< ($get G.SucQt 2) ($get G.BcC b)) (< (!TenhoT 1) ($get G.BcF b))))
-    ($snd2 {som:bip_erro}) (!Avisa "Falta material. Vasculhe lixeiras ou arrombe cofres e portas para achar sucata")
+    ($snd2 {som:bip_erro}) (!Avisa "Falta material. Vasculhe as lixeiras para achar sucata")
     (elif (!TemLugar 0 (!Pesa ($get G.BcId b)))
       ($set G.SucQt 0 (- ($get G.SucQt 0) ($get G.BcE b))) ($set G.SucQt 1 (- ($get G.SucQt 1) ($get G.BcM b))) ($set G.SucQt 2 (- ($get G.SucQt 2) ($get G.BcC b)))
       (if (> ($get G.BcF b) 0) (!GastaT 1 1))
@@ -3883,7 +3879,7 @@ fn SaiPesca ()
               (else (!Consome 10 3.0 "Passando a bandagem" {som:bandagem} {obj:/Game/Pessoas/Animacoes/A_m_bandagem} {obj:/Game/Modelos/bandagem/SM_bandagem}))))
           (else
             (S.RapCom G.TmpI)
-            (if (or (== G.RapCom 12) (and (>= G.RapCom 27) (<= G.RapCom 29))) (!Consome 11 3.4 "Comendo" {som:mordida} {obj:/Game/Pessoas/Animacoes/A_m_comer} {obj:/Game/Modelos/sanduiche/SM_sanduiche})
+            (if (or (== G.RapCom 12) (and (>= G.RapCom 27) (<= G.RapCom 29))) (!Consome 11 3.4 "Comendo" {som:mordida} {obj:/Game/Pessoas/Animacoes/A_m_comer} {obj:/Game/Roubo/Modelos/SM_misto})
               (else (!Consome 12 3.0 "Bebendo" {som:gole} {obj:/Game/Pessoas/Animacoes/A_m_comer} {obj:/Game/Modelos/agua/SM_agua})))))))))
 
 (fn Consome (n dur nome som an m)
@@ -4680,7 +4676,9 @@ fn SaiPesca ()
   (if ($eq nome "Chave do corredor")
     (S.ChaveBanco true) (!Avisa "+ Chave do corredor: abre a porta que leva ao cofre")
     (else
-      ($set G.Tem 1 true) ($set G.Reserva 1 (+ ($get G.Reserva 1) 24)) (!PoeNovo 5) (!Conta)
+      ($set G.Reserva 1 (+ ($get G.Reserva 1) 24))
+      (if ($get G.Tem 1) (!ArmaRep 1) (else ($set G.Tem 1 true) (!PoeNovo 5)))
+      (!Conta)
       (!Avisa "+ Pistola do segurança e 24 balas"))))
 
 (fn CofreAberto ()
@@ -5088,11 +5086,19 @@ fn SaiPesca ()
 
 ;; arma achada em cofre: vem com o pente vazio. Quem ja tem a mesma arma deixa ela la
 (fn ArmaVazia (nome)
-  (S.VaziaK (select ($eq nome "Pistola sem munição") 1 (select ($eq nome "Escopeta sem munição") 2 3))) (S.VaziaOk (not ($get G.Tem G.VaziaK)))
+  (S.VaziaK (select ($eq nome "Pistola sem munição") 1 (select ($eq nome "Escopeta sem munição") 2 4))) (S.VaziaOk (not ($get G.Tem G.VaziaK)))
   (if G.VaziaOk
     ($set G.Tem G.VaziaK true) ($set G.Pente G.VaziaK 0) (!PoeNovo (+ G.VaziaK 4)) (!Conta) ($snd2 {som:pegar})
     (!Avisa "Arma sem munição: compre balas na loja de armas")
-    (else (!Avisa "Você já tem essa arma"))))
+    (else (!ArmaRep G.VaziaK) (S.VaziaOk G.RepOk))))
+
+;; V39: mais uma arma igual a que ele ja tem: vai na mochila como mercadoria (3 espacos) e da para levar, guardar ou vender
+(fn ArmaRep (k)
+  (S.RepOk (!TemLugar 0 3))
+  (if G.RepOk
+    ($add G.ItNome (select (== k 1) "Pistola" (select (== k 2) "Escopeta" "Fuzil"))) ($add G.ItValor (select (== k 1) 600 (select (== k 2) 1300 1900)))
+    (!Conta) ($snd2 {som:pegar}) (!Avisa "Mais uma arma na mochila: ocupa 3 espaços")
+    (else ($snd2 {som:bip_erro}) (!Avisa "Não cabe: precisa de 3 espaço(s). Guarde coisas no porta-malas ou compre uma mochila maior."))))
 
 ;; ------------------------------------------------------------ V22: casas da imobiliaria
 (fn IniciaIm ()

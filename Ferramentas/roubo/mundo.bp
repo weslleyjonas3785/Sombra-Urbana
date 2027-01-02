@@ -201,6 +201,8 @@ fn EvMostra (a:Actor)
   (for c (@BP_Ladrao.Coisas G.Jog)
     (bind tp (@BP_Coisa.Tipo c))
     (if (and (and (!= tp 14) (> (@BP_Coisa.VoltaEm c) 0.0)) (and (> G.Agora (@BP_Coisa.VoltaEm c)) (> ($dist c G.Jog) 3000.0))) (@BP_Coisa!Volta c))
+    ;; V39: mercadoria das lojinhas muda a cada dia do jogo, longe da vista
+    (if (and (and (> (@BP_Coisa.Sorte c) 0) (!= (@BP_Coisa.SoDia c) (+ 1 G.DiaS))) (> ($dist c G.Jog) 3500.0)) (@BP_Coisa=SoDia (+ 1 G.DiaS) c) (@BP_Coisa!Sorteia c))
     (if (== tp 14)
       (bind fora (@BP_Coisa!PorFora c ($loc G.Jog)))
       (if (and (and (or (< G.Hora (@BP_Coisa.AbreH c)) (>= G.Hora 19.0)) (not (@BP_Coisa.Ativo c))) (or (> ($dist c G.Jog) (select (> (@BP_Coisa.AbreH c) 6.5) 2600.0 1100.0)) (and fora (> ($dist c G.Jog) 330.0)))) (@BP_Coisa=Loja 1 c) (@BP_Coisa!Volta c))

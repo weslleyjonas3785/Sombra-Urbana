@@ -60,6 +60,6 @@ def faz(mae, novo, vidro):
     ML.recompile_material(m); E.save_loaded_asset(m, False); s = ML.get_statistics(m); log(novo, 'instrucoes vertice', s.num_vertex_shader_instructions, 'pixel', s.num_pixel_shader_instructions)
 
 
-try: faz('M_Modelo', 'M_ModeloBatido', False); faz('M_ModeloVidro', 'M_ModeloVidroBatido', True); log('estrago ok')
+try: faz('M_Modelo', 'M_ModeloBatido', False); faz('M_ModeloVidro', 'M_ModeloVidroBatido', True); E.does_asset_exist(B + 'M_ModeloRanger') and faz('M_ModeloRanger', 'M_ModeloRangerBatido', False); log('estrago ok')
 except Exception: unreal.log_error('MAPA ' + traceback.format_exc())
 if os.environ.get('MAPA_SAIR') == '1': unreal.SystemLibrary.quit_editor()
